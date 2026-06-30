@@ -1,0 +1,8 @@
+export interface user_interface {
+    first_name: string
+    last_name: string
+    email: string
+    phone_number: number
+    role: string
+    password: string
+}
