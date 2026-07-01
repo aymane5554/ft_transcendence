@@ -40,6 +40,7 @@ CREATE TABLE products (
     is_reimbursable BOOLEAN DEFAULT FALSE,
     code_tarif_reference VARCHAR,
     base_remboursement DECIMAL,
+    verified BOOLEAN DEFAULT false,
     category VARCHAR
 );
 
@@ -48,7 +49,8 @@ CREATE TABLE listed_products(
     ph_id UUID REFERENCES pharmacies(ph_id),
     pr_id UUID REFERENCES products(pr_id),
     in_stock BOOLEAN DEFAULT FALSE,
-    quantity INT DEFAULT 0
+    quantity INT DEFAULT 0,
+    UNIQUE (ph_id, pr_id)
 );
 
 CREATE TABLE conversations(

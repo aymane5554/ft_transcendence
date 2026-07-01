@@ -34,23 +34,22 @@ services:
     depends_on:
       - db
 
-  dashboard:
-    build:
-      context: ./dashboard/
-    image: dashboard:nest
-    init: true
-    container_name: dashboard
-    networks:
-      - trans
-    ports:
-      - "9000:9000"
-      - "3000:3000"
-    depends_on:
-      - db
-    environment:
-      - CHOKIDAR_USEPOLLING=true
-    restart:
-      always
-    volumes:
-      - ./dashboard/api:/usr/api
-      - /usr/api/node_modules
+  # dashboard:
+  #   build:
+  #     context: ./dashboard/
+  #   image: dashboard:nest
+  #   container_name: dashboard
+  #   networks:
+  #     - trans
+  #   ports:
+  #     - "9000:9000"
+  #     - "3000:3000"
+  #   depends_on:
+  #     - db
+  #   environment:
+  #     - CHOKIDAR_USEPOLLING=true
+  #   restart:
+  #     always
+  #   volumes:
+  #     - ./dashboard/api:/usr/api
+  #     - /usr/api/node_modules

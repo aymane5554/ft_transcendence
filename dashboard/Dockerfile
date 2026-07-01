@@ -12,4 +12,4 @@ RUN npm i
 
 COPY ./api/ ./
 
-ENTRYPOINT ["npm", "run", "start:dev"]
+ENTRYPOINT ["npx", "nest", "start", "--watch"]
