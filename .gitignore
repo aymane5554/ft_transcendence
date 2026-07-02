@@ -1,2 +1,3 @@
 .env
-dashboard/node_modules
+dashboard/api/node_modules
+dashboard/api/dist
