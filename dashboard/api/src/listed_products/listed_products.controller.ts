@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { list_product_dto } from '../listed_products/DTO/list_product.dto'
 
-@Controller('listed-products')
+@Controller('listed_products')
 export class ListedProductsController {
 
     constructor(private prisma: PrismaService) { }
@@ -53,7 +53,7 @@ export class ListedProductsController {
                     pharmacy: !!ph
                 });
             
-            //in case of duplication status code 500 is thrown
+
             const insert = await this.prisma.listed_products.create({
                 data: {
                     ph_id: pha_id,
@@ -67,11 +67,18 @@ export class ListedProductsController {
             })
     
         } catch (err: any) {
-            console.error(err.message);
+            if (err.code == 'P2002')
+            {
+                return res.status(409).json({
+                    success: false,
+                    message: 'You Already Listed The Product'
+                })
+            }
             return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            });
+                statusCode: 500,
+                timestamp: new Date().toISOString(),
+                error: 'Internal Server Error',
+        });
         }
     }
 
@@ -80,20 +87,11 @@ export class ListedProductsController {
     @Get()
     async GetListedProducts(@Res() res: Response)
     {
-        try {
-            const rows = await this.prisma.listed_products.findMany();
+        const rows = await this.prisma.listed_products.findMany();
 
-            return res.status(201).json({
-                succes: true,
-                data: rows
-            })
-        } catch (err: any)
-        {
-            console.error(err.message);
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        return res.status(200).json({
+            succes: true,
+            data: rows
+        })
     }
 }

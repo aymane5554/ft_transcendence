@@ -12,104 +12,72 @@ export class ProductsController {
     @Post()
     async add_product(@Body() body: CreateProductDto, @Res() res: Response)
     {
-        try {
-            const insert = await this.prisma.products.create({
-                data: body
-            })
+        const insert = await this.prisma.products.create({
+            data: body
+        })
 
-            return res.status(201).json({
-                succes: true,
-                message: 'created'
-            })
-        } catch (err: any)
-        {
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        return res.status(201).json({
+            statusCode: 201,
+            message: 'created'
+        })
     }
     
     @Get()
     async GetProducts(@Res() res: Response)
     {
-        try {
-            const rows = await this.prisma.products.findMany();
+        const rows = await this.prisma.products.findMany();
 
-            return res.status(201).json({
-                succes: true,
-                data: rows
-            })
-        } catch (err: any)
-        {
-            console.error(err.message);
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        return res.status(200).json({
+            statusCode: 200,
+            data: rows
+        })
     }
 
     
     @Get('/:id')
     async GetProductsById(@Res() res: Response, @Param('id') id: string)
     {
-        try {
-            const rows = await this.prisma.products.findUnique(
-                {
-                    where: { pr_id: id }
-                }
-            );
+        const row = await this.prisma.products.findUnique(
+            {
+                where: { pr_id: id }
+            }
+        );
 
-            return res.status(201).json({
-                succes: true,
-                data: rows
-            })
-        } catch (err: any)
+        if (!row)
         {
-            console.error(err.message);
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
+            return res.status(404).json({
+                statusCode: 404,
+                message: 'Requested Product Not Found'
             })
         }
+
+        return res.status(201).json({
+            statusCode: 201,
+            data: row
+        })
     }
 
     @Get('unverified')
     async GetUnverifiedPrducts(@Res() res: Response)
     {
-        try {
-            const products = await this.prisma.products.findMany({
-                where: { verified: false }
-            });
-            
-            res.status(200).json({
-                success: false,
-                data: products
-            });
-        } catch (err: any) {
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        const products = await this.prisma.products.findMany({
+            where: { verified: false }
+        });
+        
+        res.status(200).json({
+            statusCode: 200,
+            data: products
+        });
     }
 
     @Patch('verifie/:id')
     async verifie_product(@Res() res: Response, @Param('id') id: string)
     {
-        try {
-            const ver = await this.prisma.products.update({
-                where: { pr_id: id },
-                data: { verified: true}
-            });
+        const ver = await this.prisma.products.update({
+            where: { pr_id: id },
+            data: { verified: true}
+        });
 
-            res.status(204).json();
-        } catch (err: any) {
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        return res.status(204).json();
     }
 }

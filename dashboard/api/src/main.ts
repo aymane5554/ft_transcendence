@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { GlobalExceptionFilter } from './global-exception.filter';
 
 (BigInt.prototype as any).toJSON = function () {
   return this.toString();
@@ -10,6 +11,7 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     
     app.setGlobalPrefix('/api/v1/');
+    app.useGlobalFilters(new GlobalExceptionFilter());
 
     app.useGlobalPipes(new ValidationPipe({
         whitelist: true,
