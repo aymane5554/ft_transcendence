@@ -11,21 +11,37 @@ CREATE TABLE users (
 
 CREATE TABLE pharmacies (
     ph_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    inpe VARCHAR UNIQUE,
+    rc VARCHAR UNIQUE,
+    patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     user_id UUID REFERENCES users(user_id) UNIQUE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
-    views INTEGER
+    region VARCHAR,
+    city VARCHAR,
+    views INTEGER DEFAULT 0 NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
-CREATE TABLE pharmacies_hours (
+-- monday to friday
+CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    day_of_week INTEGER NOT NULL,
+    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 4),
     open_time TIME NOT NULL,
     close_time TIME NOT NULL,
-    on_duty BOOLEAN DEFAULT FALSE
+    UNIQUE(ph_id, day_of_week)
+);
+
+CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
+
+CREATE TABLE pharmacy_guards (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    ph_id UUID REFERENCES pharmacies(ph_id),
+    guard_date DATE NOT NULL, 
+    type guard_type NOT NULL,
+    UNIQUE(ph_id, guard_date)
 );
 
 CREATE TABLE products (
@@ -39,7 +55,7 @@ CREATE TABLE products (
     tableau VARCHAR(1),
     is_reimbursable BOOLEAN DEFAULT FALSE,
     code_tarif_reference VARCHAR,
-    base_remboursement DECIMAL,
+    base_remboursement DECIMAL(10, 2),
     verified BOOLEAN DEFAULT false,
     category VARCHAR
 );
@@ -63,7 +79,7 @@ CREATE TABLE conversations(
 CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     conv_id UUID REFERENCES conversations(conv_id),
-    sender_id UUID NOT NULL,
+    sender_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,
