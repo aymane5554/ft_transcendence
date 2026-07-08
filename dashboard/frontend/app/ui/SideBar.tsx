@@ -17,7 +17,7 @@ const nls = [
 export default function SideBar()
 {
     return (
-        <nav className={`bg-slate-100 h-screen w-1/9 flex flex-col ${inter.className}`}>
+        <nav className={`bg-slate-100 h-screen w-80 flex flex-col ${inter.className}`}>
             {/* icon place */}
             <div className='min-h-36 flex items-center justify-center'>
                 icon placeholder
@@ -28,7 +28,7 @@ export default function SideBar()
                 ))}
                 <button
                     className={`flex justify-start items-center rounded-xl
-                    w-3/4 p-4 min-h-20 text-2xl font-bold text-gray-600 hover:bg-[#914441] gap-2
+                    w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-[#914441] gap-2
                     hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-5`}
                 >
                     <LogOut className='mr-4' size={28} />

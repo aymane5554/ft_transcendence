@@ -72,5 +72,11 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "allowScripts": {
+    "@prisma/client@5.0.0": true,
+    "@prisma/engines@5.0.0": true,
+    "prisma@5.0.0": true,
+    "unrs-resolver@1.12.2": true
   }
 }
