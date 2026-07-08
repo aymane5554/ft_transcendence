@@ -1,3 +1,5 @@
 .env
 dashboard/api/node_modules
 dashboard/api/dist
+dashboard/frontend/node_modules
+dashboard/frontend/.next
