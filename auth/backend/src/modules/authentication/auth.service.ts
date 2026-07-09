@@ -1,18 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import { user_interface } from './auth.interfaces'
+import { Login_Interface, Register_Interface } from './auth.interfaces'
 
 @Injectable()
 export class AuthService {
 
-    register_users(user: user_interface) : boolean {
+    register_users(user: Register_Interface) : void {
         try {
-
             
-
-            return true
         } catch {
-            return false
+
         }
     }
 
+    login_user(user: Login_Interface) : void {
+        try {
+            
+        } catch {
+
+        }
+    }
 }
