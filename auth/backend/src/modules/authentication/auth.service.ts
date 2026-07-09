@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Login_Interface, Register_Interface } from './auth.interfaces'
+import { login_dto, register_dto } from './auth.dto'
 
 @Injectable()
 export class AuthService {
 
-    register_users(user: Register_Interface) : void {
+    register_users(user: register_dto) : void {
         try {
             
         } catch {
@@ -12,7 +12,7 @@ export class AuthService {
         }
     }
 
-    login_user(user: Login_Interface) : void {
+    login_user(user: login_dto) : void {
         try {
             
         } catch {
