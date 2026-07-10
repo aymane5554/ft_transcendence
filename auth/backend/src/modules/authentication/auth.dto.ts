@@ -1,40 +1,38 @@
 import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
 
 export class register_dto {
-
     @IsString()
     @IsNotEmpty()
-    first_name: string
-
+    @MinLength(3)
+    @MaxLength(20)
+    first_name !: string
     @IsString()
     @IsNotEmpty()
-    last_name: string
-
+    @MinLength(3)
+    @MaxLength(20)
+    last_name !: string
     @IsEmail()
-    email: string
-
+    email !: string
     @IsString()
     @IsNotEmpty()
-    phone_number:string
-
+    @MinLength(9)
+    @MaxLength(9)
+    phone_number !:string
     @IsString()
     @IsNotEmpty()
-    role:string
-
+    role !:string
     @IsString()
     @IsNotEmpty()
-    password: string
-
+    @MinLength(8)
+    password !: string
 }
 
 export class login_dto {
-
     @IsEmail()
-    email: string
-
+    email !: string
     @IsString()
     @IsNotEmpty()
-    password: string
-
+    @MinLength(8)
+    password !: string
 }
 

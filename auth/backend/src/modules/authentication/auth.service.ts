@@ -5,6 +5,7 @@ import { login_dto, register_dto } from './auth.dto'
 export class AuthService {
 
     register_users(user: register_dto) : void {
+        console.log(user)
         try {
             
         } catch {
@@ -13,6 +14,7 @@ export class AuthService {
     }
 
     login_user(user: login_dto) : void {
+        console.log(user)
         try {
             
         } catch {
