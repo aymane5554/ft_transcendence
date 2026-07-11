@@ -22,7 +22,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-neutrall">{children}</body>
+      <body className="min-h-full text-primary bg-neutrall">{children}</body>
     </html>
   );
 }
