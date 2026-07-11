@@ -9,6 +9,7 @@
   --text-secondary: #4b5563;
   --text-accent: #059669;
   --text-caption: #6b7280;
+  --borders: #bfc1c7;
 }
 
 .bg-neutrall {
@@ -31,6 +32,10 @@
   color: var(--text-caption);
 }
 
-.costum-bottom-border {
-  border-bottom: var(--text-caption) 1px solid;
+.custom-bottom-border {
+  border-bottom: var(--borders) 1px solid;
+}
+.custom-border {
+  border: var(--borders) 1px solid;
+  border-radius: 10px;
 }
