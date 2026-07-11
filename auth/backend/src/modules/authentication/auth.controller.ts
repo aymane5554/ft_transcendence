@@ -5,7 +5,6 @@ import { AuthService } from './auth.service';
 
 @Controller('auth')
 export class AuthController {
-	
 	constructor(private readonly auth_service: AuthService) {}
 
 	@Post('/register')
@@ -28,5 +27,4 @@ export class AuthController {
 	check_login_page(@Req() request:Request, @Res() response:Response) : void {
 
 	}
-
 }

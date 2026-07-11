@@ -35,4 +35,3 @@ export class login_dto {
     @MinLength(8)
     password !: string
 }
-
