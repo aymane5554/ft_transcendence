@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F9FAFB;
+  --primary: #059669;
+  --secondary: #D1FAE5;
+  --tertiary: #064E3B;
+}
+
+.bg-neutral {
+  background-color: var(--background);
+}
