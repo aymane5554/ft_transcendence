@@ -5,8 +5,32 @@
   --primary: #059669;
   --secondary: #D1FAE5;
   --tertiary: #064E3B;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4b5563;
+  --text-accent: #059669;
+  --text-caption: #6b7280;
 }
 
-.bg-neutral {
+.bg-neutrall {
   background-color: var(--background);
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-accent {
+  color: var(--text-accent);
+}
+
+.text-caption {
+  color: var(--text-caption);
+}
+
+.costum-bottom-border {
+  border-bottom: var(--text-caption) 1px solid;
 }
