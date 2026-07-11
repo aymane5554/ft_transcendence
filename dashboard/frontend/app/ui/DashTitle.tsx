@@ -7,13 +7,13 @@ const jakarta = Plus_Jakarta_Sans({
 export default function DashTile({ title, desc }: { title: string; desc: string })
 {
     return (
-        <div className={`w-full px-8 md:px-12 lg:px-16 py-12 mt-10 ${jakarta.className}`}>
-            <div className="flex flex-col xl:flex-row justify-between items-center gap-8 w-full ml-10">
+        <div className={`w-full px-8 md:px-12 lg:px-16 py-12 ${jakarta.className}`}>
+            <div className="flex flex-col xl:flex-row justify-between items-center gap-8 w-full">
                 <div className="flex-1 w-full min-w-max">
-                    <h1 className="text-black text-5xl md:text-6xl 2xl:text-7xl font-bold tracking-tight whitespace-nowrap ">
+                    <h1 className="text-black text-4xl md:text-5xl 2xl:text-6xl font-bold tracking-tight whitespace-nowrap ">
                         {title}
                     </h1>
-                    <p className="text-gray-600 text-xl mt-4 ml-2">
+                    <p className="text-gray-600 text-l mt-4 ml-2">
                         {desc}
                     </p>
                 </div>

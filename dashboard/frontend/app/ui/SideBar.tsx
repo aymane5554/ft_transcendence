@@ -28,7 +28,7 @@ const nls = [
 export default function SideBar()
 {
     return (
-        <nav className={`bg-[#F3F4F5] h-screen w-84 flex flex-col ${jakarta.className}`}>
+        <nav className={`bg-[#F3F4F5] h-screen w-80 flex flex-col ${jakarta.className}`}>
             <Logo />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
                 {nls.map(l => (
@@ -39,7 +39,7 @@ export default function SideBar()
                     whileTap={{ scale: 0.97 }}
                     className={`flex justify-start items-center rounded-xl
                     w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-[#914441] gap-2
-                    hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-5 font-bold`}
+                    hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold`}
                 >
                     <motion.div
                         whileHover={{ rotate: [0, -10, 10, -10, 0] }}
