@@ -43,8 +43,6 @@ export default function ProfilePage() {
             <Stat value="04" label="Active Prescriptions" />
           </div>
         </div>
-
-        {/* ROW 2: My Information / Saved Pharmacies */}
         <div className="w-full h-[40%] mt-8 flex gap-8">
           <div className="w-[30%] h-full custom-border p-6 flex flex-col gap-5">
             <SectionHeader icon={<FileText size={20} />} title="My Information" />
@@ -55,12 +53,12 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-5">
+          <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-10">
             <div className="flex items-center justify-between">
               <SectionHeader icon={<Bookmark size={20} />} title="Saved Pharmacies" />
               <button className="text-sm font-medium text-(--primary)">View All</button>
             </div>
-            <div className="flex-1 grid grid-cols-2 gap-5 overflow-y-auto">
+            <div className=" grid grid-cols-2 grid-rows-1 gap-5 overflow-y-auto ">
               <PharmacyCard
                 status="Open Now"
                 isOpen
@@ -76,18 +74,17 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-
-        {/* ROW 3: Recent Activity / Preferences */}
         <div className="w-full h-[30%] mt-8 flex gap-8">
           <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-3">
             <SectionHeader icon={<Clock size={20} />} title="Recent Activity" />
-            <div className="flex-1 flex flex-col divide-y overflow-y-auto">
+            <div className="flex-1 flex flex-col overflow-y-auto">
               <ActivityItem
                 icon={<ClipboardPlus size={18} />}
                 title="Prescription Refill Requested"
                 subtitle="Lisinopril 10mg • Zenith Apothecary"
                 time="2h ago"
               />
+              <hr className="text-(--borders)"/>
               <ActivityItem
                 icon={<Search size={18} />}
                 title='Searched for "24h Pharmacy"'
@@ -115,8 +112,6 @@ export default function ProfilePage() {
   );
 }
 
-/* ---------- small pieces ---------- */
-
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="text-center">
@@ -130,7 +125,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
-      <h2 className="text-xl font-semibold text-black">{title}</h2>
+      <h2 className="text-2xl font-semibold text-(--text-primary)">{title}</h2>
     </div>
   );
 }
