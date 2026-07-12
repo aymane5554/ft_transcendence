@@ -46,10 +46,6 @@ services:
   #     - "3000:3000"
   #   depends_on:
   #     - db
-  #   environment:
-  #     - CHOKIDAR_USEPOLLING=true
-  #   restart:
-  #     always
   #   volumes:
   #     - ./dashboard/api:/usr/api
   #     - /usr/api/node_modules

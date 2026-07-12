@@ -1,21 +1,10 @@
 'use client';
-
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import NavLink from './nav_comps/nav_link';
 import { LayoutDashboard, ChartNoAxesCombined, MessagesSquare, LogOut, Pill } from 'lucide-react';
 import { FaBusinessTime } from "react-icons/fa6";
-import { Inter } from 'next/font/google';
 import Logo from './nav_comps/Logo';
 import { motion } from 'framer-motion';
-
-
-const inter = Inter({
-    subsets: ['latin'],
-})
-
-const jakarta = Plus_Jakarta_Sans({
-    subsets: ['latin'],
-})
+import { jakarta } from './fonts';
 
 const nls = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -38,7 +27,7 @@ export default function SideBar()
                     whileHover={{ scale: 1.10, x: 4 }}
                     whileTap={{ scale: 0.97 }}
                     className={`flex justify-start items-center rounded-xl
-                    w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-[#914441] gap-2
+                    w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-tertiary gap-2
                     hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold`}
                 >
                     <motion.div
