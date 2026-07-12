@@ -1,5 +1,5 @@
 import { Controller, Req, Res, Get, Post, HttpCode, Body } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Response, Request, response } from 'express';
 import { login_dto, register_dto } from './auth.dto'
 import { AuthService } from './auth.service';
 
@@ -8,23 +8,20 @@ export class AuthController {
 	constructor(private readonly auth_service: AuthService) {}
 
 	@Post('/register')
-	@HttpCode(201)
-	register_user(@Body() dto:register_dto) : void {
-		// console.log(dto)
-		return this.auth_service.register_users(dto)
+	async register_user(@Body() dto:register_dto, @Res() response: Response): Promise<Response> {
+		await this.auth_service.register_users(dto)
+		return response.status(201).json({ message: 'user registered successfully' })
 	}
 
 	@Post('/login')
-	@HttpCode(200)
-	login_user(@Body() dto:login_dto) : void {
-		// console.log(dto)
-		return this.auth_service.login_user(dto)
+	async login_user(@Body() dto: login_dto, @Res() response: Response): Promise<Response> {
+		const token: string = await this.auth_service.login_users(dto)
+		return response.status(200).json({ access_token: token, message: 'user logged successfully' })
 	}
 
-
-	@Get('/login')
-	@HttpCode(200)
-	check_login_page(@Req() request:Request, @Res() response:Response) : void {
-
+	@Post('/tokenverify')
+	async verify_token(@Req() request: Request, @Res() response: Response): Promise<Response> {
+		
+		return response.status(200).send()
 	}
 }

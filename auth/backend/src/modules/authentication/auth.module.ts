@@ -1,10 +1,16 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { TypeOrmModule } from '@nestjs/typeorm'
+import { PrismaModule } from '../prisma/prisma.module'
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports: [],
+  imports: [
+    PrismaModule,
+    JwtModule.register({
+    secret: process.env.JWT_PASSWORD,
+    signOptions: { expiresIn: '4d' }
+  })],
   controllers: [AuthController],
   providers: [AuthService]
 })
