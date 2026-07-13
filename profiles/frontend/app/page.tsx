@@ -1,15 +1,25 @@
 import Image from "next/image";
 import {
-  Pencil, Share2, FileText, Mail, Phone, MapPin,
-  Bookmark, Clock, ClipboardPlus, Search,
-  Settings, ShieldCheck, LogOut, ChevronRight,
+  Pencil,
+  Share2,
+  FileText,
+  Mail,
+  Phone,
+  MapPin,
+  Bookmark,
+  Clock,
+  ClipboardPlus,
+  Search,
+  Settings,
+  ShieldCheck,
+  LogOut,
+  ChevronRight,
 } from "lucide-react";
 
 export default function ProfilePage() {
   return (
     <section className="flex flex-col h-screen">
       <div className="w-full h-15 custom-bottom-border"></div>
-
       <div className="w-full flex-1 px-16 mt-8 flex flex-col">
         <div className="w-full h-[20%] custom-border p-6 flex items-center justify-between gap-6">
           <div className="flex items-center gap-6 flex-1">
@@ -45,18 +55,38 @@ export default function ProfilePage() {
         </div>
         <div className="w-full h-[40%] mt-8 flex gap-8">
           <div className="w-[30%] h-full custom-border p-6 flex flex-col gap-5">
-            <SectionHeader icon={<FileText size={20} />} title="My Information" />
+            <SectionHeader
+              icon={<FileText size={20} />}
+              title="My Information"
+            />
             <div className="flex flex-col gap-5 overflow-y-auto">
-              <InfoRow icon={<Mail size={18} />} label="Email Address" value="david.h@modernwell.com" />
-              <InfoRow icon={<Phone size={18} />} label="Phone Number" value="+1 (555) 012-3456" />
-              <InfoRow icon={<MapPin size={18} />} label="Primary Address" value="742 Evergreen Terrace, Springfield, OR 97403" />
+              <InfoRow
+                icon={<Mail size={18} />}
+                label="Email Address"
+                value="david.h@modernwell.com"
+              />
+              <InfoRow
+                icon={<Phone size={18} />}
+                label="Phone Number"
+                value="+1 (555) 012-3456"
+              />
+              <InfoRow
+                icon={<MapPin size={18} />}
+                label="Primary Address"
+                value="742 Evergreen Terrace, Springfield, OR 97403"
+              />
             </div>
           </div>
 
           <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-10">
             <div className="flex items-center justify-between">
-              <SectionHeader icon={<Bookmark size={20} />} title="Saved Pharmacies" />
-              <button className="text-sm font-medium text-(--primary)">View All</button>
+              <SectionHeader
+                icon={<Bookmark size={20} />}
+                title="Saved Pharmacies"
+              />
+              <button className="text-sm font-medium text-(--primary)">
+                View All
+              </button>
             </div>
             <div className=" grid grid-cols-2 grid-rows-1 gap-5 overflow-y-auto ">
               <PharmacyCard
@@ -84,7 +114,7 @@ export default function ProfilePage() {
                 subtitle="Lisinopril 10mg • Zenith Apothecary"
                 time="2h ago"
               />
-              <hr className="text-(--borders)"/>
+              <hr className="text-(--borders)" />
               <ActivityItem
                 icon={<Search size={18} />}
                 title='Searched for "24h Pharmacy"'
@@ -99,8 +129,14 @@ export default function ProfilePage() {
 
           <div className="w-[30%] h-full custom-border p-6 flex flex-col">
             <h2 className="text-xl font-semibold mb-2">Preferences</h2>
-            <PreferenceLink icon={<Settings size={18} />} label="Account Settings" />
-            <PreferenceLink icon={<ShieldCheck size={18} />} label="Privacy & Security" />
+            <PreferenceLink
+              icon={<Settings size={18} />}
+              label="Account Settings"
+            />
+            <PreferenceLink
+              icon={<ShieldCheck size={18} />}
+              label="Privacy & Security"
+            />
             <button className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium">
               <LogOut size={18} />
               Sign Out
@@ -121,7 +157,13 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }) {
+function SectionHeader({
+  icon,
+  title,
+}: {
+  icon: React.ReactNode;
+  title: string;
+}) {
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
@@ -130,7 +172,15 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
   );
 }
 
-function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function InfoRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
   return (
     <div className="flex gap-3">
       <div className="text-(--text-caption) mt-1">{icon}</div>
@@ -161,7 +211,9 @@ function PharmacyCard({
             isOpen ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
           }`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-green-600" : "bg-gray-500"}`} />
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-green-600" : "bg-gray-500"}`}
+          />
           {status}
         </span>
         <Bookmark size={18} className="text-(--primary)" fill="currentColor" />
@@ -171,7 +223,9 @@ function PharmacyCard({
         <p className="text-xs text-(--text-caption)">{distance}</p>
       </div>
       <div className="flex gap-2">
-        <button className="flex-1 bg-(--secondary) text-sm rounded-lg h-9">View Map</button>
+        <button className="flex-1 bg-(--secondary) text-sm rounded-lg h-9">
+          View Map
+        </button>
         <button className="w-9 h-9 bg-(--secondary) rounded-lg flex items-center justify-center">
           <Phone size={16} />
         </button>
@@ -205,7 +259,13 @@ function ActivityItem({
   );
 }
 
-function PreferenceLink({ icon, label }: { icon: React.ReactNode; label: string }) {
+function PreferenceLink({
+  icon,
+  label,
+}: {
+  icon: React.ReactNode;
+  label: string;
+}) {
   return (
     <button className="flex items-center justify-between py-3 text-sm">
       <span className="flex items-center gap-3">
