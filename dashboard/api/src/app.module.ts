@@ -7,7 +7,7 @@ import { PharmaciesController } from './pharmacies/pharmacies.controller';
 import { PharmaciesStandardHoursController } from './pharmacies_standard_hours/pharmacies_standard_hours.controller';
 
 @Module({
-    controllers: [ProductsController, ListedProductsController, PharmaciesController, PharmaciesStandardHoursController, ],
+    controllers: [ProductsController, ListedProductsController, PharmaciesController, PharmaciesStandardHoursController ],
     imports: [ConfigModule.forRoot({
         envFilePath: '../../.env',
     }), PrismaModule],

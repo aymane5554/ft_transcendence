@@ -1,13 +1,17 @@
 import csv
+import os
 import psycopg2
 from psycopg2 import extras
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # --- Update these with your PostgreSQL credentials ---
 DB_HOST = "localhost"
 DB_PORT = "5432"
-DB_NAME = "ft_transcendence"
-DB_USER = "trans"
-DB_PASS = "147852369"
+DB_NAME = os.getenv('POSTGRES_DB');
+DB_USER = os.getenv('POSTGRES_USER')
+DB_PASS = os.getenv('POSTGRES_PASSWORD')
 
 def main():
     print("Connecting to the database...")
