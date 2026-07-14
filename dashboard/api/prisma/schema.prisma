@@ -62,9 +62,31 @@ model pharmacies {
   pharmacy_standard_hours pharmacy_standard_hours[]
 }
 
+model pharmacy_guards {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ph_id      String?     @db.Uuid
+  guard_date DateTime    @db.Date
+  type       guard_type
+  pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([ph_id, guard_date])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pharmacy_standard_hours {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ph_id       String?     @db.Uuid
+  day_of_week Int
+  open_time   DateTime    @db.Time(6)
+  close_time  DateTime    @db.Time(6)
+  pharmacies  pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([ph_id, day_of_week])
+}
+
 model products {
   pr_id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name                 String            @unique @db.VarChar
+  name                 String            @db.VarChar
   form                 String?           @db.VarChar
   dosage               String?           @db.VarChar
   manufacturer         String?           @db.VarChar
@@ -91,28 +113,6 @@ model users {
   conversations conversations[]
   messages      messages[]
   pharmacies    pharmacies?
-}
-
-model pharmacy_guards {
-  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id      String?     @db.Uuid
-  guard_date DateTime    @db.Date
-  type       guard_type
-  pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@unique([ph_id, guard_date])
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model pharmacy_standard_hours {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id       String?     @db.Uuid
-  day_of_week Int
-  open_time   DateTime    @db.Time(6)
-  close_time  DateTime    @db.Time(6)
-  pharmacies  pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@unique([ph_id, day_of_week])
 }
 
 enum guard_type {

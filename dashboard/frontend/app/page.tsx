@@ -6,6 +6,7 @@ import { AiOutlineStock, AiOutlineWarning } from "react-icons/ai";
 import { jakarta, inter } from "./ui/fonts";
 import SearchBar from "./ui/nav_comps/searchBar";
 import { IoFilterSharp } from "react-icons/io5";
+import ProductTable from './ui/ProductTable'
 
 export default function Home() {
     return (
@@ -107,22 +108,25 @@ export default function Home() {
 
                         </div>
                         <div className="px-6 2xl:px-10 pb-6 2xl:pb-8 pt-2 shrink-0">
-                            <button className="w-full font-semibold text-sm 2xl:text-base min-[3840px]:text-xl text-primary bg-second h-10 2xl:h-12 min-[3840px]:h-16 rounded-xl hover:opacity-90 transition-opacity">
+                            <button className="w-full font-semibold text-sm 2xl:text-base min-[3840px]:text-xl text-primary bg-second h-10 2xl:h-12 min-[3840px]:h-16 rounded-xl hover:opacity-90 transition-opacity cursor-pointer">
                                 View All Messages
                             </button>
                         </div>
                     </div>
                 </div>
-                <div className="flex-1 border border-gray-300 bg-white rounded-3xl ml-15 mr-15 mt-5 mb-8">
+                <div className="flex-1 border border-gray-300 min-h-0 bg-white rounded-3xl ml-15 mr-15 mt-5 mb-8 flex flex-col">
                     <div className={`${jakarta.className} w-full pt-6 2xl:pt-8 min-[3840px]:pt-12 px-6 2xl:px-10 min-[3840px]:px-16 flex items-center justify-between shrink-0`}>
                         <h1 className="text-xl 2xl:text-2xl min-[3840px]:text-4xl font-bold">Products Managment</h1>
                         <div className="flex justify-center items-center gap-10">
                             <SearchBar />
-                            <div className=""><IoFilterSharp size={20}/></div>
+                            <div className="cursor-pointer"><IoFilterSharp size={20}/></div>
                         </div>
+                    </div>
+                    <div className="flex-1 min-h-0 w-full pb-4">
+                        <ProductTable />
                     </div>
                 </div>
             </Template>
         </div>
-    );
+    );  
 }

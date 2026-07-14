@@ -28,14 +28,10 @@ export default function SideBar()
                     whileTap={{ scale: 0.97 }}
                     className={`flex justify-start items-center rounded-xl
                     w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-tertiary gap-2
-                    hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold`}
+                    hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold
+                    cursor-pointer `}
                 >
-                    <motion.div
-                        whileHover={{ rotate: [0, -10, 10, -10, 0] }}
-                        transition={{ duration: 0.4 }}
-                    >
-                        <LogOut className='mr-4' size={22} />
-                    </motion.div>
+                    <LogOut className='mr-4' size={22} />
                     <span>Logout</span>
                 </motion.button>
             </div>
