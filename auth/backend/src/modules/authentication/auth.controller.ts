@@ -1,11 +1,11 @@
-import { Controller, Req, Res, Get, Post, HttpCode, Body } from '@nestjs/common';
-import type { Response, Request, response } from 'express';
+import { Controller, Req, Res, Get, Post, Body } from '@nestjs/common';
+import type { Response } from 'express';
 import { login_dto, register_dto } from './auth.dto'
 import { AuthService } from './auth.service';
 
 @Controller('auth')
 export class AuthController {
-	constructor(private readonly auth_service: AuthService) {}
+	constructor( private auth_service: AuthService ) {}
 
 	@Post('/register')
 	async register_user(@Body() dto:register_dto, @Res() response: Response): Promise<Response> {
@@ -19,9 +19,4 @@ export class AuthController {
 		return response.status(200).json({ access_token: token, message: 'user logged successfully' })
 	}
 
-	@Post('/tokenverify')
-	async verify_token(@Req() request: Request, @Res() response: Response): Promise<Response> {
-		
-		return response.status(200).send()
-	}
 }
