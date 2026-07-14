@@ -46,7 +46,7 @@ CREATE TABLE pharmacy_guards (
 
 CREATE TABLE products (
     pr_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name VARCHAR NOT NULL UNIQUE,
+    name VARCHAR NOT NULL,
     form VARCHAR,
     dosage VARCHAR,
     manufacturer VARCHAR,
