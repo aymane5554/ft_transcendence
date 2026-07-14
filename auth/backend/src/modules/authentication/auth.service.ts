@@ -1,13 +1,15 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, Injectable } from '@nestjs/common'
 import { login_dto, register_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { users } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
+import { randomUUID } from 'crypto'
 import * as bcrypt from 'bcrypt'
 
+@Injectable()
 export class AuthService {
 
-    constructor ( private prisma:PrismaService, private jwt:JwtService ) {}
+    constructor ( private prisma:PrismaService ) {}
 
     async register_users(dto: register_dto) {
         console.log(dto)
@@ -18,6 +20,7 @@ export class AuthService {
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             const new_user: users = await this.prisma.users.create({ data: {
+                user_id: randomUUID(),
                 first_name: dto.first_name,
                 last_name: dto.last_name,
                 email: dto.email,
@@ -41,12 +44,11 @@ export class AuthService {
         const password_check: boolean = await bcrypt.compare(dto.password, user.password)
         if (!password_check)
             throw new UnauthorizedException('email or password incorrect')
-        const token : string = await this.jwt.signAsync({
-            user_id : user.user_id,
-            email: user.email,
-            role: user.role
-        })
-        return token
+        // const token : string = await this.jwt.signAsync({
+        //     user_id : user.user_id,
+        //     email: user.email,
+        //     role: user.role
+        // })
+        // return token
     }
-
 }

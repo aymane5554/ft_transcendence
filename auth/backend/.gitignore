@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# private and public keys
+src/keys
+
 # Logs
 logs
 *.log

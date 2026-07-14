@@ -3,14 +3,12 @@ import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches } from 'cl
 export class register_dto {
     @IsString()
     @IsNotEmpty()
-    @MinLength(3)
     @MaxLength(20)
     @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
     first_name!: string
 
     @IsString()
     @IsNotEmpty()
-    @MinLength(3)
     @MaxLength(20)
     @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
     last_name!: string
@@ -20,8 +18,8 @@ export class register_dto {
 
     @IsString()
     @IsNotEmpty()
-    @MinLength(9)
-    @MaxLength(9)
+    @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
+    @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
     @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
     phone_number!: string
 

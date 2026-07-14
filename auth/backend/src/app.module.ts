@@ -1,15 +1,14 @@
-import { Module, NestModule, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AuthModule } from './modules/authentication/auth.module';
-
+import { AuthController } from './modules/authentication/auth.controller';
+import { AuthService } from './modules/authentication/auth.service';
+import { PrismaService } from './modules/prisma/prisma.service';
 
 @Module({
-  imports: [AuthModule],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [],
+  controllers: [AppController, AuthController],
+  providers: [AppService, AuthService, PrismaService],
 })
 
-export class AppModule {
-  
-}
+export class AppModule {}
