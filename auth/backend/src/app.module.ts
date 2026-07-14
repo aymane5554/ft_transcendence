@@ -1,14 +1,16 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AuthController } from './modules/authentication/auth.controller';
-import { AuthService } from './modules/authentication/auth.service';
-import { PrismaService } from './modules/prisma/prisma.service';
+import { AuthController } from './authentication/auth.controller';
+import { AuthModule } from './authentication/auth.module';
+import { AuthService } from './authentication/auth.service';
+import { PrismaService } from './prisma/prisma.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Module({
-  imports: [],
-  controllers: [AppController, AuthController],
-  providers: [AppService, AuthService, PrismaService],
+  imports: [AuthModule],
+  controllers: [AppController],
+  providers: [AppService],
 })
 
 export class AppModule {}

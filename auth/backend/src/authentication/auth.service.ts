@@ -6,10 +6,11 @@ import { JwtService } from '@nestjs/jwt'
 import { randomUUID } from 'crypto'
 import * as bcrypt from 'bcrypt'
 
+
 @Injectable()
 export class AuthService {
 
-    constructor ( private prisma:PrismaService ) {}
+    constructor ( private prisma:PrismaService, private jwt: JwtService ) {}
 
     async register_users(dto: register_dto) {
         console.log(dto)
@@ -44,11 +45,14 @@ export class AuthService {
         const password_check: boolean = await bcrypt.compare(dto.password, user.password)
         if (!password_check)
             throw new UnauthorizedException('email or password incorrect')
-        // const token : string = await this.jwt.signAsync({
-        //     user_id : user.user_id,
-        //     email: user.email,
-        //     role: user.role
-        // })
-        // return token
+        const payload = {
+            user_id : user.user_id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            phone_number: user.phone,
+            role: user.role
+        }
+        const token : string = await this.jwt.signAsync(payload)
+        return token
     }
 }
