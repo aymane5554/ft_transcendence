@@ -35,7 +35,7 @@ const inventoryData = [
     name: 'Insulin Glargine',
     description: 'Injection, 100 units/mL',
     category: 'Antidiabetic',
-    status: 'Out of Stock (0)',
+    status: 'In Stock (0)',
     statusVariant: 'neutral',
     price: '85.00',
     Icon: Syringe,

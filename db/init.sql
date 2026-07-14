@@ -65,7 +65,7 @@ CREATE TABLE listed_products(
     ph_id UUID REFERENCES pharmacies(ph_id),
     pr_id UUID REFERENCES products(pr_id),
     in_stock BOOLEAN DEFAULT FALSE,
-    quantity INT DEFAULT 0,
+    quantity INT DEFAULT 0 NOT NULL,
     UNIQUE (ph_id, pr_id)
 );
 

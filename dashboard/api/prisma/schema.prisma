@@ -22,7 +22,7 @@ model listed_products {
   ph_id      String?     @db.Uuid
   pr_id      String?     @db.Uuid
   in_stock   Boolean?    @default(false)
-  quantity   Int?        @default(0)
+  quantity   Int         @default(0)
   pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
   products   products?   @relation(fields: [pr_id], references: [pr_id], onDelete: NoAction, onUpdate: NoAction)
 
