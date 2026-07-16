@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from fastapi.responses import JSONResponse, FileResponse
 from collections import defaultdict
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from os import getenv
 from dotenv import load_dotenv
@@ -50,6 +51,7 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 class Message(BaseModel):
+    type : str
     content : str
     sender_id : int
     reciever_id : int
@@ -68,17 +70,19 @@ async def connection(user_id: int, websocket: WebSocket, db: AsyncSession = Depe
 
             try:
                 validated_data = Message.model_validate(data)
-            except Exception as e:
+            except Exception:
+                print(f"Invalid message format received from user {user_id}: {data}")
                 await websocket.send_json({"type": "error", "text": "Invalid message format"})
                 continue
             if validated_data.reciever_id in connections:
-                await connections[validated_data.reciever_id].send_json(validated_data.dict())
+                print(f"Sending message from user {validated_data.sender_id} to user {validated_data.reciever_id}")
+                await connections[validated_data.reciever_id].send_json(validated_data.model_dump())
             elif validated_data.reciever_id not in connections:
+                print(f"User {validated_data.reciever_id} is not connected. Storing message in database.")
                 await db.execute(
-                    "INSERT INTO messages (content, sender_id, reciever_id, is_read) VALUES (:content, :sender_id, :reciever_id, false)",
+                    text("INSERT INTO messages (content, sender_id, reciever_id, is_read) VALUES (:content, :sender_id, :reciever_id, false)"),
                     {"content": validated_data.content, "sender_id": validated_data.sender_id, "reciever_id": validated_data.reciever_id}
                 )
-                await db.commit()
                 await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.reciever_id} and stored in database"})
     except WebSocketDisconnect:
         connections.pop(user_id, None)
@@ -86,12 +90,11 @@ async def connection(user_id: int, websocket: WebSocket, db: AsyncSession = Depe
 
 @app.get("/id")
 async def get_fake_id():
-    connections[len(connections)] = None
     return JSONResponse({"id" : len(connections)})
 
 @app.get("/pending")
 async def get_pending_messages(db: AsyncSession = Depends(get_db)):
-    result = await db.execute("SELECT * FROM messages WHERE is_read = false")
+    result = await db.execute(text("SELECT * FROM messages WHERE is_read = false"))
     pending_messages = result.fetchall()
     return JSONResponse({"pending_messages": [dict(row) for row in pending_messages]})
     

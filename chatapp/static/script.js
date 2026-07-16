@@ -18,12 +18,19 @@ socket.addEventListener('open', (event) => {
 });
 
 socket.addEventListener('message', (event) => {
+    console.log('Message from server:', event.data);
     const data = JSON.parse(event.data);
     if (data.type === 'chat') {
         const messagesList = document.getElementById('messages');
         const newMessage = document.createElement('li');
-        newMessage.textContent = data.text;
+        newMessage.textContent = data.content;
         messagesList.appendChild(newMessage);
+    }
+    else if (data.type === 'error') {
+        console.error('Error:', data.text);
+    }
+    else if (data.type === 'info') {
+        console.log('Info:', data.text);
     }
 });
 
@@ -41,7 +48,7 @@ function sendMessage() {
     const message = msgInput.value;
     const recieverId = recieverInput.value;
     if (message && recieverId) {
-        const data = { type: 'chat', reciever_id: parseInt(recieverId), text: message };
+        const data = { type: "chat", reciever_id: parseInt(recieverId), sender_id: parseInt(userId), content: message };
         socket.send(JSON.stringify(data));
         msgInput.value = '';
         const messagesList = document.getElementById('messages');
