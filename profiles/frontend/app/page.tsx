@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   Pencil,
@@ -15,8 +18,24 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
+import PopUp, { type ProfileFormValues } from "./components/PopUp";
+
+const initialProfile = {
+  name: "David Henderson",
+  email: "david.h@modernwell.com",
+  phone: "+1 (555) 012-3456",
+  address: "742 Evergreen Terrace, Springfield, OR 97403",
+};
 
 export default function ProfilePage() {
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [profile, setProfile] = useState(initialProfile);
+
+  const handleSaveProfile = (nextProfile: ProfileFormValues) => {
+    setProfile(nextProfile);
+    setIsEditOpen(false);
+  };
+
   return (
     <section className="flex flex-col h-screen">
       <div className="w-full h-15 custom-bottom-border"></div>
@@ -25,18 +44,22 @@ export default function ProfilePage() {
           <div className="flex items-center gap-6 flex-1">
             <Image
               src="/pfp.jpg"
-              alt="David Henderson"
+              alt={profile.name}
               width={120}
               height={120}
               className="rounded-lg object-cover shrink-0"
             />
             <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-semibold">David Henderson</h1>
+              <h1 className="text-3xl font-semibold">{profile.name}</h1>
               <p className="text-sm text-(--text-caption)">
                 Member since June 2022 • Gold Status
               </p>
               <div className="flex gap-4">
-                <button className="flex items-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium">
+                <button
+                  className="flex items-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
+                  onClick={() => setIsEditOpen(true)}
+                  type="button"
+                >
                   <Pencil size={16} />
                   Edit Profile
                 </button>
@@ -63,17 +86,17 @@ export default function ProfilePage() {
               <InfoRow
                 icon={<Mail size={18} />}
                 label="Email Address"
-                value="david.h@modernwell.com"
+                value={profile.email}
               />
               <InfoRow
                 icon={<Phone size={18} />}
                 label="Phone Number"
-                value="+1 (555) 012-3456"
+                value={profile.phone}
               />
               <InfoRow
                 icon={<MapPin size={18} />}
                 label="Primary Address"
-                value="742 Evergreen Terrace, Springfield, OR 97403"
+                value={profile.address}
               />
             </div>
           </div>
@@ -144,6 +167,12 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+      <PopUp
+        open={isEditOpen}
+        initialValues={profile}
+        onClose={() => setIsEditOpen(false)}
+        onSave={handleSaveProfile}
+      />
     </section>
   );
 }
@@ -161,7 +190,7 @@ function SectionHeader({
   icon,
   title,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
 }) {
   return (
@@ -177,7 +206,7 @@ function InfoRow({
   label,
   value,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
 }) {
@@ -240,7 +269,7 @@ function ActivityItem({
   subtitle,
   time,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   subtitle: string;
   time: string;
