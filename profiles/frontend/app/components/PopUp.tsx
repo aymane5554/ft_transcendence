@@ -64,15 +64,15 @@ export default function PopUp({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-slate-950/45 px-4 py-8 backdrop-blur-sm"
+      className="fixed inset-0 flex items-center justify-center bg-slate-950/45 px-4 py-8 backdrop-blur-sm overflow-y-auto"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-(--borders) bg-(--background)">
-        <div className="flex items-start justify-between border-b border-(--borders) px-6 py-5">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-(--borders) bg-(--background)">
+        <div className="sticky top-0 z-10 flex items-start justify-between border-b border-(--borders) bg-(--background) px-6 py-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--text-caption)">
               Profile Settings

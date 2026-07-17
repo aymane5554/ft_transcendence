@@ -37,52 +37,51 @@ export default function ProfilePage() {
   };
 
   return (
-    <section className="flex flex-col h-screen">
-      <div className="w-full h-15 custom-bottom-border"></div>
-      <div className="w-full flex-1 px-16 mt-8 flex flex-col">
-        <div className="w-full h-[20%] custom-border p-6 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-6 flex-1">
+    <section className="flex flex-col min-h-screen lg:h-screen">
+      <div className="w-full h-15 custom-bottom-border shrink-0"></div>
+
+      <div className="w-full flex-1 px-4 sm:px-8 lg:px-16 py-6 lg:py-0 lg:mt-8 flex flex-col gap-8 lg:gap-0 overflow-y-auto lg:overflow-hidden">
+        <div className="w-full lg:h-[20%] custom-border p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 flex-1 text-center sm:text-left">
             <Image
               src="/pfp.jpg"
               alt={profile.name}
               width={120}
               height={120}
-              className="rounded-lg object-cover shrink-0"
+              className="rounded-lg object-cover shrink-0 w-24 h-24 sm:w-30 sm:h-30"
             />
-            <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-semibold">{profile.name}</h1>
+            <div className="flex flex-col gap-2 items-center sm:items-start">
+              <h1 className="text-2xl sm:text-3xl font-semibold">
+                {profile.name}
+              </h1>
               <p className="text-sm text-(--text-caption)">
                 Member since June 2022 • Gold Status
               </p>
-              <div className="flex gap-4">
-                <button
-                  className="flex items-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
-                  onClick={() => setIsEditOpen(true)}
-                  type="button"
-                >
-                  <Pencil size={16} />
-                  Edit Profile
-                </button>
-                <button className="flex items-center gap-2 bg-(--secondary) text-(--text-caption) h-10 px-5 rounded-lg text-sm font-medium">
-                  <Share2 size={16} />
-                  Share Profile
-                </button>
-              </div>
+              <button
+                className="flex items-center justify-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
+                onClick={() => setIsEditOpen(true)}
+                type="button"
+              >
+                <Pencil size={16} />
+                Edit Profile
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-8 pl-8 border-l border-gray-200 h-full">
+          <div className="flex items-center gap-8 sm:pl-8 sm:border-l border-(--borders) w-full sm:w-auto justify-around sm:justify-start sm:h-full">
             <Stat value="12" label="Saved Pharmacies" />
             <Stat value="04" label="Active Prescriptions" />
           </div>
         </div>
-        <div className="w-full h-[40%] mt-8 flex gap-8">
-          <div className="w-[30%] h-full custom-border p-6 flex flex-col gap-5">
+
+        {/* ROW 2: My Information / Saved Pharmacies */}
+        <div className="w-full lg:h-[40%] lg:mt-8 flex flex-col lg:flex-row gap-8">
+          <div className="w-full lg:w-[30%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-5">
             <SectionHeader
               icon={<FileText size={20} />}
               title="My Information"
             />
-            <div className="flex flex-col gap-5 overflow-y-auto">
+            <div className="flex flex-col gap-5 lg:overflow-y-auto">
               <InfoRow
                 icon={<Mail size={18} />}
                 label="Email Address"
@@ -101,7 +100,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-10">
+          <div className="w-full lg:w-[70%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-6 lg:gap-10">
             <div className="flex items-center justify-between">
               <SectionHeader
                 icon={<Bookmark size={20} />}
@@ -111,7 +110,7 @@ export default function ProfilePage() {
                 View All
               </button>
             </div>
-            <div className=" grid grid-cols-2 grid-rows-1 gap-5 overflow-y-auto ">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:overflow-y-auto">
               <PharmacyCard
                 status="Open Now"
                 isOpen
@@ -127,10 +126,12 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <div className="w-full h-[30%] mt-8 flex gap-8">
-          <div className="w-[70%] h-full custom-border p-6 flex flex-col gap-3">
+
+        {/* ROW 3: Recent Activity / Preferences */}
+        <div className="w-full lg:h-[30%] lg:mt-8 flex flex-col lg:flex-row gap-8">
+          <div className="w-full lg:w-[70%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-3">
             <SectionHeader icon={<Clock size={20} />} title="Recent Activity" />
-            <div className="flex-1 flex flex-col overflow-y-auto">
+            <div className="flex-1 flex flex-col lg:overflow-y-auto">
               <ActivityItem
                 icon={<ClipboardPlus size={18} />}
                 title="Prescription Refill Requested"
@@ -150,7 +151,7 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          <div className="w-[30%] h-full custom-border p-6 flex flex-col">
+          <div className="w-full lg:w-[30%] lg:h-full custom-border p-4 sm:p-6 flex flex-col">
             <h2 className="text-xl font-semibold mb-2">Preferences</h2>
             <PreferenceLink
               icon={<Settings size={18} />}
@@ -167,6 +168,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
       <PopUp
         open={isEditOpen}
         initialValues={profile}
@@ -186,17 +188,13 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function SectionHeader({
-  icon,
-  title,
-}: {
-  icon: ReactNode;
-  title: string;
-}) {
+function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
-      <h2 className="text-2xl font-semibold text-(--text-primary)">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-semibold text-(--text-primary)">
+        {title}
+      </h2>
     </div>
   );
 }
@@ -215,7 +213,7 @@ function InfoRow({
       <div className="text-(--text-caption) mt-1">{icon}</div>
       <div>
         <p className="text-sm text-(--text-caption)">{label}</p>
-        <p className="text-sm font-medium">{value}</p>
+        <p className="text-sm font-medium wrap-break-word">{value}</p>
       </div>
     </div>
   );
@@ -255,7 +253,7 @@ function PharmacyCard({
         <button className="flex-1 bg-(--secondary) text-sm rounded-lg h-9">
           View Map
         </button>
-        <button className="w-9 h-9 bg-(--secondary) rounded-lg flex items-center justify-center">
+        <button className="w-9 h-9 shrink-0 bg-(--secondary) rounded-lg flex items-center justify-center">
           <Phone size={16} />
         </button>
       </div>
@@ -279,22 +277,16 @@ function ActivityItem({
       <div className="w-10 h-10 rounded-lg bg-(--secondary) flex items-center justify-center shrink-0 text-(--primary)">
         {icon}
       </div>
-      <div className="flex-1">
-        <p className="text-sm font-medium">{title}</p>
-        <p className="text-xs text-(--text-caption)">{subtitle}</p>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium truncate">{title}</p>
+        <p className="text-xs text-(--text-caption) truncate">{subtitle}</p>
       </div>
       <p className="text-xs text-(--text-caption) shrink-0">{time}</p>
     </div>
   );
 }
 
-function PreferenceLink({
-  icon,
-  label,
-}: {
-  icon: React.ReactNode;
-  label: string;
-}) {
+function PreferenceLink({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <button className="flex items-center justify-between py-3 text-sm">
       <span className="flex items-center gap-3">
