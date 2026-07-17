@@ -47,6 +47,7 @@ export default function ProfilePage() {
               alt={profile.name}
               width={120}
               height={120}
+              loading="eager"
               className="rounded-lg object-cover shrink-0 w-24 h-24 sm:w-30 sm:h-30"
             />
             <div className="flex flex-col gap-2 items-center sm:items-start">
