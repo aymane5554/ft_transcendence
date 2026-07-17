@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   Pencil,
-  Share2,
   FileText,
   Mail,
   Phone,
@@ -73,8 +72,6 @@ export default function ProfilePage() {
             <Stat value="04" label="Active Prescriptions" />
           </div>
         </div>
-
-        {/* ROW 2: My Information / Saved Pharmacies */}
         <div className="w-full lg:h-[40%] lg:mt-8 flex flex-col lg:flex-row gap-8">
           <div className="w-full lg:w-[30%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-5">
             <SectionHeader
@@ -126,8 +123,6 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-
-        {/* ROW 3: Recent Activity / Preferences */}
         <div className="w-full lg:h-[30%] lg:mt-8 flex flex-col lg:flex-row gap-8">
           <div className="w-full lg:w-[70%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-3">
             <SectionHeader icon={<Clock size={20} />} title="Recent Activity" />
