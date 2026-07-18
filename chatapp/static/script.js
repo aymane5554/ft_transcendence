@@ -1,17 +1,16 @@
-var repsonse = await fetch("/id");
-var data = await repsonse.json();
-var userId = data.id;
-
 const msgForm = document.getElementById('msg-form');
+const userId = localStorage.getItem('user_id');
+
+const h1 = document.createElement('h1');
+h1.textContent = `User ID: ${userId}`;
+document.body.appendChild(h1);
 
 msgForm.addEventListener('submit', (event) => {
     event.preventDefault();
     sendMessage();
 });
 
-console.log(`User ID: ${userId}`);
-
-const socket = new WebSocket(`/ws/chat/${userId}`);
+const socket = new WebSocket(`/ws/chat`);
 
 socket.addEventListener('open', (event) => {
     console.log('Connected to WebSocket server');
@@ -48,7 +47,7 @@ function sendMessage() {
     const message = msgInput.value;
     const recieverId = recieverInput.value;
     if (message && recieverId) {
-        const data = { type: "chat", reciever_id: parseInt(recieverId), sender_id: parseInt(userId), content: message };
+        const data = { type: "chat", reciever_id: recieverId, sender_id: userId, content: message };
         socket.send(JSON.stringify(data));
         msgInput.value = '';
         const messagesList = document.getElementById('messages');

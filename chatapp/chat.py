@@ -55,6 +55,26 @@ async def login_required(request: Request):
         raise HTTPException(status_code=401, detail="Invalid token")
     return {"user_id": user_id, "role": role}
 
+async def login_required_websocket(websocket: WebSocket):
+    token = websocket.cookies.get("token")
+    if not token:
+        await websocket.close(code=1008)
+        return None
+    try:
+        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        if not user_id or not role:
+            await websocket.close(code=1008)
+            return None
+    except jwt.ExpiredSignatureError:
+        await websocket.close(code=1008)
+        return None
+    except jwt.InvalidTokenError:
+        await websocket.close(code=1008)
+        return None
+    return {"user_id": user_id, "role": role}
+
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:
@@ -71,13 +91,13 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 class Message(BaseModel):
     type : str
     content : str
-    sender_id : int
-    reciever_id : int
+    sender_id : str
+    reciever_id : str
 
 connections = {}
 
 @app.websocket("/ws/chat")
-async def connection(websocket: WebSocket, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
 
     user_id = user["user_id"]
     role = user["role"]
@@ -128,10 +148,6 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required),
     except WebSocketDisconnect:
         connections.pop(user_id, None)
 
-@app.get("/id")
-async def get_fake_id():
-    return JSONResponse({"id" : len(connections)})
-
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
@@ -171,11 +187,11 @@ class registerRequest(BaseModel):
 
 @app.post("/auth/register")
 async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
-    statement = select(Users).where(Users.email == user.email)
+    statement = select(Users).where((Users.email == user.email) | (Users.phone == user.phone))
     result = await db.execute(statement)
     existing_user = result.scalar_one_or_none()
     if existing_user:
-        return JSONResponse({"error": "Email already exists"}, status_code=400)
+        return JSONResponse({"error": "Email or phone already exists"}, status_code=400)
 
     new_user = Users(
         first_name=user.first_name,
