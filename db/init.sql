@@ -80,6 +80,7 @@ CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     conv_id UUID REFERENCES conversations(conv_id),
     sender_id UUID REFERENCES users(user_id),
+    reciever_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,

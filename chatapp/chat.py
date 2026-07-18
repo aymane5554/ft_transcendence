@@ -1,17 +1,16 @@
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends
 from pydantic import BaseModel
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends
 from fastapi.responses import JSONResponse, FileResponse
-from collections import defaultdict
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
+
+from models import Messages, Users, Conversations
+from sqlalchemy import select, insert
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+
 from os import getenv
 from dotenv import load_dotenv
 
-class Message(BaseModel):
-    content: str
-    sender_id: int
-    reciever_id: int
+import jwt
 
 load_dotenv()
 DATABASE_URL = getenv("DATABASE_URL")
@@ -60,6 +59,14 @@ connections = {}
 
 @app.websocket("/ws/chat/{user_id}")
 async def connection(user_id: int, websocket: WebSocket, db: AsyncSession = Depends(get_db)):
+
+    user_statement = select(Users).where(Users.user_id == user_id)
+    result = await db.execute(user_statement)
+    user = result.scalar_one_or_none()
+    if not user:
+        await websocket.close(code=1008)
+        return
+
     await websocket.accept()
     connections[user_id] = websocket
     validated_data = None
@@ -71,35 +78,103 @@ async def connection(user_id: int, websocket: WebSocket, db: AsyncSession = Depe
             try:
                 validated_data = Message.model_validate(data)
             except Exception:
-                print(f"Invalid message format received from user {user_id}: {data}")
                 await websocket.send_json({"type": "error", "text": "Invalid message format"})
                 continue
             if validated_data.reciever_id in connections:
-                print(f"Sending message from user {validated_data.sender_id} to user {validated_data.reciever_id}")
                 await connections[validated_data.reciever_id].send_json(validated_data.model_dump())
             elif validated_data.reciever_id not in connections:
-                print(f"User {validated_data.reciever_id} is not connected. Storing message in database.")
-                await db.execute(
-                    text("INSERT INTO messages (content, sender_id, reciever_id, is_read) VALUES (:content, :sender_id, :reciever_id, false)"),
-                    {"content": validated_data.content, "sender_id": validated_data.sender_id, "reciever_id": validated_data.reciever_id}
-                )
+                receiver_statement = select(Users).where(Users.user_id == validated_data.reciever_id)
+                result = await db.execute(receiver_statement)
+                receiver = result.scalar_one_or_none()
+                if not receiver:
+                    await websocket.send_json({"type": "error", "text": f"User {validated_data.reciever_id} does not exist"})
+                    continue
+                ph_id = None
+                client_id = None
+                if receiver.role == "client":
+                    ph_id = user.user_id
+                    client_id = validated_data.reciever_id
+                elif receiver.role == "pharmacy":
+                    ph_id = validated_data.reciever_id
+                    client_id = user.user_id
+                conversation_statement = select(Conversations).where(Conversations.ph_id == ph_id).where(Conversations.user_id == client_id)
+                result = await db.execute(conversation_statement)
+                conversation = result.scalar_one_or_none()
+                if not conversation:
+                    new_conversation = Conversations(ph_id=ph_id, user_id=client_id)
+                    db.add(new_conversation)
+                    await db.flush()
+                    await db.refresh(new_conversation)
+                    conversation = new_conversation
+                new_message = Messages(msg=validated_data.content, sender_id=user.user_id, conv_id=conversation.conv_id, sender_role=user.role)
+                db.add(new_message)
+                await db.flush()
                 await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.reciever_id} and stored in database"})
     except WebSocketDisconnect:
         connections.pop(user_id, None)
-        print(f"User {user_id} disconnected")
 
 @app.get("/id")
 async def get_fake_id():
     return JSONResponse({"id" : len(connections)})
 
 @app.get("/pending")
-async def get_pending_messages(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(text("SELECT * FROM messages WHERE is_read = false"))
+async def get_pending_messages(user_id: int, db: AsyncSession = Depends(get_db)):
+    statement = select(Messages).where(Messages.is_read == False).where(Messages.reciever_id == user_id)
+    result = await db.execute(statement)
     pending_messages = result.fetchall()
     return JSONResponse({"pending_messages": [dict(row) for row in pending_messages]})
-    
 
-@app.get("/chat")
+
+class loginRequest(BaseModel):
+    email: str
+    password: str
+
+@app.post("/auth/token")
+async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
+    statement = select(Users).where(Users.email == user.email).where(Users.password == user.password)
+    result = await db.execute(statement)
+    user_obj = result.scalar_one_or_none()
+    if not user_obj:
+        return JSONResponse({"error": "Invalid email or password"}, status_code=401)
+    return JSONResponse({"user_id": user_obj.user_id, "role": user_obj.role})
+
+class registerRequest(BaseModel):
+    first_name: str
+    last_name: str
+    phone: str
+    email: str
+    password: str
+    role: str
+
+@app.post("/auth/register")
+async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
+    statement = select(Users).where(Users.email == user.email)
+    result = await db.execute(statement)
+    existing_user = result.scalar_one_or_none()
+    if existing_user:
+        return JSONResponse({"error": "Email already exists"}, status_code=400)
+
+    new_user = Users(
+        first_name=user.first_name,
+        last_name=user.last_name,
+        phone=user.phone,
+        email=user.email,
+        password=user.password,
+        role=user.role
+    )
+    db.add(new_user)
+    await db.flush()
+    await db.refresh(new_user)
+    return JSONResponse({"user_id": new_user.user_id, "role": new_user.role})
+
+@app.get("/login")
+async def login_page():
+    return FileResponse("login.html")
+
+@app.get("/register")
+async def register_page():
+    return FileResponse("register.html")
+
+@app.get("/")
 async def chat():
     return FileResponse("chat.html")
-
