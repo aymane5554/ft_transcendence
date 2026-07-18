@@ -251,8 +251,6 @@
 					return;
 				}
 
-				localStorage.setItem('user_id', String(data.user_id));
-				localStorage.setItem('user_role', data.role);
 				registerMessage.textContent = 'Account created. Redirecting...';
 				registerMessage.className = 'message success';
 				window.location.href = '/';

@@ -1,10 +1,10 @@
 from pydantic import BaseModel
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from models import Messages, Users, Conversations
-from sqlalchemy import select, insert
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
@@ -12,8 +12,11 @@ from dotenv import load_dotenv
 
 import jwt
 
-load_dotenv()
+load_dotenv(dotenv_path="../.env")
 DATABASE_URL = getenv("DATABASE_URL")
+PRIVATE_KEY = getenv("PRIVATE_KEY")
+PUBLIC_KEY = getenv("PUBLIC_KEY")
+ALGORITHM = getenv("ALGORITHM")
 
 engine = create_async_engine(
     DATABASE_URL,
@@ -36,6 +39,22 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
+async def login_required(request: Request):
+    token = request.cookies.get("token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Token cookie missing")
+    try:    
+        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        if not user_id or not role:
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+    except jwt.ExpiredSignatureError:        
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return {"user_id": user_id, "role": role}
+
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:
@@ -57,15 +76,11 @@ class Message(BaseModel):
 
 connections = {}
 
-@app.websocket("/ws/chat/{user_id}")
-async def connection(user_id: int, websocket: WebSocket, db: AsyncSession = Depends(get_db)):
+@app.websocket("/ws/chat")
+async def connection(websocket: WebSocket, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
 
-    user_statement = select(Users).where(Users.user_id == user_id)
-    result = await db.execute(user_statement)
-    user = result.scalar_one_or_none()
-    if not user:
-        await websocket.close(code=1008)
-        return
+    user_id = user["user_id"]
+    role = user["role"]
 
     await websocket.accept()
     connections[user_id] = websocket
@@ -118,7 +133,8 @@ async def get_fake_id():
     return JSONResponse({"id" : len(connections)})
 
 @app.get("/pending")
-async def get_pending_messages(user_id: int, db: AsyncSession = Depends(get_db)):
+async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
     statement = select(Messages).where(Messages.is_read == False).where(Messages.reciever_id == user_id)
     result = await db.execute(statement)
     pending_messages = result.fetchall()
@@ -136,7 +152,14 @@ async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
     user_obj = result.scalar_one_or_none()
     if not user_obj:
         return JSONResponse({"error": "Invalid email or password"}, status_code=401)
-    return JSONResponse({"user_id": user_obj.user_id, "role": user_obj.role})
+    jwt_payload = {
+        "user_id": str(user_obj.user_id),
+        "role": user_obj.role
+    }
+    token = jwt.encode(jwt_payload, PRIVATE_KEY, algorithm=ALGORITHM)
+    response = JSONResponse({"user_id": str(user_obj.user_id), "role": user_obj.role})
+    response.set_cookie("token", token)
+    return response
 
 class registerRequest(BaseModel):
     first_name: str
@@ -165,7 +188,7 @@ async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
     db.add(new_user)
     await db.flush()
     await db.refresh(new_user)
-    return JSONResponse({"user_id": new_user.user_id, "role": new_user.role})
+    return JSONResponse({"user_id": str(new_user.user_id), "role": new_user.role})
 
 @app.get("/login")
 async def login_page():
@@ -176,5 +199,5 @@ async def register_page():
     return FileResponse("register.html")
 
 @app.get("/")
-async def chat():
+async def chat(user: dict = Depends(login_required)):
     return FileResponse("chat.html")
