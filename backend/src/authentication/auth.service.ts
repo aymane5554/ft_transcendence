@@ -12,7 +12,7 @@ export class AuthService {
 
     constructor ( private prisma:PrismaService, private jwt: JwtService ) {}
 
-    async register_users(dto: register_dto) {
+    async register_users_service(dto: register_dto) {
         console.log(dto)
         const email_exists: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (email_exists)
@@ -37,7 +37,7 @@ export class AuthService {
         }
     }
 
-    async login_users(dto: login_dto) {
+    async login_users_service(dto: login_dto) {
         console.log(dto)
         const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (!user)
@@ -55,4 +55,5 @@ export class AuthService {
         const token : string = await this.jwt.signAsync(payload)
         return token
     }
+
 }
