@@ -17,7 +17,6 @@ socket.addEventListener('open', (event) => {
 });
 
 socket.addEventListener('message', (event) => {
-    console.log('Message from server:', event.data);
     const data = JSON.parse(event.data);
     if (data.type === 'chat') {
         const messagesList = document.getElementById('messages');

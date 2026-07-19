@@ -3,13 +3,13 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, H
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from models import Messages, Users, Conversations
+from models import Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
 from dotenv import load_dotenv
-
+import uuid
 import jwt
 
 load_dotenv(dotenv_path="../.env")
@@ -118,25 +118,29 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             if validated_data.reciever_id in connections:
                 await connections[validated_data.reciever_id].send_json(validated_data.model_dump())
             elif validated_data.reciever_id not in connections:
-                receiver_statement = select(Users).where(Users.user_id == validated_data.reciever_id)
+                receiver_statement = select(Users).where(Users.user_id == uuid.UUID(validated_data.reciever_id))
                 result = await db.execute(receiver_statement)
                 receiver = result.scalar_one_or_none()
                 if not receiver:
                     await websocket.send_json({"type": "error", "text": f"User {validated_data.reciever_id} does not exist"})
                     continue
-                ph_id = None
-                client_id = None
                 if receiver.role == "client":
-                    ph_id = user.user_id
-                    client_id = validated_data.reciever_id
+                    ph_user = user
+                    client = receiver
                 elif receiver.role == "pharmacy":
-                    ph_id = validated_data.reciever_id
-                    client_id = user.user_id
-                conversation_statement = select(Conversations).where(Conversations.ph_id == ph_id).where(Conversations.user_id == client_id)
+                    ph_user = receiver
+                    client = user
+                ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user.user_id)
+                result = await db.execute(ph_statement)
+                ph = result.scalar_one_or_none()
+                if not ph:
+                    await websocket.send_json({"type": "error", "text": f"Pharmacy for user {ph_user.user_id} does not exist"})
+                    continue
+                conversation_statement = select(Conversations).where(Conversations.ph_id == ph.user_id).where(Conversations.user_id == client.user_id)
                 result = await db.execute(conversation_statement)
                 conversation = result.scalar_one_or_none()
                 if not conversation:
-                    new_conversation = Conversations(ph_id=ph_id, user_id=client_id)
+                    new_conversation = Conversations(ph_id=ph.user_id, user_id=client.user_id)
                     db.add(new_conversation)
                     await db.flush()
                     await db.refresh(new_conversation)
