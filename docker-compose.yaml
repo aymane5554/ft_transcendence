@@ -33,3 +33,14 @@ services:
       - "5050:80"
     depends_on:
       - db
+  
+  chatapp:
+    build: ./chatapp
+    container_name: chatapp
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "9000:9000"
