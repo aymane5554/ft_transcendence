@@ -2,7 +2,7 @@ FROM python:3.9-slim
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir fastapi uvicorn SQLAlchemy asyncpg pydantic dotenv pyjwt[crypto]
+RUN pip install --no-cache-dir fastapi[standard] uvicorn[standard] SQLAlchemy asyncpg pydantic dotenv pyjwt[crypto]
 
 COPY . .
 
