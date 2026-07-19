@@ -8,4 +8,4 @@ COPY . .
 
 EXPOSE 9000
 
-CMD ["uvicorn", "chat:app", "--host", "0.0.0.0", "--port", "9000"]
+ENTRYPOINT ["uvicorn", "chat:app", "--host", "0.0.0.0", "--port", "9000"]

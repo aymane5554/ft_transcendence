@@ -168,7 +168,7 @@
 		</form>
 
 		<div class="footer">
-			New here? <a href="/register">Create an account</a>
+			New here? <a href="/chat/register">Create an account</a>
 		</div>
 	</main>
 
@@ -191,7 +191,7 @@
 			loginMessage.className = 'message';
 
 			try {
-				const response = await fetch('/auth/token', {
+				const response = await fetch('/chat/auth/token', {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
@@ -211,7 +211,7 @@
 				localStorage.setItem('user_role', data.role);
 				loginMessage.textContent = 'Login successful. Redirecting...';
 				loginMessage.className = 'message success';
-				window.location.href = '/';
+				window.location.href = '/chat';
 			} catch (error) {
 				loginMessage.textContent = 'Unable to reach the server.';
 				loginMessage.className = 'message error';

@@ -96,7 +96,7 @@ class Message(BaseModel):
 
 connections = {}
 
-@app.websocket("/ws/chat")
+@app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
 
     user_id = user["user_id"]

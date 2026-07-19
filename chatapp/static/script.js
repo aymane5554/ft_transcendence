@@ -10,7 +10,7 @@ msgForm.addEventListener('submit', (event) => {
     sendMessage();
 });
 
-const socket = new WebSocket(`/ws/chat`);
+const socket = new WebSocket(`/chat/ws`);
 
 socket.addEventListener('open', (event) => {
     console.log('Connected to WebSocket server');

@@ -43,6 +43,17 @@ services:
     env_file:
       - .env
     ports:
-      - "9000:9000"
+      - "9000"
     depends_on:
       - db
+  
+  reverse-proxy:
+    build: ./reverse-proxy
+    container_name: reverse-proxy
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "8080:80"
