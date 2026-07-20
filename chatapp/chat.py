@@ -125,27 +125,27 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     await websocket.send_json({"type": "error", "text": f"User {validated_data.reciever_id} does not exist"})
                     continue
                 if receiver.role == "client":
-                    ph_user = user
-                    client = receiver
+                    ph_user_id = uuid.UUID(user["user_id"])
+                    client_user_id = receiver.user_id
                 elif receiver.role == "pharmacy":
-                    ph_user = receiver
-                    client = user
-                ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user.user_id)
+                    ph_user_id = receiver.user_id
+                    client_user_id = uuid.UUID(user["user_id"])
+                ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
                 result = await db.execute(ph_statement)
                 ph = result.scalar_one_or_none()
                 if not ph:
-                    await websocket.send_json({"type": "error", "text": f"Pharmacy for user {ph_user.user_id} does not exist"})
+                    await websocket.send_json({"type": "error", "text": f"Pharmacy for user {ph_user_id} does not exist"})
                     continue
-                conversation_statement = select(Conversations).where(Conversations.ph_id == ph.user_id).where(Conversations.user_id == client.user_id)
+                conversation_statement = select(Conversations).where(Conversations.ph_id == ph.ph_id).where(Conversations.user_id == client_user_id)
                 result = await db.execute(conversation_statement)
                 conversation = result.scalar_one_or_none()
                 if not conversation:
-                    new_conversation = Conversations(ph_id=ph.user_id, user_id=client.user_id)
+                    new_conversation = Conversations(ph_id=ph.ph_id, user_id=client_user_id)
                     db.add(new_conversation)
                     await db.flush()
                     await db.refresh(new_conversation)
                     conversation = new_conversation
-                new_message = Messages(msg=validated_data.content, sender_id=user.user_id, conv_id=conversation.conv_id, sender_role=user.role)
+                new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), conv_id=conversation.conv_id, sender_role=user["role"])
                 db.add(new_message)
                 await db.flush()
                 await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.reciever_id} and stored in database"})
@@ -208,6 +208,12 @@ async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
     db.add(new_user)
     await db.flush()
     await db.refresh(new_user)
+
+    if user.role == "pharmacy":
+        new_pharmacy = Pharmacies(user_id=new_user.user_id, inpe=str(uuid.uuid4().hex), rc=str(uuid.uuid4().hex), name="Pharmacie Centrale", phone="+212600000000")
+        db.add(new_pharmacy)
+        await db.flush()
+        await db.refresh(new_pharmacy)
     return JSONResponse({"user_id": str(new_user.user_id), "role": new_user.role})
 
 @app.get("/login")
