@@ -28,15 +28,30 @@ export class register_dto {
     @IsString()
     @IsNotEmpty()
     @MinLength(8)
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>])/, { message: 'password must contain an uppercase letter, a lowercase letter, and a special character' })
+    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
     // .* needs to be understanded
     password!: string
 }
 
 export class login_dto {
-    @IsEmail({}, {message: 'email is invalid'})
+    @IsEmail({}, {message: 'invalid email'})
     email !: string
     @IsString()
     @IsNotEmpty()
     password !: string
+}
+
+export class forgot_password_dto {
+    @IsEmail({}, {message: 'invalid email'})
+    email !: string
+}
+
+export class reset_password_dto {
+    @IsString()
+    @IsNotEmpty()
+    @MinLength(8)
+    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
+    password!: string
+
+    token!: string
 }

@@ -15,7 +15,8 @@ export class AuthGuard implements CanActivate {
             const public_key: string = readFileSync(__dirname + '/../../keys/public.key', 'utf-8')
             await this.jwt.verifyAsync(token, { publicKey: public_key, algorithms: ['RS256'] })
             return true
-        } catch (err) {
+        } catch (error) {
+            console.log(error)
             throw new UnauthorizedException('invalid token')
         }
     }

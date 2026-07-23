@@ -4,6 +4,8 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
+    reset_token VARCHAR UNIQUE,
+    token_expire_time TIMESTAMPTZ,
     role VARCHAR DEFAULT 'client',
     password VARCHAR NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
