@@ -15,8 +15,7 @@ export class AuthController {
 
 	@Post('/login')
 	async login_user(@Body() dto: login_dto, @Res() response: Response){
-		const token: string = await this.auth_service.login_users_service(dto)
-		return response.status(200).json({ access_token: token, message: 'user logged successfully' })
+		return await this.auth_service.login_users_service(dto, response)
 	}
 
 	@Get('/login')

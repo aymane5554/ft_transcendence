@@ -39,7 +39,7 @@ export class AuthService {
         return response.status(201).json({ message: 'user created successfully' })
     }
 
-    async login_users_service(dto: login_dto) {
+    async login_users_service(dto: login_dto, response: Response) {
         console.log(dto)
         const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (!user)
@@ -55,7 +55,11 @@ export class AuthService {
             role: user.role
         }
         const token : string = await this.jwt.signAsync(payload)
-        return token
+        response.cookie('access_token', token, {
+            httpOnly: true,
+            maxAge: 24 * 60 * 60 * 1000
+        })
+        return response.status(200).json({ message: 'user logged successfully' })
     }
 
     async forget_password_service(dto: forgot_password_dto, response: Response) {
