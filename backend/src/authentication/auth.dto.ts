@@ -17,12 +17,12 @@ export class register_dto {
     email!: string
 
     @IsString()
-    @IsNotEmpty()
     @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
     @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
     @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
     phone_number!: string
-
+    
+    @IsNotEmpty({message: 'role is not selected'})
     role !:string
 
     @IsString()

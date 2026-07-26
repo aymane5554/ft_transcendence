@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone } from "react-icons/fi"
+import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 
-export default function Login() {
+export default function Register() {
 
     const router = useRouter()
 
@@ -20,9 +20,9 @@ export default function Login() {
         router.push('/home')
     }
 
-    useEffect(()=> {
-        // verify_token()
-    }, [])
+    // useEffect(()=> {
+    //     verify_token()
+    // }, [])
     
     const [firstname, setfirstname] = useState('')
     const [lastname, setlastname] = useState('')
@@ -30,6 +30,7 @@ export default function Login() {
     const [role, setrole] = useState('')
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
+    const [loading, setloading] = useState(false)
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -50,6 +51,9 @@ export default function Login() {
     }
 
     async function login_handler() {
+        if (loading)
+            return
+        setloading(true)
         try {
             const response = await fetch('http://localhost:3001/auth/register', {
                 method: 'POST',
@@ -65,8 +69,10 @@ export default function Login() {
                 return
             }
             set_toast(data.message, 1)
+            setloading(false)
             router.push('/home')
         } catch(error) {
+            setloading(false)
             console.log(error)
         }
     }
@@ -80,6 +86,7 @@ export default function Login() {
                         <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
+                        {/* Name */}
                         <div className="flex gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
                                 <label className="text-sm font-bold text-gray-500">First Name</label>
@@ -106,6 +113,7 @@ export default function Login() {
                                 </div>
                             </div>
                         </div>
+                        {/* Phone number */}
                         <p className="text-sm font-bold text-gray-500">Phone Number</p>
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -116,6 +124,7 @@ export default function Login() {
                                 onChange={(e) => {setphonenumber(e.target.value)}}
                             />
                         </div>
+                        {/* Email */}
                         <p className="text-sm font-bold text-gray-500">Email Address</p>
                         <div className="relative flex items-center">
                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -126,6 +135,35 @@ export default function Login() {
                                 onChange={(e) => {setemail(e.target.value)}}
                             />
                         </div>
+                        {/* Role */}
+                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
+                        <div className="grid grid-cols-2 gap-3 w-full">
+                            <button
+                                type="button"
+                                onClick={() => setrole('client')}
+                                className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
+                                    role === 'client'
+                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                                }`}
+                            >
+                                <FiUser className="w-4 h-4" />
+                                Client
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setrole('pharmacy')}
+                                className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
+                                    role === 'pharmacy'
+                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                                }`}
+                            >
+                                <FiPlusCircle className="w-4 h-4" />
+                                pharmacy
+                            </button>
+                        </div>
+                        {/* Password */}
                         <p className="text-sm font-bold text-gray-500">Password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -137,8 +175,22 @@ export default function Login() {
                             />
                         </div>
                     </div>
-                    <button className='p-3 rounded-md bg-green-800 text-white text-base cursor-pointer w-full' onClick={login_handler}>
-                        SIGN UP
+                    <button 
+                        onClick={login_handler}
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                    >
+                        {loading ? (
+                            <>
+                                <span>SIGN UP</span>
+                                <FiLoader className="w-5 h-5 animate-spin" />
+                            </>
+                        ) : (
+                            <>
+                                <span>SIGN UP</span>
+                                <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                            </>
+                        )}
                     </button>
                     <div className="flex items-center w-full my-2">
                         <div className="flex-grow border-t border-gray-300"></div>
@@ -152,7 +204,10 @@ export default function Login() {
                 </div>
                 <div className="flex flex-row">
                     <p className='text-gray-600 text-sm font-inter'>
-                        Already have an account? <span className="text-green-800 font-bold cursor-pointer hover:underline">Sign in</span>
+                        Already have an account?{' '}
+                        <Link href="/login" className="text-green-800 font-bold cursor-pointer hover:underline">
+                            Sign in
+                        </Link>
                     </p>
                 </div>
             </div>

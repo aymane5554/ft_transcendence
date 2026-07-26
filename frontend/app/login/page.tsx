@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiArrowRight } from "react-icons/fi"
+import { FiLock, FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 
@@ -20,12 +20,13 @@ export default function Login() {
         router.push('/home')
     }
 
-    useEffect(()=> {
-        // await verify_token()
-    }, [])
+    // useEffect(()=> {
+    //     verify_token()
+    // }, [])
     
-        const [email, setemail] = useState('')
-        const [password, setpassword] = useState('')
+    const [email, setemail] = useState('')
+    const [password, setpassword] = useState('')
+    const [loading, setloading] = useState(false)
     
 	function set_toast(msg: string, option: number) {
 		if (!option) {
@@ -46,6 +47,9 @@ export default function Login() {
     }
 
     async function login_handler() {
+        if (loading)
+            return
+        setloading(true)
         try {
             const response = await fetch('http://localhost:3001/auth/login', {
                 method: 'POST',
@@ -60,9 +64,11 @@ export default function Login() {
                 set_toast(data.message, 0)
                 return
             }
+            setloading(false)
             set_toast(data.message, 1)
             router.push('/home')
         } catch(error) {
+            setloading(false)
             console.log(error)
         }
     }
@@ -111,8 +117,22 @@ export default function Login() {
                             Remember me
                         </p>
                     </div>
-                    <button className='p-3 rounded-md bg-green-800 text-white text-base cursor-pointer w-full' onClick={login_handler}>
-                        SIGN IN
+                    <button
+                        onClick={login_handler}
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm 
+                            ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                    >
+                        {loading ? (
+                            <>
+                                <span>SIGN IN</span>
+                                <FiLoader className="w-5 h-5 animate-spin" />
+                            </>
+                        ) : (
+                            <>
+                                <span>SIGN IN</span>
+                                <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                            </>
+                        )}
                     </button>
                     <div className="flex items-center w-full my-2">
                         <div className="flex-grow border-t border-gray-300"></div>
@@ -121,12 +141,15 @@ export default function Login() {
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
                         <FcGoogle className="w-5 h-5" />
-                        Sign in with Google
+                        Sign up with Google
                     </button>
                 </div>
                 <div className="flex flex-row">
                     <p className='text-gray-600 text-sm font-inter'>
-                        Don't have an account? <span className="text-green-800 font-bold cursor-pointer hover:underline">Sign Up</span>
+                        Don't have an account?{' '}
+                        <Link href="/register" className="text-green-800 font-bold cursor-pointer hover:underline">
+                            Sign Up
+                        </Link>
                     </p>
                 </div>
             </div>
