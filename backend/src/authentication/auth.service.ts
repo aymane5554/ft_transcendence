@@ -1,4 +1,4 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, Res } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable } from '@nestjs/common'
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
@@ -83,7 +83,7 @@ export class AuthService {
         }
     }
 
-    async check_reset_password_token_service(token: string, response: Response) {
+    async reset_password_token_service(token: string, response: Response) {
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
             throw new BadRequestException('token is invalid or expired')

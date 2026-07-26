@@ -2,7 +2,7 @@ CREATE TABLE users (
     user_id UUID PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
-    phone VARCHAR NOT NULL,
+    phone VARCHAR NULL,
     email VARCHAR UNIQUE NOT NULL,
     reset_token VARCHAR UNIQUE,
     token_expire_time TIMESTAMPTZ,

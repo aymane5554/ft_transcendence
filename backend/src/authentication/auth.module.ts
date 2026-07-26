@@ -4,6 +4,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
+import { MailService } from '../mail/mail.service';
 
 @Module({
 	imports: [
@@ -14,6 +15,6 @@ import { PrismaService } from '../prisma/prisma.service';
 		})
 	],
 	controllers: [AuthController],
-	providers: [AuthService, PrismaService]
+	providers: [AuthService, PrismaService, MailService]
 })
 export class AuthModule {}

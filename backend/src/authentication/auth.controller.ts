@@ -37,9 +37,9 @@ export class AuthController {
 		return await this.auth_service.forget_password_service(dto, response)
 	}
 
-	@Get('/reset-token-validator')
-	async check_reset_password_token(@Query('token') token: string, @Res() response: Response) {
-		return await this.auth_service.check_reset_password_token_service(token, response)
+	@Get('/reset-password')
+	async reset_password_token(@Query('token') token: string, @Res() response: Response) {
+		return await this.auth_service.reset_password_token_service(token, response)
 	}
 
 	@Patch('reset-password')

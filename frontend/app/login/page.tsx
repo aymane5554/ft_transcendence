@@ -1,0 +1,135 @@
+"use client";
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { FiLock, FiMail, FiArrowRight } from "react-icons/fi"
+import { FcGoogle } from 'react-icons/fc'
+import { toast } from 'react-toastify'
+
+export default function Login() {
+
+    const router = useRouter()
+
+    async function verify_token() {
+        const response = await fetch('http://localhost:3001/auth/login', {
+            credentials: 'include'
+        })
+        if (!response.ok)
+            return
+        router.push('/home')
+    }
+
+    useEffect(()=> {
+        // await verify_token()
+    }, [])
+    
+        const [email, setemail] = useState('')
+        const [password, setpassword] = useState('')
+    
+	function set_toast(msg: string, option: number) {
+		if (!option) {
+			toast.error(msg, {
+				style: {
+					background: "#333",
+					color: "#fff"
+				}
+			})
+		} else {
+			toast.success(msg, {
+				style: {
+					background: "#333",
+					color: "#fff"
+				}
+			})
+		}
+    }
+
+    async function login_handler() {
+        try {
+            const response = await fetch('http://localhost:3001/auth/login', {
+                method: 'POST',
+                headers: {
+                    'content-type': 'application/json'
+                },
+                credentials: 'include',
+                body: JSON.stringify({email, password})
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                return
+            }
+            set_toast(data.message, 1)
+            router.push('/home')
+        } catch(error) {
+            console.log(error)
+        }
+    }
+
+    return (
+        <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+            <div className='bg-white flex flex-col items-center justify-center gap-10 border-2 border-gray-300 rounded p-8 w-120'>
+                <div className="text-center">
+                    <h1 className='text-3xl font-bold text-gray-900'>Welcome Back</h1>
+                    <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
+                </div>
+                <div className="flex flex-col gap-4 w-full">
+                    <div className="flex flex-col gap-1.5 w-full">
+                        <p className="text-sm font-bold text-gray-500">Email Address</p>
+                        <div className="relative flex items-center">
+                            <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                type="text" 
+                                placeholder='name@example.com'
+                                onChange={(e) => {setemail(e.target.value)}}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 w-full mt-0">
+                        <div className="flex justify-between items-center w-full">
+                            <p className="text-sm font-bold text-gray-500">Password</p>
+                            <a href="" className="text-sm text-green-800 font-bold hover:underline cursor-pointer">Forgot Password?</a>
+                        </div>
+                        <div className="relative flex items-center">
+                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                type="password"
+                                placeholder='••••••••'
+                                onChange={(e) => {setpassword(e.target.value)}}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2 w-full my-1">
+                        <input 
+                            type="checkbox" 
+                            className="w-4 h-4 rounded border-gray-300 accent-green-800 cursor-pointer focus:ring-green-800"
+                        />
+                        <p className="text-sm text-gray-600">
+                            Remember me
+                        </p>
+                    </div>
+                    <button className='p-3 rounded-md bg-green-800 text-white text-base cursor-pointer w-full' onClick={login_handler}>
+                        SIGN IN
+                    </button>
+                    <div className="flex items-center w-full my-2">
+                        <div className="flex-grow border-t border-gray-300"></div>
+                        <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
+                        <div className="flex-grow border-t border-gray-300"></div>
+                    </div>
+                    <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
+                        <FcGoogle className="w-5 h-5" />
+                        Sign in with Google
+                    </button>
+                </div>
+                <div className="flex flex-row">
+                    <p className='text-gray-600 text-sm font-inter'>
+                        Don't have an account? <span className="text-green-800 font-bold cursor-pointer hover:underline">Sign Up</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    )
+}
