@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 import uuid
 import jwt
 
-load_dotenv(dotenv_path="../.env")
+load_dotenv(dotenv_path="../../.env")
 DATABASE_URL = getenv("DATABASE_URL")
 PRIVATE_KEY = getenv("PRIVATE_KEY")
 PUBLIC_KEY = getenv("PUBLIC_KEY")
@@ -91,7 +91,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 class Message(BaseModel):
     type : str
     content : str
-    sender_id : str
     reciever_id : str
 
 connections = {}

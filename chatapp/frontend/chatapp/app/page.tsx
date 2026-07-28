@@ -1,0 +1,74 @@
+'use client';
+import {useEffect, useState} from "react";
+import Sidebar from "./ui/sidebar";
+import './globals.css';
+
+export default function Home() {
+  const [messages, setMessages] = useState<string[]>([]);
+  const [inputMessage, setInputMessage] = useState<string>('');
+  const [receiverId, setReceiverId] = useState<string>('');
+
+  let socket: WebSocket | null = null;
+
+  useEffect(() => {
+    socket = new WebSocket(`/chat/ws`);
+
+    socket.addEventListener('open', (event) => {
+      console.log('Connected to WebSocket server');
+    });
+
+    socket.addEventListener('message', (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'chat') {
+            console.log('Received chat message:', data.text);
+        }
+        else if (data.type === 'error') {
+            console.error('Error:', data.text);
+        }
+        else if (data.type === 'info') {
+            console.log('Info:', data.text);
+        }
+    });
+
+    socket.addEventListener('error', (error) => {
+        console.error('WebSocket Error:', error);
+    });
+
+    socket.addEventListener('close', (event) => {
+        console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
+    });
+  }, []);
+
+  const sendMessage = () => {
+    if (inputMessage.trim() && receiverId) {
+      socket?.send(JSON.stringify({
+        type: 'chat',
+        content: inputMessage,
+        receiver_id: receiverId
+      }));
+      setInputMessage('');
+    }
+  }
+  const handleSubmit = (e : React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    sendMessage();
+  }
+
+
+  return (
+    
+    <div className="main-container">
+      <Sidebar />
+      <div className="chat-container">
+        <h1>
+          Welcome to ChatApp!
+        </h1>
+        <form id="msg-form" onSubmit={handleSubmit}>
+              <input onChange={(e) => setInputMessage(e.target.value)} type="text" name="msg" placeholder="Type your message here..." required/>
+              <input onChange={(e) => setReceiverId(e.target.value)} type="text" name="reciever_id" placeholder="Enter receiver ID..." required/>
+              <input type="submit" value="Send"/>
+        </form>
+      </div>
+    </div>
+  );
+}

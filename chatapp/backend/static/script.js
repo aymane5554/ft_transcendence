@@ -46,7 +46,7 @@ function sendMessage() {
     const message = msgInput.value;
     const recieverId = recieverInput.value;
     if (message && recieverId) {
-        const data = { type: "chat", reciever_id: recieverId, sender_id: userId, content: message };
+        const data = { type: "chat", reciever_id: recieverId, content: message };
         socket.send(JSON.stringify(data));
         msgInput.value = '';
         const messagesList = document.getElementById('messages');

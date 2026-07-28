@@ -1,0 +1,30 @@
+/* @import "tailwindcss"; */
+.main-container {
+  display: flex;
+  height: 100dvh;
+}
+
+.sidebar {
+  width: 250px;
+  background-color: #d4d4d4;
+  padding: 20px;
+}
+
+.chat-container {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.conversation {
+  flex: 1;
+  overflow-y: auto;
+  /* margin-bottom: 20px; */
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.conversation:hover {
+  background-color: #b1f9bd;
+}
