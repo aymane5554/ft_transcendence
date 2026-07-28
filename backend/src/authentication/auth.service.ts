@@ -78,7 +78,7 @@ export class AuthService {
                 data: { reset_token: token, token_expire_time: expire_time }
             })
             this.mailer.send_reset_email(user.email, token)
-            return response.status(200).send()
+            return response.status(200).json({ message: 'verify link was sent to your email successfully' })
         } catch(error) {
             console.log(error)
             throw new InternalServerErrorException('something went wrong')
@@ -89,7 +89,7 @@ export class AuthService {
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
             throw new BadRequestException('token is invalid or expired')
-        return response.status(200).json({ message: 'token is valid' })
+        return response.status(200).send()
     }
 
     async reset_password_service(dto: reset_password_dto, response: Response) {
@@ -106,11 +106,11 @@ export class AuthService {
                     token_expire_time: null
                 }
             })
+            return response.status(200).json({ message: 'password changed successfully' })
         } catch(error) {
             console.log(error)
             throw new InternalServerErrorException('something went wrong')
         }
-        return response.status(200).json({ message: 'token is valid' })
     }
 
     async google_auth_redirect_service(request: any, response: Response) {

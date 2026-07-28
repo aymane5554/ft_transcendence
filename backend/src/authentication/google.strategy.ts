@@ -6,14 +6,14 @@ import { Injectable, Scope } from '@nestjs/common'
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     constructor() {
         super({
-            clientID: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL,
+            clientID: process.env.GOOGLE_CLIENT_ID || '',
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || '',
             scope: ['email', 'profile']
         })
     }
 
-    async validate(accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
+    async validate(accessToken: string, refreshToken: string, profile: any, callback: VerifyCallback): Promise<any> {
         const {name, emails, photos} = profile
         const user = {
             email: emails[0].value,
@@ -21,6 +21,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
             last_name: name.familyName,
             picture: photos[0].value
         }
-        done(null, user)
+        callback(null, user)
     }
 }

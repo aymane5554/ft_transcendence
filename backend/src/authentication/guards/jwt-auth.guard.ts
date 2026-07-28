@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt'
 import { readFileSync } from 'fs'
 
 @Injectable()
-export class AuthGuard implements CanActivate {
+export class JWTAuthGuard implements CanActivate {
     constructor ( private jwt: JwtService ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {

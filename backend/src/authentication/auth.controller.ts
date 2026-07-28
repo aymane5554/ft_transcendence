@@ -2,11 +2,33 @@ import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query } from '
 import type { Response, Request } from 'express';
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { AuthService } from './auth.service';
-import { AuthGuard } from './auth.guard';
+import { JWTAuthGuard } from './guards/jwt-auth.guard';
+import { GoogleOAuthGuard } from './guards/google-oauth.guard';
 
 @Controller('auth')
 export class AuthController {
 	constructor( private auth_service: AuthService ) {}
+
+	@Get('/login')
+	@UseGuards(JWTAuthGuard)
+	async login_page(@Req() request: Request, @Res() response: Response) {
+		console.log(request.headers.authorization)
+		return response.status(200).send()
+	}
+
+	@Get('/signup')
+	@UseGuards(JWTAuthGuard)
+	async signup_page(@Req() request: Request, @Res() response: Response) {
+		console.log(request.headers.authorization)
+		return response.status(200).send()
+	}
+
+	@Get('/onbroading')
+	@UseGuards(JWTAuthGuard)
+	async onbroading_page(@Req() request: Request, @Res() response: Response) {
+		console.log(request.headers.authorization)
+		return response.status(200).send()
+	}
 
 	@Post('/register')
 	async register_user(@Body() dto:register_dto, @Res() response: Response) {
@@ -16,20 +38,6 @@ export class AuthController {
 	@Post('/login')
 	async login_user(@Body() dto: login_dto, @Res() response: Response){
 		return await this.auth_service.login_users_service(dto, response)
-	}
-
-	@Get('/login')
-	@UseGuards(AuthGuard)
-	async login_page(@Req() request: Request, @Res() response: Response) {
-		console.log(request.headers.authorization)
-		return response.status(200).send()
-	}
-
-	@Get('/signup')
-	@UseGuards(AuthGuard)
-	async signup_page(@Req() request: Request, @Res() response: Response) {
-		console.log(request.headers.authorization)
-		return response.status(200).send()
 	}
 
 	@Post('/forgot-password')
@@ -42,21 +50,23 @@ export class AuthController {
 		return await this.auth_service.reset_password_token_service(token, response)
 	}
 
-	@Patch('reset-password')
+	@Patch('/reset-password')
 	async reset_password(@Body() dto:reset_password_dto, @Res() response: Response) {
 		return await this.auth_service.reset_password_service(dto, response)
 	}
 
-	@Get('google')
+	@Get('/google')
+	@UseGuards(GoogleOAuthGuard)
 	async google_auth(@Req() request: Request) {
 
 	}
-	@Get('google/callback')
+	@Get('/google/callback')
+	@UseGuards(GoogleOAuthGuard)
 	async google_auth_redirect(@Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.google_auth_redirect_service(request, response)
 	}
 
-	@Patch('onbroading')
+	@Patch('/onbroading')
 	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.update_google_user_service(dto, request, response)
 	}
