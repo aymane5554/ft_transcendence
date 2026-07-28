@@ -55,3 +55,14 @@ export class reset_password_dto {
 
     token!: string
 }
+
+export class update_google_user_dto {
+    @IsString()
+    @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
+    @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
+    @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
+    phone_number!: string
+
+    @IsNotEmpty({message: 'role is not selected'})
+    role !:string
+}

@@ -1,6 +1,6 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query } from '@nestjs/common';
 import type { Response, Request } from 'express';
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto } from './auth.dto'
+import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 
@@ -45,5 +45,19 @@ export class AuthController {
 	@Patch('reset-password')
 	async reset_password(@Body() dto:reset_password_dto, @Res() response: Response) {
 		return await this.auth_service.reset_password_service(dto, response)
+	}
+
+	@Get('google')
+	async google_auth(@Req() request: Request) {
+
+	}
+	@Get('google/callback')
+	async google_auth_redirect(@Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.google_auth_redirect_service(request, response)
+	}
+
+	@Patch('onbroading')
+	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.update_google_user_service(dto, request, response)
 	}
 }

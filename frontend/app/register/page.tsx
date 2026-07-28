@@ -24,9 +24,9 @@ export default function Register() {
     //     verify_token()
     // }, [])
     
-    const [firstname, setfirstname] = useState('')
-    const [lastname, setlastname] = useState('')
-    const [phonenumber, setphonenumber] = useState('')
+    const [first_name, setfirstname] = useState('')
+    const [last_name, setlastname] = useState('')
+    const [phone_number, setphonenumber] = useState('')
     const [role, setrole] = useState('')
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
@@ -61,16 +61,18 @@ export default function Register() {
                     'content-type': 'application/json'
                 },
                 credentials: 'include',
-                body: JSON.stringify({ firstname, lastname, phonenumber, email, role, password })
+                body: JSON.stringify({ first_name, last_name, phone_number, email, role, password })
             })
             const data = await response.json()
             if (!response.ok) {
+                console.log(data.message)
+                setloading(false)
                 set_toast(data.message, 0)
                 return
             }
-            set_toast(data.message, 1)
             setloading(false)
-            router.push('/home')
+            set_toast(data.message, 1)
+            router.push('/login')
         } catch(error) {
             setloading(false)
             console.log(error)

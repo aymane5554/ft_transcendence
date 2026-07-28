@@ -1,11 +1,11 @@
 import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable } from '@nestjs/common'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto } from './auth.dto'
+import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
 import { randomBytes, randomUUID } from 'crypto'
-import type { Response } from 'express'
+import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 
 @Injectable()
@@ -43,6 +43,8 @@ export class AuthService {
         console.log(dto)
         const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (!user)
+            throw new UnauthorizedException('email or password incorrect')
+        if (!user.password)
             throw new UnauthorizedException('email or password incorrect')
         const password_check: boolean = await bcrypt.compare(dto.password, user.password)
         if (!password_check)
@@ -109,5 +111,85 @@ export class AuthService {
             throw new InternalServerErrorException('something went wrong')
         }
         return response.status(200).json({ message: 'token is valid' })
+    }
+
+    async google_auth_redirect_service(request: any, response: Response) {
+        const google_user: any = request.user
+        let user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
+        if (!user) {
+            user = await this.prisma.users.create({
+                data: {
+                    user_id: randomUUID(),
+                    email: google_user.email,
+                    first_name: google_user.first_name,
+                    last_name: google_user.last_name,
+                    phone: null,
+                    password: null,
+                    role:null
+                }
+            })
+        }
+        if (!user.role || !user.phone) {
+            const onbroading_payload = {
+                user_id : user.user_id,
+                first_name: user.first_name,
+                last_name: user.last_name
+            }
+            const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
+            response.cookie('onbroading_token', onbroading_token, {
+                httpOnly: true,
+                sameSite: 'lax', // needs to be asked about
+                maxAge: 10 * 60 * 1000
+            })
+            return response.redirect('http://localhost:3000/onboarding')
+        }
+        const payload = {
+            user_id : user.user_id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            phone_number: user.phone,
+            role: user.role
+        }
+        const token: string = await this.jwt.signAsync(payload)
+        response.cookie('token', token, {
+            httpOnly: true,
+            sameSite: 'lax', // needs to be asked about
+            maxAge: 24 * 60 * 60 * 1000
+        })
+        return response.redirect('http://localhost:3000/home')
+    }
+
+    async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
+        const onbroading_token: string = request.cookies['onbroading_token']
+        if (!onbroading_token)
+            throw new UnauthorizedException('Onboarding session expired. Please sign in with Google again.')
+        let payload: any
+        try {
+            payload = await this.jwt.verifyAsync(onbroading_token)
+        } catch(error) {
+            throw new UnauthorizedException('invalid or expired session')
+        }
+        const updated_user = await this.prisma.users.update({ 
+            where: { user_id: payload.user_id },
+            data: {
+                role: dto.role,
+                phone: dto.phone_number
+            }
+        })
+        response.clearCookie('onbroading_token')
+        const new_payload = {
+            user_id : updated_user.user_id,
+            first_name: updated_user.first_name,
+            last_name: updated_user.last_name,
+            phone_number: updated_user.phone,
+            role: updated_user.role
+        }
+        const token: string = await this.jwt.signAsync(new_payload)
+        response.cookie('token', token, {
+            httpOnly: true,
+            sameSite: 'lax', // needs to be asked about
+            maxAge: 24 * 60 * 60 * 1000
+        })
+        return response.status(200).json({ message: 'infos updated successfully' })
     }
 }
