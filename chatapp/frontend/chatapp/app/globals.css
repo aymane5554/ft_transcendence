@@ -7,7 +7,7 @@
 .sidebar {
   width: 250px;
   background-color: #d4d4d4;
-  padding: 20px;
+  padding: 5px;
 }
 
 .chat-container {
@@ -27,4 +27,29 @@
 
 .conversation:hover {
   background-color: #b1f9bd;
+}
+
+.message-to {
+  margin-bottom: 10px;
+  margin-left: auto;
+  padding: 10px;
+  border-radius: 5px;
+  width: fit-content;
+  background-color: #dbdbdb;
+}
+
+.message-from {
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 5px;
+  width: fit-content;
+  background-color: #b1f9bd;
+}
+
+.message-input {
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  width: calc(100% - 20px);
+  margin-top: 10px; 
 }

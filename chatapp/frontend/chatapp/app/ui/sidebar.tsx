@@ -9,7 +9,7 @@ export default function Sidebar() {
 
     useEffect(() => {
         setConversations(['Conversation 1', 'Conversation 2', 'Conversation 3']);
-    }, [conversations]);
+    }, []);
 
     return (
         <div className="sidebar">

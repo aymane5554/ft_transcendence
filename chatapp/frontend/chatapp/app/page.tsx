@@ -3,8 +3,16 @@ import {useEffect, useState} from "react";
 import Sidebar from "./ui/sidebar";
 import './globals.css';
 
+class Message {
+  constructor(public content: string, public senderId: string, public receiverId: string) {}
+}
+
 export default function Home() {
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Message[]>([
+    new Message("hello", "user1", "user2"),
+    new Message("hi", "user2", "user1"),
+    new Message("how are you?", "user1", "user2")
+  ]);
   const [inputMessage, setInputMessage] = useState<string>('');
   const [receiverId, setReceiverId] = useState<string>('');
 
@@ -63,9 +71,21 @@ export default function Home() {
         <h1>
           Welcome to ChatApp!
         </h1>
+        {
+          messages.map((message, index) => (
+            (message.senderId === "user1") ?
+            <div key={index} className="message-from">
+              <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
+              {message.content}
+            </div> :
+            <div key={index} className="message-to">
+              <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
+              {message.content}
+            </div>
+          ))
+        }
         <form id="msg-form" onSubmit={handleSubmit}>
-              <input onChange={(e) => setInputMessage(e.target.value)} type="text" name="msg" placeholder="Type your message here..." required/>
-              <input onChange={(e) => setReceiverId(e.target.value)} type="text" name="reciever_id" placeholder="Enter receiver ID..." required/>
+              <input className="message-input" onChange={(e) => setInputMessage(e.target.value)} type="text" name="msg" placeholder="Type your message here..." required/>
               <input type="submit" value="Send"/>
         </form>
       </div>
