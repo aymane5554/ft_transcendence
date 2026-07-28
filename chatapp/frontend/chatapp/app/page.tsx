@@ -71,20 +71,22 @@ export default function Home() {
         <h1>
           Welcome to ChatApp!
         </h1>
-        {
-          messages.map((message, index) => (
-            (message.senderId === "user1") ?
-            <div key={index} className="message-from">
-              <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
-              {message.content}
-            </div> :
-            <div key={index} className="message-to">
-              <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
-              {message.content}
-            </div>
-          ))
-        }
-        <form id="msg-form" onSubmit={handleSubmit}>
+        <div className="messages-list">
+          {
+            messages.map((message, index) => (
+              (message.senderId === "user1") ?
+              <div key={index} className="message-from">
+                <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
+                {message.content}
+              </div> :
+              <div key={index} className="message-to">
+                <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
+                {message.content}
+              </div>
+            ))
+          }
+        </div>
+        <form id="msg-form" className="message-form" onSubmit={handleSubmit}>
               <input className="message-input" onChange={(e) => setInputMessage(e.target.value)} type="text" name="msg" placeholder="Type your message here..." required/>
               <input type="submit" value="Send"/>
         </form>

@@ -15,6 +15,13 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+}
+
+.messages-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .conversation {
@@ -50,6 +57,10 @@
   padding: 10px;
   border-radius: 5px;
   border: 1px solid #ccc;
-  width: calc(100% - 20px);
-  margin-top: 10px; 
+  width: 70%;
+}
+
+.message-form {
+  margin-top: auto;
+  padding-top: 10px;
 }
