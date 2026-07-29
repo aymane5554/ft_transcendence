@@ -4,7 +4,7 @@ WORKDIR /app
 
 RUN pip install --no-cache-dir fastapi[standard] uvicorn[standard] SQLAlchemy asyncpg pydantic dotenv pyjwt[crypto]
 
-COPY . .
+COPY ./backend .
 
 EXPOSE 9000
 
