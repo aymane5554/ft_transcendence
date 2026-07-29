@@ -211,7 +211,7 @@
 				localStorage.setItem('user_role', data.role);
 				loginMessage.textContent = 'Login successful. Redirecting...';
 				loginMessage.className = 'message success';
-				window.location.href = '/chat';
+				window.location.href = '/chat/';
 			} catch (error) {
 				loginMessage.textContent = 'Unable to reach the server.';
 				loginMessage.className = 'message error';
