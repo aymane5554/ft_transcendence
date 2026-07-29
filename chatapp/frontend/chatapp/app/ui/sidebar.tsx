@@ -5,11 +5,7 @@ import {useEffect, useState} from "react";
 
 export default function Sidebar() {
     
-    const [conversations, setConversations] = useState<string[]>([]);
-
-    useEffect(() => {
-        setConversations(['Conversation 1', 'Conversation 2', 'Conversation 3']);
-    }, []);
+    const [conversations, setConversations] = useState<string[]>(['Conversation 1', 'Conversation 2', 'Conversation 3']);
 
     return (
         <div className="sidebar">

@@ -34,7 +34,7 @@ services:
       - db
   
   chatapp:
-    build: ./chatapp
+    build: ./chatapp/backend
     container_name: chatapp
     restart: always
     networks:
@@ -56,3 +56,14 @@ services:
       - .env
     ports:
       - "8080:80"
+    
+  chatapp-frontend: #TODO: add in proxy
+    build: ./chatapp/frontend
+    container_name: chatapp-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - chatapp
+    # networks:
+    #   - trans
