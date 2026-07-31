@@ -55,12 +55,26 @@
 
 .message-input {
   padding: 10px;
+  font-size: 16px;
   border-radius: 5px;
   border: 1px solid #ccc;
-  width: 70%;
+  width: calc(100% - 80px); /* Adjust width to accommodate the send button */
 }
 
 .message-form {
   margin-top: auto;
   padding-top: 10px;
+}
+
+.send-button {
+  background-color: #4CAF50; /* Green */
+  border: none;
+  padding: 10px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin-left: 10px;
+  cursor: pointer;
+  border-radius: 5px;
 }

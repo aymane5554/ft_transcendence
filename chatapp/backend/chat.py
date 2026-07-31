@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from models import Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select
@@ -87,6 +88,20 @@ async def get_db():
 app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+origins = [
+    "http://localhost",
+    "http://localhost:3000",
+    "http://localhost:8080"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Message(BaseModel):
     type : str
@@ -214,15 +229,3 @@ async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
         await db.flush()
         await db.refresh(new_pharmacy)
     return JSONResponse({"user_id": str(new_user.user_id), "role": new_user.role})
-
-@app.get("/login")
-async def login_page():
-    return FileResponse("login.html")
-
-@app.get("/register")
-async def register_page():
-    return FileResponse("register.html")
-
-@app.get("/")
-async def chat(user: dict = Depends(login_required)):
-    return FileResponse("chat.html")
