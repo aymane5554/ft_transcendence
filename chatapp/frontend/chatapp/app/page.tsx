@@ -93,7 +93,7 @@ export default function Home() {
               (message.senderId === "user1") ?
               <div key={index} className="message-from-container">
               <div key={index} className="message-from">
-                <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right'}}>{message.senderId}</span>
+                <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right', marginBottom: '10px'}}>{message.senderId}</span>
                 {message.content}
               </div>
               <span style={{width: '100%', textAlign: 'right', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
@@ -103,7 +103,7 @@ export default function Home() {
                :
               <div key={index} className="message-to-container">
               <div key={index} className="message-to">
-                <span style={{fontWeight: 'bold', display: 'block'}}>{message.senderId}</span>
+                <span style={{fontWeight: 'bold', display: 'block', marginBottom: '10px'}}>{message.senderId}</span>
                 {message.content}
               </div>
               <span style={{width: '100%', textAlign: 'left', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
@@ -113,7 +113,7 @@ export default function Home() {
             ))
           }
         </div>
-        <div className="inputs-container" style={{display: 'flex'}}>
+        <div className="inputs-container" style={{display: 'flex', padding: '10px', alignItems: 'center', justifyContent: 'space-between'}}>
         <div className="message-input-container">
         <form id="msg-form" className="message-form" onSubmit={handleSubmit}>
               <input className="message-input" onChange={(e) => setInputMessage(e.target.value)} type="text" name="msg" placeholder="Type your message here..." required/>

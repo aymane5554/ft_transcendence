@@ -111,3 +111,10 @@
   width: 18px;
   height: 18px;
 }
+
+.conversation-image {
+  display: inline;
+  background-color: #0548ce;
+  /* margin-right: 10px; */
+  border-radius: 50%;
+}
