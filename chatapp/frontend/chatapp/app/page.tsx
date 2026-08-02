@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from "react";
 import Sidebar from "./ui/sidebar";
+import Image from "next/image";
 import './globals.css';
 
 class Message {
@@ -92,23 +93,29 @@ export default function Home() {
             messages.map((message, index) => (
               (message.senderId === "user1") ?
               <div key={index} className="message-from-container">
-              <div key={index} className="message-from">
-                <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right', marginBottom: '10px'}}>{message.senderId}</span>
-                {message.content}
-              </div>
-              <span style={{width: '100%', textAlign: 'right', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
-                {message.timestamp.toLocaleTimeString()}
-              </span>
-              </div>
+                <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} style={{borderRadius: '50%'}} className="message-avatar"/>
+                <div key={index} className="message-block" style={{display: 'flex', flexDirection: 'column', marginRight: '10px', width: '100%', minWidth: '0'}}>
+                  <div key={index} className="message-from">
+                    <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right', marginBottom: '10px'}}>{message.senderId}</span>
+                    {message.content}
+                  </div>
+                  <span style={{width: '100%', textAlign: 'right', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
+                    {message.timestamp.toLocaleTimeString()}
+                  </span>
+                 </div>
+                </div>
                :
               <div key={index} className="message-to-container">
-              <div key={index} className="message-to">
-                <span style={{fontWeight: 'bold', display: 'block', marginBottom: '10px'}}>{message.senderId}</span>
-                {message.content}
-              </div>
-              <span style={{width: '100%', textAlign: 'left', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
-                {message.timestamp.toLocaleTimeString()}
-              </span>
+                <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} style={{borderRadius: '50%'}} className="message-avatar"/>
+                <div key={index} className="message-block" style={{display: 'flex', flexDirection: 'column', marginLeft: '10px', width: '100%', minWidth: '0'}}>
+                  <div key={index} className="message-to">
+                    <span style={{fontWeight: 'bold', display: 'block', marginBottom: '10px'}}>{message.senderId}</span>
+                    {message.content}
+                  </div>
+                  <span style={{width: '100%', textAlign: 'left', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
+                    {message.timestamp.toLocaleTimeString()}
+                  </span>
+                </div>
               </div>
             ))
           }

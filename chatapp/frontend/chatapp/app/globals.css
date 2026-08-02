@@ -53,12 +53,13 @@
 }
 
 .message-to-container {
-  margin-right: auto;
-  width: 100%;
+  display: flex;
 }
 
 .message-from-container{
   margin-left: auto;
+  display: flex;
+  flex-direction: row-reverse;
   width: 100%;
 }
 
@@ -113,8 +114,5 @@
 }
 
 .conversation-image {
-  display: inline;
-  background-color: #0548ce;
-  /* margin-right: 10px; */
   border-radius: 50%;
 }
