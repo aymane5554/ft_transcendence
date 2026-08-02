@@ -23,6 +23,9 @@ export default function Home() {
     new Message("how are you?", "user1", "user2", new Date()),new Message("hello", "user1", "user2", new Date()),
     new Message("hi", "user2", "user1", new Date()),
     new Message("how are you?", "user1", "user2", new Date()),
+    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "user1", "user2", new Date()),
+    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "user2", "user1", new Date()),
+
   ]);
   const [inputMessage, setInputMessage] = useState<string>('');
   const [receiverId, setReceiverId] = useState<string>('');

@@ -18,12 +18,11 @@
 
 .chat-container {
   flex: 1;
-  /* padding: 20px; */
-  padding-left: 10px;
-  padding-bottom: 10px;
+  min-height: 0;
+  min-width: 0;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 .messages-list {
@@ -35,7 +34,6 @@
 .conversation {
   flex: 1;
   overflow-y: auto;
-  /* margin-bottom: 20px; */
   padding: 10px;
   border-radius: 5px;
 }
@@ -49,12 +47,19 @@
   padding: 10px;
   border-radius: 5px;
   width: fit-content;
+  max-width: 40%;
+  overflow-wrap: break-word;
   background-color: #eaebed;
+}
+
+.message-to-container {
+  margin-right: auto;
+  width: 100%;
 }
 
 .message-from-container{
   margin-left: auto;
-  width: fit-content;
+  width: 100%;
 }
 
 .message-from {
@@ -63,6 +68,8 @@
   padding: 10px;
   border-radius: 5px;
   width: fit-content;
+  max-width: 40%;
+  overflow-wrap: break-word;
   background-color: #c2e9d4;
 }
 
@@ -70,31 +77,30 @@
   padding: 10px;
   font-size: 16px;
   border: none;
-  /* border-radius: 5px; */
-  /* border: 1px solid #ccc; */
-  width: calc(100% - 80px); /* Adjust width to accommodate the send button */
+  flex: 1;
   border-radius: 5px;
 }
 
 .message-form {
   margin-top: auto;
+  display: flex;
+  flex:1;
 }
 
 .send-button {
-  flex: 1;
-  background-color: #0e6245; /* Green */
+  background-color: #0e6245;
   border: none;
   padding: 10px;
-  text-align: center;
   text-decoration: none;
   display: inline-block;
   font-size: 18px;
   cursor: pointer;
-  border-radius: 5px; /* Adjust height as needed */
+  border-radius: 5px;
 }
 
 .message-input-container {
   flex: 1;
+  display: flex;
   background-color: #ffffff;
   border: 1px solid #ccc;
   border-radius: 5px;
