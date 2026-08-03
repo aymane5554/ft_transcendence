@@ -1,12 +1,12 @@
 FROM node:lts-alpine
 
-WORKDIR /app
+WORKDIR /app/chatapp
 
 COPY ./chatapp/package*.json ./
 
 RUN npm install
 
-COPY ./chatapp .
+COPY ./chatapp ./
 
 EXPOSE 3000
 

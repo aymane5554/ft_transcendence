@@ -5,27 +5,28 @@ import Image from "next/image";
 import './globals.css';
 
 class Message {
-  constructor(public content: string, public senderId: string, public receiverId: string, public timestamp: Date) {}
+  constructor(public content: string, public senderId: string, public receiverId: string, public timestamp: string) {}
 }
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([
-    new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),
-    new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),new Message("hello", "user1", "user2", new Date()),
-    new Message("hi", "user2", "user1", new Date()),
-    new Message("how are you?", "user1", "user2", new Date()),
-    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "user1", "user2", new Date()),
-    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "user2", "user1", new Date()),
+    new Message("hello", "user1", "user2", "13:37"),
+    new Message("hi", "user2", "user1", "13:38"),
+    new Message("how are you?", "user1", "user2", "13:39"),
+    new Message("hello", "user1", "user2", "13:40"),
+    new Message("hi", "user2", "user1", "13:41"),
+    new Message("how are you?", "user1", "user2", "13:42"),
+    new Message("hello", "user1", "user2", "13:43"),
+    new Message("hi", "user2", "user1", "13:44"),
+    new Message("how are you?", "user1", "user2", "13:45"),
+    new Message("hello", "user1", "user2", "13:46"),
+    new Message("hi", "user2", "user1", "13:47"),
+    new Message("how are you?", "user1", "user2", "13:48"),
+    new Message("hello", "user1", "user2", "13:49"),
+    new Message("hi", "user2", "user1", "13:50"),
+    new Message("how are you?", "user1", "user2", "13:51"),
+    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH HH ", "user1", "user2", "13:52"),
+    new Message("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh h h h h h h h h h h h h h h h h h h h h h h h h h h h ", "user2", "user1", "13:53"),
 
   ]);
   const [inputMessage, setInputMessage] = useState<string>('');
@@ -34,7 +35,7 @@ export default function Home() {
   let socket: WebSocket | null = null;
 
   useEffect(() => {
-    socket = new WebSocket(`/chat/ws`);
+    socket = new WebSocket(`ws://localhost:8080/chat/ws`);
 
     socket.addEventListener('open', (event) => {
       console.log('Connected to WebSocket server');
@@ -100,7 +101,7 @@ export default function Home() {
                     {message.content}
                   </div>
                   <span style={{width: '100%', textAlign: 'right', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
-                    {message.timestamp.toLocaleTimeString()}
+                    {message.timestamp}
                   </span>
                  </div>
                 </div>
@@ -113,7 +114,7 @@ export default function Home() {
                     {message.content}
                   </div>
                   <span style={{width: '100%', textAlign: 'left', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>
-                    {message.timestamp.toLocaleTimeString()}
+                    {message.timestamp}
                   </span>
                 </div>
               </div>

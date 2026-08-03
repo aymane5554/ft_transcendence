@@ -16,6 +16,23 @@ export default function Sidebar() {
         new Conversation("Conversation 3", 3, "offline", "avatar.jpg")
     ]);
 
+    useEffect(() => {
+        async function fetchConversations() {
+            try 
+            {
+                const response = await fetch('http://localhost:8080/chat/conversations', {
+                    credentials: 'include',
+                });
+                const data = await response.json();
+                console.log('Fetched conversations:', data);
+            } 
+            catch (error) {
+                console.error('Error fetching conversations:', error);
+            }
+        }
+
+        fetchConversations();
+    }, []);
     return (
         <div className="sidebar">
         <h1 style={{fontSize: '1.5em', fontWeight: 'bold', padding: '10px'}}>Conversations</h1>

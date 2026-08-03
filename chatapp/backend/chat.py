@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,21 +59,17 @@ async def login_required(request: Request):
 async def login_required_websocket(websocket: WebSocket):
     token = websocket.cookies.get("token")
     if not token:
-        await websocket.close(code=1008)
-        return None
+        raise WebSocketException(code=1008, reason="Token cookie missing")
     try:
         payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
         user_id = payload.get("user_id")
         role = payload.get("role")
         if not user_id or not role:
-            await websocket.close(code=1008)
-            return None
+            raise WebSocketException(code=1008, reason="Invalid token payload")
     except jwt.ExpiredSignatureError:
-        await websocket.close(code=1008)
-        return None
+        raise WebSocketException(code=1008, reason="Token has expired")
     except jwt.InvalidTokenError:
-        await websocket.close(code=1008)
-        return None
+        raise WebSocketException(code=1008, reason="Invalid token")
     return {"user_id": user_id, "role": role}
 
 async def get_db():
@@ -104,13 +100,12 @@ app.add_middleware(
 class Message(BaseModel):
     type : str
     content : str
-    reciever_id : str
+    receiver_id : str
 
 connections = {}
 
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
-
     user_id = user["user_id"]
     role = user["role"]
 
@@ -127,14 +122,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             except Exception:
                 await websocket.send_json({"type": "error", "text": "Invalid message format"})
                 continue
-            if validated_data.reciever_id in connections:
-                await connections[validated_data.reciever_id].send_json(validated_data.model_dump())
-            elif validated_data.reciever_id not in connections:
-                receiver_statement = select(Users).where(Users.user_id == uuid.UUID(validated_data.reciever_id))
+            if validated_data.receiver_id in connections:
+                await connections[validated_data.receiver_id].send_json(validated_data.model_dump(by_alias=True))
+            elif validated_data.receiver_id not in connections:
+                receiver_statement = select(Users).where(Users.user_id == uuid.UUID(validated_data.receiver_id))
                 result = await db.execute(receiver_statement)
                 receiver = result.scalar_one_or_none()
                 if not receiver:
-                    await websocket.send_json({"type": "error", "text": f"User {validated_data.reciever_id} does not exist"})
+                    await websocket.send_json({"type": "error", "text": f"User {validated_data.receiver_id} does not exist"})
                     continue
                 if receiver.role == "client":
                     ph_user_id = uuid.UUID(user["user_id"])
@@ -160,7 +155,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), conv_id=conversation.conv_id, sender_role=user["role"])
                 db.add(new_message)
                 await db.flush()
-                await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.reciever_id} and stored in database"})
+                await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.receiver_id} and stored in database"})
     except WebSocketDisconnect:
         connections.pop(user_id, None)
 
@@ -172,6 +167,21 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     pending_messages = result.fetchall()
     return JSONResponse({"pending_messages": [dict(row) for row in pending_messages]})
 
+@app.get("/conversations")
+async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    if user["role"] == "client":
+        statement = select(Conversations).where(Conversations.user_id == user_id)
+    else:
+        pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == user_id)
+        result = await db.execute(pharmacy_statement)
+        pharmacy = result.scalar_one_or_none()
+        if not pharmacy:
+            return JSONResponse({"error": "Pharmacy not found for this user"}, status_code=404)
+        statement = select(Conversations).where(Conversations.ph_id == pharmacy.ph_id)
+    result = await db.execute(statement)
+    conversations = result.fetchall()
+    return JSONResponse({"conversations": [dict(row) for row in conversations]})
 
 class loginRequest(BaseModel):
     email: str

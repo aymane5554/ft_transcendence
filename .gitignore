@@ -1,5 +1,5 @@
 .env
 private.pem
 public.pem
-backend/node_modules
-frontend/node_modules
+chatapp/frontend/chatapp/node_modules
+__pycache__

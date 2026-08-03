@@ -191,8 +191,9 @@
 			loginMessage.className = 'message';
 
 			try {
-				const response = await fetch('http://127.0.0.1:8080/chat/auth/token', {
+				const response = await fetch('http://localhost:8080/chat/auth/token', {
 					method: 'POST',
+					credentials: 'include',
 					headers: {
 						'Content-Type': 'application/json',
 					},
