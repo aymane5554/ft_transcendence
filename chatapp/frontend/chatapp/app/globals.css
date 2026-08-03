@@ -5,9 +5,10 @@
 }
 
 .sidebar {
-  width: 250px;
+  width: 15%;
   background-color: #f8f9fb;
   padding: 5px;
+  border-right: 2px solid #cacaca;
 }
 
 #conversation-header {
@@ -20,7 +21,6 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  padding: 10px;
   display: flex;
   flex-direction: column;
 }
@@ -29,6 +29,7 @@
   flex: 1;
   overflow-y: auto;
   min-height: 0;
+  padding: 10px;
 }
 
 .conversation {
@@ -115,4 +116,43 @@
 
 .conversation-image {
   border-radius: 50%;
+}
+
+.search-input {
+  background-color: #f3f4f6;
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 1.1em;
+  border: none;
+  border-radius: 5px;
+  color: #484848;
+}
+
+#search-container
+{
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  background-color: #f3f4f6;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  padding: 7px;
+}
+
+.search-input:focus {
+  outline: none;
+  border: none;
+}
+
+.message-input:focus {
+  outline: none;
+  border: none;
+}
+
+.search-icon {
+  align-self: center;
+  font-weight: bold;
+  margin-right: 5px;
 }
