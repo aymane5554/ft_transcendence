@@ -9,7 +9,7 @@ import { jakarta } from './fonts';
 const nls = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Analytics', href: '/analytics', icon: ChartNoAxesCombined },
-  { name: 'Manage Products', href: '/manage_products', icon: Pill },
+  { name: 'Stock', href: '/stock', icon: Pill },
   { name: 'Messages', href: '/messages', icon: MessagesSquare },
   { name: 'Schedule And Guard', href: '/schedule', icon: FaBusinessTime },
 ];

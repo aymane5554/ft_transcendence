@@ -29,9 +29,18 @@ CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
     day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 4),
-    open_time TIME NOT NULL,
-    close_time TIME NOT NULL,
+    morning_open TIME,
+    morning_close TIME,
+    evening_open TIME,
+    evening_close TIME,
     UNIQUE(ph_id, day_of_week)
+);
+
+CREATE TABLE pharmacy_photos (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    ph_id UUID REFERENCES pharmacies(ph_id),
+    photo_url VARCHAR NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
@@ -66,6 +75,7 @@ CREATE TABLE listed_products(
     pr_id UUID REFERENCES products(pr_id),
     in_stock BOOLEAN DEFAULT FALSE,
     quantity INT DEFAULT 0 NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (ph_id, pr_id)
 );
 
@@ -83,6 +93,17 @@ CREATE TABLE messages(
     sender_role VARCHAR,
     msg TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE search_events (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID REFERENCES users(user_id),
+    query_text VARCHAR NOT NULL,
+    pr_id UUID REFERENCES products(pr_id),
+    results_count INT,
+    region VARCHAR,
+    city VARCHAR,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
