@@ -14,7 +14,11 @@ import uuid
 import jwt
 
 load_dotenv(dotenv_path="../../.env")
-DATABASE_URL = getenv("DATABASE_URL")
+LOCALHOST = getenv("LOCALHOST") == "true"
+if LOCALHOST:
+    DATABASE_URL = getenv("DATABASE_URL_LOCAL")
+else:
+    DATABASE_URL = getenv("DATABASE_URL")
 PRIVATE_KEY = getenv("PRIVATE_KEY")
 PUBLIC_KEY = getenv("PUBLIC_KEY")
 ALGORITHM = getenv("ALGORITHM")
@@ -159,13 +163,13 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
     except WebSocketDisconnect:
         connections.pop(user_id, None)
 
-@app.get("/pending")
-async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+@app.get("/pending/{conversation_id}")
+async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.is_read == False).where(Messages.reciever_id == user_id)
-    result = await db.execute(statement)
-    pending_messages = result.fetchall()
-    return JSONResponse({"pending_messages": [dict(row) for row in pending_messages]})
+    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.reciever_id == user_id)
+    result = await db.scalars(statement)
+    pending_messages = result.all()
+    return JSONResponse({"pending_messages": [{"msg": row.msg, "timestamp": row.timestamp} for row in pending_messages]})
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
@@ -179,9 +183,23 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
         if not pharmacy:
             return JSONResponse({"error": "Pharmacy not found for this user"}, status_code=404)
         statement = select(Conversations).where(Conversations.ph_id == pharmacy.ph_id)
-    result = await db.execute(statement)
-    conversations = result.fetchall()
-    return JSONResponse({"conversations": [dict(row) for row in conversations]})
+    conversations = await db.scalars(statement = statement)
+    ret = []
+    if user["role"] == "client":
+        for row in conversations.all():
+            ph_statement = select(Pharmacies).where(Pharmacies.ph_id == row.ph_id)
+            result = await db.execute(ph_statement)
+            pharmacy = result.scalar_one_or_none()
+            if pharmacy:
+                ret.append({"conv_id": str(row.conv_id), "name": pharmacy.name, "pharmacy_phone": pharmacy.phone})
+    else:
+        for row in conversations.all():
+            user_statement = select(Users).where(Users.user_id == row.user_id)
+            result = await db.execute(user_statement)
+            client = result.scalar_one_or_none()
+            if client:
+                ret.append({"conv_id": str(row.conv_id), "name": f"{client.first_name} {client.last_name}", "phone": client.phone})
+    return JSONResponse({"conversations": ret})
 
 class loginRequest(BaseModel):
     email: str

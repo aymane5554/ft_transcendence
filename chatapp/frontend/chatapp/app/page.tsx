@@ -8,6 +8,10 @@ class Message {
   constructor(public content: string, public senderId: string, public receiverId: string, public timestamp: string) {}
 }
 
+export class Conversation {
+    constructor(public name: string, public rating: number, public status: string, public image: string) {}
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([
     new Message("hello", "user1", "user2", "13:37"),
@@ -32,10 +36,30 @@ export default function Home() {
   const [inputMessage, setInputMessage] = useState<string>('');
   const [receiverId, setReceiverId] = useState<string>('');
 
-  let socket: WebSocket | null = null;
+  const [conversations, setConversations] = useState<Conversation[]>([]);
 
+      useEffect(() => {
+          async function fetchConversations() {
+              try 
+              {
+                  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversations`, {
+                      credentials: 'include',
+                  });
+                  const data = await response.json();
+                  for (const conv of data.conversations) {
+                      setConversations([...conversations, new Conversation(conv.name, 5, 'offline', 'avatar.jpg')]);
+                  }
+              } 
+              catch (error) {
+                  console.error('Error fetching conversations:', error);
+              }
+          }
+          fetchConversations();
+      }, []);
+
+  let socket: WebSocket | null = null;
   useEffect(() => {
-    socket = new WebSocket(`ws://localhost:8080/chat/ws`);
+    socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
 
     socket.addEventListener('open', (event) => {
       console.log('Connected to WebSocket server');
@@ -82,7 +106,7 @@ export default function Home() {
   return (
     
     <div className="main-container">
-      <Sidebar />
+      <Sidebar conversations={conversations} />
       <div className="chat-container">
         <div id="conversation-header">
           <h1>
