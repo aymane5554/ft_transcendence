@@ -2,10 +2,37 @@
 import '../globals.css';
 import Image from "next/image";
 import {useEffect, useState} from "react";
-import {Conversation} from "../page";
 
-export default function Sidebar({conversations}: {conversations: Conversation[]}) {
-    
+export class ConversationClass {
+    constructor(public id: string, public receiverId: string, public name: string, public rating: number, public status: string, public image: string) {}
+}
+
+export default function Sidebar({conversation, setConversation}: {conversation: ConversationClass | null, setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>}) {
+    const [conversations, setConversations] = useState<ConversationClass[]>([]);
+
+    useEffect(() => {
+          async function fetchConversations() {
+              try 
+              {
+                  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversations`, {
+                      credentials: 'include',
+                  });
+                  const data = await response.json();
+                  for (const conv of data.conversations) {
+                      setConversations([...conversations, new ConversationClass(conv.conv_id, conv.user_id, conv.name, 5, 'offline', 'avatar.jpg')]);
+                  }
+              } 
+              catch (error) {
+                  console.error('Error fetching conversations:', error);
+              }
+          }
+          fetchConversations();
+    }, []);
+
+    const handleConversationClick = (conversation: ConversationClass) => {
+        setConversation(conversation);
+    };
+
     return (
         <div className="sidebar">
         <h1 style={{fontSize: '1.5em', fontWeight: 'bold', padding: '10px'}}>Conversations</h1>
@@ -18,7 +45,7 @@ export default function Sidebar({conversations}: {conversations: Conversation[]}
         </div>
         </div>
         {conversations.map((conversation, index) => (
-            <div key={index} className="conversation" style={{display: 'flex', alignItems: 'center', padding: '10px', cursor: 'pointer'}}>
+            <div key={conversation.id} className="conversation" style={{display: 'flex', alignItems: 'center', padding: '10px', cursor: 'pointer'}} onClick={() => handleConversationClick(conversation)}>
                 <Image src={`/${conversation.image}`} alt="Avatar" width={50} height={50} className="conversation-image"/>
                 <div style={{flex:'1', display: 'flex', flexDirection: 'column', marginLeft: '10px', minWidth: '0'}}>
                 <div style={{flex: '1', display: 'flex', justifyContent: 'space-between', minWidth: '0'}}>

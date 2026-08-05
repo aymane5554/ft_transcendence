@@ -166,10 +166,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
 @app.get("/pending/{conversation_id}")
 async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.reciever_id == user_id)
+    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.sender_id != user_id)
     result = await db.scalars(statement)
     pending_messages = result.all()
-    return JSONResponse({"pending_messages": [{"msg": row.msg, "timestamp": row.timestamp} for row in pending_messages]})
+    return JSONResponse([{"id": str(row.ms_id), "content": row.msg, "sender_id": str(row.sender_id), "receiver_id": str(user_id), "timestamp": row.created_at.strftime("%Y-%m-%d %H:%M:%S")} for row in pending_messages])
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
@@ -191,14 +191,14 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
             result = await db.execute(ph_statement)
             pharmacy = result.scalar_one_or_none()
             if pharmacy:
-                ret.append({"conv_id": str(row.conv_id), "name": pharmacy.name, "pharmacy_phone": pharmacy.phone})
+                ret.append({"conv_id": str(row.conv_id), "user_id": str(pharmacy.user_id), "name": pharmacy.name, "pharmacy_phone": pharmacy.phone})
     else:
         for row in conversations.all():
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
             if client:
-                ret.append({"conv_id": str(row.conv_id), "name": f"{client.first_name} {client.last_name}", "phone": client.phone})
+                ret.append({"conv_id": str(row.conv_id), "user_id": str(row.user_id), "name": f"{client.first_name} {client.last_name}", "phone": client.phone})
     return JSONResponse({"conversations": ret})
 
 class loginRequest(BaseModel):
