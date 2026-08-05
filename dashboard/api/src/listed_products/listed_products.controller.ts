@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Res, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Res, Body, Param, Query, ConflictException, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { list_product_dto, table_product_query__dto } from '../listed_products/DTO/list_product.dto'
@@ -11,23 +11,14 @@ export class ListedProductsController {
     @Get('/:id')
     async GetListedProductsById(@Res() res: Response, @Param('id') id: string)
     {
-        try {
-            const rows = await this.prisma.listed_products.findUnique({
-                where: { id }
-            });
+        const rows = await this.prisma.listed_products.findUnique({
+            where: { id }
+        });
 
-            return res.status(201).json({
-                succes: true,
-                data: rows
-            })
-        } catch (err: any)
-        {
-            console.error(err.message);
-            return res.status(500).json({
-                succes: false,
-                message: 'Internal Server Error'
-            })
-        }
+        return res.status(201).json({
+            succes: true,
+            data: rows
+        })
     }
 
     @Post()
@@ -46,14 +37,8 @@ export class ListedProductsController {
             });
 
             if (!product || !ph)
-                return res.status(404).json({
-                    succes: false,
-                    message: 'Pharmacie or Product is Not Found',
-                    product: !!product,
-                    pharmacy: !!ph
-                });
+                throw new NotFoundException('Pharmacie or Product is Not Found');
             
-
             const insert = await this.prisma.listed_products.create({
                 data: {
                     ph_id: pha_id,
@@ -68,17 +53,8 @@ export class ListedProductsController {
     
         } catch (err: any) {
             if (err.code == 'P2002')
-            {
-                return res.status(409).json({
-                    success: false,
-                    message: 'You Already Listed The Product'
-                })
-            }
-            return res.status(500).json({
-                statusCode: 500,
-                timestamp: new Date().toISOString(),
-                error: 'Internal Server Error',
-        });
+                throw new ConflictException('Product already listed');
+            throw new InternalServerErrorException();
         }
     }
 
@@ -94,57 +70,60 @@ export class ListedProductsController {
     }
 
     
-    @Get('Table_Produt/:id')
-    async Table_Product(@Res() res: Response, @Query() query: table_product_query__dto, @Param('id') id: string)
-    {
-        const data =  await this.prisma.listed_products.findMany({
-            where: { ph_id: id },
-            take: query.limit,
-            skip: (query.page - 1) * query.limit,
-            select: {
-                id: true,
-                products: {
-                    select: {
-                        name: true,
-                        form: true,
-                        dosage: true,
-                        category: true,
-                        ppm_price: true
-                    } 
-                },
-                in_stock: true,
-                quantity: true,
-            }
-        })
+    // @Get('Table_Produt/:id')
+    // async Table_Product(@Res() res: Response, @Query() query: table_product_query__dto, @Param('id') id: string)
+    // {
+    //     const data =  await this.prisma.listed_products.findMany({
+    //         where: { ph_id: id },
+    //         take: query.limit,
+    //         skip: (query.page - 1) * query.limit,
+    //         select: {
+    //             id: true,
+    //             products: {
+    //                 select: {
+    //                     name: true,
+    //                     form: true,
+    //                     dosage: true,
+    //                     category: true,
+    //                     ppm_price: true
+    //                 } 
+    //             },
+    //             in_stock: true,
+    //             quantity: true,
+    //         }
+    //     })
 
-        const flatobj = data.map(item => {
-            const { products, quantity, ...rest } = item;
-            let statusVariant = 'danger';
-            let status= 'Out of Stock (0)';
-            if (quantity > 10)
-            {
-                statusVariant = 'success';
-                status = 'In Stock (' + quantity.toString() + ')';
-            }
-            else if (quantity <= 10 && quantity != 0)
-            {
-                statusVariant = 'neutral';
-                status = 'In Stock (' + quantity.toString() + ')'
-            }
+    //     const flatobj = data.map(item => {
+    //         const { products, quantity, ...rest } = item;
+    //         let statusVariant = 'danger';
+    //         let status= 'Out of Stock (0)';
+    //         if (quantity > 10)
+    //         {
+    //             statusVariant = 'success';
+    //             status = 'In Stock (' + quantity.toString() + ')';
+    //         }
+    //         else if (quantity <= 10 && quantity != 0)
+    //         {
+    //             statusVariant = 'neutral';
+    //             status = 'In Stock (' + quantity.toString() + ')'
+    //         }
 
 
-            return {
-                ...rest,
-                statusVariant,
-                status,
-                ...products
-            }
-        });
+    //         return {
+    //             ...rest,
+    //             statusVariant,
+    //             status,
+    //             ...products
+    //         }
+    //     });
 
-        return res.status(200).json({
-            success: true,
-            timestamp: new Date().toISOString(),
-            data: flatobj
-        });
-    }
+    //     return res.status(200).json({
+    //         success: true,
+    //         timestamp: new Date().toISOString(),
+    //         data: flatobj
+    //     });
+    // }
+
+    // @Patch('/:id')
+
 }

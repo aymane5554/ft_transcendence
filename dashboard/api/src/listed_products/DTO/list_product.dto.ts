@@ -2,13 +2,17 @@ import { IsString, IsNotEmpty, IsOptional, IsInt , Min, Max, IsUUID } from 'clas
 import { Type } from 'class-transformer';
 
 export class list_product_dto {
-  @IsString()
-  @IsNotEmpty()
-  product_id?: string;
+    @IsString()
+    @IsNotEmpty()
+    product_id!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  ph_id?: string;
+    @IsString()
+    @IsNotEmpty()
+    ph_id!: string;
+    
+    @IsInt()
+    @IsNotEmpty()
+    quantity!: number;
 }
 
 export class table_product_query__dto
