@@ -7,8 +7,7 @@ export class Message {
   constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string) {}
 }
 
-export default function Conversation({socketRef, conversation}: {socketRef: React.RefObject<WebSocket | null>, conversation: ConversationClass | null}) {
-    const [messages, setMessages] = useState<Message[]>([]);
+export default function Conversation({socketRef, conversation, messages, setMessages}: {socketRef: React.RefObject<WebSocket | null>, conversation: ConversationClass | null, messages: Message[], setMessages: React.Dispatch<React.SetStateAction<Message[]>>}) {
     const [inputMessage, setInputMessage] = useState<string>('');
 
     useEffect(() => {
@@ -18,8 +17,8 @@ export default function Conversation({socketRef, conversation}: {socketRef: Reac
             credentials: 'include',
           }
         );
-
         const pendingMessages = await data.json();
+        console.log("fetchPendingMessages pendingMessages:", pendingMessages);
         if (pendingMessages && pendingMessages.length > 0) {
           const newMessages = pendingMessages.map((msg: { id: string; content: string; sender_id: string; receiver_id: string; timestamp: string }) => new Message(msg.id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp));
           setMessages([...newMessages]);
@@ -35,6 +34,7 @@ export default function Conversation({socketRef, conversation}: {socketRef: Reac
         content: inputMessage,
         receiver_id: conversation.receiverId,
       }));
+      setMessages(prevMessages => [...prevMessages, new Message(Date.now().toString(), inputMessage, localStorage.getItem('user_id') || '', conversation.receiverId, '13:37')]);
       setInputMessage('');
     }
   }
@@ -52,12 +52,12 @@ export default function Conversation({socketRef, conversation}: {socketRef: Reac
     <div className="messages-list">
         {
         messages.map((message, index) => (
-            (message.senderId !== conversation?.receiverId) ?
+            (message.senderId != conversation?.receiverId) ?
             <div key={index} className="message-from-container">
             <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} style={{borderRadius: '50%'}} className="message-avatar"/>
             <div key={index} className="message-block" style={{display: 'flex', flexDirection: 'column', marginRight: '10px', width: '100%', minWidth: '0'}}>
                 <div key={index} className="message-from">
-                <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right', marginBottom: '10px'}}>{conversation?.name}</span>
+                <span style={{fontWeight: 'bold', display: 'block', width: '100%', textAlign: 'right', marginBottom: '10px'}}>{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
                 {message.content}
                 </div>
                 <span style={{width: '100%', textAlign: 'right', display: 'block', fontSize: '0.8em', color: '#888', marginBottom: '10px'}}>

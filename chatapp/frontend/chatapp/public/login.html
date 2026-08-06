@@ -210,6 +210,8 @@
 
 				localStorage.setItem('user_id', String(data.user_id));
 				localStorage.setItem('user_role', data.role);
+				localStorage.setItem('user_firstname', data.firstname);
+				localStorage.setItem('user_lastname', data.lastname);
 				loginMessage.textContent = 'Login successful. Redirecting...';
 				loginMessage.className = 'message success';
 				window.location.href = '/';

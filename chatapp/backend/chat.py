@@ -12,6 +12,7 @@ from os import getenv
 from dotenv import load_dotenv
 import uuid
 import jwt
+from datetime import datetime
 
 load_dotenv(dotenv_path="../../.env")
 LOCALHOST = getenv("LOCALHOST") == "true"
@@ -127,7 +128,16 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 await websocket.send_json({"type": "error", "text": "Invalid message format"})
                 continue
             if validated_data.receiver_id in connections:
-                await connections[validated_data.receiver_id].send_json(validated_data.model_dump(by_alias=True))
+                await connections[validated_data.receiver_id].send_json(
+                    {
+                        "id": str(uuid.uuid4()),
+                        "type": "chat",
+                        "content": validated_data.content,
+                        "sender_id": user_id,
+                        "receiver_id": validated_data.receiver_id,
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    }
+                )
             elif validated_data.receiver_id not in connections:
                 receiver_statement = select(Users).where(Users.user_id == uuid.UUID(validated_data.receiver_id))
                 result = await db.execute(receiver_statement)
@@ -158,9 +168,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     conversation = new_conversation
                 new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), conv_id=conversation.conv_id, sender_role=user["role"])
                 db.add(new_message)
-                await db.flush()
+                await db.commit()
                 await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.receiver_id} and stored in database"})
-    except WebSocketDisconnect:
+    except Exception as e:
+        await db.rollback()
         connections.pop(user_id, None)
 
 @app.get("/pending/{conversation_id}")
@@ -217,7 +228,7 @@ async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
         "role": user_obj.role
     }
     token = jwt.encode(jwt_payload, PRIVATE_KEY, algorithm=ALGORITHM)
-    response = JSONResponse({"user_id": str(user_obj.user_id), "role": user_obj.role})
+    response = JSONResponse({"user_id": str(user_obj.user_id), "role": user_obj.role, "firstname": user_obj.first_name, "lastname": user_obj.last_name})
     response.set_cookie("token", token)
     return response
 

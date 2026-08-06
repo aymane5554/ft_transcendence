@@ -8,6 +8,7 @@ import { Message } from "./ui/conversation";
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   useEffect(() => {
     const socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
@@ -22,6 +23,7 @@ export default function Home() {
         if (data.type === 'chat') {
             console.log('Received chat message:', data.content);
             const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
+            setMessages(prevMessages => [...prevMessages, newMessage]);
         }
         else if (data.type === 'error') {
             console.error('Error:', data.text);
@@ -51,9 +53,9 @@ export default function Home() {
       <Sidebar conversation={conversation} setConversation={setConversation}/>
       {
         (conversation) ?
-        <Conversation socketRef={socketRef} conversation={conversation}/> :
+        <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages}/> :
         <div className="chat-container">
-          <h1>NO CONVERSATION SELECTED</h1>
+          <center><h1>NO CONVERSATION SELECTED</h1></center>
         </div>
       }
     </div>
