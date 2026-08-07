@@ -57,29 +57,4 @@ export class ProductsController {
         })
     }
 
-    @Get('unverified')
-    async GetUnverifiedPrducts(@Res() res: Response)
-    {
-        const products = await this.prisma.products.findMany({
-            where: { verified: false }
-        });
-        
-        res.status(200).json({
-            statusCode: 200,
-            data: products
-        });
-    }
-
-    @Patch('verifie/:id')
-    async verifie_product(@Res() res: Response, @Param('id') id: string)
-    {
-        const ver = await this.prisma.products.update({
-            where: { pr_id: id },
-            data: { verified: true}
-        });
-
-        return res.status(204).json();
-    }
-
-
 }

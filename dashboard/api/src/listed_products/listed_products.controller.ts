@@ -8,19 +8,6 @@ export class ListedProductsController {
 
     constructor(private prisma: PrismaService) { }
 
-    @Get('/:id')
-    async GetListedProductsById(@Res() res: Response, @Param('id') id: string)
-    {
-        const rows = await this.prisma.listed_products.findUnique({
-            where: { id }
-        });
-
-        return res.status(201).json({
-            succes: true,
-            data: rows
-        })
-    }
-
     @Post()
     async list_products(@Body() lproduct: list_product_dto, @Res() res: Response)
     {
@@ -69,60 +56,65 @@ export class ListedProductsController {
         })
     }
 
-    
-    // @Get('Table_Produt/:id')
-    // async Table_Product(@Res() res: Response, @Query() query: table_product_query__dto, @Param('id') id: string)
-    // {
-    //     const data =  await this.prisma.listed_products.findMany({
-    //         where: { ph_id: id },
-    //         take: query.limit,
-    //         skip: (query.page - 1) * query.limit,
-    //         select: {
-    //             id: true,
-    //             products: {
-    //                 select: {
-    //                     name: true,
-    //                     form: true,
-    //                     dosage: true,
-    //                     category: true,
-    //                     ppm_price: true
-    //                 } 
-    //             },
-    //             in_stock: true,
-    //             quantity: true,
-    //         }
-    //     })
+    //TODO add auth middlewire
+    @Get('Table_Produt/:id')
+    async Table_Product(@Res() res: Response, @Query() query: table_product_query__dto, @Param('id') id: string)
+    {
+        const data =  await this.prisma.listed_products.findMany({
+            where: { ph_id: id },
+            take: query.limit,
+            skip: (query.page - 1) * query.limit,
+            select: {
+                id: true,
+                products: {
+                    select: {
+                        name: true,
+                        form: true,
+                        dosage: true,
+                        category: true,
+                        ppm_price: true
+                    } 
+                },
+                in_stock: true,
+                quantity: true,
+            }
+        })
 
-    //     const flatobj = data.map(item => {
-    //         const { products, quantity, ...rest } = item;
-    //         let statusVariant = 'danger';
-    //         let status= 'Out of Stock (0)';
-    //         if (quantity > 10)
-    //         {
-    //             statusVariant = 'success';
-    //             status = 'In Stock (' + quantity.toString() + ')';
-    //         }
-    //         else if (quantity <= 10 && quantity != 0)
-    //         {
-    //             statusVariant = 'neutral';
-    //             status = 'In Stock (' + quantity.toString() + ')'
-    //         }
+        const flatobj = data.map(item => {
+            const { products, quantity, ...rest } = item;
+            
+            const squantity = quantity ?? 0;
+
+            let statusVariant = 'danger';
+            let status = 'OUT OF STOCK';
+            
+
+            if (squantity > 10)
+            {
+                statusVariant = 'success';
+                status = 'IN STOCK';
+            }
+            else if (squantity <= 10 && squantity > 0)
+            {
+                statusVariant = 'neutral';
+                status = 'LOW STOCK';
+            }
 
 
-    //         return {
-    //             ...rest,
-    //             statusVariant,
-    //             status,
-    //             ...products
-    //         }
-    //     });
+            return {
+                ...rest,
+                statusVariant,
+                status,
+                ...products
+            }
+        });
 
-    //     return res.status(200).json({
-    //         success: true,
-    //         timestamp: new Date().toISOString(),
-    //         data: flatobj
-    //     });
-    // }
+        return res.status(200).json({
+            success: true,
+            timestamp: new Date().toISOString(),
+            data: flatobj
+        });
+    }
 
     // @Patch('/:id')
 
