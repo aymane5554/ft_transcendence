@@ -60,7 +60,8 @@ class Users(Base):
 
     pharmacies: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', uselist=False, back_populates='user')
     conversations: Mapped[list['Conversations']] = relationship('Conversations', back_populates='user')
-    messages: Mapped[list['Messages']] = relationship('Messages', back_populates='sender')
+    messages_receiver: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.receiver_id]', back_populates='receiver')
+    messages_sender: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.sender_id]', back_populates='sender')
 
 
 class Pharmacies(Base):
@@ -169,6 +170,7 @@ class Messages(Base):
     __tablename__ = 'messages'
     __table_args__ = (
         ForeignKeyConstraint(['conv_id'], ['conversations.conv_id'], name='messages_conv_id_fkey'),
+        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], name='messages_receiver_id_fkey'),
         ForeignKeyConstraint(['sender_id'], ['users.user_id'], name='messages_sender_id_fkey'),
         PrimaryKeyConstraint('ms_id', name='messages_pkey')
     )
@@ -177,9 +179,11 @@ class Messages(Base):
     msg: Mapped[str] = mapped_column(Text, nullable=False)
     conv_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     sender_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     sender_role: Mapped[Optional[str]] = mapped_column(String)
     is_read: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     conv: Mapped[Optional['Conversations']] = relationship('Conversations', back_populates='messages')
-    sender: Mapped[Optional['Users']] = relationship('Users', back_populates='messages')
+    receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='messages_receiver')
+    sender: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[sender_id], back_populates='messages_sender')

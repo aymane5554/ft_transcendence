@@ -166,7 +166,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     await db.flush()
                     await db.refresh(new_conversation)
                     conversation = new_conversation
-                new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), conv_id=conversation.conv_id, sender_role=user["role"])
+                new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), receiver_id=uuid.UUID(validated_data.receiver_id), conv_id=conversation.conv_id, sender_role=user["role"])
                 db.add(new_message)
                 await db.commit()
                 await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.receiver_id} and stored in database"})
@@ -185,7 +185,7 @@ async def delete_sent_messages(message_ids: list[uuid.UUID]):
 @app.get("/pending/{conversation_id}")
 async def get_pending_messages(background_tasks: BackgroundTasks, conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.sender_id != user_id)
+    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.receiver_id == user_id)
     result = await db.scalars(statement)
     pending_messages = result.all()
     message_ids = [row.ms_id for row in pending_messages]
