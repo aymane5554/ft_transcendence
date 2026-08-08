@@ -7,7 +7,6 @@ import {
   FileText,
   Mail,
   Phone,
-  MapPin,
   Bookmark,
   Clock,
   ClipboardPlus,
@@ -23,15 +22,40 @@ const initialProfile = {
   name: "David Henderson",
   email: "david.h@modernwell.com",
   phone: "+1 (555) 012-3456",
-  address: "742 Evergreen Terrace, Springfield, OR 97403",
 };
+
+function splitName(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) {
+    return { firstName: "", lastName: "" };
+  }
+
+  if (parts.length === 1) {
+    return { firstName: parts[0], lastName: "" };
+  }
+
+  return {
+    firstName: parts[0],
+    lastName: parts.slice(1).join(" "),
+  };
+}
+
+function combineName(firstName: string, lastName: string) {
+  return `${firstName} ${lastName}`.trim();
+}
 
 export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
 
   const handleSaveProfile = (nextProfile: ProfileFormValues) => {
-    setProfile(nextProfile);
+    setProfile({
+      ...profile,
+      name: combineName(nextProfile.firstName, nextProfile.lastName),
+      email: nextProfile.email,
+      phone: nextProfile.phone,
+    });
     setIsEditOpen(false);
   };
 
@@ -89,11 +113,6 @@ export default function ProfilePage() {
                 icon={<Phone size={18} />}
                 label="Phone Number"
                 value={profile.phone}
-              />
-              <InfoRow
-                icon={<MapPin size={18} />}
-                label="Primary Address"
-                value={profile.address}
               />
             </div>
           </div>
@@ -165,12 +184,18 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <PopUp
-        open={isEditOpen}
-        initialValues={profile}
-        onClose={() => setIsEditOpen(false)}
-        onSave={handleSaveProfile}
-      />
+      {isEditOpen && (
+        <PopUp
+          open={isEditOpen}
+          initialValues={{
+            ...splitName(profile.name),
+            email: profile.email,
+            phone: profile.phone,
+          }}
+          onClose={() => setIsEditOpen(false)}
+          onSave={handleSaveProfile}
+        />
+      )}
     </section>
   );
 }

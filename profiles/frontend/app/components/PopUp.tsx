@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Calendar, Camera, Mail, MapPin, Phone, Save, X } from "lucide-react";
+import { Mail, Phone, Save, X } from "lucide-react";
 
 export type ProfileFormValues = {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
-  address: string;
 };
 
 type PopUpProps = {
@@ -27,12 +27,6 @@ export default function PopUp({
   onSave,
 }: PopUpProps) {
   const [values, setValues] = useState(initialValues);
-
-  useEffect(() => {
-    if (open) {
-      setValues(initialValues);
-    }
-  }, [open, initialValues]);
 
   useEffect(() => {
     if (!open) {
@@ -93,14 +87,28 @@ export default function PopUp({
 
         <div className="grid gap-6 px-6 py-6 lg:grid-cols-[1.1fr_0.9fr]">
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <Field icon={<Camera size={16} />} label="Profile Name">
-              <input
-                className={inputBase}
-                value={values.name}
-                onChange={(event) => updateField("name", event.target.value)}
-                placeholder="Your name"
-              />
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="First Name">
+                <input
+                  className={inputBase}
+                  value={values.firstName}
+                  onChange={(event) =>
+                    updateField("firstName", event.target.value)
+                  }
+                  placeholder="First name"
+                />
+              </Field>
+              <Field label="Last Name">
+                <input
+                  className={inputBase}
+                  value={values.lastName}
+                  onChange={(event) =>
+                    updateField("lastName", event.target.value)
+                  }
+                  placeholder="Last name"
+                />
+              </Field>
+            </div>
             <Field icon={<Mail size={16} />} label="Email Address">
               <input
                 className={inputBase}
@@ -116,14 +124,6 @@ export default function PopUp({
                 value={values.phone}
                 onChange={(event) => updateField("phone", event.target.value)}
                 placeholder="+1 (555) 123-4567"
-              />
-            </Field>
-            <Field icon={<MapPin size={16} />} label="Primary Address">
-              <textarea
-                className={`${inputBase} min-h-28 resize-none`}
-                value={values.address}
-                onChange={(event) => updateField("address", event.target.value)}
-                placeholder="Street, city, state"
               />
             </Field>
             <div className="flex items-center justify-between gap-3 pt-2">
@@ -153,7 +153,8 @@ export default function PopUp({
             <div className="mt-4 space-y-4">
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-(--secondary) text-2xl font-semibold text-(--tertiary)">
-                  {values.name
+                  {`${values.firstName} ${values.lastName}`
+                    .trim()
                     .split(" ")
                     .map((part) => part[0])
                     .slice(0, 2)
@@ -161,7 +162,7 @@ export default function PopUp({
                 </div>
                 <div>
                   <p className="text-lg font-semibold text-(--text-primary)">
-                    {values.name}
+                    {`${values.firstName} ${values.lastName}`.trim()}
                   </p>
                   <p className="text-sm text-(--text-caption)">
                     {values.email}
@@ -171,8 +172,6 @@ export default function PopUp({
 
               <div className="space-y-3 rounded-2xl bg-(--background) p-4">
                 <PreviewItem label="Phone" value={values.phone} />
-                <PreviewItem label="Address" value={values.address} />
-                <PreviewItem label="Status" value={status} />
               </div>
             </div>
           </div>
@@ -182,21 +181,10 @@ export default function PopUp({
   );
 }
 
-function Field({
-  icon,
-  label,
-  children,
-}: {
-  icon: ReactNode;
-  label: string;
-  children: ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-2">
-      <span className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
-        <span className="text-(--primary)">{icon}</span>
-        {label}
-      </span>
+      <span className="text-sm font-medium text-(--text-primary)">{label}</span>
       {children}
     </label>
   );
