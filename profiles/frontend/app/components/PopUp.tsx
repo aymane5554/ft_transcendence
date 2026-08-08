@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Mail, Phone, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 
 export type ProfileFormValues = {
   firstName: string;
@@ -65,12 +65,9 @@ export default function PopUp({
         }
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-(--borders) bg-(--background)">
+      <div className="mx-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-(--borders) bg-(--background)">
         <div className="sticky top-0 z-10 flex items-start justify-between border-b border-(--borders) bg-(--background) px-6 py-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--text-caption)">
-              Profile Settings
-            </p>
             <h2 className="mt-1 text-2xl font-semibold text-(--text-primary)">
               Edit Profile
             </h2>
