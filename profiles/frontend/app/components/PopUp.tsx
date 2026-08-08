@@ -109,7 +109,7 @@ export default function PopUp({
                 />
               </Field>
             </div>
-            <Field icon={<Mail size={16} />} label="Email Address">
+            <Field label="Email Address">
               <input
                 className={inputBase}
                 type="email"
@@ -118,7 +118,7 @@ export default function PopUp({
                 placeholder="name@example.com"
               />
             </Field>
-            <Field icon={<Phone size={16} />} label="Phone Number">
+            <Field label="Phone Number">
               <input
                 className={inputBase}
                 value={values.phone}
