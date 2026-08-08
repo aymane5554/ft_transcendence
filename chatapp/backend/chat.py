@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException, BackgroundTasks
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -174,12 +174,23 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
         await db.rollback()
         connections.pop(user_id, None)
 
+async def delete_sent_messages(message_ids: list[uuid.UUID]):
+    async with AsyncSessionLocal() as session:
+        for message_id in message_ids:
+            message = await session.get(Messages, message_id)
+            if message is not None:
+                await session.delete(message)
+        await session.commit()
+
 @app.get("/pending/{conversation_id}")
-async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def get_pending_messages(background_tasks: BackgroundTasks, conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
     statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.sender_id != user_id)
     result = await db.scalars(statement)
     pending_messages = result.all()
+    message_ids = [row.ms_id for row in pending_messages]
+    if message_ids:
+        background_tasks.add_task(delete_sent_messages, message_ids)
     return JSONResponse([{"id": str(row.ms_id), "content": row.msg, "sender_id": str(row.sender_id), "receiver_id": str(user_id), "timestamp": row.created_at.strftime("%Y-%m-%d %H:%M:%S")} for row in pending_messages])
 
 @app.get("/conversations")
