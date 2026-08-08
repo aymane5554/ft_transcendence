@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from "react";
+import { useEffect, useRef, useState } from "react";
 import Sidebar, { ConversationClass } from "./ui/sidebar";
 import Conversation from "./ui/conversation";
 import './globals.css';
@@ -19,26 +19,24 @@ export default function Home() {
     });
 
     socket.addEventListener('message', (event) => {
-        const data = JSON.parse(event.data);
-        if (data.type === 'chat') {
-            console.log('Received chat message:', data.content);
-            const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
-            setMessages(prevMessages => [...prevMessages, newMessage]);
-        }
-        else if (data.type === 'error') {
-            console.error('Error:', data.text);
-        }
-        else if (data.type === 'info') {
-            console.log('Info:', data.text);
-        }
+      const data = JSON.parse(event.data);
+      if (data.type === 'chat') {
+        console.log('Received chat message:', data.content);
+        const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
+        setMessages((prevMessages) => [...prevMessages, newMessage]);
+      } else if (data.type === 'error') {
+        console.error('Error:', data.text);
+      } else if (data.type === 'info') {
+        console.log('Info:', data.text);
+      }
     });
 
     socket.addEventListener('error', (error) => {
-        console.error('WebSocket Error:', error);
+      console.error('WebSocket Error:', error);
     });
 
     socket.addEventListener('close', (event) => {
-        console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
+      console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
     });
 
     return () => {
@@ -48,16 +46,15 @@ export default function Home() {
   }, []);
 
   return (
-    
-    <div className="main-container">
-      <Sidebar conversation={conversation} setConversation={setConversation}/>
-      {
-        (conversation) ?
-        <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages}/> :
-        <div className="chat-container">
-          <center><h1>NO CONVERSATION SELECTED</h1></center>
+    <div className="flex h-screen w-screen overflow-hidden bg-[#f8f9fb] text-slate-800">
+      <Sidebar conversation={conversation} setConversation={setConversation} />
+      {conversation ? (
+        <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} />
+      ) : (
+        <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
+          <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
         </div>
-      }
+      )}
     </div>
   );
 }
