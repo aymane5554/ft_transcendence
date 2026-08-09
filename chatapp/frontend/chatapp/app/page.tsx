@@ -21,13 +21,14 @@ export default function Home() {
     socket.addEventListener('message', (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'chat') {
-        console.log('Received chat message:', data.content);
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => [...prevMessages, newMessage]);
+      } else if (data.type === 'send_error') {
+        console.error('Send Error:', data.content);
       } else if (data.type === 'error') {
-        console.error('Error:', data.text);
+        console.error('Error:', data.content);
       } else if (data.type === 'info') {
-        console.log('Info:', data.text);
+        console.log('Info:', data.content);
       }
     });
 

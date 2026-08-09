@@ -15,7 +15,6 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         credentials: 'include',
       });
       const pendingMessages = await data.json();
-      console.log('fetchPendingMessages pendingMessages:', pendingMessages);
       if (pendingMessages && pendingMessages.length > 0) {
         const newMessages = pendingMessages.map((msg: { id: string; content: string; sender_id: string; receiver_id: string; timestamp: string }) => new Message(msg.id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp));
         setMessages([...newMessages]);
@@ -29,11 +28,9 @@ export default function Conversation({ socketRef, conversation, messages, setMes
       socketRef.current?.send(JSON.stringify({
         type: 'chat',
         content: inputMessage,
+        // receiver_id: "zabba",
         receiver_id: conversation.receiverId,
       }));
-      const now = new Date();
-      const formattedTimestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      setMessages((prevMessages) => [...prevMessages, new Message(Date.now().toString(), inputMessage, localStorage.getItem('user_id') || '', conversation.receiverId, formattedTimestamp)]);
       setInputMessage('');
     }
   };

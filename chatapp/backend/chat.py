@@ -1,11 +1,11 @@
-from pydantic import BaseModel
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException, BackgroundTasks
+from pydantic import BaseModel, Field
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from models import Messages, Users, Conversations, Pharmacies
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
@@ -109,6 +109,37 @@ class Message(BaseModel):
 
 connections = {}
 
+async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uuid.UUID, content: str, sender_role: str) -> Messages:
+    if sender_role == "client":
+        ph_user_id = receiver_id
+        client_user_id = sender_id
+    elif sender_role == "pharmacy":
+        ph_user_id = sender_id
+        client_user_id = receiver_id
+    else:
+        raise ValueError("Invalid sender role")
+
+    # verify receiver exists and is a pharmacy
+    receiver = await db.get(Users, receiver_id)
+    if not receiver:
+        raise ValueError("Invalid receiver")
+    ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
+    result = await db.execute(ph_statement)
+    ph = result.scalar_one_or_none()
+    if not ph:
+        raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
+    conversation_statement = select(Conversations).where(Conversations.ph_id == ph.ph_id).where(Conversations.user_id == client_user_id)
+    result = await db.execute(conversation_statement)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
+    new_message = Messages(msg=content, sender_id=sender_id, receiver_id=receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
+    db.add(new_message)
+    await db.commit()
+    await db.refresh(new_message)
+    return new_message
+
+
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
@@ -117,84 +148,79 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
     await websocket.accept()
     connections[user_id] = websocket
     validated_data = None
+    new_mesage = None
 
     try:
         while True:
             data = await websocket.receive_json()
-
             try:
                 validated_data = Message.model_validate(data)
             except Exception:
-                await websocket.send_json({"type": "error", "text": "Invalid message format"})
+                await websocket.send_json({"type": "error", "content": "Invalid message format"})
                 continue
-            if validated_data.receiver_id in connections:
-                await connections[validated_data.receiver_id].send_json(
-                    {
+            try:
+                new_mesage = await store_message(db, user_id, validated_data.receiver_id, validated_data.content, role)
+            except Exception as e:
+                await websocket.send_json(
+                {
                         "id": str(uuid.uuid4()),
-                        "type": "chat",
+                        "type": "send_error",
                         "content": validated_data.content,
                         "sender_id": user_id,
                         "receiver_id": validated_data.receiver_id,
                         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    }
-                )
-            elif validated_data.receiver_id not in connections:
-                receiver_statement = select(Users).where(Users.user_id == uuid.UUID(validated_data.receiver_id))
-                result = await db.execute(receiver_statement)
-                receiver = result.scalar_one_or_none()
-                if not receiver:
-                    await websocket.send_json({"type": "error", "text": f"User {validated_data.receiver_id} does not exist"})
-                    continue
-                if receiver.role == "client":
-                    ph_user_id = uuid.UUID(user["user_id"])
-                    client_user_id = receiver.user_id
-                elif receiver.role == "pharmacy":
-                    ph_user_id = receiver.user_id
-                    client_user_id = uuid.UUID(user["user_id"])
-                ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
-                result = await db.execute(ph_statement)
-                ph = result.scalar_one_or_none()
-                if not ph:
-                    await websocket.send_json({"type": "error", "text": f"Pharmacy for user {ph_user_id} does not exist"})
-                    continue
-                conversation_statement = select(Conversations).where(Conversations.ph_id == ph.ph_id).where(Conversations.user_id == client_user_id)
-                result = await db.execute(conversation_statement)
-                conversation = result.scalar_one_or_none()
-                if not conversation:
-                    new_conversation = Conversations(ph_id=ph.ph_id, user_id=client_user_id)
-                    db.add(new_conversation)
-                    await db.flush()
-                    await db.refresh(new_conversation)
-                    conversation = new_conversation
-                new_message = Messages(msg=validated_data.content, sender_id=uuid.UUID(user["user_id"]), receiver_id=uuid.UUID(validated_data.receiver_id), conv_id=conversation.conv_id, sender_role=user["role"])
-                db.add(new_message)
-                await db.commit()
-                await websocket.send_json({"type" : "info", "text" : f"Message sent to user {validated_data.receiver_id} and stored in database"})
+                })
+                continue
+            await websocket.send_json({
+                "id": str(new_mesage.ms_id),
+                "type": "chat",
+                "content": validated_data.content,
+                "sender_id": user_id,
+                "receiver_id": validated_data.receiver_id,
+                "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+            })
+            if validated_data.receiver_id in connections:
+                await connections[validated_data.receiver_id].send_json({
+                    "id": str(new_mesage.ms_id),
+                    "type": "chat",
+                    "content": validated_data.content,
+                    "sender_id": user_id,
+                    "receiver_id": validated_data.receiver_id,
+                    "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                })
     except Exception as e:
         await db.rollback()
         connections.pop(user_id, None)
 
-async def delete_sent_messages(message_ids: list[uuid.UUID]):
-    async with AsyncSessionLocal() as session:
-        for message_id in message_ids:
-            message = await session.get(Messages, message_id)
-            if message is not None:
-                await session.delete(message)
-        await session.commit()
+class MessageResponse(BaseModel):
+    id: str
+    content: str
+    sender_id: str
+    receiver_id: str
+    timestamp: str
 
 @app.get("/pending/{conversation_id}")
-async def get_pending_messages(background_tasks: BackgroundTasks, conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(Messages.receiver_id == user_id)
+    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
     result = await db.scalars(statement)
     pending_messages = result.all()
-    message_ids = [row.ms_id for row in pending_messages]
-    if message_ids:
-        background_tasks.add_task(delete_sent_messages, message_ids)
-    return JSONResponse([{"id": str(row.ms_id), "content": row.msg, "sender_id": str(row.sender_id), "receiver_id": str(user_id), "timestamp": row.created_at.strftime("%Y-%m-%d %H:%M:%S")} for row in pending_messages])
+    return [MessageResponse(
+        id=str(row.ms_id),
+        content=row.msg,
+        sender_id=str(row.sender_id),
+        receiver_id=str(user_id),
+        timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S")
+    ) for row in pending_messages]
+
+class ConveersationResponse(BaseModel):
+    conv_id: str
+    user_id: str
+    name: str
+    phone: str
 
 @app.get("/conversations")
-async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:
     user_id = user["user_id"]
     if user["role"] == "client":
         statement = select(Conversations).where(Conversations.user_id == user_id)
@@ -213,19 +239,29 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
             result = await db.execute(ph_statement)
             pharmacy = result.scalar_one_or_none()
             if pharmacy:
-                ret.append({"conv_id": str(row.conv_id), "user_id": str(pharmacy.user_id), "name": pharmacy.name, "pharmacy_phone": pharmacy.phone})
+                ret.append(ConveersationResponse(
+                    conv_id=str(row.conv_id),
+                    user_id=str(pharmacy.user_id),
+                    name=pharmacy.name,
+                    phone=pharmacy.phone
+                ))
     else:
         for row in conversations.all():
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
             if client:
-                ret.append({"conv_id": str(row.conv_id), "user_id": str(row.user_id), "name": f"{client.first_name} {client.last_name}", "phone": client.phone})
-    return JSONResponse({"conversations": ret})
+                ret.append(ConveersationResponse(
+                    conv_id=str(row.conv_id),
+                    user_id=str(row.user_id),
+                    name=f"{client.first_name} {client.last_name}",
+                    phone=client.phone
+                ))
+    return ret
 
 class loginRequest(BaseModel):
-    email: str
-    password: str
+    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+    password: str = Field(..., min_length=6, max_length=100)
 
 @app.post("/auth/token")
 async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
@@ -244,12 +280,12 @@ async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
     return response
 
 class registerRequest(BaseModel):
-    first_name: str
-    last_name: str
-    phone: str
-    email: str
-    password: str
-    role: str
+    first_name: str = Field(..., min_length=1, max_length=50)
+    last_name: str = Field(..., min_length=1, max_length=50)
+    phone: str = Field(..., min_length=10, max_length=15)
+    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+    password: str = Field(..., min_length=6, max_length=100)
+    role: str = Field(..., in_=["client", "pharmacy"])
 
 @app.post("/auth/register")
 async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):

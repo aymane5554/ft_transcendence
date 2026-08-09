@@ -16,7 +16,7 @@ export default function Sidebar({ conversation, setConversation }: { conversatio
           credentials: 'include',
         });
         const data = await response.json();
-        for (const conv of data.conversations) {
+        for (const conv of data) {
           setConversations((prev) => [...prev, new ConversationClass(conv.conv_id, conv.user_id, conv.name, 5, 'offline', 'avatar.jpg')]);
         }
       } catch (error) {
