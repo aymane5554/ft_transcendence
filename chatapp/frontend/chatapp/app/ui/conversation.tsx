@@ -31,7 +31,9 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         content: inputMessage,
         receiver_id: conversation.receiverId,
       }));
-      setMessages((prevMessages) => [...prevMessages, new Message(Date.now().toString(), inputMessage, localStorage.getItem('user_id') || '', conversation.receiverId, '13:37')]);
+      const now = new Date();
+      const formattedTimestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      setMessages((prevMessages) => [...prevMessages, new Message(Date.now().toString(), inputMessage, localStorage.getItem('user_id') || '', conversation.receiverId, formattedTimestamp)]);
       setInputMessage('');
     }
   };
@@ -43,8 +45,21 @@ export default function Conversation({ socketRef, conversation, messages, setMes
 
   return (
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
-      <div className="border-b border-[#cacaca] bg-white px-4 py-3 shadow-sm">
-        <h1 className="text-lg font-semibold text-slate-800">Welcome to ChatApp!</h1>
+      <div className="flex flex-row border-b border-[#cacaca] bg-white px-4 py-4 shadow-sm">
+        <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-fit w-fit rounded-md object-cover" />
+        <div className="ml-3 flex min-w-0 flex-col">
+          <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
+          <span className="text-sm text-slate-500">{conversation?.status}</span>
+        </div>
+        <span className="ml-2 h-fit inline-flex items-center rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-medium text-[#0e6245]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="0.8em" height="0.8em" fill="currentColor" className="mr-1" viewBox="0 0 16 16">
+                  <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+                </svg>
+          {conversation?.rating.toFixed(1)}
+        </span>
+        <button className="self-center cursor-pointer h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-lg font-medium text-[#0e6245]">
+          View Profile
+        </button>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
         {messages.map((message, index) =>
