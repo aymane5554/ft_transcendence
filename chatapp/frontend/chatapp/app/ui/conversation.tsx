@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
 export class Message {
-  constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string) {}
+  constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
 export default function Conversation({ socketRef, conversation, messages, setMessages }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass | null; messages: Message[]; setMessages: React.Dispatch<React.SetStateAction<Message[]>> }) {
@@ -28,7 +28,6 @@ export default function Conversation({ socketRef, conversation, messages, setMes
       socketRef.current?.send(JSON.stringify({
         type: 'chat',
         content: inputMessage,
-        // receiver_id: "zabba",
         receiver_id: conversation.receiverId,
       }));
       setInputMessage('');
@@ -62,18 +61,30 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         {messages.map((message, index) =>
           message.senderId !== conversation?.receiverId ? (
             <div key={index} className="mb-3 flex w-full flex-row-reverse items-end gap-3">
-              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />
               <div className="min-w-0 w-[100%] flex flex-col items-end">
                 <div className="max-w-[50%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
                   {message.content}
                 </div>
-                <span className="mt-1 text-xs text-slate-500">{message.timestamp}</span>
+                {
+                (!message.error) ? (
+                  <span className="mt-1 text-xs text-slate-500 flex-1 flex gap-1 items-center">
+                    {message.timestamp}
+                  </span>) : 
+                (
+                  <span className="mt-1 text-red-500 text-xs flex-1 flex gap-1 items-center">
+                    message was not sent
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="red" className="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4m.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/>
+                    </svg>
+                  </span>
+                )}
               </div>
             </div>
           ) : (
             <div key={index} className="mb-3 flex w-full items-end gap-3">
-              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className=" self-start h-10 w-10 shrink-0 rounded-full object-cover" />
               <div className="min-w-0 w-[100%] flex flex-col items-start">
                 <div className="max-w-[50%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block font-semibold">{conversation?.name}</span>

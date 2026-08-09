@@ -24,7 +24,8 @@ export default function Home() {
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => [...prevMessages, newMessage]);
       } else if (data.type === 'send_error') {
-        console.error('Send Error:', data.content);
+        const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
+        setMessages((prevMessages) => [...prevMessages, newMessage]);
       } else if (data.type === 'error') {
         console.error('Error:', data.content);
       } else if (data.type === 'info') {
