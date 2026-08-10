@@ -8,7 +8,7 @@ import { Message } from "./ui/conversation";
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
 
   useEffect(() => {
     const socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
@@ -22,10 +22,20 @@ export default function Home() {
       const data = JSON.parse(event.data);
       if (data.type === 'chat') {
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
-        setMessages((prevMessages) => [...prevMessages, newMessage]);
+        setMessages((prevMessages) => {
+          const updatedMessages = new Map(prevMessages);
+          const conversationMessages = updatedMessages.get(data.conv_id) || [];
+          updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          return updatedMessages;
+        });
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
-        setMessages((prevMessages) => [...prevMessages, newMessage]);
+        setMessages((prevMessages) => {
+          const updatedMessages = new Map(prevMessages);
+          const conversationMessages = updatedMessages.get(data.conv_id) || [];
+          updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          return updatedMessages;
+        });
       } else if (data.type === 'error') {
         console.error('Error:', data.content);
       } else if (data.type === 'info') {

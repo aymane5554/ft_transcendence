@@ -6,28 +6,35 @@ export class Message {
   constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
-export default function Conversation({ socketRef, conversation, messages, setMessages }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass | null; messages: Message[]; setMessages: React.Dispatch<React.SetStateAction<Message[]>> }) {
+export default function Conversation({ socketRef, conversation, messages, setMessages }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>> }) {
   const [inputMessage, setInputMessage] = useState<string>('');
 
   useEffect(() => {
     async function fetchPendingMessages() {
-      const data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/pending/${conversation?.id}`, {
+      const data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/pending/${conversation.id}`, {
         credentials: 'include',
       });
       const pendingMessages = await data.json();
       if (pendingMessages && pendingMessages.length > 0) {
         const newMessages = pendingMessages.map((msg: { id: string; content: string; sender_id: string; receiver_id: string; timestamp: string }) => new Message(msg.id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp));
-        setMessages([...newMessages]);
+        setMessages((prevMessages) => {
+          const updatedMessages = new Map(prevMessages);
+          // const conversationMessages = updatedMessages.get(conversation.id) || []; only remove this comment when the server only sends pending messages that are not already in the messages state
+          updatedMessages.set(conversation.id, [...newMessages]);
+          return updatedMessages;
+        });
       }
     }
     fetchPendingMessages();
-  }, []);
+  }, [conversation.id]);
 
   const sendMessage = () => {
     if (inputMessage.trim() && conversation) {
       socketRef.current?.send(JSON.stringify({
         type: 'chat',
         content: inputMessage,
+        conv_id: conversation.id,
+        sender_id: localStorage.getItem('user_id'),
         receiver_id: conversation.receiverId,
       }));
       setInputMessage('');
@@ -58,9 +65,9 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         </button>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
-        {messages.map((message, index) =>
-          message.senderId !== conversation?.receiverId ? (
-            <div key={index} className="mb-3 flex w-full flex-row-reverse items-end gap-3">
+        {messages.get(conversation.id)?.map((message, index) =>
+          message.senderId !== conversation.receiverId ? (
+            <div key={message.id} className="mb-3 flex w-full flex-row-reverse items-end gap-3">
               <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />
               <div className="min-w-0 w-[100%] flex flex-col items-end">
                 <div className="max-w-[50%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
@@ -83,7 +90,7 @@ export default function Conversation({ socketRef, conversation, messages, setMes
               </div>
             </div>
           ) : (
-            <div key={index} className="mb-3 flex w-full items-end gap-3">
+            <div key={message.id} className="mb-3 flex w-full items-end gap-3">
               <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className=" self-start h-10 w-10 shrink-0 rounded-full object-cover" />
               <div className="min-w-0 w-[100%] flex flex-col items-start">
                 <div className="max-w-[50%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">

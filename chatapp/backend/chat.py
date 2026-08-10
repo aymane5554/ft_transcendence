@@ -102,11 +102,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-class Message(BaseModel):
-    type : str
-    content : str
-    receiver_id : str
-
 connections = {}
 
 async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uuid.UUID, content: str, sender_role: str) -> Messages:
@@ -139,6 +134,12 @@ async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uui
     await db.refresh(new_message)
     return new_message
 
+class Message(BaseModel):
+    type : str
+    content : str
+    receiver_id : str
+    sender_id : str
+    conv_id : str
 
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
@@ -168,24 +169,28 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         "content": validated_data.content,
                         "sender_id": user_id,
                         "receiver_id": validated_data.receiver_id,
+                        "conv_id": validated_data.conv_id,
+                        "ms_id": str(uuid.uuid4()),
                         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 })
                 continue
             await websocket.send_json({
                 "id": str(new_mesage.ms_id),
                 "type": "chat",
-                "content": validated_data.content,
+                "content": new_mesage.content,
                 "sender_id": user_id,
-                "receiver_id": validated_data.receiver_id,
+                "receiver_id": new_mesage.receiver_id,
+                "conv_id": new_mesage.conv_id,
                 "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
             })
             if validated_data.receiver_id in connections:
                 await connections[validated_data.receiver_id].send_json({
                     "id": str(new_mesage.ms_id),
                     "type": "chat",
-                    "content": validated_data.content,
+                    "content": new_mesage.content,
                     "sender_id": user_id,
-                    "receiver_id": validated_data.receiver_id,
+                    "receiver_id": new_mesage.receiver_id,
+                    "conv_id": new_mesage.conv_id,
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
     except Exception as e:
@@ -197,6 +202,7 @@ class MessageResponse(BaseModel):
     content: str
     sender_id: str
     receiver_id: str
+    conv_id: str
     timestamp: str
 
 @app.get("/pending/{conversation_id}")
@@ -210,6 +216,7 @@ async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(
         content=row.msg,
         sender_id=str(row.sender_id),
         receiver_id=str(user_id),
+        conv_id=str(row.conv_id),
         timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S")
     ) for row in pending_messages]
 
