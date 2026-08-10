@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from models import Messages, Users, Conversations, Pharmacies
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
@@ -123,7 +123,7 @@ async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uui
     ph = result.scalar_one_or_none()
     if not ph:
         raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
-    conversation_statement = select(Conversations).where(Conversations.ph_id == ph.ph_id).where(Conversations.user_id == client_user_id)
+    conversation_statement = select(Conversations).where(and_(Conversations.ph_id == ph.ph_id, Conversations.user_id == client_user_id))
     result = await db.execute(conversation_statement)
     conversation = result.scalar_one_or_none()
     if not conversation:
@@ -177,23 +177,24 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             await websocket.send_json({
                 "id": str(new_mesage.ms_id),
                 "type": "chat",
-                "content": new_mesage.content,
-                "sender_id": user_id,
-                "receiver_id": new_mesage.receiver_id,
-                "conv_id": new_mesage.conv_id,
+                "content": new_mesage.msg,
+                "sender_id": str(user_id),
+                "receiver_id": str(new_mesage.receiver_id),
+                "conv_id": str(new_mesage.conv_id),
                 "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
             })
             if validated_data.receiver_id in connections:
                 await connections[validated_data.receiver_id].send_json({
                     "id": str(new_mesage.ms_id),
                     "type": "chat",
-                    "content": new_mesage.content,
-                    "sender_id": user_id,
-                    "receiver_id": new_mesage.receiver_id,
-                    "conv_id": new_mesage.conv_id,
+                    "content": new_mesage.msg,
+                    "sender_id": str(user_id),
+                    "receiver_id": str(new_mesage.receiver_id),
+                    "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
     except Exception as e:
+        print(f"WebSocket error for user {user_id}: {e}")
         await db.rollback()
         connections.pop(user_id, None)
 
@@ -250,6 +251,7 @@ async def create_conversation(conversation: ConversationRequest, user: dict = De
 class ConveersationResponse(BaseModel):
     conv_id: str
     user_id: str
+    sender_id: str
     name: str
     phone: str
 
@@ -276,6 +278,7 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                 ret.append(ConveersationResponse(
                     conv_id=str(row.conv_id),
                     user_id=str(pharmacy.user_id),
+                    sender_id=str(user_id),
                     name=pharmacy.name,
                     phone=pharmacy.phone
                 ))
@@ -288,6 +291,7 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                 ret.append(ConveersationResponse(
                     conv_id=str(row.conv_id),
                     user_id=str(row.user_id),
+                    sender_id=str(user_id),
                     name=f"{client.first_name} {client.last_name}",
                     phone=client.phone
                 ))

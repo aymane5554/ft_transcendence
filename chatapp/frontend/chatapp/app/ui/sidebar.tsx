@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export class ConversationClass {
-  constructor(public id: string, public receiverId: string, public name: string, public rating: number, public status: string, public image: string) {}
+  constructor(public id: string, public receiverId: string, public senderId: string, public name: string, public rating: number, public status: string, public image: string) {}
 }
 
 export default function Sidebar({ conversation, setConversation }: { conversation: ConversationClass | null; setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>> }) {
@@ -18,7 +18,7 @@ export default function Sidebar({ conversation, setConversation }: { conversatio
         });
         const data = await response.json();
         for (const conv of data) {
-          setConversations((prev) => [...prev, new ConversationClass(conv.conv_id, conv.user_id, conv.name, 5, 'offline', 'avatar.jpg')]);
+          setConversations((prev) => [...prev, new ConversationClass(conv.conv_id, conv.user_id, conv.sender_id, conv.name, 5, 'offline', 'avatar.jpg')]);
         }
       } catch (error) {
         console.error('Error fetching conversations:', error);
