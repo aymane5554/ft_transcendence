@@ -8,6 +8,7 @@ export class ConversationClass {
 
 export default function Sidebar({ conversation, setConversation }: { conversation: ConversationClass | null; setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>> }) {
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
   useEffect(() => {
     async function fetchConversations() {
@@ -30,6 +31,8 @@ export default function Sidebar({ conversation, setConversation }: { conversatio
     setConversation(conversation);
   };
 
+  const filteredConversations = (searchTerm === '') ? conversations : conversations.filter((conv) => conv.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
   return (
     <aside className="flex w-full max-w-[20%] min-w-[280px] flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5">
       <h1 className="px-2.5 py-2.5 text-xl font-bold text-slate-800">Conversations</h1>
@@ -38,10 +41,10 @@ export default function Sidebar({ conversation, setConversation }: { conversatio
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#8a8a8a" className="mr-2 shrink-0" viewBox="0 0 16 16">
             <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
           </svg>
-          <input type="text" placeholder="Search..." className="min-w-0 flex-1 border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
+          <input type="text" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="min-w-0 flex-1 border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
         </div>
       </div>
-      {conversations.map((conversation) => (
+      {filteredConversations.map((conversation) => (
         <div key={conversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3 transition-colors hover:bg-[#c2e9d4]" onClick={() => handleConversationClick(conversation)}>
           <Image src={`/${conversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
           <div className="ml-3 flex min-w-0 flex-1 flex-col">

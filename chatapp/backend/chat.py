@@ -213,6 +213,33 @@ async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(
         timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S")
     ) for row in pending_messages]
 
+class OneConversationResponse(BaseModel):
+    conv_id: str
+    user_id: str
+    ph_id: str
+    created_at: str
+
+class ConversationRequest(BaseModel):
+    user_id: str
+    ph_id: str
+
+@app.post("/conversation", response_model=OneConversationResponse)
+async def create_conversation(conversation: ConversationRequest, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    role = user["role"]
+    if role != "client":
+        raise HTTPException(status_code=403, detail="Only clients can create conversations")
+    conversation_statement = select(Conversations).where(Conversations.user_id == user_id).where(Conversations.ph_id == conversation.ph_id)
+    result = await db.execute(conversation_statement)
+    existing_conversation = result.scalar_one_or_none()
+    if existing_conversation:
+        return existing_conversation
+    new_conversation = Conversations(user_id=user_id, ph_id=conversation.ph_id)
+    db.add(new_conversation)
+    await db.flush()
+    await db.refresh(new_conversation)
+    return new_conversation
+
 class ConveersationResponse(BaseModel):
     conv_id: str
     user_id: str
