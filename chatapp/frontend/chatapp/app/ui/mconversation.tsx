@@ -2,45 +2,16 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import {Message} from "./conversation";
+import { useConversation, sendMessage} from "../lib/libconv";
 
 export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>; setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>> }) {
   const [inputMessage, setInputMessage] = useState<string>('');
 
-  useEffect(() => {
-    async function fetchPendingMessages() {
-      const data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/pending/${conversation.id}`, {
-        credentials: 'include',
-      });
-      const pendingMessages = await data.json();
-      if (pendingMessages && pendingMessages.length > 0) {
-        const newMessages = pendingMessages.map((msg: { id: string; content: string; sender_id: string; receiver_id: string; timestamp: string }) => new Message(msg.id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp));
-        setMessages((prevMessages) => {
-          const updatedMessages = new Map(prevMessages);
-          // const conversationMessages = updatedMessages.get(conversation.id) || []; only remove this comment when the server only sends pending messages that are not already in the messages state
-          updatedMessages.set(conversation.id, [...newMessages]);
-          return updatedMessages;
-        });
-      }
-    }
-    fetchPendingMessages();
-  }, [conversation.id]);
-
-  const sendMessage = () => {
-    if (inputMessage.trim() && conversation) {
-      socketRef.current?.send(JSON.stringify({
-        type: 'chat',
-        content: inputMessage,
-        conv_id: conversation.id,
-        sender_id: localStorage.getItem('user_id'),
-        receiver_id: conversation.receiverId,
-      }));
-      setInputMessage('');
-    }
-  };
+  useConversation(conversation, setMessages);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    sendMessage();
+    sendMessage(conversation, inputMessage, socketRef, setInputMessage);
   };
 
   const handleBackClick = () => {
@@ -51,8 +22,8 @@ export default function MobileConversation({ socketRef, conversation, messages, 
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
       <div className="flex flex-col border-b border-[#cacaca] bg-white shadow-sm py-4 px-4">
         <div className="flex flex-row bg-white mb-4 ">
-          <svg xmlns="http://www.w3.org/2000/svg" onClick={handleBackClick} width="16" height="16" fill="#1f2937" className="bi bi-arrow-left-square self-center mr-2 w-8 h-8 cursor-pointer" viewBox="0 0 16 16">
-            <path fillRule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm11.5 5.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"  onClick={handleBackClick} fill="#1f2937" className="bi bi-arrow-left-short self-center mr-2 w-8 h-8 cursor-pointer" viewBox="0 0 16 16">
+            <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"/>
           </svg>
           <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-fit w-fit rounded-md object-cover" />
           <div className="ml-3 flex min-w-0 flex-col">
