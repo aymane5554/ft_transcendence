@@ -12,7 +12,7 @@ export default function Register() {
     const router = useRouter()
 
     async function verify_token() {
-        const response = await fetch('http://localhost:3001/auth/register', {
+        const response = await fetch('http://localhost:4000/auth/register', {
             credentials: 'include'
         })
         if (!response.ok)
@@ -36,15 +36,15 @@ export default function Register() {
         if (!option) {
             toast.error(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         } else {
             toast.success(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         }
@@ -55,7 +55,7 @@ export default function Register() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:3001/auth/register', {
+            const response = await fetch('http://localhost:4000/auth/register', {
                 method: 'POST',
                 headers: {
                     'content-type': 'application/json'
@@ -65,7 +65,6 @@ export default function Register() {
             })
             const data = await response.json()
             if (!response.ok) {
-                console.log(data.message)
                 setloading(false)
                 set_toast(data.message, 0)
                 return
@@ -81,7 +80,7 @@ export default function Register() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white flex flex-col items-center justify-center gap-10 border-2 border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <h1 className='text-3xl font-bold text-green-800'>Zenith Pharmacy</h1>
@@ -95,7 +94,7 @@ export default function Register() {
                                 <div className="relative flex items-center">
                                     <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
                                     <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
                                         type="text" 
                                         placeholder='John'
                                         onChange={(e) => setfirstname(e.target.value)}
@@ -107,7 +106,7 @@ export default function Register() {
                                 <div className="relative flex items-center">
                                     <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
                                     <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
                                         type="text" 
                                         placeholder='Doe'
                                         onChange={(e) => setlastname(e.target.value)}
@@ -120,7 +119,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
                                 type="text" 
                                 placeholder='0000000000'
                                 onChange={(e) => {setphonenumber(e.target.value)}}
@@ -131,7 +130,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
                                 type="text" 
                                 placeholder='name@example.com'
                                 onChange={(e) => {setemail(e.target.value)}}
@@ -170,7 +169,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
                                 type="password"
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}

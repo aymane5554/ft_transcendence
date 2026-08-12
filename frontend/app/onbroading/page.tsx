@@ -1,3 +1,5 @@
+"use client"
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -17,15 +19,15 @@ export default function Onbroaring() {
         if (!option) {
             toast.error(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         } else {
             toast.success(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         }
@@ -36,7 +38,7 @@ export default function Onbroaring() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:3001/auth/onbroading', {
+            const response = await fetch('http://localhost:4000/auth/onbroading', {
                 method: 'PATCH',
                 headers: {
                     'content-type': 'application/json'
@@ -46,7 +48,6 @@ export default function Onbroaring() {
             })
             const data = await response.json()
             if (!response.ok) {
-                console.log(data.message)
                 setloading(false)
                 set_toast(data.message, 0)
                 return
@@ -62,7 +63,7 @@ export default function Onbroaring() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white flex flex-col items-center justify-center gap-10 border-2 border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <h1 className='text-3xl font-bold text-green-800'>Please fill the form</h1>

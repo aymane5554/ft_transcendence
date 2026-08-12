@@ -1,3 +1,5 @@
+"use client"
+
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -12,12 +14,13 @@ export default function ResetPassword() {
     const token = search_params.get('token')
 
     const [password, setpassword] = useState('')
+    const [confirmedpassword, setconfirmedpassword] = useState('')
     const [loading, setloading] = useState(false)
     const [tokenstatus, settokenstatus] = useState('loading')
 
     async function check_token() {
         try {
-            const response = await fetch(`http://localhost:3001/auth/verify-reset-token?token=${token}`)
+            const response = await fetch(`http://localhost:4000/auth/verify-reset-token?token=${token}`)
             if (!response.ok)
                 settokenstatus('invalid')
             settokenstatus('valid')
@@ -26,19 +29,21 @@ export default function ResetPassword() {
         }
     }
 
-    useEffect(() => {
-        if (!token)
-            settokenstatus('invalid')
-        check_token()
-    }, [token])
+    //this needs to be tested well
 
-    if (tokenstatus === 'loading') {
-        return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
-                <FiLoader className="w-8 h-8 animate-spin text-green-800" />
-            </div>
-        )
-    }
+    // useEffect(() => {
+    //     if (!token)
+    //         settokenstatus('invalid')
+    //     check_token()
+    // }, [token])
+
+    // if (tokenstatus === 'loading') {
+    //     return (
+    //         <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+    //             <FiLoader className="w-8 h-8 animate-spin text-green-800" />
+    //         </div>
+    //     )
+    // }
 
     if (tokenstatus === 'invalid') {
         return (
@@ -62,15 +67,15 @@ export default function ResetPassword() {
         if (!option) {
             toast.error(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         } else {
             toast.success(msg, {
                 style: {
-                    background: "#333",
-                    color: "#fff"
+                    background: "#f3f4f6",
+                    color: "#000"
                 }
             })
         }
@@ -80,8 +85,13 @@ export default function ResetPassword() {
         if (loading)
             return
         setloading(true)
+        if (confirmedpassword !== password) {
+            set_toast('password doens\'t match ', 0)
+            setloading(false)
+            return
+        }
         try {
-            const response = await fetch('http://localhost:3001/auth/reset-password', {
+            const response = await fetch('http://localhost:4000/auth/reset-password', {
                 method: 'PATCH',
                 headers: {
                     'content-type': 'application/json'
@@ -90,7 +100,6 @@ export default function ResetPassword() {
             })
             const data = await response.json()
             if (!response.ok) {
-                console.log(data.message)
                 setloading(false)
                 set_toast(data.message, 0)
                 return
@@ -106,21 +115,33 @@ export default function ResetPassword() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white flex flex-col items-center justify-center gap-10 border-2 border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className='text-3xl font-bold text-green-800'>Please enter your new password</h1>
+                        <h1 className='text-3xl font-bold text-green-800'>enter your new password</h1>
                     </div>
-                    {/* Password */}
-                    <p className="text-sm font-bold text-gray-500">Password</p>
-                    <div className="relative flex items-center">
-                        <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
-                        <input
-                            className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
-                            type="text" 
-                            placeholder='0000000000'
-                            onChange={(e) => {setpassword(e.target.value)}}
-                        />
+                    <div className="flex flex-col gap-1.5 w-full">
+                        {/* Password */}
+                        <p className="text-sm font-bold text-gray-500">Password</p>
+                        <div className="relative flex items-center">
+                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                type="text" 
+                                placeholder='••••••••'
+                                onChange={(e) => {setpassword(e.target.value)}}
+                            />
+                        </div>
+                        <p className="text-sm font-bold text-gray-500">Confirm password</p>
+                        <div className="relative flex items-center">
+                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                type="text" 
+                                placeholder='••••••••'
+                                onChange={(e) => {setconfirmedpassword(e.target.value)}}
+                            />
+                        </div>
                     </div>
                     <button 
                         onClick={send_button_handler}

@@ -13,7 +13,7 @@ export class MailService {
     })
 
     async send_reset_email(recipient: string, token: string) {
-        const reset_link = `http://localhost:3001/reset-password?token=${token}`
+        const reset_link = `http://localhost:4000/reset-password?token=${token}`
         await this.mailer.sendMail({
             from: 'contact@transcendence.com',
             to: recipient,

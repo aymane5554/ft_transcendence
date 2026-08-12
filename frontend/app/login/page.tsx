@@ -12,7 +12,7 @@ export default function Login() {
     const router = useRouter()
 
     async function verify_token() {
-        const response = await fetch('http://localhost:3001/auth/login', {
+        const response = await fetch('http://localhost:4000/auth/login', {
             credentials: 'include'
         })
         if (!response.ok)
@@ -28,22 +28,22 @@ export default function Login() {
     const [password, setpassword] = useState('')
     const [loading, setloading] = useState(false)
     
-	function set_toast(msg: string, option: number) {
-		if (!option) {
-			toast.error(msg, {
-				style: {
-					background: "#333",
-					color: "#fff"
-				}
-			})
-		} else {
-			toast.success(msg, {
-				style: {
-					background: "#333",
-					color: "#fff"
-				}
-			})
-		}
+    function set_toast(msg: string, option: number) {
+        if (!option) {
+            toast.error(msg, {
+                style: {
+                    background: "#f3f4f6",
+                    color: "#000"
+                }
+            })
+        } else {
+            toast.success(msg, {
+                style: {
+                    background: "#f3f4f6",
+                    color: "#000"
+                }
+            })
+        }
     }
 
     async function login_handler() {
@@ -51,7 +51,7 @@ export default function Login() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:3001/auth/login', {
+            const response = await fetch('http://localhost:4000/auth/login', {
                 method: 'POST',
                 headers: {
                     'content-type': 'application/json'
@@ -61,7 +61,10 @@ export default function Login() {
             })
             const data = await response.json()
             if (!response.ok) {
+                console.log(data.message)
+                setloading(false)
                 set_toast(data.message, 0)
+                console.log('kdsfkdsgfjkhsdag')
                 return
             }
             setloading(false)
@@ -75,7 +78,7 @@ export default function Login() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white flex flex-col items-center justify-center gap-10 border-2 border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="text-center">
                     <h1 className='text-3xl font-bold text-gray-900'>Welcome Back</h1>
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
@@ -86,7 +89,7 @@ export default function Login() {
                         <div className="relative flex items-center">
                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
                                 type="text" 
                                 placeholder='name@example.com'
                                 onChange={(e) => {setemail(e.target.value)}}
@@ -101,7 +104,7 @@ export default function Login() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
                                 type="password"
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
