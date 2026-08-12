@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from "react";
 import Sidebar, { ConversationClass } from "./ui/sidebar";
+import MobileSidebar from "./ui/msidebar";
+import MobileConversation from "./ui/mconversation";
 import Conversation from "./ui/conversation";
 import './globals.css';
 import { Message } from "./ui/conversation";
@@ -9,6 +11,17 @@ export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
+  const [width, setWidth] = useState<number>(window.innerWidth);
+
+  useEffect(() => {
+      const handleResize = () => {
+          setWidth(window.innerWidth);
+        };
+      window.addEventListener('resize', handleResize);
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
+  }, []);
 
   useEffect(() => {
     const socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
@@ -58,15 +71,25 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#f8f9fb] text-slate-800">
-      <Sidebar conversation={conversation} setConversation={setConversation} />
-      {conversation ? (
-        <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} />
-      ) : (
-        <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
-          <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
-        </div>
-      )}
-    </div>
+    (width >= 768) ? (
+      <div className="flex h-screen w-screen overflow-scroll bg-[#f8f9fb] text-slate-800">
+        <Sidebar conversation={conversation} setConversation={setConversation} />
+        {conversation ? (
+          <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} />
+        ) : (
+          <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
+            <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
+          </div>
+        )}
+      </div>
+    ) : (
+      <div className="flex h-screen w-screen bg-[#f8f9fb] text-slate-800">
+        {conversation ? (
+          <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} />
+        ) : (
+          <MobileSidebar conversation={conversation} setConversation={setConversation} />
+        )}
+      </div>
+    )
   );
 }

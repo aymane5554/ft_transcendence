@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Request, HTTPException, Response, WebSocketException
-from fastapi.responses import JSONResponse, FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from models import Messages, Users, Conversations, Pharmacies
