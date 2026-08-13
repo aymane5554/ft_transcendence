@@ -3,7 +3,12 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
-export default function MobileSidebar({ conversation, setConversation }: { conversation: ConversationClass | null; setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>> }) {
+export default function MobileSidebar({ conversation, setConversation, status, setStatus }: { 
+   conversation: ConversationClass | null;
+   setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
+   status: Map<string, string>;
+   setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  }) {
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -16,16 +21,23 @@ export default function MobileSidebar({ conversation, setConversation }: { conve
         const data = await response.json();
         setConversations(
         data.map(
-            (conv: any) =>
-            new ConversationClass(
+            (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>
+            {
+              setStatus((prevStatus) => {
+                  const updatedStatus = new Map(prevStatus);
+                  updatedStatus.set(conv.conv_id, conv.status);
+                  return updatedStatus;
+              });
+              return new ConversationClass (
                 conv.conv_id,
                 conv.user_id,
                 conv.sender_id,
                 conv.name,
                 5,
-                'offline',
+                conv.status,
                 'avatar.jpg',
-            ),
+              );
+            }
         ),
         );
       } catch (error) {
@@ -67,7 +79,13 @@ export default function MobileSidebar({ conversation, setConversation }: { conve
                 {conversation.rating.toFixed(1)}
               </span>
             </div>
-            <span className="text-xs text-slate-500">{conversation.status}</span>
+            {
+              (status.get(conversation.id) === 'online') ? (
+                <span className="text-xs text-green-400">{status.get(conversation.id)}</span>
+              ) : (
+                <span className="text-xs text-slate-500">{status.get(conversation.id)}</span>
+              )
+            }
           </div>
         </div>
       ))}

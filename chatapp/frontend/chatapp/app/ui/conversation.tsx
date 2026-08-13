@@ -7,7 +7,7 @@ export class Message {
   constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
-export default function Conversation({ socketRef, conversation, messages, setMessages }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>> }) {
+export default function Conversation({ socketRef, conversation, messages, setMessages, status }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>; status: Map<string, string> }) {
   const [inputMessage, setInputMessage] = useState<string>('');
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
@@ -28,7 +28,13 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-fit w-fit rounded-md object-cover" />
         <div className="ml-3 flex min-w-0 flex-col">
           <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
-          <span className="text-sm text-slate-500">{conversation?.status}</span>
+          {
+            (status.get(conversation.id) === 'online') ? (
+              <span className="text-xs text-green-400">{status.get(conversation.id)}</span>
+            ) : (
+              <span className="text-xs text-slate-500">{status.get(conversation.id)}</span>
+            )
+          }
         </div>
         <span className="ml-2 h-fit inline-flex items-center rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-medium text-[#0e6245]">
                 <svg xmlns="http://www.w3.org/2000/svg" width="0.8em" height="0.8em" fill="currentColor" className="mr-1" viewBox="0 0 16 16">

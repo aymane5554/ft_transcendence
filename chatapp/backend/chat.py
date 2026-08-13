@@ -153,13 +153,13 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
             result = await db.execute(ph_statement)
             pharmacy = result.scalar_one_or_none()
             if pharmacy and str(pharmacy.user_id) in connections:
-                await connections[str(pharmacy.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type})
+                await connections[str(pharmacy.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
         else:
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
             if client and str(client.user_id) in connections:
-                await connections[str(client.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type})
+                await connections[str(client.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
     return
 
 @app.websocket("/ws")
@@ -291,6 +291,7 @@ class ConveersationResponse(BaseModel):
     sender_id: str
     name: str
     phone: str
+    status: str
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:
@@ -312,7 +313,8 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     user_id=str(row.ph_id),
                     sender_id=str(user_id),
                     name=pharmacy.name,
-                    phone=pharmacy.phone
+                    phone=pharmacy.phone,
+                    status="online" if str(pharmacy.user_id) in connections else "offline"
                 ))
     else:
         for row in conversations.all():
@@ -325,7 +327,8 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     user_id=str(row.user_id),
                     sender_id=str(user_id),
                     name=f"{client.first_name} {client.last_name}",
-                    phone=client.phone
+                    phone=client.phone,
+                    status="online" if str(client.user_id) in connections else "offline"
                 ))
     return ret
 

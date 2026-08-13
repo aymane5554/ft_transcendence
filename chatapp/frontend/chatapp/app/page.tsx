@@ -12,6 +12,7 @@ export default function Home() {
   const socketRef = useRef<WebSocket | null>(null);
   const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
   const [width, setWidth] = useState<number>(0);
+  const [status, setStatus] = useState<Map<string, string>>(new Map());
 
   useEffect(() => {
       const handleResize = () => {
@@ -56,10 +57,18 @@ export default function Home() {
         console.log('Info:', data.content);
       }
       else if (data.type === 'user_connected') {
-        console.log('User connected:', data.user_id);
+        setStatus((prevStatus) => {
+          const updatedStatus = new Map(prevStatus);
+          updatedStatus.set(data.conv_id, 'online');
+          return updatedStatus;
+        });
       }
       else if (data.type === 'user_disconnected') {
-        console.log('User disconnected:', data.user_id);
+        setStatus((prevStatus) => {
+          const updatedStatus = new Map(prevStatus);
+          updatedStatus.set(data.conv_id, 'offline');
+          return updatedStatus;
+        });
       }
     });
 
@@ -80,9 +89,9 @@ export default function Home() {
   return (
     (width >= 768) ? (
       <div className="flex h-screen w-screen overflow-scroll bg-[#f8f9fb] text-slate-800">
-        <Sidebar conversation={conversation} setConversation={setConversation} />
+        <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} />
         {conversation ? (
-          <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} />
+          <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status}/>
         ) : (
           <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
             <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
@@ -92,9 +101,9 @@ export default function Home() {
     ) : (
       <div className="flex h-screen w-screen bg-[#f8f9fb] text-slate-800">
         {conversation ? (
-          <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} />
+          <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status}/>
         ) : (
-          <MobileSidebar conversation={conversation} setConversation={setConversation} />
+          <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} />
         )}
       </div>
     )
