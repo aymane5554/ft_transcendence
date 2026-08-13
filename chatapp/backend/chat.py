@@ -122,7 +122,7 @@ async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uui
     ph = result.scalar_one_or_none()
     if not ph:
         raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
-    conversation_statement = select(Conversations).where(and_(Conversations.ph_id == ph.ph_id, Conversations.user_id == client_user_id))
+    conversation_statement = select(Conversations).where(and_(Conversations.ph_id == ph.user_id, Conversations.user_id == client_user_id))
     result = await db.execute(conversation_statement)
     conversation = result.scalar_one_or_none()
     if not conversation:
@@ -161,6 +161,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             try:
                 new_mesage = await store_message(db, user_id, validated_data.receiver_id, validated_data.content, role)
             except Exception as e:
+                if role == "client":
+                    print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
+                else:
+                    print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
                 await websocket.send_json(
                 {
                         "id": str(uuid.uuid4()),
@@ -208,6 +212,11 @@ class MessageResponse(BaseModel):
 @app.get("/pending/{conversation_id}")
 async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
+    conversation_statement = select(Conversations).where(Conversations.conv_id == conversation_id)
+    result = await db.execute(conversation_statement)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
     statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
     result = await db.scalars(statement)
     pending_messages = result.all()
@@ -241,6 +250,11 @@ async def create_conversation(conversation: ConversationRequest, user: dict = De
     existing_conversation = result.scalar_one_or_none()
     if existing_conversation:
         return existing_conversation
+    pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == conversation.ph_id)
+    result = await db.execute(pharmacy_statement)
+    pharmacy = result.scalar_one_or_none()
+    if not pharmacy:
+        raise HTTPException(status_code=404, detail="Pharmacy not found")
     new_conversation = Conversations(user_id=user_id, ph_id=conversation.ph_id)
     db.add(new_conversation)
     await db.flush()
@@ -260,23 +274,18 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
     if user["role"] == "client":
         statement = select(Conversations).where(Conversations.user_id == user_id)
     else:
-        pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == user_id)
-        result = await db.execute(pharmacy_statement)
-        pharmacy = result.scalar_one_or_none()
-        if not pharmacy:
-            return JSONResponse({"error": "Pharmacy not found for this user"}, status_code=404)
-        statement = select(Conversations).where(Conversations.ph_id == pharmacy.ph_id)
+        statement = select(Conversations).where(Conversations.ph_id == user_id)
     conversations = await db.scalars(statement = statement)
     ret = []
     if user["role"] == "client":
         for row in conversations.all():
-            ph_statement = select(Pharmacies).where(Pharmacies.ph_id == row.ph_id)
+            ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
             result = await db.execute(ph_statement)
             pharmacy = result.scalar_one_or_none()
             if pharmacy:
                 ret.append(ConveersationResponse(
                     conv_id=str(row.conv_id),
-                    user_id=str(pharmacy.user_id),
+                    user_id=str(row.ph_id),
                     sender_id=str(user_id),
                     name=pharmacy.name,
                     phone=pharmacy.phone

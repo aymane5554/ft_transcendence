@@ -72,7 +72,7 @@ CREATE TABLE listed_products(
 CREATE TABLE conversations(
     conv_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID REFERENCES users(user_id),
-    ph_id UUID REFERENCES pharmacies(ph_id),
+    ph_id UUID REFERENCES users(user_id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
