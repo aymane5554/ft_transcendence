@@ -11,12 +11,13 @@ export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
-  const [width, setWidth] = useState<number>(window.innerWidth);
+  const [width, setWidth] = useState<number>(0);
 
   useEffect(() => {
       const handleResize = () => {
           setWidth(window.innerWidth);
         };
+      handleResize();
       window.addEventListener('resize', handleResize);
       return () => {
         window.removeEventListener('resize', handleResize);

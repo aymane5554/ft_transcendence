@@ -53,7 +53,7 @@ export default function MobileSidebar({ conversation, setConversation }: { conve
         </div>
       </div>
       {filteredConversations.map((conversation) => (
-        <div key={conversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3 transition-colors hover:bg-[#c2e9d4]" onClick={() => handleConversationClick(conversation)}>
+        <div key={conversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(conversation)}>
           <Image src={`/${conversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
           <div className="ml-3 flex min-w-0 flex-1 flex-col">
             <div className="flex min-w-0 items-center justify-between gap-2">

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import { useConversation, sendMessage} from "../lib/libconv";
 
@@ -9,8 +9,13 @@ export class Message {
 
 export default function Conversation({ socketRef, conversation, messages, setMessages }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>> }) {
   const [inputMessage, setInputMessage] = useState<string>('');
+  const messageListRef = useRef<HTMLDivElement | null>(null);
 
   useConversation(conversation, setMessages);
+
+  useEffect(() => {
+    messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
+  }, [conversation.id, messages]);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
@@ -35,8 +40,8 @@ export default function Conversation({ socketRef, conversation, messages, setMes
           View Profile
         </button>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
-        {messages.get(conversation.id)?.map((message, index) =>
+      <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
+        {messages.get(conversation.id)?.map((message) =>
           message.senderId !== conversation.receiverId ? (
             <div key={message.id} className="mb-3 flex w-full flex-row-reverse items-end gap-3">
               <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />
