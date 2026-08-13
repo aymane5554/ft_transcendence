@@ -55,6 +55,12 @@ export default function Home() {
       } else if (data.type === 'info') {
         console.log('Info:', data.content);
       }
+      else if (data.type === 'user_connected') {
+        console.log('User connected:', data.user_id);
+      }
+      else if (data.type === 'user_disconnected') {
+        console.log('User disconnected:', data.user_id);
+      }
     });
 
     socket.addEventListener('error', (error) => {

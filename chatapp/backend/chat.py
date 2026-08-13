@@ -1,7 +1,8 @@
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException
+from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+import asyncio
 
 from models import Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select, or_, and_
@@ -140,12 +141,34 @@ class Message(BaseModel):
     sender_id : str
     conv_id : str
 
+async def notify_active_users(user:dict, db: AsyncSession, connections: dict, type: str):
+    if user["role"] == "client":
+        statement = select(Conversations).where(Conversations.user_id == uuid.UUID(user["user_id"]))
+    else:
+        statement = select(Conversations).where(Conversations.ph_id == uuid.UUID(user["user_id"]))
+    conversations = await db.scalars(statement)
+    for row in conversations.all():
+        if user["role"] == "client":
+            ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
+            result = await db.execute(ph_statement)
+            pharmacy = result.scalar_one_or_none()
+            if pharmacy and str(pharmacy.user_id) in connections:
+                await connections[str(pharmacy.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type})
+        else:
+            user_statement = select(Users).where(Users.user_id == row.user_id)
+            result = await db.execute(user_statement)
+            client = result.scalar_one_or_none()
+            if client and str(client.user_id) in connections:
+                await connections[str(client.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type})
+    return
+
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
     role = user["role"]
 
     await websocket.accept()
+    asyncio.create_task(notify_active_users(user, db, connections, "user_connected"))
     connections[user_id] = websocket
     validated_data = None
     new_mesage = None
@@ -197,6 +220,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
     except Exception as e:
+        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
         print(f"WebSocket error for user {user_id}: {e}")
         await db.rollback()
         connections.pop(user_id, None)
