@@ -72,7 +72,7 @@ CREATE TABLE listed_products(
 CREATE TABLE conversations(
     conv_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID REFERENCES users(user_id),
-    ph_id UUID REFERENCES pharmacies(ph_id),
+    ph_id UUID REFERENCES users(user_id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -80,6 +80,7 @@ CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     conv_id UUID REFERENCES conversations(conv_id),
     sender_id UUID REFERENCES users(user_id),
+    receiver_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,
