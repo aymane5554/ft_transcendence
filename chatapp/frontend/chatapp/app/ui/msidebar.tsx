@@ -81,10 +81,20 @@ export default function MobileSidebar({ conversation, setConversation, status, s
             </div>
             {
               (status.get(conversation.id) === 'online') ? (
-                <span className="text-xs text-green-400">{status.get(conversation.id)}</span>
-              ) : (
-                <span className="text-xs text-slate-500">{status.get(conversation.id)}</span>
-              )
+                  <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(conversation.id)}
+                    </span>
+                ) : (
+                  <span className="flex flex-row text-xs text-slate-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(conversation.id)}
+                    </span>
+                )
             }
           </div>
         </div>

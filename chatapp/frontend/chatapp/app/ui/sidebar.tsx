@@ -68,7 +68,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
         </div>
       </div>
       {filteredConversations.map((currConversation) => (
-        <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={(e) => handleConversationClick(e, currConversation)}>
+        <div key={currConversation.id} className={`flex ${conversation?.id === currConversation.id ? 'bg-[#c2e9d4]' : ''} cursor-pointer items-center rounded-lg px-3 py-3 mb-2`} onClick={(e) => handleConversationClick(e, currConversation)}>
           <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
           <div className="ml-3 flex min-w-0 flex-1 flex-col">
             <div className="flex min-w-0 items-center justify-between gap-2">
@@ -85,9 +85,19 @@ export default function Sidebar({ conversation, setConversation, status, setStat
             <div>
               {
                 (status.get(currConversation.id) === 'online') ? (
-                  <span className="text-xs text-green-400">{status.get(currConversation.id)}</span>
+                  <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(currConversation.id)}
+                    </span>
                 ) : (
-                  <span className="text-xs text-slate-500">{status.get(currConversation.id)}</span>
+                  <span className="flex flex-row text-xs text-slate-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(currConversation.id)}
+                    </span>
                 )
               }
             </div>

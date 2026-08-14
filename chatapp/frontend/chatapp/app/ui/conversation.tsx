@@ -25,14 +25,24 @@ export default function Conversation({ socketRef, conversation, messages, setMes
   return (
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
       <div className="flex flex-row border-b border-[#cacaca] bg-white px-4 py-4 shadow-sm">
-        <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-fit w-fit rounded-md object-cover" />
+        <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-12 w-12 rounded-md object-cover" />
         <div className="ml-3 flex min-w-0 flex-col">
           <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
           {
             (status.get(conversation.id) === 'online') ? (
-              <span className="text-xs text-green-400">{status.get(conversation.id)}</span>
+                  <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                  <circle cx="8" cy="8" r="8"/>
+                </svg>
+                {status.get(conversation.id)}
+                </span>
             ) : (
-              <span className="text-xs text-slate-500">{status.get(conversation.id)}</span>
+              <span className="flex flex-row text-xs text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                  <circle cx="8" cy="8" r="8"/>
+                </svg>
+                {status.get(conversation.id)}
+                </span>
             )
           }
         </div>

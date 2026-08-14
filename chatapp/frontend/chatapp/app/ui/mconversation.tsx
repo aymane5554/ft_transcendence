@@ -27,17 +27,27 @@ export default function MobileConversation({ socketRef, conversation, messages, 
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
       <div className="flex flex-col border-b border-[#cacaca] bg-white shadow-sm py-4 px-4">
         <div className="flex flex-row bg-white mb-4 ">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"  onClick={handleBackClick} fill="#1f2937" className="bi bi-arrow-left-short self-center mr-2 w-8 h-8 cursor-pointer" viewBox="0 0 16 16">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"  onClick={handleBackClick} fill="#1f2937" className="bi bi-arrow-left-short self-center rounded-md mr-2 w-8 h-8 cursor-pointer hover:bg-[#f0f0f0]" viewBox="0 0 16 16">
             <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"/>
           </svg>
-          <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-fit w-fit rounded-md object-cover" />
+          <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-12 w-12 rounded-md object-cover" />
           <div className="ml-3 flex min-w-0 flex-col">
             <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
             {
               (status.get(conversation.id) === 'online') ? (
-                <span className="text-xs text-green-400">{status.get(conversation.id)}</span>
-              ) : (
-                <span className="text-xs text-slate-500">{status.get(conversation.id)}</span>
+                  <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(conversation.id)}
+                    </span>
+                ) : (
+                  <span className="flex flex-row text-xs text-slate-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
+                      <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    {status.get(conversation.id)}
+                    </span>
               )
             }
           </div>
