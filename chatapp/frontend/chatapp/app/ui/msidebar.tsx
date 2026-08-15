@@ -3,13 +3,15 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
-export default function MobileSidebar({ conversation, setConversation, status, setStatus }: { 
-   conversation: ConversationClass | null;
-   setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
-   status: Map<string, string>;
-   setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+export default function MobileSidebar({ conversation, setConversation, status, setStatus, conversations, setConversations }: 
+  { 
+    conversation: ConversationClass | null;
+    setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>; 
+    status: Map<string, string>;
+    setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>> 
+    conversations: ConversationClass[];
+    setConversations: React.Dispatch<React.SetStateAction<ConversationClass[]>>;
   }) {
-  const [conversations, setConversations] = useState<ConversationClass[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   useEffect(() => {
@@ -64,35 +66,36 @@ export default function MobileSidebar({ conversation, setConversation, status, s
           <input type="text" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="min-w-0 flex-1 border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
         </div>
       </div>
-      {filteredConversations.map((conversation) => (
-        <div key={conversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(conversation)}>
-          <Image src={`/${conversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+      {filteredConversations.map((currConversation) => (
+        <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
+          <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
           <div className="ml-3 flex min-w-0 flex-1 flex-col">
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">
-                {conversation.name}
+                {currConversation.name}
               </span>
-              <span className="ml-2 inline-flex items-center rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-medium text-[#0e6245]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="0.8em" height="0.8em" fill="currentColor" className="mr-1" viewBox="0 0 16 16">
-                  <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
-                </svg>
-                {conversation.rating.toFixed(1)}
-              </span>
+              {
+                (currConversation.newmessages > 0 && conversation?.id !== currConversation.id) ? (
+                  <span className="rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#0e6245]">
+                  {currConversation.newmessages}
+                  </span>
+                ) : '' 
+              }
             </div>
             {
-              (status.get(conversation.id) === 'online') ? (
+              (status.get(currConversation.id) === 'online') ? (
                   <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
                       <circle cx="8" cy="8" r="8"/>
                     </svg>
-                    {status.get(conversation.id)}
+                    {status.get(currConversation.id)}
                     </span>
                 ) : (
                   <span className="flex flex-row text-xs text-slate-500">
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
                       <circle cx="8" cy="8" r="8"/>
                     </svg>
-                    {status.get(conversation.id)}
+                    {status.get(currConversation.id)}
                     </span>
                 )
             }
