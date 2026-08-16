@@ -13,6 +13,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
   const [width, setWidth] = useState<number>(0);
   const [status, setStatus] = useState<Map<string, string>>(new Map());
+  const [conversations, setConversations] = useState<ConversationClass[]>([]);
 
   useEffect(() => {
       const handleResize = () => {
@@ -43,6 +44,9 @@ export default function Home() {
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
           return updatedMessages;
         });
+        if (data.conv_id !== conversation?.id)
+        {
+        }
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
         setMessages((prevMessages) => {
@@ -73,7 +77,10 @@ export default function Home() {
     });
 
     socket.addEventListener('error', (error) => {
-      console.error('WebSocket Error:', error);
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
+      socketRef.current = null;
     });
 
     socket.addEventListener('close', (event) => {
@@ -89,7 +96,7 @@ export default function Home() {
   return (
     (width >= 768) ? (
       <div className="flex h-screen w-screen overflow-scroll bg-[#f8f9fb] text-slate-800">
-        <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} />
+        <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} />
         {conversation ? (
           <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status}/>
         ) : (
@@ -103,7 +110,7 @@ export default function Home() {
         {conversation ? (
           <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status}/>
         ) : (
-          <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} />
+          <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} />
         )}
       </div>
     )

@@ -219,6 +219,9 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
+    except WebSocketDisconnect:
+        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
+        connections.pop(user_id, None)
     except Exception as e:
         await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
         print(f"WebSocket error for user {user_id}: {e}")

@@ -3,13 +3,16 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
-export default function MobileSidebar({ conversation, setConversation, status, setStatus }: { 
-   conversation: ConversationClass | null;
-   setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
-   status: Map<string, string>;
-   setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>>;
-  }) {
-  const [conversations, setConversations] = useState<ConversationClass[]>([]);
+export default function MobileSidebar({ conversation, setConversation, status, setStatus, conversations, setConversations }:
+  { 
+    conversation: ConversationClass | null;
+    setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
+    status: Map<string, string>;
+    setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+    conversations: ConversationClass[];
+    setConversations: React.Dispatch<React.SetStateAction<ConversationClass[]>>;
+  })
+  {
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   useEffect(() => {
