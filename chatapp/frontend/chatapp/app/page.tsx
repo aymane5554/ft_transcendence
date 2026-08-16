@@ -84,7 +84,7 @@ export default function Home() {
     });
 
     socket.addEventListener('error', (error) => {
-      socket.close();
+      console.log('WebSocket error:', error);
     });
 
     socket.addEventListener('close', (event) => {

@@ -22,7 +22,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         });
         const data = await response.json();
         setConversations(
-        data.map(
+            data.map(
             (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>
             {
               setStatus((prevStatus) => {
@@ -40,7 +40,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
                 'avatar.jpg',
               );
             }
-        ),
+        )
         );
       } catch (error) {
         console.error('Error fetching conversations:', error);
