@@ -9,10 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "d": "^1.0.2",
-=======
->>>>>>> 17602848403d617b6a78a5b4c8df84c6caf95b39
     "next": "^16.3.1",
     "react": "19.2.4",
     "react-dom": "19.2.4"
