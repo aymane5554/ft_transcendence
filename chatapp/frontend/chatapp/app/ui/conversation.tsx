@@ -7,11 +7,17 @@ export class Message {
   constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
-export default function Conversation({ socketRef, conversation, messages, setMessages, status }: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>; status: Map<string, string> }) {
+export default function Conversation({ socketRef, conversation, messages, setMessages, status, setNews }: { socketRef: React.RefObject<WebSocket | null>;
+  conversation: ConversationClass;
+  messages: Map<string, Message[]>;
+  setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
+  status: Map<string, string>;
+  setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
+  {
   const [inputMessage, setInputMessage] = useState<string>('');
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
-  useConversation(conversation, setMessages);
+  useConversation(conversation, setMessages, setNews);
 
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});

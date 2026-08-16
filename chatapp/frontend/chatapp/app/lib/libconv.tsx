@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ConversationClass } from "../ui/sidebar";
 import { Message } from "../ui/conversation";
 
-export const useConversation = (conversation: ConversationClass, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>) => {
+export const useConversation = (conversation: ConversationClass, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) => {
     useEffect(() => {
     async function fetchPendingMessages() {
         const data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/pending/${conversation.id}`, {
@@ -20,6 +20,11 @@ export const useConversation = (conversation: ConversationClass, setMessages: Re
         }
     }
     fetchPendingMessages();
+    setNews((prev)=>{
+      const updatedNews = new Map(prev);
+      updatedNews.set(conversation.id, 0);
+      return updatedNews;
+    });
     }, [conversation.id]);
 }
 

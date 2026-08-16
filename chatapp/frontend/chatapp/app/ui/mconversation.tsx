@@ -4,11 +4,18 @@ import { ConversationClass } from "./sidebar";
 import {Message} from "./conversation";
 import { useConversation, sendMessage} from "../lib/libconv";
 
-export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status}: { socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass; messages: Map<string, Message[]>; setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>; setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>; status: Map<string, string> }) {
+export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
+  socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass;
+  messages: Map<string, Message[]>;
+  setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
+  setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
+  status: Map<string, string>;
+  setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
+  {
   const [inputMessage, setInputMessage] = useState<string>('');
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
-  useConversation(conversation, setMessages);
+  useConversation(conversation, setMessages, setNews);
 
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});

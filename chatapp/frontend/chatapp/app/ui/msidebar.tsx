@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
-export default function MobileSidebar({ conversation, setConversation, status, setStatus, conversations, setConversations }: 
+export default function MobileSidebar({ conversation, setConversation, status, setStatus, conversations, setConversations, news}: 
   { 
     conversation: ConversationClass | null;
     setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>; 
@@ -11,6 +11,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
     setStatus: React.Dispatch<React.SetStateAction<Map<string, string>>> 
     conversations: ConversationClass[];
     setConversations: React.Dispatch<React.SetStateAction<ConversationClass[]>>;
+    news: Map<string, number>;
   }) {
   const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -75,9 +76,9 @@ export default function MobileSidebar({ conversation, setConversation, status, s
                 {currConversation.name}
               </span>
               {
-                (currConversation.newmessages > 0 && conversation?.id !== currConversation.id) ? (
+                (news.get(currConversation.id) || 0) > 0 && conversation?.id !== currConversation.id ? (
                   <span className="rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#0e6245]">
-                  {currConversation.newmessages}
+                  {news.get(currConversation.id)}
                   </span>
                 ) : '' 
               }
