@@ -1,0 +1,388 @@
+from pydantic import BaseModel, Field
+from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+import asyncio
+
+from models import Messages, Users, Conversations, Pharmacies
+from sqlalchemy import select, or_, and_
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+
+from os import getenv
+from dotenv import load_dotenv
+import uuid
+import jwt
+from datetime import datetime
+
+load_dotenv(dotenv_path="../../.env")
+LOCALHOST = getenv("LOCALHOST") == "true"
+if LOCALHOST:
+    DATABASE_URL = getenv("DATABASE_URL_LOCAL")
+else:
+    DATABASE_URL = getenv("DATABASE_URL")
+PRIVATE_KEY = getenv("PRIVATE_KEY")
+PUBLIC_KEY = getenv("PUBLIC_KEY")
+ALGORITHM = getenv("ALGORITHM")
+
+engine = create_async_engine(
+    DATABASE_URL,
+
+    # Connection pool settings — know these for interviews
+    pool_size=10,          # max persistent connections
+    max_overflow=20,       # extra connections above pool_size under load
+    pool_timeout=30,       # seconds to wait for a connection before error
+    pool_recycle=1800,     # recycle connections every 30min (prevents stale)
+    pool_pre_ping=True,    # test connection before use (detects dead conns)
+
+    echo=False,            # set True in dev to log all SQL — never in prod
+)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,  
+    autocommit=False,
+    autoflush=False,
+)
+
+async def login_required(request: Request):
+    token = request.cookies.get("token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Token cookie missing")
+    try:    
+        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        if not user_id or not role:
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+    except jwt.ExpiredSignatureError:        
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return {"user_id": user_id, "role": role}
+
+async def login_required_websocket(websocket: WebSocket):
+    token = websocket.cookies.get("token")
+    if not token:
+        raise WebSocketException(code=1008, reason="Token cookie missing")
+    try:
+        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        if not user_id or not role:
+            raise WebSocketException(code=1008, reason="Invalid token payload")
+    except jwt.ExpiredSignatureError:
+        raise WebSocketException(code=1008, reason="Token has expired")
+    except jwt.InvalidTokenError:
+        raise WebSocketException(code=1008, reason="Invalid token")
+    return {"user_id": user_id, "role": role}
+
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+
+app = FastAPI()
+
+origins = [
+    "http://localhost",
+    "http://localhost:3000",
+    "http://localhost:8080"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+connections = {}
+
+async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uuid.UUID, content: str, sender_role: str) -> Messages:
+    if sender_role == "client":
+        ph_user_id = receiver_id
+        client_user_id = sender_id
+    elif sender_role == "pharmacy":
+        ph_user_id = sender_id
+        client_user_id = receiver_id
+    else:
+        raise ValueError("Invalid sender role")
+
+    # verify receiver exists and is a pharmacy
+    receiver = await db.get(Users, receiver_id)
+    if not receiver:
+        raise ValueError("Invalid receiver")
+    ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
+    result = await db.execute(ph_statement)
+    ph = result.scalar_one_or_none()
+    if not ph:
+        raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
+    conversation_statement = select(Conversations).where(and_(Conversations.ph_id == ph.user_id, Conversations.user_id == client_user_id))
+    result = await db.execute(conversation_statement)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
+    new_message = Messages(msg=content, sender_id=sender_id, receiver_id=receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
+    db.add(new_message)
+    await db.commit()
+    await db.refresh(new_message)
+    return new_message
+
+class Message(BaseModel):
+    type : str
+    content : str
+    receiver_id : str
+    sender_id : str
+    conv_id : str
+
+async def notify_active_users(user:dict, db: AsyncSession, connections: dict, type: str):
+    if user["role"] == "client":
+        statement = select(Conversations).where(Conversations.user_id == uuid.UUID(user["user_id"]))
+    else:
+        statement = select(Conversations).where(Conversations.ph_id == uuid.UUID(user["user_id"]))
+    conversations = await db.scalars(statement)
+    for row in conversations.all():
+        if user["role"] == "client":
+            ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
+            result = await db.execute(ph_statement)
+            pharmacy = result.scalar_one_or_none()
+            if pharmacy and str(pharmacy.user_id) in connections:
+                await connections[str(pharmacy.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+        else:
+            user_statement = select(Users).where(Users.user_id == row.user_id)
+            result = await db.execute(user_statement)
+            client = result.scalar_one_or_none()
+            if client and str(client.user_id) in connections:
+                await connections[str(client.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+    return
+
+@app.websocket("/ws")
+async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    role = user["role"]
+
+    await websocket.accept()
+    await asyncio.create_task(notify_active_users(user, db, connections, "user_connected"))
+    connections[user_id] = websocket
+    validated_data = None
+    new_mesage = None
+
+    try:
+        while True:
+            data = await websocket.receive_json()
+            try:
+                validated_data = Message.model_validate(data)
+            except Exception:
+                await websocket.send_json({"type": "error", "content": "Invalid message format"})
+                continue
+            try:
+                new_mesage = await store_message(db, user_id, validated_data.receiver_id, validated_data.content, role)
+            except Exception as e:
+                if role == "client":
+                    print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
+                else:
+                    print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
+                await websocket.send_json(
+                {
+                        "id": str(uuid.uuid4()),
+                        "type": "send_error",
+                        "content": validated_data.content,
+                        "sender_id": user_id,
+                        "receiver_id": validated_data.receiver_id,
+                        "conv_id": validated_data.conv_id,
+                        "ms_id": str(uuid.uuid4()),
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+                continue
+            await websocket.send_json({
+                "id": str(new_mesage.ms_id),
+                "type": "chat",
+                "content": new_mesage.msg,
+                "sender_id": str(user_id),
+                "receiver_id": str(new_mesage.receiver_id),
+                "conv_id": str(new_mesage.conv_id),
+                "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+            })
+            if validated_data.receiver_id in connections:
+                await connections[validated_data.receiver_id].send_json({
+                    "id": str(new_mesage.ms_id),
+                    "type": "chat",
+                    "content": new_mesage.msg,
+                    "sender_id": str(user_id),
+                    "receiver_id": str(new_mesage.receiver_id),
+                    "conv_id": str(new_mesage.conv_id),
+                    "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                })
+    except Exception as e:
+        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
+        print(f"WebSocket error for user {user_id}: {e}")
+        await db.rollback()
+        connections.pop(user_id, None)
+
+class MessageResponse(BaseModel):
+    id: str
+    content: str
+    sender_id: str
+    receiver_id: str
+    conv_id: str
+    timestamp: str
+
+@app.get("/pending/{conversation_id}")
+async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
+    user_id = user["user_id"]
+    conversation_statement = select(Conversations).where(Conversations.conv_id == conversation_id)
+    result = await db.execute(conversation_statement)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
+    result = await db.scalars(statement)
+    pending_messages = result.all()
+    return [MessageResponse(
+        id=str(row.ms_id),
+        content=row.msg,
+        sender_id=str(row.sender_id),
+        receiver_id=str(user_id),
+        conv_id=str(row.conv_id),
+        timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S")
+    ) for row in pending_messages]
+
+class OneConversationResponse(BaseModel):
+    conv_id: str
+    user_id: str
+    ph_id: str
+    created_at: str
+
+class ConversationRequest(BaseModel):
+    user_id: str
+    ph_id: str
+
+@app.post("/conversation", response_model=OneConversationResponse)
+async def create_conversation(conversation: ConversationRequest, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    role = user["role"]
+    if role != "client":
+        raise HTTPException(status_code=403, detail="Only clients can create conversations")
+    conversation_statement = select(Conversations).where(Conversations.user_id == user_id).where(Conversations.ph_id == conversation.ph_id)
+    result = await db.execute(conversation_statement)
+    existing_conversation = result.scalar_one_or_none()
+    if existing_conversation:
+        return existing_conversation
+    pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == conversation.ph_id)
+    result = await db.execute(pharmacy_statement)
+    pharmacy = result.scalar_one_or_none()
+    if not pharmacy:
+        raise HTTPException(status_code=404, detail="Pharmacy not found")
+    new_conversation = Conversations(user_id=user_id, ph_id=conversation.ph_id)
+    db.add(new_conversation)
+    await db.flush()
+    await db.refresh(new_conversation)
+    return new_conversation
+
+class ConveersationResponse(BaseModel):
+    conv_id: str
+    user_id: str
+    sender_id: str
+    name: str
+    phone: str
+    status: str
+
+@app.get("/conversations")
+async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:
+    user_id = user["user_id"]
+    if user["role"] == "client":
+        statement = select(Conversations).where(Conversations.user_id == user_id)
+    else:
+        statement = select(Conversations).where(Conversations.ph_id == user_id)
+    conversations = await db.scalars(statement = statement)
+    ret = []
+    if user["role"] == "client":
+        for row in conversations.all():
+            ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
+            result = await db.execute(ph_statement)
+            pharmacy = result.scalar_one_or_none()
+            if pharmacy:
+                ret.append(ConveersationResponse(
+                    conv_id=str(row.conv_id),
+                    user_id=str(row.ph_id),
+                    sender_id=str(user_id),
+                    name=pharmacy.name,
+                    phone=pharmacy.phone,
+                    status="online" if str(pharmacy.user_id) in connections else "offline"
+                ))
+    else:
+        for row in conversations.all():
+            user_statement = select(Users).where(Users.user_id == row.user_id)
+            result = await db.execute(user_statement)
+            client = result.scalar_one_or_none()
+            if client:
+                ret.append(ConveersationResponse(
+                    conv_id=str(row.conv_id),
+                    user_id=str(row.user_id),
+                    sender_id=str(user_id),
+                    name=f"{client.first_name} {client.last_name}",
+                    phone=client.phone,
+                    status="online" if str(client.user_id) in connections else "offline"
+                ))
+    return ret
+
+class loginRequest(BaseModel):
+    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+    password: str = Field(..., min_length=6, max_length=100)
+
+@app.post("/auth/token")
+async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
+    statement = select(Users).where(Users.email == user.email).where(Users.password == user.password)
+    result = await db.execute(statement)
+    user_obj = result.scalar_one_or_none()
+    if not user_obj:
+        return JSONResponse({"error": "Invalid email or password"}, status_code=401)
+    jwt_payload = {
+        "user_id": str(user_obj.user_id),
+        "role": user_obj.role
+    }
+    token = jwt.encode(jwt_payload, PRIVATE_KEY, algorithm=ALGORITHM)
+    response = JSONResponse({"user_id": str(user_obj.user_id), "role": user_obj.role, "firstname": user_obj.first_name, "lastname": user_obj.last_name})
+    response.set_cookie("token", token)
+    return response
+
+class registerRequest(BaseModel):
+    first_name: str = Field(..., min_length=1, max_length=50)
+    last_name: str = Field(..., min_length=1, max_length=50)
+    phone: str = Field(..., min_length=10, max_length=15)
+    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+    password: str = Field(..., min_length=6, max_length=100)
+    role: str = Field(..., in_=["client", "pharmacy"])
+
+@app.post("/auth/register")
+async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
+    statement = select(Users).where((Users.email == user.email) | (Users.phone == user.phone))
+    result = await db.execute(statement)
+    existing_user = result.scalar_one_or_none()
+    if existing_user:
+        return JSONResponse({"error": "Email or phone already exists"}, status_code=400)
+
+    new_user = Users(
+        first_name=user.first_name,
+        last_name=user.last_name,
+        phone=user.phone,
+        email=user.email,
+        password=user.password,
+        role=user.role
+    )
+    db.add(new_user)
+    await db.flush()
+    await db.refresh(new_user)
+
+    if user.role == "pharmacy":
+        new_pharmacy = Pharmacies(user_id=new_user.user_id, inpe=str(uuid.uuid4().hex), rc=str(uuid.uuid4().hex), name="Pharmacie Centrale", phone="+212600000000")
+        db.add(new_pharmacy)
+        await db.flush()
+        await db.refresh(new_pharmacy)
+    return JSONResponse({"user_id": str(new_user.user_id), "role": new_user.role})
