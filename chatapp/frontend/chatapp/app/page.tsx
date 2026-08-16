@@ -44,9 +44,17 @@ export default function Home() {
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
           return updatedMessages;
         });
-        if (data.conv_id !== conversation?.id)
-        {
+
+        setConversations((prevConversations) => {
+          const updatedConversations = prevConversations.map((c) => {
+            if (c.id === data.conv_id && data.conv_id !== conversation?.id) {
+              return new ConversationClass(c.id, c.receiverId, c.senderId, c.name, c.rating, c.status, c.image, c.newmessages + 1);
+            }
+            return c;
+          });
+          return updatedConversations;
         }
+        );
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
         setMessages((prevMessages) => {
@@ -81,6 +89,7 @@ export default function Home() {
         socket.close();
       }
       socketRef.current = null;
+
     });
 
     socket.addEventListener('close', (event) => {

@@ -168,7 +168,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
     role = user["role"]
 
     await websocket.accept()
-    asyncio.create_task(notify_active_users(user, db, connections, "user_connected"))
+    await asyncio.create_task(notify_active_users(user, db, connections, "user_connected"))
     connections[user_id] = websocket
     validated_data = None
     new_mesage = None
