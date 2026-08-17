@@ -6,23 +6,30 @@ import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
+import { Logo } from '../../components/logo'
 
 export default function Login() {
 
     const router = useRouter()
 
     async function verify_token() {
-        const response = await fetch('http://localhost:4000/auth/login', {
-            credentials: 'include'
-        })
-        if (!response.ok)
-            return
-        router.push('/home')
+        try {
+            const response = await fetch('http://localhost:4000/auth/login', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            if (!response.ok) {
+                return
+            }
+            router.push('/home')
+        } catch (error) {
+            console.log(error)
+        }
     }
 
-    // useEffect(()=> {
-    //     verify_token()
-    // }, [])
+    useEffect(()=> {
+        verify_token()
+    }, [])
     
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
@@ -78,9 +85,10 @@ export default function Login() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+                <Logo width={70} height={70}/>
                 <div className="text-center">
-                    <h1 className='text-3xl font-bold text-gray-900'>Welcome Back</h1>
+                    <h1 className='text-3xl text-green-800 font-bold text-gray-900'>Welcome Back</h1>
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
@@ -151,7 +159,7 @@ export default function Login() {
                     <p className='text-gray-600 text-sm font-inter'>
                         Don't have an account?{' '}
                         <Link href="/register" className="text-green-800 font-bold cursor-pointer hover:underline">
-                            Sign Up
+                            Register
                         </Link>
                     </p>
                 </div>

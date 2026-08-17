@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
+import { Logo } from '../../components/logo'
 
 export default function Register() {
 
@@ -20,10 +21,10 @@ export default function Register() {
         router.push('/home')
     }
 
-    // useEffect(()=> {
-    //     verify_token()
-    // }, [])
-    
+    useEffect(()=> {
+        verify_token()
+    }, [])
+
     const [first_name, setfirstname] = useState('')
     const [last_name, setlastname] = useState('')
     const [phone_number, setphonenumber] = useState('')
@@ -80,10 +81,10 @@ export default function Register() {
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+                <Logo width={70} height={70}/>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className='text-3xl font-bold text-green-800'>Zenith Pharmacy</h1>
                         <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
@@ -207,7 +208,7 @@ export default function Register() {
                     <p className='text-gray-600 text-sm font-inter'>
                         Already have an account?{' '}
                         <Link href="/login" className="text-green-800 font-bold cursor-pointer hover:underline">
-                            Sign in
+                            Log in
                         </Link>
                     </p>
                 </div>

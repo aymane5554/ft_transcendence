@@ -1,10 +1,7 @@
 "use client"
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-icons/fi"
-import { FcGoogle } from 'react-icons/fc'
+import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { toast } from 'react-toastify'
 
 export default function ForgotPassword() {

@@ -13,21 +13,21 @@ export class AuthController {
 	@UseGuards(JWTAuthGuard)
 	async login_page(@Req() request: Request, @Res() response: Response) {
 		console.log(request.headers.authorization)
-		return response.status(200).send()
+		return response.status(200).json({ message: 'token valid' })
 	}
 
-	@Get('/signup')
+	@Get('/register')
 	@UseGuards(JWTAuthGuard)
 	async signup_page(@Req() request: Request, @Res() response: Response) {
 		console.log(request.headers.authorization)
-		return response.status(200).send()
+		return response.status(200).json({ message: 'token valid' })
 	}
 
 	@Get('/onbroading')
 	@UseGuards(JWTAuthGuard)
 	async onbroading_page(@Req() request: Request, @Res() response: Response) {
 		console.log(request.headers.authorization)
-		return response.status(200).send()
+		return response.status(200).json({ message: 'token valid' })
 	}
 
 	@Post('/register')

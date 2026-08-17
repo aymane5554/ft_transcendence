@@ -1,10 +1,8 @@
 "use client"
 
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiArrowRight, FiPhone, FiLoader, FiAlertCircle } from "react-icons/fi"
-import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 
 export default function ResetPassword() {
@@ -124,7 +122,7 @@ export default function ResetPassword() {
                         {/* Password */}
                         <p className="text-sm font-bold text-gray-500">Password</p>
                         <div className="relative flex items-center">
-                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
                                 className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
                                 type="text" 
