@@ -145,15 +145,14 @@ INSERT INTO pharmacies (ph_id, inpe, rc, patente, name, phone, user_id, longitud
 ('00000000-0000-0000-0000-000000001009', 'INPE109', 'RC109', 'PAT109', 'Pharmacie Al Andalous', '0500000009', NULL, -5.8339, 35.7595, 'Tanger-Tétouan-Al Hoceïma', 'Tangier'),
 ('00000000-0000-0000-0000-000000001010', 'INPE110', 'RC110', 'PAT110', 'Pharmacie Riad', '0500000010', NULL, -5.0078, 34.0331, 'Fès-Meknès', 'Fes');
 
--- ==============================================================================
--- 3. INSERT PHARMACY STANDARD HOURS (7 days for ALL 10 pharmacies = 70 Rows)
--- ==============================================================================
-INSERT INTO pharmacy_standard_hours (ph_id, day_of_week, open_time, close_time)
+INSERT INTO pharmacy_standard_hours (ph_id, day_of_week, morning_open, morning_close, evening_open, evening_close)
 SELECT 
     ph_id, 
     day_num, 
-    '08:30:00'::TIME AS open_time, 
-    '20:00:00'::TIME AS close_time
+    '08:30:00'::TIME AS morning_open, 
+    '13:00:00'::TIME AS morning_close,
+    '15:00:00'::TIME AS evening_open,
+    '20:00:00'::TIME AS evening_close
 FROM pharmacies
 CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6)) AS days(day_num);
 
