@@ -71,13 +71,13 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
           <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
           <div className="ml-3 flex min-w-0 flex-1 flex-col">
-            <div className="flex min-w-0 items-center justify-between gap-2">
+            <div className="flex flex-row min-w-0 items-center justify-between">
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">
                 {currConversation.name}
               </span>
               {
                 (news.get(currConversation.id) || 0) > 0 && conversation?.id !== currConversation.id ? (
-                  <span className="rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#0e6245]">
+                  <span className="rounded-full self-center bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#57b37a]">
                   {news.get(currConversation.id)}
                   </span>
                 ) : '' 

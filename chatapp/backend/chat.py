@@ -152,14 +152,32 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
             ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
             result = await db.execute(ph_statement)
             pharmacy = result.scalar_one_or_none()
-            if pharmacy and str(pharmacy.user_id) in connections:
-                await connections[str(pharmacy.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+            if pharmacy:
+                key = str(pharmacy.user_id)
+                ws = connections.get(key)
+                if ws:
+                    try:
+                        await ws.send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+                    except WebSocketDisconnect:
+                        connections.pop(key, None)
+                    except Exception as e:
+                        print(f"Error notifying pharmacy {key}: {e}")
+                        connections.pop(key, None)
         else:
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
-            if client and str(client.user_id) in connections:
-                await connections[str(client.user_id)].send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+            if client:
+                key = str(client.user_id)
+                ws = connections.get(key)
+                if ws:
+                    try:
+                        await ws.send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+                    except WebSocketDisconnect:
+                        connections.pop(key, None)
+                    except Exception as e:
+                        print(f"Error notifying client {key}: {e}")
+                        connections.pop(key, None)
     return
 
 @app.websocket("/ws")
@@ -219,6 +237,9 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
+    except WebSocketDisconnect:
+        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
+        connections.pop(user_id, None)
     except Exception as e:
         await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
         print(f"WebSocket error for user {user_id}: {e}")
@@ -233,17 +254,13 @@ class MessageResponse(BaseModel):
     conv_id: str
     timestamp: str
 
-@app.get("/pending/{conversation_id}")
-async def get_pending_messages(conversation_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
+@app.get("/pending")
+async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    conversation_statement = select(Conversations).where(Conversations.conv_id == conversation_id)
-    result = await db.execute(conversation_statement)
-    conversation = result.scalar_one_or_none()
-    if not conversation:
-        raise HTTPException(status_code=404, detail="Conversation not found")
-    statement = select(Messages).where(Messages.conv_id == conversation_id).where(Messages.is_read == False).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
+    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
     result = await db.scalars(statement)
     pending_messages = result.all()
+    print(f"Pending messages for user {user_id}: {len(pending_messages)}")
     return [MessageResponse(
         id=str(row.ms_id),
         content=row.msg,

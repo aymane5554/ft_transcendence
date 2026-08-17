@@ -6,6 +6,7 @@ import MobileConversation from "./ui/mconversation";
 import Conversation from "./ui/conversation";
 import './globals.css';
 import { Message } from "./ui/conversation";
+import { useConversation } from "./lib/libconv";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
@@ -26,8 +27,21 @@ export default function Home() {
         window.removeEventListener('resize', handleResize);
       };
   }, []);
+  
+  useConversation(setMessages, setNews, messages);
 
   useEffect(() => {
+    if (conversation) {
+      setNews((prev) => {
+        const updatedNews = new Map(prev);
+        updatedNews.set(conversation.id, 0);
+        return updatedNews;
+      });
+    }
+  }, [conversation]);
+  
+  useEffect(() => {
+    if (socketRef.current) return;
     const socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
     socketRef.current = socket;
 
@@ -38,7 +52,7 @@ export default function Home() {
     socket.addEventListener('message', (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'chat') {
-        const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp);
+        const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
@@ -52,7 +66,7 @@ export default function Home() {
           return updatedNews;
         });
       } else if (data.type === 'send_error') {
-        const newMessage = new Message(data.id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
+        const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
@@ -89,7 +103,6 @@ export default function Home() {
     });
 
     return () => {
-      socket.close();
       socketRef.current = null;
     };
   }, []);

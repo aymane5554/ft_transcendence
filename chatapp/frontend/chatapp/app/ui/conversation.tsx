@@ -4,7 +4,7 @@ import { ConversationClass } from "./sidebar";
 import { useConversation, sendMessage} from "../lib/libconv";
 
 export class Message {
-  constructor(public id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
+  constructor(public id: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
 export default function Conversation({ socketRef, conversation, messages, setMessages, status, setNews }: { socketRef: React.RefObject<WebSocket | null>;
@@ -16,8 +16,6 @@ export default function Conversation({ socketRef, conversation, messages, setMes
   {
   const [inputMessage, setInputMessage] = useState<string>('');
   const messageListRef = useRef<HTMLDivElement | null>(null);
-
-  useConversation(conversation, setMessages, setNews);
 
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});

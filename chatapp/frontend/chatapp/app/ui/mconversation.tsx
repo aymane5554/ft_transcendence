@@ -15,8 +15,6 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   const [inputMessage, setInputMessage] = useState<string>('');
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
-  useConversation(conversation, setMessages, setNews);
-
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
   }, [conversation.id, messages]);
