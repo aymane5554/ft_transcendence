@@ -2,8 +2,10 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiArrowRight, FiPhone, FiLoader, FiAlertCircle } from "react-icons/fi"
+import { FiLock, FiArrowRight, FiPhone, FiLoader, FiAlertCircle, FiMail, FiArrowLeft } from "react-icons/fi"
+import { FaRegCheckCircle } from "react-icons/fa"
 import { toast } from 'react-toastify'
+import Link from 'next/link'
 
 export default function ResetPassword() {
 
@@ -15,6 +17,7 @@ export default function ResetPassword() {
     const [confirmedpassword, setconfirmedpassword] = useState('')
     const [loading, setloading] = useState(false)
     const [tokenstatus, settokenstatus] = useState('loading')
+    const [passwordreseted, setpasswordreseted] = useState(false)
 
     async function check_token() {
         try {
@@ -112,6 +115,7 @@ export default function ResetPassword() {
     }
 
     return (
+        !passwordreseted ? (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
@@ -161,6 +165,23 @@ export default function ResetPassword() {
                 </div>
             </div>
         </div>
+        ) : (
+            <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120 text-center'>
+                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                        <FaRegCheckCircle className="w-8 h-8 text-green-800" />
+                    </div>
+                    <h1 className='text-3xl font-bold text-green-800'>password reseted successfully</h1>
+                    <Link 
+                        href="/login" 
+                        className="mt-6 flex items-center gap-2 text-sm font-bold text-green-800 hover:text-green-900 hover:underline transition-all"
+                    >
+                        <FiArrowLeft className="w-4 h-4 group-hover:translate-x-1" />
+                        Back to login
+                    </Link>
+                </div>
+            </div>
+        )
     )
 
 }

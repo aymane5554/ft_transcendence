@@ -7,6 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model blacklisted_tokens {
+  token_id   String   @id @db.Uuid
+  token      String   @unique @db.VarChar
+  expires_at DateTime @db.Timestamptz(6)
+
+  @@index([token], map: "indexed_blacklisted_tokens")
+}
+
 model conversations {
   conv_id    String      @id @db.Uuid
   user_id    String?     @db.Uuid

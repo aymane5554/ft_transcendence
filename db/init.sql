@@ -69,3 +69,11 @@ CREATE TABLE messages(
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE blacklisted_tokens(
+    token_id UUID PRIMARY KEY NOT NULL,
+    token VARCHAR NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
