@@ -24,6 +24,7 @@ CREATE TABLE pharmacies (
     views INTEGER DEFAULT 0 NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
 -- monday to friday
 CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,

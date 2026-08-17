@@ -48,4 +48,4 @@ services:
   #     - db
   #   volumes:
   #     - ./dashboard/api:/usr/api
-  #     - /usr/api/node_modules
+  #     - ./dashboard/api/node_modules:/usr/api/node_modules

@@ -1,7 +1,6 @@
-import { Controller, Get, Post, Res, Body, Param, Query, ConflictException, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Body, Param, Query, ConflictException, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import type { Response } from 'express';
 import { list_product_dto, table_product_query__dto } from '../listed_products/DTO/list_product.dto'
 
 @Injectable()
@@ -9,7 +8,7 @@ export class ListedProductsService {
 
     constructor(private prisma: PrismaService) {}
     
-    async list_products(@Body() lproduct: list_product_dto, @Res() res: Response)
+    async list_products(@Body() lproduct: list_product_dto)
     {
         try {
             const product_id = lproduct.product_id;
@@ -33,10 +32,10 @@ export class ListedProductsService {
                 }
             });
 
-            return res.status(201).json({
+            return {
                 succes: true,
                 message: 'created'
-            })
+            };
     
         } catch (err: any) {
             if (err.code == 'P2002')
@@ -45,7 +44,9 @@ export class ListedProductsService {
         }
     }
 
-    async Table_Product(@Res() res: Response, @Query() query: table_product_query__dto, @Param('id') id: string)
+
+    //use id in token!!!
+    async Table_Product(@Query() query: table_product_query__dto, @Param('id') id: string)
     {
         const data =  await this.prisma.listed_products.findMany({
             where: { ph_id: id },
@@ -96,20 +97,20 @@ export class ListedProductsService {
             }
         });
 
-        return res.status(200).json({
+        return {
             success: true,
             timestamp: new Date().toISOString(),
             data: flatobj
-        });
+        };
     }
 
-    async GetListedProducts(@Res() res: Response)
+    async GetListedProducts()
     {
         const rows = await this.prisma.listed_products.findMany();
 
-        return res.status(200).json({
+        return {
             succes: true,
             data: rows
-        })
+        };
     }
 }

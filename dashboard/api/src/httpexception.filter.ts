@@ -4,7 +4,7 @@ import { Response } from 'express';
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter
 {
-    catch(exception: unknown, host: ArgumentsHost)
+    catch(exception: any, host: ArgumentsHost)
     {
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
@@ -15,7 +15,9 @@ export class HttpExceptionFilter implements ExceptionFilter
 
         const message = exception instanceof HttpException
         ? exception.getResponse()
-        : 'Internal server error';
+            : 'Internal server error';
+        
+        console.error(exception.message);
 
         response.status(status).json({
             success: false,
