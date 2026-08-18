@@ -12,10 +12,15 @@ export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const [messages, setMessages] = useState<Map<string, Message[]>>(new Map());
+  const messagessRef = useRef<Map<string, Message[]>>(messages);
   const [width, setWidth] = useState<number>(0);
   const [status, setStatus] = useState<Map<string, string>>(new Map());
   const [news, setNews] = useState<Map<string, number>>(new Map());
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
+
+  useEffect(() => {
+    messagessRef.current = messages;
+  }, [messages]);
 
   useEffect(() => {
       const handleResize = () => {
@@ -53,22 +58,24 @@ export default function Home() {
       const data = JSON.parse(event.data);
       if (data.type === 'chat') {
         let is_new = true;
+        if (messagessRef.current.has(data.conv_id)) {
+          is_new = false;
+        }
         const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
-          if (!updatedMessages.has(data.conv_id)) {
-            is_new = false;
-          }
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
           return updatedMessages;
         });
-        setNews((prev)=>{
-          const updatedNews = new Map(prev);
-          const currentCount = updatedNews.get(data.conv_id) || 0;
-          updatedNews.set(data.conv_id, currentCount + 1);
-          return updatedNews;
-        });
+        if (conversation && conversation.id !== data.conv_id) {
+            setNews((prev)=>{
+              const updatedNews = new Map(prev);
+              const currentCount = updatedNews.get(data.conv_id) || 0;
+              updatedNews.set(data.conv_id, currentCount + 1);
+              return updatedNews;
+            });
+        }
         if (is_new && data.sender_id !== localStorage.getItem('user_id'))
         {
           async function conversationData()
