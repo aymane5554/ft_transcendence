@@ -200,7 +200,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 await websocket.send_json({"type": "error", "content": "Invalid message format"})
                 continue
             try:
-                new_mesage = await store_message(db, user_id, validated_data.receiver_id, validated_data.content, role)
+                new_mesage = await store_message(db, validated_data.sender_id, validated_data.receiver_id, validated_data.content, role)
             except Exception as e:
                 if role == "client":
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
@@ -211,7 +211,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         "id": str(uuid.uuid4()),
                         "type": "send_error",
                         "content": validated_data.content,
-                        "sender_id": user_id,
+                        "sender_id": validated_data.sender_id,
                         "receiver_id": validated_data.receiver_id,
                         "conv_id": validated_data.conv_id,
                         "ms_id": str(uuid.uuid4()),
@@ -222,7 +222,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "id": str(new_mesage.ms_id),
                 "type": "chat",
                 "content": new_mesage.msg,
-                "sender_id": str(user_id),
+                "sender_id": str(new_mesage.sender_id),
                 "receiver_id": str(new_mesage.receiver_id),
                 "conv_id": str(new_mesage.conv_id),
                 "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
@@ -232,7 +232,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "id": str(new_mesage.ms_id),
                     "type": "chat",
                     "content": new_mesage.msg,
-                    "sender_id": str(user_id),
+                    "sender_id": str(new_mesage.sender_id),
                     "receiver_id": str(new_mesage.receiver_id),
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
@@ -309,6 +309,45 @@ class ConveersationResponse(BaseModel):
     name: str
     phone: str
     status: str
+
+@app.get("/conversation/{conv_id}", response_model=ConveersationResponse)
+async def get_conversation(conv_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    statement = select(Conversations).where(Conversations.conv_id == conv_id)
+    result = await db.execute(statement)
+    conversation = result.scalar_one_or_none()
+    ret = None
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    if user["role"] == "client":
+        if str(conversation.user_id) != user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+        ph_statement = select(Pharmacies).where(Pharmacies.user_id == conversation.ph_id)
+        result = await db.execute(ph_statement)
+        pharmacy = result.scalar_one_or_none()
+        ret = ConveersationResponse(
+            conv_id=str(conversation.conv_id),
+            user_id=str(conversation.ph_id),
+            sender_id=str(user_id),
+            name=pharmacy.name,
+            phone=pharmacy.phone,
+            status="online" if str(pharmacy.user_id) in connections else "offline"
+        )
+    else:
+        if str(conversation.ph_id) != user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+        user_statement = select(Users).where(Users.user_id == conversation.user_id)
+        result = await db.execute(user_statement)
+        client = result.scalar_one_or_none()
+        ret = ConveersationResponse(
+            conv_id=str(conversation.conv_id),
+            user_id=str(conversation.user_id),
+            sender_id=str(user_id),
+            name=f"{client.first_name} {client.last_name}",
+            phone=client.phone,
+            status="online" if str(client.user_id) in connections else "offline"
+        )
+    return ret
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:

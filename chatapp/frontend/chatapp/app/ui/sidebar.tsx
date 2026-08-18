@@ -25,6 +25,10 @@ export default function Sidebar({ conversation, setConversation, status, setStat
           credentials: 'include',
         });
         const data = await response.json();
+        if (!Array.isArray(data) && data.length === 0) {
+          console.error('Invalid response format:', data);
+          return;
+        }
         setConversations(
             data.map(
             (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>

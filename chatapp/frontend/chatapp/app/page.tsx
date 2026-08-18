@@ -52,9 +52,13 @@ export default function Home() {
     socket.addEventListener('message', (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'chat') {
+        let is_new = true;
         const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
+          if (!updatedMessages.has(data.conv_id)) {
+            is_new = false;
+          }
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
           return updatedMessages;
@@ -65,6 +69,32 @@ export default function Home() {
           updatedNews.set(data.conv_id, currentCount + 1);
           return updatedNews;
         });
+        if (is_new && data.sender_id !== localStorage.getItem('user_id'))
+        {
+          async function conversationData()
+          {
+            const conv_data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversation/${data.conv_id}`, {
+              credentials: 'include',
+            });
+            const conv_json = await conv_data.json();
+            return new ConversationClass(
+              conv_json.conv_id,
+              conv_json.user_id,
+              conv_json.sender_id,
+              conv_json.name,
+              5,
+              conv_json.status,
+              'avatar.jpg'
+            );
+          }
+          conversationData().then((res) => {
+            const newConversation = res;
+            setConversations((prevConversations) => {
+              const updatedConversations = [...prevConversations, newConversation];
+              return updatedConversations;
+            });
+          })
+        }
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
         setMessages((prevMessages) => {
