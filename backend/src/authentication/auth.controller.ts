@@ -19,14 +19,12 @@ export class AuthController {
 	@Get('/register')
 	@UseGuards(JWTAuthGuard)
 	async signup_page(@Req() request: Request, @Res() response: Response) {
-		console.log(request.headers.authorization)
 		return response.status(200).json({ message: 'token valid' })
 	}
 
 	@Get('/onbroading')
 	@UseGuards(JWTAuthGuard)
 	async onbroading_page(@Req() request: Request, @Res() response: Response) {
-		console.log(request.headers.authorization)
 		return response.status(200).json({ message: 'token valid' })
 	}
 
@@ -57,9 +55,8 @@ export class AuthController {
 
 	@Get('/google')
 	@UseGuards(GoogleOAuthGuard)
-	async google_auth(@Req() request: Request) {
+	async google_auth(@Req() request: Request) {}
 
-	}
 	@Get('/google/callback')
 	@UseGuards(GoogleOAuthGuard)
 	async google_auth_redirect(@Req() request: Request, @Res() response: Response) {
@@ -69,5 +66,10 @@ export class AuthController {
 	@Patch('/onbroading')
 	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.update_google_user_service(dto, request, response)
+	}
+
+	@Post('/logout')
+	async logout_user(@Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.logout_user_service(request, response)
 	}
 }

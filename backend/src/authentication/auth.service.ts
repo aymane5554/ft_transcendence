@@ -14,14 +14,13 @@ export class AuthService {
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService ) {}
 
     async register_users_service(dto: register_dto, response: Response) {
-        console.log(dto)
         const email_exists: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (email_exists)
             throw new BadRequestException('email already in use') // needs to be asked about
 
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
-            const new_user: users = await this.prisma.users.create({ data: {
+            await this.prisma.users.create({ data: {
                 user_id: randomUUID(),
                 first_name: dto.first_name,
                 last_name: dto.last_name,
@@ -30,8 +29,6 @@ export class AuthService {
                 role: dto.role,
                 password: encrypted_password
             } })
-            const user_check: users | null = await this.prisma.users.findUnique({ where: {user_id: new_user.user_id} })
-            console.log(user_check)
         } catch(error) {
             console.log(error)
             throw new BadRequestException('Registration failed')
@@ -40,7 +37,6 @@ export class AuthService {
     }
 
     async login_users_service(dto: login_dto, response: Response) {
-        console.log(dto)
         const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (!user)
             throw new UnauthorizedException('email or password incorrect')
@@ -65,10 +61,9 @@ export class AuthService {
     }
 
     async forget_password_service(dto: forgot_password_dto, response: Response) {
-        console.log(dto)
         const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
         if (!user)
-            return response.status(200).send()
+            return response.status(200).json({ message: 'verify link was sent to your email successfully' })
         try {
             const token: string = randomBytes(32).toString('hex')
             const expire_time = new Date(Date.now() + 10 * 60 * 1000)
@@ -192,4 +187,27 @@ export class AuthService {
         })
         return response.status(200).json({ message: 'infos updated successfully' })
     }
+
+    async logout_user_service(request: Request, response: Response) {
+        const access_token: string | null = request.cookies.access_token
+        if (access_token) {
+            const decoded_payload = this.jwt.decode(access_token)
+            if (decoded_payload && decoded_payload.exp) {
+                try {
+                    await this.prisma.blacklisted_tokens.create({
+                        data: {
+                            token_id: randomUUID(),
+                            token: access_token,
+                            expires_at: new Date(decoded_payload.exp * 1000)
+                        }
+                    })
+                } catch(error) {
+                    throw new InternalServerErrorException('something went wrong, try again later')
+                }
+            }
+            response.clearCookie('acces_token')
+        }
+        response.status(200).json({ message: 'logged out successfully' })
+    }
+
 }

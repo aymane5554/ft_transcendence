@@ -107,7 +107,7 @@ export default function Login() {
                     <div className="flex flex-col gap-1.5 w-full mt-0">
                         <div className="flex justify-between items-center w-full">
                             <p className="text-sm font-bold text-gray-500">Password</p>
-                            <a href="" className="text-sm text-green-800 font-bold hover:underline cursor-pointer">Forgot Password?</a>
+                            <Link href="/forgot-password" className="text-sm text-green-800 font-bold hover:underline cursor-pointer">Forgot Password?</Link>
                         </div>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -118,15 +118,6 @@ export default function Login() {
                                 onChange={(e) => {setpassword(e.target.value)}}
                             />
                         </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-full my-1">
-                        <input 
-                            type="checkbox" 
-                            className="w-4 h-4 rounded border-gray-300 accent-green-800 cursor-pointer focus:ring-green-800"
-                        />
-                        <p className="text-sm text-gray-600">
-                            Remember me
-                        </p>
                     </div>
                     <button
                         onClick={login_handler}
@@ -152,7 +143,7 @@ export default function Login() {
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
                         <FcGoogle className="w-5 h-5" />
-                        Sign up with Google
+                        Login with Google
                     </button>
                 </div>
                 <div className="flex flex-row">

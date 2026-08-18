@@ -21,9 +21,11 @@ export default function ResetPassword() {
 
     async function check_token() {
         try {
-            const response = await fetch(`http://localhost:4000/auth/verify-reset-token?token=${token}`)
-            if (!response.ok)
+            const response = await fetch(`http://localhost:4000/auth/reset-password?token=${token}`)
+            if (!response.ok) {
                 settokenstatus('invalid')
+                return
+            }
             settokenstatus('valid')
         } catch(error) {
             settokenstatus('invalid')
@@ -32,19 +34,19 @@ export default function ResetPassword() {
 
     //this needs to be tested well
 
-    // useEffect(() => {
-    //     if (!token)
-    //         settokenstatus('invalid')
-    //     check_token()
-    // }, [token])
+    useEffect(() => {
+        if (!token)
+            settokenstatus('invalid')
+        check_token()
+    }, [token])
 
-    // if (tokenstatus === 'loading') {
-    //     return (
-    //         <div className='flex justify-center items-center min-h-screen bg-gray-100'>
-    //             <FiLoader className="w-8 h-8 animate-spin text-green-800" />
-    //         </div>
-    //     )
-    // }
+    if (tokenstatus === 'loading') {
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+                <FiLoader className="w-8 h-8 animate-spin text-green-800" />
+            </div>
+        )
+    }
 
     if (tokenstatus === 'invalid') {
         return (
@@ -97,7 +99,7 @@ export default function ResetPassword() {
                 headers: {
                     'content-type': 'application/json'
                 },
-                body: JSON.stringify({ password })
+                body: JSON.stringify({ password, token })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -136,7 +138,7 @@ export default function ResetPassword() {
                         </div>
                         <p className="text-sm font-bold text-gray-500">Confirm password</p>
                         <div className="relative flex items-center">
-                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
                                 className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
                                 type="text" 

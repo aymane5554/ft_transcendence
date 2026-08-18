@@ -2,13 +2,31 @@
 
 import { useState } from 'react'
 import { FiMail, FiArrowRight, FiLoader, FiArrowLeft } from "react-icons/fi"
-import Link from 'next/link'
+import { toast } from 'react-toastify'
 
 export default function ForgotPassword() {
 
     const [email, setemail] = useState('')
     const [loading, setloading] = useState(false)
     const [sent, setsent] = useState(false)
+
+    function set_toast(msg: string, option: number) {
+        if (!option) {
+            toast.error(msg, {
+                style: {
+                    background: "#f3f4f6",
+                    color: "#000"
+                }
+            })
+        } else {
+            toast.success(msg, {
+                style: {
+                    background: "#f3f4f6",
+                    color: "#000"
+                }
+            })
+        }
+    }
 
     async function send_button_handler() {
         if (loading)
@@ -22,9 +40,10 @@ export default function ForgotPassword() {
                 },
                 body: JSON.stringify({ email })
             })
+            const data = await response.json()
             if (!response.ok) {
+                set_toast(data.message, 0)
                 setloading(false)
-                setsent(true)
                 return
             }
             setloading(false)

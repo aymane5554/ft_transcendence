@@ -10,7 +10,7 @@ export class JWTAuthGuard implements CanActivate {
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest()
-        const access_token: string = request.cookies.access_token;
+        const access_token: string | null = request.cookies.access_token;
         if (!access_token)
             throw new UnauthorizedException('no token provided')
         const blacklisted_token: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: {token: access_token} })
@@ -25,4 +25,5 @@ export class JWTAuthGuard implements CanActivate {
             throw new UnauthorizedException('invalid token')
         }
     }
+
 }

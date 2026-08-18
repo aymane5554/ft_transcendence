@@ -79,6 +79,12 @@ export default function Register() {
         }
     }
 
+    // async function google_login() {
+    //     try {
+    //         const response = await fetch('http://localhost:4000/auth/register', {})
+    //     }
+    // }
+
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
@@ -201,7 +207,7 @@ export default function Register() {
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
                         <FcGoogle className="w-5 h-5" />
-                        Sign up with Google
+                        Register with Google
                     </button>
                 </div>
                 <div className="flex flex-row">
