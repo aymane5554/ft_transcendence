@@ -17,10 +17,15 @@ export default function Home() {
   const [status, setStatus] = useState<Map<string, string>>(new Map());
   const [news, setNews] = useState<Map<string, number>>(new Map());
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
+  const convRef = useRef<ConversationClass | null>(conversation);
 
   useEffect(() => {
     messagessRef.current = messages;
   }, [messages]);
+
+  useEffect(() => {
+    convRef.current = conversation;
+  }, [conversation]);
 
   useEffect(() => {
       const handleResize = () => {
@@ -68,7 +73,7 @@ export default function Home() {
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
           return updatedMessages;
         });
-        if (conversation && conversation.id !== data.conv_id) {
+        if (!convRef.current || convRef.current.id !== data.conv_id) {
             setNews((prev)=>{
               const updatedNews = new Map(prev);
               const currentCount = updatedNews.get(data.conv_id) || 0;
