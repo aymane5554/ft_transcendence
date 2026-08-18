@@ -1,4 +1,4 @@
-import { Body, Param, Query, ConflictException, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Body, Param, Query, NotFoundException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
@@ -112,7 +112,7 @@ export class ListedProductsService {
     async UpdateListedProduct(id: string, body: UpdateListedProduct_dto): Promise<{ success: boolean; timestamp: string; data: listed_products }>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: {id: id}
+            where: { id: id }
         });
 
         if (!lp_check)
@@ -133,5 +133,25 @@ export class ListedProductsService {
             timestamp: new Date().toISOString(),
             data: update
         }
+    }
+
+    async unlistProduct(lpid: string)
+    {
+        console.log("lpid: " + lpid)
+
+        const lp_check = await this.prisma.listed_products.findUnique({
+            where: { id: lpid }
+        });
+
+        if (!lp_check)
+            throw new NotFoundException("The Product Is Not Listed");
+
+        await this.prisma.listed_products.delete({
+            where: {
+                id: lpid
+            }
+        })
+
+        return {}
     }
 }
