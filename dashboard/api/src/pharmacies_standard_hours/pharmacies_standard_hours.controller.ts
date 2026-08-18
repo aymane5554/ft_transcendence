@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
 import { PharmaciesStandardHoursService } from './pharmacies_standard_hours.service';
 import { ph_id_dto, workingHoursWeek_dto } from './DTO/psh.dto';
 
@@ -13,10 +13,11 @@ export class PharmaciesStandardHoursController {
         return this.PharmaciesStandardHoursService.getPharmacyWorkingHours(params.id);
     }
 
-    @Post("/working_hours/:id")
-    async setPharmacyworkinghours(@Param() params: ph_id_dto, @Body() body: workingHoursWeek_dto)
+    @Put("/working_hours/:id")
+    @HttpCode(HttpStatus.CREATED)
+    async UpsertPharmacyworkinghours(@Param() params: ph_id_dto, @Body() body: workingHoursWeek_dto)
     {
-        return
+        return this.PharmaciesStandardHoursService.UpsertPharmacyWorkingHours(params.id, body);
     }
 }
 

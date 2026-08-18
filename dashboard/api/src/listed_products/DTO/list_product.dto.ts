@@ -36,3 +36,10 @@ export class table_product_query__dto
 //     @IsUUID('4', { message: 'The provided ID must be a valid UUID version 4' })
 //     id!: string;
 // }
+
+export class UpdateListedProduct_dto
+{
+    @IsInt()
+    @Min(0)
+    quantity!: number;
+}

@@ -1,6 +1,7 @@
 import {
     IsString, IsNotEmpty, IsNumber, IsUUID, IsMilitaryTime, Max, Min, IsInt, ValidateNested, ArrayMinSize
-    , ArrayMaxSize
+    , ArrayMaxSize,
+    IsOptional
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -39,9 +40,11 @@ export class workingHoursday_dto
     @IsMilitaryTime()
     morning_close!: string;
 
+    @IsOptional()
     @IsMilitaryTime()
     evening_open?: string | null;
 
+    @IsOptional()
     @IsMilitaryTime()
     evening_close?: string | null;
 }
