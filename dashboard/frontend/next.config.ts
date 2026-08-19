@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 module.exports = {
-  allowedDevOrigins: ['e1r5p4'],
+  allowedDevOrigins: ['e3r2p13'],
 }
 
 const nextConfig: NextConfig = {

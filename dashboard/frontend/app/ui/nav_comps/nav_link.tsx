@@ -1,11 +1,22 @@
-"use client"; // Required in Next.js App Router for Framer Motion
-
+"use client";
 import Link from "next/link"
 import { motion } from "framer-motion"
 
-export default function NavLink({ name, link, icon: Icon }: { name: string, link: string, icon: any }) {
+export default function NavLink({
+    name,
+    link,
+    icon: Icon,
+    onClick,
+    className = "w-3/4",
+}: {
+    name: string,
+    link: string,
+    icon: any,
+    onClick?: () => void,
+    className?: string,
+}) {
     return (
-        <Link href={link} className="w-3/4 block">
+        <Link href={link} className={`${className} block`} onClick={onClick}>
             <motion.div
                 whileHover={{ scale: 1.10, x: 4 }}
                 whileTap={{ scale: 0.97 }}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SideBar from './ui/SideBar';
-import Template from "./ui/Template";
+import MobileTopBar from "./ui/nav_comps/mobile_top_bar";
+import MobileBottomNav from "./ui/nav_comps/mobile_bottom_nav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +30,14 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex"><SideBar /> {children}</body>
+      <body className="min-h-full flex flex-col md:flex-row overflow-x-hidden">
+        <SideBar />
+        <MobileTopBar />
+        <div className="flex-1 pb-24 md:pb-0">
+            {children}
+            </div>
+        <MobileBottomNav />
+      </body>
     </html>
   );
 }

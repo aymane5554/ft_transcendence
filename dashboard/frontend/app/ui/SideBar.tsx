@@ -17,7 +17,8 @@ const nls = [
 export default function SideBar()
 {
     return (
-        <nav className={`bg-[#F3F4F5] h-screen sticky top-0 w-80 flex flex-col ${jakarta.className}`}>
+        // hidden on mobile, flex from md up
+        <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${jakarta.className}`}>
             <Logo />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
                 {nls.map(l => (

@@ -23,6 +23,7 @@ const initialProducts: ListedProduct[] = [
     { id: 'p1', name: 'Ibuprofen 400mg', form: 'Tablets', category: 'Pain Relief', quantity: 0, price: 12.50, verified: true },
     { id: 'p2', name: 'Lisinopril 10mg', form: 'Tablets', category: 'Cardio', quantity: 12, price: 24.00, verified: false },
     { id: 'p3', name: 'Omeprazole 20mg', form: 'Capsules', category: 'Gastro', quantity: 89, price: 18.75, verified: true },
+    { id: 'p4', name: 'Omeprazole 20mg', form: 'Capsules', category: 'Gastro', quantity: 2, price: 18.75, verified: true },
 ];
 
 function getStatus(quantity: number) {
@@ -122,13 +123,13 @@ export default function Listing_products() {
                                             <td className="py-5 text-center">
                                                 {p.verified
                                                     ? <HiOutlineCheckCircle className="inline text-primary" size={20} title="Verified by our team" />
-                                                    : <HiOutlineClock className="inline text-gray-400" size={20} title="Unverified — pending review by our team" />
+                                                    : <HiOutlineClock className="inline text-orange-400" size={20} title="Unverified — pending review by our team" />
                                                 }
                                             </td>
                                             <td className="py-5 text-right pr-2">
                                                 <button
                                                     onClick={() => removeProduct(p.id)}
-                                                    className="text-gray-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100 p-2 rounded-full hover:bg-red-50 cursor-pointer"
+                                                    className="text-gray-400 hover:text-red-600 transition-colors opacity-100 p-2 rounded-full hover:bg-red-50 cursor-pointer"
                                                 >
                                                     <HiOutlineTrash size={18} />
                                                 </button>

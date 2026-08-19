@@ -7,7 +7,6 @@ import { MdSecurity } from "react-icons/md";
 import { jakarta, inter } from "./ui/fonts";
 
 export default function Home() {
-    //mock values
     const unreadMessages = 12;
     const inStockCount = 412;
     const outOfStockCount = 28;
@@ -19,10 +18,11 @@ export default function Home() {
         { initials: 'SJ', name: 'Sarah J.', time: '10:42 AM', preview: 'Prescription renewal request for Lisinopril 10mg.', unread: true },
         { initials: 'ML', name: 'Marc L.', time: 'Yesterday', preview: 'Question regarding possible interaction with new supplement.', unread: true },
         { initials: 'ER', name: 'Elena R.', time: 'Mon', preview: 'Thank you, I will pick it up this afternoon.', unread: false },
+        { initials: 'ER', name: 'Elena R.', time: 'Mon', preview: 'Thank you, I will pick it up this afternoon.', unread: false },
     ];
 
     return (
-        <div className="flex-1 min-h-[130vh] flex flex-col bg-[#F8F9FA]">
+        <div className="flex-1 min-h-screen flex flex-col bg-[#F8F9FA]">
             <Template>
                 <DashTile title="Dashboard Hub" desc="Overview of pharmacy performance and operations." />
 
