@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiArrowRight, FiPhone, FiLoader, FiAlertCircle, FiMail, FiArrowLeft } from "react-icons/fi"
+import { FiLock, FiArrowRight, FiLoader, FiAlertCircle, FiArrowLeft, FiEyeOff, FiEye } from "react-icons/fi"
 import { FaRegCheckCircle } from "react-icons/fa"
 import { toast } from 'react-toastify'
 import Link from 'next/link'
@@ -18,6 +18,7 @@ export default function ResetPassword() {
     const [loading, setloading] = useState(false)
     const [tokenstatus, settokenstatus] = useState('loading')
     const [passwordreseted, setpasswordreseted] = useState(false)
+    const [showpassword, setshowpassword] = useState(false)
 
     async function check_token() {
         try {
@@ -33,7 +34,6 @@ export default function ResetPassword() {
     }
 
     //this needs to be tested well
-
     useEffect(() => {
         if (!token)
             settokenstatus('invalid')
@@ -54,7 +54,7 @@ export default function ResetPassword() {
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-lg p-8 max-w-md shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className='text-xl font-bold text-gray-900'>Invalid or Expired Link</h1>
-                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Links expire after 15 minutes for security.</p>
+                    <p className="text-sm text-gray-600">This password reset link is not valid. Either your Link expired after 15 minutes or the reset token is not valid</p>
                     <button 
                         onClick={() => router.push('/forgot-password')}
                         className="mt-2 p-3 bg-green-800 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
@@ -108,8 +108,7 @@ export default function ResetPassword() {
                 return
             }
             setloading(false)
-            set_toast(data.message, 1)
-            router.push('/login')
+            setpasswordreseted(true)
         } catch(error) {
             setloading(false)
             console.log(error)
@@ -130,21 +129,44 @@ export default function ResetPassword() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
-                                type="text" 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
                             />
+                            <button
+                                type="button"
+                                onClick={() => setshowpassword(!showpassword)}
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                            >
+                                {showpassword ? (
+                                    <FiEyeOff className="w-5 h-5" />
+                                ) : (
+                                    <FiEye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
+                        
                         <p className="text-sm font-bold text-gray-500">Confirm password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
-                                type="text" 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setconfirmedpassword(e.target.value)}}
                             />
+                            <button
+                                type="button"
+                                onClick={() => setshowpassword(!showpassword)}
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                            >
+                                {showpassword ? (
+                                    <FiEyeOff className="w-5 h-5" />
+                                ) : (
+                                    <FiEye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
                     </div>
                     <button 

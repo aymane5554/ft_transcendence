@@ -4,8 +4,6 @@ import { FiLogOut } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
-
-
 export default function Home() {
 
     const router = useRouter()
@@ -46,7 +44,6 @@ export default function Home() {
         }
 
     }
-
 
     return (
         <button

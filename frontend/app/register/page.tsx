@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-icons/fi"
+import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
@@ -32,6 +32,7 @@ export default function Register() {
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
     const [loading, setloading] = useState(false)
+    const [showpassword, setshowpassword] = useState(false)
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -177,10 +178,21 @@ export default function Register() {
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
                                 className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
-                                type="password"
+                                type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
                             />
+                            <button
+                                type="button"
+                                onClick={() => setshowpassword(!showpassword)}
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                            >
+                                {showpassword ? (
+                                    <FiEyeOff className="w-5 h-5" />
+                                ) : (
+                                    <FiEye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
                     </div>
                     <button 

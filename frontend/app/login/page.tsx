@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
+import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
@@ -34,6 +34,8 @@ export default function Login() {
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
     const [loading, setloading] = useState(false)
+    const [showpassword, setshowpassword] = useState(false)
+
     
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -92,6 +94,7 @@ export default function Login() {
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
+                    {/* Email */}
                     <div className="flex flex-col gap-1.5 w-full">
                         <p className="text-sm font-bold text-gray-500">Email Address</p>
                         <div className="relative flex items-center">
@@ -104,6 +107,7 @@ export default function Login() {
                             />
                         </div>
                     </div>
+                    {/* Password */}
                     <div className="flex flex-col gap-1.5 w-full mt-0">
                         <div className="flex justify-between items-center w-full">
                             <p className="text-sm font-bold text-gray-500">Password</p>
@@ -113,10 +117,21 @@ export default function Login() {
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
                                 className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
-                                type="password"
+                                type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
                             />
+                            <button
+                                type="button"
+                                onClick={() => setshowpassword(!showpassword)}
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                            >
+                                {showpassword ? (
+                                    <FiEyeOff className="w-5 h-5" />
+                                ) : (
+                                    <FiEye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
                     </div>
                     <button
