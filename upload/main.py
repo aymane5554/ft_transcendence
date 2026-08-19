@@ -1,4 +1,5 @@
 from fastapi import FastAPI, UploadFile, HTTPException, Request, Depends
+from fastapi.responses import FileResponse, HTMLResponse
 import magic, os, aiofiles, uuid, jwt
 from pathlib import Path
 from dotenv import load_dotenv
@@ -6,14 +7,17 @@ from models import Files
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import select
 
-load_dotenv(dotenv_path="../../.env")
+load_dotenv(dotenv_path="../.env")
+LOCALHOST = os.getenv("LOCALHOST") == "true"
+if LOCALHOST:
+    DATABASE_URL = os.getenv("UPLOAD_DB_URL_LOCAL")
+else:
+    DATABASE_URL = os.getenv("UPLOAD_DB_URL")
 PRIVATE_KEY = os.getenv("PRIVATE_KEY")
 PUBLIC_KEY = os.getenv("PUBLIC_KEY")
 ALGORITHM = os.getenv("ALGORITHM")
 
 MAX_SIZE = 16 * 1024 * 1024   # 16 MB
-
-DATABASE_URL = "sqlite+aiosqlite:///./index.db"  # SQLite database URL
 
 ALLOWED_TYPES = {
     "image/jpeg":  [".jpg", ".jpeg"],
@@ -75,11 +79,11 @@ async def validate_upload(file: UploadFile) -> bytes:
 app = FastAPI()
 
 UPLOAD_DIR_PROFILES = Path("uploads/profiles")
-UPLOAD_DIR_PROFILES.mkdir(exist_ok=True)
-UPLOAD_DIR_CONVERSATIONS = Path("uploads/conversations")
-UPLOAD_DIR_CONVERSATIONS.mkdir(exist_ok=True)
+UPLOAD_DIR_PROFILES.mkdir(exist_ok=True, parents=True)
+UPLOAD_DIR_CONVERSATIONS = Path("uploads/messages")
+UPLOAD_DIR_CONVERSATIONS.mkdir(exist_ok=True, parents=True)
 UPLOAD_DIR_PRODUCTS = Path("uploads/products")
-UPLOAD_DIR_PRODUCTS.mkdir(exist_ok=True)
+UPLOAD_DIR_PRODUCTS.mkdir(exist_ok=True, parents=True)
 
 async def save_file_locally(file: UploadFile, contents: bytes, directory: Path, user: dict) -> str:
     ext = Path(file.filename or "file").suffix.lower()
@@ -111,28 +115,65 @@ async def login_required(request: Request):
         raise HTTPException(status_code=401, detail="Invalid token")
     return {"user_id": user_id, "role": role}
 
-# apikey is needed
-@app.post("/upload-profile-picture")
-async def upload_profile_picture(files: list[UploadFile], user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+# dummy endpoint for testing purposes
+@app.post("/upload-test")
+async def upload_profile_picture(file: UploadFile, db : AsyncSession = Depends(get_db)):
+    user = {
+        "user_id": "example_user_id",
+        "role": "client"
+    }
     user_id = user.get("user_id")
     role = user.get("role")
     ret = []
-    for file in files:
-        contents = await validate_upload(file)
-        filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
-        ret.append(filename)
-        file_obj = Files(
-            user_id=user_id,
-            file_name=filename,
-            file_size=len(contents),
-            file_type="profile",
-            media_type=magic.from_buffer(contents[:512], mime=True)
-        )
-        db.add(file_obj)
+    profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
+    result = await db.execute(profile_statement)
+    existing_profile = result.scalar_one_or_none()
+    if existing_profile:
+        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
+        if existing_file_path.exists():
+            existing_file_path.unlink()
+        await db.delete(existing_profile)
+    contents = await validate_upload(file)
+    filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
+    ret.append(filename)
+    file_obj = Files(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="profile",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
+    db.add(file_obj)
+    return {"filenames": ret}
+
+@app.post("/upload-profile-picture")
+async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+    user_id = user.get("user_id")
+    role = user.get("role")
+    ret = []
+    profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
+    result = await db.execute(profile_statement)
+    existing_profile = result.scalar_one_or_none()
+    if existing_profile:
+        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
+        if existing_file_path.exists():
+            existing_file_path.unlink()
+        await db.delete(existing_profile)
+    contents = await validate_upload(file)
+    filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
+    ret.append(filename)
+    file_obj = Files(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="profile",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
+    db.add(file_obj)
     return {"filenames": ret}
 
 @app.post("/upload-messages")
-async def upload_messages(files: list[UploadFile], user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+async def upload_messages(receiver_id: str, files: list[UploadFile], user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
     ret = []
@@ -141,7 +182,8 @@ async def upload_messages(files: list[UploadFile], user: dict = Depends(login_re
         filename = await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, user)
         ret.append(filename)
         file_obj = Files(
-            user_id=user_id,
+            sender_id=user_id,
+            receiver_id=receiver_id,
             file_name=filename,
             file_size=len(contents),
             file_type="message",
@@ -162,7 +204,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         filename = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, user)
         ret.append(filename)
         file_obj = Files(
-            user_id=user_id,
+            sender_id=user_id,
             file_name=filename,
             file_size=len(contents),
             file_type="product",
@@ -170,3 +212,33 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         )
         db.add(file_obj)
     return {"filenames": ret}
+
+@app.get("/file/{filename}")
+async def get_file(filename: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+    user_id = user.get("user_id")
+    role = user.get("role")
+    stmt = select(Files).where(Files.sender_id == user_id, Files.file_name == filename)
+    result = await db.execute(stmt)
+    file = result.scalar_one_or_none()
+    if not file:
+        raise HTTPException(status_code=404, detail="File not found")
+    if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=filename)
+
+@app.get("/test")
+async def test():
+    content = """
+    <html>
+        <head>
+            <title>Upload Service</title>
+        </head>
+        <body>
+            <h1>Upload Service is running</h1>
+            <form action="/upload-test" method="post" enctype="multipart/form-data">
+                <input type="file" name="file">
+                <input type="submit" value="Upload Profile Picture">
+            </form>
+        </body> 
+    </html>"""
+    return HTMLResponse(content=content, status_code=200)

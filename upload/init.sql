@@ -1,6 +1,7 @@
 CREATE TABLE files (
     id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
-    user_id TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    receiver_id TEXT,
     file_name TEXT NOT NULL,
     file_size INTEGER NOT NULL,
     file_type TEXT NOT NULL, -- profile, product or message

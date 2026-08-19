@@ -1,11 +1,27 @@
 volumes:
   db:
+  indexdb:
+  uploads:
 
 networks:
   trans:
     driver: bridge
 
 services:
+  upload:
+    build: ./upload
+    container_name: upload_service
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "8000:9000"
+    volumes:
+      - uploads:/app/uploads
+      - indexdb:/app/db
+
   db:
     image: postgres:15
     container_name: db_trans
