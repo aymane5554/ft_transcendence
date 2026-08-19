@@ -46,19 +46,8 @@ services:
       - "9000"
     depends_on:
       - db
-  
-  reverse-proxy:
-    build: ./reverse-proxy
-    container_name: reverse-proxy
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "8080:80"
-    
-  chatapp-frontend: #TODO: add in proxy
+
+  chatapp-frontend:
     build: ./chatapp/frontend
     container_name: chatapp-frontend
     restart: always
