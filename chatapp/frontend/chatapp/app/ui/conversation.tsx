@@ -26,6 +26,31 @@ export default function Conversation({ socketRef, conversation, messages, setMes
     sendMessage(conversation, inputMessage, socketRef, setInputMessage);
   };
 
+  const handleFileChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i]);
+      }
+      formData.append('receiver_id', conversation.receiverId);
+      formData.append('conv_id', conversation.id);
+      fetch(`http://localhost:8000/upload-messages`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          console.log('Files uploaded successfully:', data);
+          // Optionally, you can update the messages state here to include the new file messages
+        })
+        .catch((error) => {
+          console.error('Error uploading files:', error);
+        });
+    }
+  };
+
   return (
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
       <div className="flex flex-row border-b border-[#cacaca] bg-white px-4 py-4 shadow-sm">
@@ -111,7 +136,7 @@ export default function Conversation({ socketRef, conversation, messages, setMes
           </form>
         </div>
         <form id="sendfile">
-          <input type="file" id="file-input" className="hidden" />
+          <input type="file" id="file-input" name="files" className="hidden" onChange={(e) => handleFileChange(e)} multiple />
           <label htmlFor="file-input" className="inline-flex cursor-pointer items-center justify-center rounded-md p-2 hover:bg-slate-100">
             <svg
               xmlns="http://www.w3.org/2000/svg"
