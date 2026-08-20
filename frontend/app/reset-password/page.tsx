@@ -16,55 +16,30 @@ export default function ResetPassword() {
     const [password, setpassword] = useState('')
     const [confirmedpassword, setconfirmedpassword] = useState('')
     const [loading, setloading] = useState(false)
-    const [tokenstatus, settokenstatus] = useState('loading')
+    const [tokenstatus, settokenstatus] = useState('valid')
     const [passwordreseted, setpasswordreseted] = useState(false)
     const [showpassword, setshowpassword] = useState(false)
 
-    async function check_token() {
-        try {
-            const response = await fetch(`http://localhost:4000/auth/reset-password?token=${token}`)
-            if (!response.ok) {
-                settokenstatus('invalid')
-                return
-            }
-            settokenstatus('valid')
-        } catch(error) {
-            settokenstatus('invalid')
-        }
-    }
-
     //this needs to be tested well
     useEffect(() => {
+
+        async function check_token() {
+            try {
+                const response = await fetch(`http://localhost:4000/auth/reset-password?token=${token}`)
+                if (!response.ok) {
+                    settokenstatus('invalid')
+                    return
+                }
+                settokenstatus('valid')
+            } catch(error) {
+                settokenstatus('invalid')
+            }
+        }
         if (!token)
             settokenstatus('invalid')
         check_token()
+
     }, [token])
-
-    if (tokenstatus === 'loading') {
-        return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
-                <FiLoader className="w-8 h-8 animate-spin text-green-800" />
-            </div>
-        )
-    }
-
-    if (tokenstatus === 'invalid') {
-        return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4'>
-                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-lg p-8 max-w-md shadow-sm'>
-                    <FiAlertCircle className="w-12 h-12 text-red-600" />
-                    <h1 className='text-xl font-bold text-gray-900'>Invalid or Expired Link</h1>
-                    <p className="text-sm text-gray-600">This password reset link is not valid. Either your Link expired after 15 minutes or the reset token is not valid</p>
-                    <button 
-                        onClick={() => router.push('/forgot-password')}
-                        className="mt-2 p-3 bg-green-800 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
-                    >
-                        Request New Link
-                    </button>
-                </div>
-            </div>
-        )
-    }
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -115,13 +90,39 @@ export default function ResetPassword() {
         }
     }
 
+    if (tokenstatus === 'loading') {
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+                <FiLoader className="w-8 h-8 animate-spin text-green-700" />
+            </div>
+        )
+    }
+
+    if (tokenstatus === 'invalid') {
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4'>
+                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
+                    <FiAlertCircle className="w-12 h-12 text-red-600" />
+                    <h1 className='text-xl font-bold text-gray-900'>Invalid or Expired Link</h1>
+                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Either your Link expired after 15 minutes or the reset token is invalid</p>
+                    <button 
+                        onClick={() => router.push('/forgot-password')}
+                        className="mt-2 p-3 bg-green-700 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
+                    >
+                        Request New Link
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
     return (
         !passwordreseted ? (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className='text-3xl font-bold text-green-800'>enter your new password</h1>
+                        <h1 className='text-3xl font-bold text-green-700'>enter your new password</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Password */}
@@ -129,7 +130,7 @@ export default function ResetPassword() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
@@ -137,7 +138,7 @@ export default function ResetPassword() {
                             <button
                                 type="button"
                                 onClick={() => setshowpassword(!showpassword)}
-                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
                             >
                                 {showpassword ? (
                                     <FiEyeOff className="w-5 h-5" />
@@ -146,12 +147,12 @@ export default function ResetPassword() {
                                 )}
                             </button>
                         </div>
-                        
+                        {/* Confirm password */}
                         <p className="text-sm font-bold text-gray-500">Confirm password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setconfirmedpassword(e.target.value)}}
@@ -159,7 +160,7 @@ export default function ResetPassword() {
                             <button
                                 type="button"
                                 onClick={() => setshowpassword(!showpassword)}
-                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
                             >
                                 {showpassword ? (
                                     <FiEyeOff className="w-5 h-5" />
@@ -171,8 +172,8 @@ export default function ResetPassword() {
                     </div>
                     <button 
                         onClick={send_button_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>
@@ -191,14 +192,14 @@ export default function ResetPassword() {
         </div>
         ) : (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120 text-center'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140 text-center'>
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                        <FaRegCheckCircle className="w-8 h-8 text-green-800" />
+                        <FaRegCheckCircle className="w-8 h-8 text-green-700" />
                     </div>
-                    <h1 className='text-3xl font-bold text-green-800'>password reseted successfully</h1>
+                    <h1 className='text-3xl font-bold text-green-700'>password reseted successfully</h1>
                     <Link 
                         href="/login" 
-                        className="mt-6 flex items-center gap-2 text-sm font-bold text-green-800 hover:text-green-900 hover:underline transition-all"
+                        className="mt-6 flex items-center gap-2 text-sm font-bold text-green-700 hover:text-green-900 hover:underline transition-all"
                     >
                         <FiArrowLeft className="w-4 h-4 group-hover:translate-x-1" />
                         Back to login

@@ -155,23 +155,31 @@ export class AuthService {
     }
 
     async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
-        const onbroading_token: string = request.cookies['onbroading_token']
+        const onbroading_token: string | null = request.cookies['onbroading_token']
         if (!onbroading_token)
             throw new UnauthorizedException('Onboarding session expired. Please sign in with Google again.')
         let payload: any
+        let updated_user: users | null
         try {
             payload = await this.jwt.verifyAsync(onbroading_token)
+            updated_user = await this.prisma.users.update({ 
+                where: { user_id: payload.user_id },
+                data: {
+                    role: dto.role,
+                    phone: dto.phone_number
+                }
+            })
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token_id: randomUUID(),
+                    token: onbroading_token,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            })
+            response.clearCookie('onbroading_token')
         } catch(error) {
             throw new UnauthorizedException('invalid or expired session')
         }
-        const updated_user = await this.prisma.users.update({ 
-            where: { user_id: payload.user_id },
-            data: {
-                role: dto.role,
-                phone: dto.phone_number
-            }
-        })
-        response.clearCookie('onbroading_token')
         const new_payload = {
             user_id : updated_user.user_id,
             first_name: updated_user.first_name,

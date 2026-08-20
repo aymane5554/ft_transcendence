@@ -6,12 +6,29 @@ import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-ico
 import { toast } from 'react-toastify'
 
 export default function Onbroaring() {
-
-    const router = useRouter()
-
+    
     const [phone_number, setphonenumber] = useState('')
     const [role, setrole] = useState('')
     const [loading, setloading] = useState(false)
+    
+    const router = useRouter()
+
+    useEffect(()=> {
+
+        async function verify_token() {
+            try {
+                const response = await fetch('http://localhost:4000/auth/onbroading', {
+                    credentials: 'include'
+                })
+                if (response.ok)
+                    router.push('/home')
+            } catch (error) {
+                console.log(error)
+            }
+        }
+        verify_token()
+
+    }, [])
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -64,7 +81,7 @@ export default function Onbroaring() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className='text-3xl font-bold text-green-800'>Please fill the form</h1>
+                        <h1 className='text-3xl font-bold text-green-700'>Please fill the form</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Phone number */}
@@ -72,7 +89,7 @@ export default function Onbroaring() {
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
                                 type="text" 
                                 placeholder='0000000000'
                                 onChange={(e) => {setphonenumber(e.target.value)}}
@@ -86,7 +103,7 @@ export default function Onbroaring() {
                                 onClick={() => setrole('client')}
                                 className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
                                     role === 'client'
-                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
                                         : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
                                 }`}
                             >
@@ -98,7 +115,7 @@ export default function Onbroaring() {
                                 onClick={() => setrole('pharmacy')}
                                 className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
                                     role === 'pharmacy'
-                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
                                         : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
                                 }`}
                             >
@@ -109,8 +126,8 @@ export default function Onbroaring() {
                     </div>
                     <button 
                         onClick={send_button_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>

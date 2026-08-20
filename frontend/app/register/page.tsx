@@ -12,17 +12,17 @@ export default function Register() {
 
     const router = useRouter()
 
-    async function verify_token() {
-        const response = await fetch('http://localhost:4000/auth/register', {
-            credentials: 'include'
-        })
-        if (!response.ok)
-            return
-        router.push('/home')
-    }
-
     useEffect(()=> {
+
+        async function verify_token() {
+            const response = await fetch('http://localhost:4000/auth/register', {
+                credentials: 'include'
+            })
+            if (response.ok)
+                router.push('/home')
+        }
         verify_token()
+
     }, [])
 
     const [first_name, setfirstname] = useState('')
@@ -80,15 +80,9 @@ export default function Register() {
         }
     }
 
-    // async function google_login() {
-    //     try {
-    //         const response = await fetch('http://localhost:4000/auth/register', {})
-    //     }
-    // }
-
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                 <Logo width={70} height={70}/>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
@@ -102,7 +96,7 @@ export default function Register() {
                                 <div className="relative flex items-center">
                                     <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
                                     <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                         type="text" 
                                         placeholder='John'
                                         onChange={(e) => setfirstname(e.target.value)}
@@ -114,7 +108,7 @@ export default function Register() {
                                 <div className="relative flex items-center">
                                     <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
                                     <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800 transition-colors'
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                         type="text" 
                                         placeholder='Doe'
                                         onChange={(e) => setlastname(e.target.value)}
@@ -127,7 +121,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
                                 type="text" 
                                 placeholder='0000000000'
                                 onChange={(e) => {setphonenumber(e.target.value)}}
@@ -138,7 +132,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
                                 type="text" 
                                 placeholder='name@example.com'
                                 onChange={(e) => {setemail(e.target.value)}}
@@ -152,7 +146,7 @@ export default function Register() {
                                 onClick={() => setrole('client')}
                                 className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
                                     role === 'client'
-                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
                                         : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
                                 }`}
                             >
@@ -164,7 +158,7 @@ export default function Register() {
                                 onClick={() => setrole('pharmacy')}
                                 className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
                                     role === 'pharmacy'
-                                        ? 'border-green-800 bg-green-50 text-green-800 shadow-sm ring-1 ring-green-800'
+                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
                                         : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
                                 }`}
                             >
@@ -177,7 +171,7 @@ export default function Register() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
@@ -185,7 +179,7 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={() => setshowpassword(!showpassword)}
-                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-800 transition-colors focus:outline-none cursor-pointer"
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
                             >
                                 {showpassword ? (
                                     <FiEyeOff className="w-5 h-5" />
@@ -197,8 +191,8 @@ export default function Register() {
                     </div>
                     <button 
                         onClick={login_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>
@@ -217,7 +211,9 @@ export default function Register() {
                         <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
                         <div className="flex-grow border-t border-gray-300"></div>
                     </div>
-                    <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
+                    <button 
+                        className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
+                        onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
                         <FcGoogle className="w-5 h-5" />
                         Register with Google
                     </button>

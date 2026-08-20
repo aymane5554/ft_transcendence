@@ -5,6 +5,8 @@ import { AuthService } from './auth.service';
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { GoogleStrategy } from './google.strategy'
 
 @Module({
 	imports: [
@@ -12,9 +14,13 @@ import { MailService } from '../mail/mail.service';
 			privateKey: readFileSync(__dirname + '/../../keys/private.key', 'utf-8'),
 			publicKey: readFileSync(__dirname + '/../../keys/public.key', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
-		})
+		}),
+		ThrottlerModule.forRoot([{
+			ttl: 600000,
+			limit: 10
+		}])
 	],
 	controllers: [AuthController],
-	providers: [AuthService, PrismaService, MailService]
+	providers: [AuthService, PrismaService, MailService, GoogleStrategy]
 })
 export class AuthModule {}

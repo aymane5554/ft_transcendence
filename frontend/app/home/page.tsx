@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { FiLogOut } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -7,6 +8,19 @@ import { toast } from 'react-toastify'
 export default function Home() {
 
     const router = useRouter()
+
+    useEffect(()=> {
+
+        async function verify_token() {
+            const response = await fetch('http://localhost:4000/auth/home', {
+                credentials: 'include'
+            })
+            if (!response.ok)
+                router.push('/login')
+        }
+        verify_token()
+
+    }, [])
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -42,7 +56,6 @@ export default function Home() {
         } catch(error) {
 
         }
-
     }
 
     return (

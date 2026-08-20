@@ -1,14 +1,30 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FiMail, FiArrowRight, FiLoader, FiArrowLeft } from "react-icons/fi"
 import { toast } from 'react-toastify'
+import { useRouter } from 'next/navigation'
 
 export default function ForgotPassword() {
 
     const [email, setemail] = useState('')
     const [loading, setloading] = useState(false)
     const [sent, setsent] = useState(false)
+
+    const router = useRouter()
+
+    useEffect(()=> {
+
+        async function verify_token() {
+            const response = await fetch('http://localhost:4000/auth/forgot-password', {
+                credentials: 'include'
+            })
+            if (response.ok)
+                router.push('/home')
+        }
+        verify_token()
+
+    }, [])
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -57,10 +73,10 @@ export default function ForgotPassword() {
     return (
         !sent ? (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                     <div className="flex flex-col gap-4 w-full">
                         <div className="text-center">
-                            <h1 className='text-3xl font-bold text-green-800'>Enter your email address</h1>
+                            <h1 className='text-3xl font-bold text-green-700'>Enter your email address</h1>
                         </div>
                         <div className="flex flex-col gap-1.5 w-full">
                             {/* Email */}
@@ -68,7 +84,7 @@ export default function ForgotPassword() {
                             <div className="relative flex items-center">
                                 <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
                                 <input
-                                    className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-800'
+                                    className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
                                     type="text" 
                                     placeholder='name@example.com'
                                     onChange={(e) => {setemail(e.target.value)}}
@@ -77,8 +93,8 @@ export default function ForgotPassword() {
                         </div>
                         <button 
                             onClick={send_button_handler}
-                            className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-800 text-white text-base font-bold w-full transition-all shadow-sm
-                                ${loading ? 'opacity-70' : 'hover:bg-green-900 cursor-pointer'}`} 
+                            className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
+                                ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                         >
                             {loading ? (
                                 <>
@@ -97,12 +113,12 @@ export default function ForgotPassword() {
             </div>
         ) : (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-6 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120 text-center'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140 text-center'>
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                        <FiMail className="w-8 h-8 text-green-800" />
+                        <FiMail className="w-8 h-8 text-green-700" />
                     </div>
 
-                    <h1 className='text-3xl font-bold text-green-800'>Check your inbox</h1>
+                    <h1 className='text-3xl font-bold text-green-700'>Check your inbox</h1>
                     <p className="text-sm font-bold text-gray-500">
                         If an account exists for that email, a password reset link has been sent. Please check your spam folder if you don't see it within a few minutes.
                     </p>
