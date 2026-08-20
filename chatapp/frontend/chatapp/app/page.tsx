@@ -66,7 +66,7 @@ export default function Home() {
         if (messagessRef.current.has(data.conv_id)) {
           is_new = false;
         }
-        const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
+        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
@@ -107,8 +107,17 @@ export default function Home() {
             });
           })
         }
+      }
+      else if (data.type === 'image' || data.type === 'audio') {
+        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp);
+        setMessages((prevMessages) => {
+          const updatedMessages = new Map(prevMessages);
+          const conversationMessages = updatedMessages.get(data.conv_id) || [];
+          updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          return updatedMessages;
+        });
       } else if (data.type === 'send_error') {
-        const newMessage = new Message(data.id, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
+        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];

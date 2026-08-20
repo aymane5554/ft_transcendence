@@ -6,10 +6,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from models import Files
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy import select
+from sqlalchemy import select, or_
+from pydantic import BaseModel
+from typing import Optional
 
 load_dotenv(dotenv_path="../.env")
-LOCALHOST = os.getenv("LOCALHOST") == "true"
+LOCALHOST = os.getenv("UPLOAD_LOCAL") == "true"
 if LOCALHOST:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL_LOCAL")
 else:
@@ -25,7 +27,6 @@ ALLOWED_TYPES = {
     "image/png":   [".png"],
     "image/webp":  [".webp"],
     "audio/mpeg": [".mp3", ".wav"],
-    "application/pdf": [".pdf"],
 }
 
 engine = create_async_engine(
@@ -161,6 +162,15 @@ async def login_required(request: Request):
 #     db.add(file_obj)
 #     return {"filenames": ret}
 
+class FileResposeModel(BaseModel):
+    sender_id: str
+    receiver_id: Optional[str] = None
+    file_name: str
+    file_size: int
+    file_type: str
+    media_type: str
+
+
 @app.post("/upload-profile-picture")
 async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
@@ -185,7 +195,13 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
         media_type=magic.from_buffer(contents[:512], mime=True)
     )
     db.add(file_obj)
-    return {"filenames": ret}
+    return FileResposeModel(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="profile",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
 
 @app.post("/upload-messages")
 async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
@@ -205,7 +221,14 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
-    return {"filenames": ret}
+    return FileResposeModel(
+        sender_id=user_id,
+        receiver_id=receiver_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="message",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
 
 @app.post("/upload-products")
 async def upload_products(files: list[UploadFile], user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
@@ -226,13 +249,19 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
-    return {"filenames": ret}
+    return FileResposeModel(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="product",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
 
 @app.get("/file/{filename}")
 async def get_file(filename: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
-    stmt = select(Files).where(Files.sender_id == user_id, Files.file_name == filename)
+    stmt = select(Files).where(or_(Files.sender_id == user_id, Files.receiver_id == user_id), Files.file_name == filename)
     result = await db.execute(stmt)
     file = result.scalar_one_or_none()
     if not file:

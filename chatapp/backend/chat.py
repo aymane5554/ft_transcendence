@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 import uuid
 import jwt
 from datetime import datetime
+import enum
 
 load_dotenv(dotenv_path="../../.env")
 LOCALHOST = getenv("LOCALHOST") == "true"
@@ -104,18 +105,31 @@ app.add_middleware(
 
 connections = {}
 
-async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uuid.UUID, content: str, sender_role: str) -> Messages:
+
+class Type(str, enum.Enum):
+    text = "chat"
+    image = "image"
+    audio = "audio"
+
+class Message(BaseModel):
+    type : Type
+    content : str
+    receiver_id : str
+    sender_id : str
+    conv_id : str
+
+async def store_message(db: AsyncSession,validated_data: Message, sender_role: str) -> Messages:
     if sender_role == "client":
-        ph_user_id = receiver_id
-        client_user_id = sender_id
+        ph_user_id = validated_data.receiver_id
+        client_user_id = validated_data.sender_id
     elif sender_role == "pharmacy":
-        ph_user_id = sender_id
-        client_user_id = receiver_id
+        ph_user_id = validated_data.sender_id
+        client_user_id = validated_data.receiver_id
     else:
         raise ValueError("Invalid sender role")
 
     # verify receiver exists and is a pharmacy
-    receiver = await db.get(Users, receiver_id)
+    receiver = await db.get(Users, validated_data.receiver_id)
     if not receiver:
         raise ValueError("Invalid receiver")
     ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
@@ -128,18 +142,11 @@ async def store_message(db: AsyncSession, sender_id: uuid.UUID, receiver_id: uui
     conversation = result.scalar_one_or_none()
     if not conversation:
         raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
-    new_message = Messages(msg=content, sender_id=sender_id, receiver_id=receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
+    new_message = Messages(msg_type=validated_data.type, msg=validated_data.content, sender_id=validated_data.sender_id, receiver_id=validated_data.receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
     db.add(new_message)
     await db.commit()
     await db.refresh(new_message)
     return new_message
-
-class Message(BaseModel):
-    type : str
-    content : str
-    receiver_id : str
-    sender_id : str
-    conv_id : str
 
 async def notify_active_users(user:dict, db: AsyncSession, connections: dict, type: str):
     if user["role"] == "client":
@@ -200,7 +207,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 await websocket.send_json({"type": "error", "content": "Invalid message format"})
                 continue
             try:
-                new_mesage = await store_message(db, validated_data.sender_id, validated_data.receiver_id, validated_data.content, role)
+                new_mesage = await store_message(db, validated_data, role)
             except Exception as e:
                 if role == "client":
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
@@ -220,7 +227,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 continue
             await websocket.send_json({
                 "id": str(new_mesage.ms_id),
-                "type": "chat",
+                "type": new_mesage.msg_type,
                 "content": new_mesage.msg,
                 "sender_id": str(new_mesage.sender_id),
                 "receiver_id": str(new_mesage.receiver_id),
@@ -230,7 +237,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             if validated_data.receiver_id in connections:
                 await connections[validated_data.receiver_id].send_json({
                     "id": str(new_mesage.ms_id),
-                    "type": "chat",
+                    "type": new_mesage.msg_type,
                     "content": new_mesage.msg,
                     "sender_id": str(new_mesage.sender_id),
                     "receiver_id": str(new_mesage.receiver_id),
@@ -248,6 +255,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
 
 class MessageResponse(BaseModel):
     id: str
+    type: str
     content: str
     sender_id: str
     receiver_id: str
@@ -263,6 +271,7 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     print(f"Pending messages for user {user_id}: {len(pending_messages)}")
     return [MessageResponse(
         id=str(row.ms_id),
+        type=row.msg_type,
         content=row.msg,
         sender_id=str(row.sender_id),
         receiver_id=str(user_id),

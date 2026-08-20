@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import {Message} from "./conversation";
 import { useConversation, sendMessage} from "../lib/libconv";
+import { MessageContent } from "./message_content";
 
 export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
   socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass;
@@ -26,6 +27,38 @@ export default function MobileConversation({ socketRef, conversation, messages, 
 
   const handleBackClick = () => {
     setConversation(null);
+  };
+
+  const handleFileChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i]);
+      }
+      formData.append('receiver_id', conversation.receiverId);
+      formData.append('conv_id', conversation.id);
+      fetch(`http://localhost:8000/upload-messages`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then((data : {sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}) => {
+          console.log('Files uploaded successfully:', data);
+          let filetype = data.media_type.substring(0, data.media_type.indexOf('/'));
+          socketRef.current?.send(JSON.stringify({
+            type: filetype,
+            content: data.file_name,
+            conv_id: conversation.id,
+            sender_id: localStorage.getItem('user_id'),
+            receiver_id: conversation.receiverId,
+          }));
+        })
+        .catch((error) => {
+          console.error('Error uploading files:', error);
+        });
+    }
   };
 
   return (
@@ -75,7 +108,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
               <div className="min-w-0 w-[100%] flex flex-col items-end">
                 <div className="max-w-[80%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
-                  {message.content}
+                  <MessageContent message={message} />
                 </div>
                 {
                 (!message.error) ? (
@@ -98,7 +131,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
               <div className="min-w-0 w-[100%] flex flex-col items-start">
                 <div className="max-w-[80%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block font-semibold">{conversation?.name}</span>
-                  {message.content}
+                  <MessageContent message={message} />
                 </div>
                 <span className="mt-1 text-xs text-slate-500">{message.timestamp}</span>
               </div>
@@ -118,7 +151,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
           </form>
         </div>
         <form id="sendfile">
-          <input type="file" id="file-input" className="hidden" />
+          <input type="file" id="file-input" name="files" className="hidden" onChange={(e) => handleFileChange(e)} multiple/>
           <label htmlFor="file-input" className="inline-flex cursor-pointer items-center justify-center rounded-md p-2 hover:bg-slate-100">
             <svg
               xmlns="http://www.w3.org/2000/svg"

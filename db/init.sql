@@ -83,6 +83,7 @@ CREATE TABLE messages(
     receiver_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
+    msg_type VARCHAR DEFAULT 'chat',
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

@@ -2,9 +2,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import { useConversation, sendMessage} from "../lib/libconv";
+import { MessageContent } from "./message_content";
 
 export class Message {
-  constructor(public id: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
+  constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false) {}
 }
 
 export default function Conversation({ socketRef, conversation, messages, setMessages, status, setNews }: { socketRef: React.RefObject<WebSocket | null>;
@@ -41,9 +42,16 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         body: formData,
       })
         .then((response) => response.json())
-        .then((data) => {
+        .then((data : {sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}) => {
           console.log('Files uploaded successfully:', data);
-          // Optionally, you can update the messages state here to include the new file messages
+          let filetype = data.media_type.substring(0, data.media_type.indexOf('/'));
+          socketRef.current?.send(JSON.stringify({
+            type: filetype,
+            content: data.file_name,
+            conv_id: conversation.id,
+            sender_id: localStorage.getItem('user_id'),
+            receiver_id: conversation.receiverId,
+          }));
         })
         .catch((error) => {
           console.error('Error uploading files:', error);
@@ -93,7 +101,7 @@ export default function Conversation({ socketRef, conversation, messages, setMes
               <div className="min-w-0 w-[100%] flex flex-col items-end">
                 <div className="max-w-[50%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
-                  {message.content}
+                  <MessageContent message={message} />
                 </div>
                 {
                 (!message.error) ? (
@@ -116,7 +124,7 @@ export default function Conversation({ socketRef, conversation, messages, setMes
               <div className="min-w-0 w-[100%] flex flex-col items-start">
                 <div className="max-w-[50%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                   <span className="mb-2 block font-semibold">{conversation?.name}</span>
-                  {message.content}
+                  <MessageContent message={message} />
                 </div>
                 <span className="mt-1 text-xs text-slate-500">{message.timestamp}</span>
               </div>
