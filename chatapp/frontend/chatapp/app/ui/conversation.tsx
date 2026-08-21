@@ -36,7 +36,7 @@ export default function Conversation({ socketRef, conversation, messages, setMes
       }
       formData.append('receiver_id', conversation.receiverId);
       formData.append('conv_id', conversation.id);
-      fetch(`http://localhost:8000/upload-messages`, {
+      fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-messages`, {
         method: 'POST',
         credentials: 'include',
         body: formData,

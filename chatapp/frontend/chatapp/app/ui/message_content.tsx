@@ -1,4 +1,5 @@
 import {Message} from "./conversation";
+import Image from "next/image";
 
 export function MessageContent({ message }: { message: Message }) {
     if (message.type === "chat")
@@ -7,10 +8,18 @@ export function MessageContent({ message }: { message: Message }) {
     }
     else if (message.type === "image")
     {
-        return (<img src={`http://localhost:8000/file/${message.content}`} alt="Shared" />);
+        return (
+            <Image
+                src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`}
+                alt="Shared"
+                width={500}
+                height={500}
+                unoptimized
+            />
+        );
     }
     else if (message.type === "audio")
     {
-        return (<audio controls src={`http://localhost:8000/file/${message.content}`} />);
+        return (<audio controls src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`} />);
     }
 }

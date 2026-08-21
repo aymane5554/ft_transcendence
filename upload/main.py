@@ -171,7 +171,7 @@ class FileResposeModel(BaseModel):
     media_type: str
 
 
-@app.post("/upload-profile-picture")
+@app.post("/upload-profile-picture", response_model=FileResposeModel)
 async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
@@ -203,7 +203,7 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
         media_type=magic.from_buffer(contents[:512], mime=True)
     )
 
-@app.post("/upload-messages")
+@app.post("/upload-messages", response_model=list[FileResposeModel])
 async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
