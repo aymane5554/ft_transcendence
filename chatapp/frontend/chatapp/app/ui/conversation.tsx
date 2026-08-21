@@ -42,16 +42,18 @@ export default function Conversation({ socketRef, conversation, messages, setMes
         body: formData,
       })
         .then((response) => response.json())
-        .then((data : {sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}) => {
+        .then((data : Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}>) => {
           console.log('Files uploaded successfully:', data);
-          let filetype = data.media_type.substring(0, data.media_type.indexOf('/'));
-          socketRef.current?.send(JSON.stringify({
-            type: filetype,
-            content: data.file_name,
-            conv_id: conversation.id,
-            sender_id: localStorage.getItem('user_id'),
-            receiver_id: conversation.receiverId,
-          }));
+          for (let i = 0; i < data.length; i++) {
+            const filetype = data[i].media_type.substring(0, data[i].media_type.indexOf('/'));
+            socketRef.current?.send(JSON.stringify({
+              type: filetype,
+              content: data[i].file_name,
+              conv_id: conversation.id,
+              sender_id: localStorage.getItem('user_id'),
+              receiver_id: conversation.receiverId,
+            }));
+          }
         })
         .catch((error) => {
           console.error('Error uploading files:', error);

@@ -211,7 +211,14 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
     for file in files:
         contents = await validate_upload(file)
         filename = await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, user)
-        ret.append(filename)
+        ret.append(FileResposeModel(
+            sender_id=user_id,
+            receiver_id=receiver_id,
+            file_name=filename,
+            file_size=len(contents),
+            file_type="message",
+            media_type=magic.from_buffer(contents[:512], mime=True)
+        ))
         file_obj = Files(
             sender_id=user_id,
             receiver_id=receiver_id,
@@ -221,16 +228,9 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
-    return FileResposeModel(
-        sender_id=user_id,
-        receiver_id=receiver_id,
-        file_name=filename,
-        file_size=len(contents),
-        file_type="message",
-        media_type=magic.from_buffer(contents[:512], mime=True)
-    )
+    return ret
 
-@app.post("/upload-products")
+@app.post("/upload-products", response_model=list[FileResposeModel])
 async def upload_products(files: list[UploadFile], user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
@@ -240,7 +240,13 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
     for file in files:
         contents = await validate_upload(file)
         filename = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, user)
-        ret.append(filename)
+        ret.append(FileResposeModel(
+            sender_id=user_id,
+            file_name=filename,
+            file_size=len(contents),
+            file_type="product",
+            media_type=magic.from_buffer(contents[:512], mime=True)
+        ))
         file_obj = Files(
             sender_id=user_id,
             file_name=filename,
@@ -249,13 +255,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
-    return FileResposeModel(
-        sender_id=user_id,
-        file_name=filename,
-        file_size=len(contents),
-        file_type="product",
-        media_type=magic.from_buffer(contents[:512], mime=True)
-    )
+    return ret
 
 @app.get("/file/{filename}")
 async def get_file(filename: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
