@@ -1,11 +1,13 @@
 CREATE TABLE users (
-    user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
-    phone VARCHAR UNIQUE NOT NULL,
+    phone VARCHAR NULL,
     email VARCHAR UNIQUE NOT NULL,
+    reset_token VARCHAR UNIQUE,
+    token_expire_time TIMESTAMPTZ,
     role VARCHAR DEFAULT 'client',
-    password VARCHAR NOT NULL,
+    password VARCHAR NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -86,3 +88,11 @@ CREATE TABLE messages(
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE blacklisted_tokens(
+    token_id UUID PRIMARY KEY NOT NULL,
+    token VARCHAR NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
