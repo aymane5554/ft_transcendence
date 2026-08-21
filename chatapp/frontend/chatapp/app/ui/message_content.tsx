@@ -4,7 +4,7 @@ import Image from "next/image";
 export function MessageContent({ message }: { message: Message }) {
     if (message.type === "chat")
     {
-        return (<>{message.content}</>);
+        return (<div className="whitespace-pre-wrap">{message.content}</div>);
     }
     else if (message.type === "image")
     {
