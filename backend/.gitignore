@@ -4,7 +4,7 @@
 /build
 
 # private and public keys
-src/keys
+keys/
 
 # Logs
 logs

@@ -17,6 +17,7 @@ export class TokenCleanService {
                     }
                 }
             })
+            console.log('tokens cleared')
         } catch(error) {
             console.log(error)
             throw new InternalServerErrorException('something went wrong, try again later') 

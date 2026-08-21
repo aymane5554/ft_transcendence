@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches } from 'class-validator';
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn } from 'class-validator';
 
 export class register_dto {
     @IsString()
@@ -23,6 +23,7 @@ export class register_dto {
     phone_number!: string
     
     @IsNotEmpty({message: 'role is not selected'})
+    @IsIn(['client', 'pharmacy'])
     role !:string
 
     @IsString()

@@ -25,5 +25,4 @@ export class OnbroadingJWTGuard implements CanActivate {
 			throw new UnauthorizedException('invalid token')
 		}
 	}
-
 }

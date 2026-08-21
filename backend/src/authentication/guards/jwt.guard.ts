@@ -25,5 +25,4 @@ export class JWTGuard implements CanActivate {
             throw new UnauthorizedException('invalid token')
         }
     }
-
 }
