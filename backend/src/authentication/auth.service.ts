@@ -136,7 +136,7 @@ export class AuthService {
                 sameSite: 'lax', // needs to be asked about
                 maxAge: 10 * 60 * 1000
             })
-            return response.redirect('http://localhost:3000/onboarding')
+            return response.redirect('http://localhost:3000/onbroading')
         }
         const payload = {
             user_id : user.user_id,
@@ -145,8 +145,8 @@ export class AuthService {
             phone_number: user.phone,
             role: user.role
         }
-        const token: string = await this.jwt.signAsync(payload)
-        response.cookie('token', token, {
+        const access_token: string = await this.jwt.signAsync(payload)
+        response.cookie('access_token', access_token, {
             httpOnly: true,
             sameSite: 'lax', // needs to be asked about
             maxAge: 24 * 60 * 60 * 1000
@@ -187,8 +187,8 @@ export class AuthService {
             phone_number: updated_user.phone,
             role: updated_user.role
         }
-        const token: string = await this.jwt.signAsync(new_payload)
-        response.cookie('token', token, {
+        const access_token: string = await this.jwt.signAsync(new_payload)
+        response.cookie('access_token', access_token, {
             httpOnly: true,
             sameSite: 'lax', // needs to be asked about
             maxAge: 24 * 60 * 60 * 1000

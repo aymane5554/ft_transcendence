@@ -14,16 +14,16 @@ export default function ForgotPassword() {
     const router = useRouter()
 
     useEffect(()=> {
-
         async function verify_token() {
             const response = await fetch('http://localhost:4000/auth/forgot-password', {
                 credentials: 'include'
             })
-            if (response.ok)
+            if (response.ok) {
+                set_toast('You are already signed in', 0)
                 router.push('/home')
+            }
         }
         verify_token()
-
     }, [])
 
     function set_toast(msg: string, option: number) {

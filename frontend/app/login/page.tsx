@@ -18,20 +18,20 @@ export default function Login() {
     const router = useRouter()
 
     useEffect(()=> {
-
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/login', {
                     credentials: 'include'
                 })
-                if (response.ok)
+                if (response.ok) {
+                    set_toast('You are already signed in', 0)
                     router.push('/home')
+                }
             } catch (error) {
                 console.log(error)
             }
         }
         verify_token()
-
     }, [])
     
     function set_toast(msg: string, option: number) {
@@ -153,7 +153,8 @@ export default function Login() {
                         <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
                         <div className="flex-grow border-t border-gray-300"></div>
                     </div>
-                    <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'>
+                    <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
+                            onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
                         <FcGoogle className="w-5 h-5" />
                         Login with Google
                     </button>

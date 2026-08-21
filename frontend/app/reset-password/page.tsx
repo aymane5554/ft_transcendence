@@ -20,9 +20,7 @@ export default function ResetPassword() {
     const [passwordreseted, setpasswordreseted] = useState(false)
     const [showpassword, setshowpassword] = useState(false)
 
-    //this needs to be tested well
     useEffect(() => {
-
         async function check_token() {
             try {
                 const response = await fetch(`http://localhost:4000/auth/reset-password?token=${token}`)
@@ -38,7 +36,6 @@ export default function ResetPassword() {
         if (!token)
             settokenstatus('invalid')
         check_token()
-
     }, [token])
 
     function set_toast(msg: string, option: number) {

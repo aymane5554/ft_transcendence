@@ -10,7 +10,6 @@ export default function Home() {
     const router = useRouter()
 
     useEffect(()=> {
-
         async function verify_token() {
             const response = await fetch('http://localhost:4000/auth/home', {
                 credentials: 'include'
@@ -19,7 +18,6 @@ export default function Home() {
                 router.push('/login')
         }
         verify_token()
-
     }, [])
 
     function set_toast(msg: string, option: number) {

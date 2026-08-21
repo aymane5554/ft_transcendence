@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader } from "react-icons/fi"
+import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiAlertCircle } from "react-icons/fi"
 import { toast } from 'react-toastify'
 
 export default function Onbroaring() {
@@ -10,24 +10,25 @@ export default function Onbroaring() {
     const [phone_number, setphonenumber] = useState('')
     const [role, setrole] = useState('')
     const [loading, setloading] = useState(false)
+    const [tokenstate, settokenstate] = useState('loading')
     
     const router = useRouter()
 
     useEffect(()=> {
-
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/onbroading', {
                     credentials: 'include'
                 })
                 if (response.ok)
-                    router.push('/home')
+                    settokenstate('valid')
+                else
+                    settokenstate('invalid')
             } catch (error) {
                 console.log(error)
             }
         }
         verify_token()
-
     }, [])
 
     function set_toast(msg: string, option: number) {
@@ -75,6 +76,30 @@ export default function Onbroaring() {
             console.log(error)
         }
     }
+
+    if (tokenstate === 'loading')
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+                <FiLoader className="w-8 h-8 animate-spin text-green-700" />
+            </div>
+        )
+
+    if (tokenstate === 'invalid')
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4'>
+                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
+                    <FiAlertCircle className="w-12 h-12 text-red-600" />
+                    <h1 className='text-xl font-bold text-gray-900'>Onbroading token is expired or invalid</h1>
+                    <p className="text-sm text-gray-600">Onbroading token is either expired or no longer valid. Try registering using google again</p>
+                    <button 
+                        onClick={() => router.push('/register')}
+                        className="mt-2 p-3 bg-green-700 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
+                    >
+                        register again
+                    </button>
+                </div>
+            </div>
+        )
 
     return (
         <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
