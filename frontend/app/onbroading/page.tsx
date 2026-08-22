@@ -17,9 +17,7 @@ export default function Onbroaring() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/onbroading', {
-                    credentials: 'include'
-                })
+                const response = await fetch('http://localhost:4000/auth/onbroading', { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else
@@ -34,16 +32,22 @@ export default function Onbroaring() {
     function set_toast(msg: string, option: number) {
         if (!option) {
             toast.error(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#D65A40",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         } else {
             toast.success(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#3CC251",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         }
@@ -56,9 +60,7 @@ export default function Onbroaring() {
         try {
             const response = await fetch('http://localhost:4000/auth/onbroading', {
                 method: 'PATCH',
-                headers: {
-                    'content-type': 'application/json'
-                },
+                headers: { 'content-type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({ phone_number, role })
             })

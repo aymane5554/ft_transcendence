@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { FiMail, FiArrowRight, FiLoader, FiArrowLeft } from "react-icons/fi"
+import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
 
@@ -15,9 +15,7 @@ export default function ForgotPassword() {
 
     useEffect(()=> {
         async function verify_token() {
-            const response = await fetch('http://localhost:4000/auth/forgot-password', {
-                credentials: 'include'
-            })
+            const response = await fetch('http://localhost:4000/auth/forgot-password', { credentials: 'include' })
             if (response.ok) {
                 set_toast('You are already signed in', 0)
                 router.push('/home')
@@ -29,16 +27,22 @@ export default function ForgotPassword() {
     function set_toast(msg: string, option: number) {
         if (!option) {
             toast.error(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#D65A40",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         } else {
             toast.success(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#3CC251",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         }
@@ -51,9 +55,7 @@ export default function ForgotPassword() {
         try {
             const response = await fetch('http://localhost:4000/auth/forgot-password', {
                 method: 'POST',
-                headers: {
-                    'content-type': 'application/json'
-                },
+                headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ email })
             })
             const data = await response.json()

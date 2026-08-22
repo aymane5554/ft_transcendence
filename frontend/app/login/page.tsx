@@ -20,9 +20,7 @@ export default function Login() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/login', {
-                    credentials: 'include'
-                })
+                const response = await fetch('http://localhost:4000/auth/login', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -37,16 +35,22 @@ export default function Login() {
     function set_toast(msg: string, option: number) {
         if (!option) {
             toast.error(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#D65A40",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         } else {
             toast.success(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#3CC251",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         }
@@ -59,9 +63,7 @@ export default function Login() {
         try {
             const response = await fetch('http://localhost:4000/auth/login', {
                 method: 'POST',
-                headers: {
-                    'content-type': 'application/json'
-                },
+                headers: { 'content-type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({email, password})
             })

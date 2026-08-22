@@ -41,16 +41,22 @@ export default function ResetPassword() {
     function set_toast(msg: string, option: number) {
         if (!option) {
             toast.error(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#D65A40",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         } else {
             toast.success(msg, {
+                icon: false,
+                hideProgressBar: true,
                 style: {
-                    background: "#f3f4f6",
-                    color: "#000"
+                    background: "#3CC251",
+                    color: "#fff",
+                    fontWeight: 'bold'
                 }
             })
         }
@@ -68,9 +74,7 @@ export default function ResetPassword() {
         try {
             const response = await fetch('http://localhost:4000/auth/reset-password', {
                 method: 'PATCH',
-                headers: {
-                    'content-type': 'application/json'
-                },
+                headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ password, token })
             })
             const data = await response.json()

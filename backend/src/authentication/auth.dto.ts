@@ -10,10 +10,10 @@ export class register_dto {
     @IsString()
     @IsNotEmpty()
     @MaxLength(20)
-    @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
+    @Matches(/^[a-zA-Z\s]+$/, { message: 'first name must only contain letters or space' })
     last_name!: string
 
-    @IsEmail({}, {message: 'email is invalid'})
+    @IsEmail({}, { message: 'email is invalid' })
     email!: string
 
     @IsString()
@@ -23,7 +23,7 @@ export class register_dto {
     phone_number!: string
     
     @IsNotEmpty({message: 'role is not selected'})
-    @IsIn(['client', 'pharmacy'])
+    @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
     role !:string
 
     @IsString()
@@ -35,7 +35,7 @@ export class register_dto {
 }
 
 export class login_dto {
-    @IsEmail({}, {message: 'invalid email'})
+    @IsEmail({}, { message: 'invalid email' })
     email !: string
     @IsString()
     @IsNotEmpty()
@@ -43,7 +43,7 @@ export class login_dto {
 }
 
 export class forgot_password_dto {
-    @IsEmail({}, {message: 'invalid email'})
+    @IsEmail({}, { message: 'invalid email' })
     email !: string
 }
 
@@ -64,6 +64,6 @@ export class update_google_user_dto {
     @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
     phone_number!: string
 
-    @IsNotEmpty({message: 'role is not selected'})
+    @IsNotEmpty({ message: 'role is not selected' })
     role !:string
 }

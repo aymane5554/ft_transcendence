@@ -1,8 +1,8 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
-import { users } from '@prisma/client'
+import { users, Prisma } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
 import { randomBytes, randomUUID } from 'crypto'
 import type { Response, Request } from 'express'
@@ -14,10 +14,6 @@ export class AuthService {
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService ) {}
 
     async register_users_service(dto: register_dto, response: Response) {
-        const email_exists: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
-        if (email_exists)
-            throw new BadRequestException('email already in use') // needs to be asked about
-
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.create({ data: {
@@ -30,34 +26,46 @@ export class AuthService {
                 password: encrypted_password
             } })
         } catch(error) {
-            console.log(error)
-            throw new BadRequestException('Registration failed')
+            console.log('[REGISTER USER ERROR]: ', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                //data already in use
+                if (error.code == '2002')
+                    throw new ConflictException('email already in use')
+            }
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
         return response.status(201).json({ message: 'user created successfully' })
     }
 
     async login_users_service(dto: login_dto, response: Response) {
-        const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
-        if (!user)
-            throw new UnauthorizedException('email or password incorrect')
-        if (!user.password)
-            throw new UnauthorizedException('email or password incorrect')
-        const password_check: boolean = await bcrypt.compare(dto.password, user.password)
-        if (!password_check)
-            throw new UnauthorizedException('email or password incorrect')
-        const payload = {
-            user_id : user.user_id,
-            first_name: user.first_name,
-            last_name: user.last_name,
-            phone_number: user.phone,
-            role: user.role
+        try {
+            const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
+            if (!user)
+                throw new UnauthorizedException('email or password incorrect')
+            if (!user.password)
+                throw new UnauthorizedException('email or password incorrect')
+            const password_check: boolean = await bcrypt.compare(dto.password, user.password)
+            if (!password_check)
+                throw new UnauthorizedException('email or password incorrect')
+            const payload = {
+                user_id : user.user_id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                phone_number: user.phone,
+                role: user.role
+            }
+            const token : string = await this.jwt.signAsync(payload)
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'user logged successfully' })
+        } catch(error) {
+            console.log('[LOGIN USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
-        const token : string = await this.jwt.signAsync(payload)
-        response.cookie('access_token', token, {
-            httpOnly: true,
-            maxAge: 24 * 60 * 60 * 1000
-        })
-        return response.status(200).json({ message: 'user logged successfully' })
     }
 
     async forget_password_service(dto: forgot_password_dto, response: Response) {
@@ -72,25 +80,25 @@ export class AuthService {
                 where: { email: user.email },
                 data: { reset_token: token, token_expire_time: expire_time }
             })
-            this.mailer.send_reset_email(user.email, token)
+            await this.mailer.send_reset_email(user.email, token)
             return response.status(200).json({ message: 'verify link was sent to your email successfully' })
         } catch(error) {
-            console.log(error)
-            throw new InternalServerErrorException('something went wrong')
+            console.log('[FORGOT PASSWORD ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
 
     async reset_password_token_service(token: string, response: Response) {
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
-            throw new BadRequestException('token is invalid or expired')
+            throw new BadRequestException('invalid or expired session')
         return response.status(200).send()
     }
 
     async reset_password_service(dto: reset_password_dto, response: Response) {
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
-            throw new BadRequestException('token is invalid or expired')
+            throw new BadRequestException('invalid or expired session')
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.update({
@@ -103,55 +111,61 @@ export class AuthService {
             })
             return response.status(200).json({ message: 'password changed successfully' })
         } catch(error) {
-            console.log(error)
-            throw new InternalServerErrorException('something went wrong')
+            console.log('[RESET PASSWORD ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
 
     async google_auth_redirect_service(request: any, response: Response) {
-        const google_user: any = request.user
-        let user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
-        if (!user) {
-            user = await this.prisma.users.create({
-                data: {
-                    user_id: randomUUID(),
-                    email: google_user.email,
-                    first_name: google_user.first_name,
-                    last_name: google_user.last_name,
-                    phone: null,
-                    password: null,
-                    role:null
+        try {
+
+            const google_user: any = request.user
+            let user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
+            if (!user) {
+                user = await this.prisma.users.create({
+                    data: {
+                        user_id: randomUUID(),
+                        email: google_user.email,
+                        first_name: google_user.first_name,
+                        last_name: google_user.last_name,
+                        phone: null,
+                        password: null,
+                        role:null
+                    }
+                })
+            }
+            if (!user.role || !user.phone) {
+                const onbroading_payload = {
+                    user_id : user.user_id,
+                    first_name: user.first_name,
+                    last_name: user.last_name
                 }
-            })
-        }
-        if (!user.role || !user.phone) {
-            const onbroading_payload = {
+                const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
+                response.cookie('onbroading_token', onbroading_token, {
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    maxAge: 10 * 60 * 1000
+                })
+                return response.redirect('http://localhost:3000/onbroading')
+            }
+            const payload = {
                 user_id : user.user_id,
                 first_name: user.first_name,
-                last_name: user.last_name
+                last_name: user.last_name,
+                phone_number: user.phone,
+                role: user.role
             }
-            const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
-            response.cookie('onbroading_token', onbroading_token, {
+            const access_token: string = await this.jwt.signAsync(payload)
+            response.cookie('access_token', access_token, {
                 httpOnly: true,
-                sameSite: 'lax', // needs to be asked about
-                maxAge: 10 * 60 * 1000
+                sameSite: 'lax',
+                maxAge: 24 * 60 * 60 * 1000
             })
-            return response.redirect('http://localhost:3000/onbroading')
+            return response.redirect('http://localhost:3000/home')
+        } catch(error) {
+            console.log('[REGISTER GOOGLE USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
-        const payload = {
-            user_id : user.user_id,
-            first_name: user.first_name,
-            last_name: user.last_name,
-            phone_number: user.phone,
-            role: user.role
-        }
-        const access_token: string = await this.jwt.signAsync(payload)
-        response.cookie('access_token', access_token, {
-            httpOnly: true,
-            sameSite: 'lax', // needs to be asked about
-            maxAge: 24 * 60 * 60 * 1000
-        })
-        return response.redirect('http://localhost:3000/home')
     }
 
     async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
@@ -162,6 +176,11 @@ export class AuthService {
         let updated_user: users | null
         try {
             payload = await this.jwt.verifyAsync(onbroading_token)
+        } catch(error) {
+            console.log('[UPDATE GOOGLE USER JWT ERROR]: ', error)
+            throw new UnauthorizedException('invalid or expired session')
+        }
+        try {
             updated_user = await this.prisma.users.update({ 
                 where: { user_id: payload.user_id },
                 data: {
@@ -177,23 +196,24 @@ export class AuthService {
                 }
             })
             response.clearCookie('onbroading_token')
+            const new_payload = {
+                user_id : updated_user.user_id,
+                first_name: updated_user.first_name,
+                last_name: updated_user.last_name,
+                phone_number: updated_user.phone,
+                role: updated_user.role
+            }
+            const access_token: string = await this.jwt.signAsync(new_payload)
+            response.cookie('access_token', access_token, {
+                httpOnly: true,
+                sameSite: 'lax', // needs to be asked about
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'infos updated successfully' })
         } catch(error) {
-            throw new UnauthorizedException('invalid or expired session')
+            console.log('[UPDATE GOOGLE USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
-        const new_payload = {
-            user_id : updated_user.user_id,
-            first_name: updated_user.first_name,
-            last_name: updated_user.last_name,
-            phone_number: updated_user.phone,
-            role: updated_user.role
-        }
-        const access_token: string = await this.jwt.signAsync(new_payload)
-        response.cookie('access_token', access_token, {
-            httpOnly: true,
-            sameSite: 'lax', // needs to be asked about
-            maxAge: 24 * 60 * 60 * 1000
-        })
-        return response.status(200).json({ message: 'infos updated successfully' })
     }
 
     async logout_user_service(request: Request, response: Response) {
@@ -210,6 +230,7 @@ export class AuthService {
                         }
                     })
                 } catch(error) {
+                    console.log('[LOGOUT USER ERROR]: ', error)
                     throw new InternalServerErrorException('something went wrong, try again later')
                 }
             }
