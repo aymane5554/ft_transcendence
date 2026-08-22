@@ -10,14 +10,12 @@ import * as bcrypt from 'bcrypt'
 
 @Injectable()
 export class AuthService {
-
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService ) {}
 
     async register_users_service(dto: register_dto, response: Response) {
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.create({ data: {
-                user_id: randomUUID(),
                 first_name: dto.first_name,
                 last_name: dto.last_name,
                 email: dto.email,
@@ -118,7 +116,6 @@ export class AuthService {
 
     async google_auth_redirect_service(request: any, response: Response) {
         try {
-
             const google_user: any = request.user
             let user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
             if (!user) {
@@ -238,5 +235,4 @@ export class AuthService {
         }
         response.status(200).json({ message: 'logged out successfully' })
     }
-
 }

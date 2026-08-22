@@ -9,7 +9,7 @@ import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
 
 export default function Login() {
-    
+
     const [email, setemail] = useState('')
     const [password, setpassword] = useState('')
     const [loading, setloading] = useState(false)
@@ -140,12 +140,12 @@ export default function Login() {
                     >
                         {loading ? (
                             <>
-                                <span>SIGN IN</span>
+                                <span>LOGIN</span>
                                 <FiLoader className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
-                                <span>SIGN IN</span>
+                                <span>LOGIN</span>
                                 <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                             </>
                         )}

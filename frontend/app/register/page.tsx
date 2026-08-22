@@ -198,12 +198,12 @@ export default function Register() {
                     >
                         {loading ? (
                             <>
-                                <span>SIGN UP</span>
+                                <span>REGISTER</span>
                                 <FiLoader className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
-                                <span>SIGN UP</span>
+                                <span>REGISTER</span>
                                 <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                             </>
                         )}
