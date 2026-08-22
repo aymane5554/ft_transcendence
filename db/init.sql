@@ -1,5 +1,5 @@
 CREATE TABLE users (
-    user_id UUID PRIMARY KEY,
+    user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
     phone VARCHAR NULL,
@@ -30,9 +30,11 @@ CREATE TABLE pharmacies (
 CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
-    open_time TIME NOT NULL,
-    close_time TIME NOT NULL,
+    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 4),
+    morning_open TIME,
+    morning_close TIME,
+    evening_open TIME,
+    evening_close TIME,
     UNIQUE(ph_id, day_of_week)
 );
 
@@ -67,7 +69,8 @@ CREATE TABLE listed_products(
     ph_id UUID REFERENCES pharmacies(ph_id),
     pr_id UUID REFERENCES products(pr_id),
     in_stock BOOLEAN DEFAULT FALSE,
-    quantity INT DEFAULT 0,
+    quantity INT DEFAULT 0 NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (ph_id, pr_id)
 );
 
