@@ -8,5 +8,4 @@ backend/dist
 backend/node_modules
 backend/build
 
-# private and public keys
 backend/keys
