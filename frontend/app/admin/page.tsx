@@ -11,7 +11,7 @@ export default function Home() {
     return (
         <div className="flex-1 min-h-screen flex flex-col bg-[#F8F9FA]">
             <Template>
-                <DashTile title="Dashboard Hub" desc="Overview of pharmacy performance and operations." />
+                <DashTile title="Users" desc="Overview of pharmacy performance and operations." />
             </Template>
         </div>
     );

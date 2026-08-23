@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users, Prisma } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
-import { randomBytes, randomUUID } from 'crypto'
+import { randomBytes } from 'crypto'
 import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 

@@ -29,7 +29,7 @@ export default function RootLayout({
 	<>
 		<SideBar />
 		<MobileTopBar />
-		<div className="flex-1 pb-24 md:pb-0">
+		<div className="flex-1 pb-24 md:pb-0 min-w-0">
 			{children}
 		</div>
 		<MobileBottomNav />

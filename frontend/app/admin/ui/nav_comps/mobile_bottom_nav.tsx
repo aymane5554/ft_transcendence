@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, ChartNoAxesCombined, MessagesSquare, LogOut, Pill } from 'lucide-react';
-import { FaBusinessTime } from "react-icons/fa6";
+import { LogOut } from 'lucide-react';
 import { nls } from '../SideBarLinks';
 
 export default function MobileBottomNav() {
