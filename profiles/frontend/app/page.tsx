@@ -7,12 +7,7 @@ import {
   FileText,
   Mail,
   Phone,
-  Bookmark,
-  Clock,
-  ClipboardPlus,
-  Search,
   Settings,
-  ShieldCheck,
   LogOut,
   ChevronRight,
 } from "lucide-react";
@@ -92,13 +87,9 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-8 sm:pl-8 sm:border-l border-(--borders) w-full sm:w-auto justify-around sm:justify-start sm:h-full">
-            <Stat value="12" label="Saved Pharmacies" />
-            <Stat value="04" label="Active Prescriptions" />
-          </div>
         </div>
-        <div className="w-full lg:h-[40%] lg:mt-8 flex flex-col lg:flex-row gap-8">
-          <div className="w-full lg:w-[30%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-5">
+        <div className="w-full lg:h-[40%] lg:mt-8 flex flex-col gap-8 lg:flex-row">
+          <div className="w-full lg:w-[60%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-5">
             <SectionHeader
               icon={<FileText size={20} />}
               title="My Information"
@@ -116,67 +107,14 @@ export default function ProfilePage() {
               />
             </div>
           </div>
-
-          <div className="w-full lg:w-[70%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-6 lg:gap-10">
-            <div className="flex items-center justify-between">
-              <SectionHeader
-                icon={<Bookmark size={20} />}
-                title="Saved Pharmacies"
-              />
-              <button className="text-sm font-medium text-(--primary)">
-                View All
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:overflow-y-auto">
-              <PharmacyCard
-                status="Open Now"
-                isOpen
-                name="Zenith Central Apothecary"
-                distance="0.4 miles away • 120 Main St."
-              />
-              <PharmacyCard
-                status="Closed"
-                isOpen={false}
-                name="Hillside Health Services"
-                distance="1.2 miles away • 45 Medical Pkwy."
-              />
-            </div>
-          </div>
-        </div>
-        <div className="w-full lg:h-[30%] lg:mt-8 flex flex-col lg:flex-row gap-8">
-          <div className="w-full lg:w-[70%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-3">
-            <SectionHeader icon={<Clock size={20} />} title="Recent Activity" />
-            <div className="flex-1 flex flex-col lg:overflow-y-auto">
-              <ActivityItem
-                icon={<ClipboardPlus size={18} />}
-                title="Prescription Refill Requested"
-                subtitle="Lisinopril 10mg • Zenith Apothecary"
-                time="2h ago"
-              />
-              <hr className="text-(--borders)" />
-              <ActivityItem
-                icon={<Search size={18} />}
-                title='Searched for "24h Pharmacy"'
-                subtitle="Springfield Area • 3 results found"
-                time="Yesterday"
-              />
-            </div>
-            <button className="text-sm font-medium text-(--primary) text-center">
-              Load More Activity
-            </button>
-          </div>
-
-          <div className="w-full lg:w-[30%] lg:h-full custom-border p-4 sm:p-6 flex flex-col">
+          <div className="w-full lg:w-[40%] lg:h-full custom-border p-4 sm:p-6 flex flex-col">
             <h2 className="text-xl font-semibold mb-2">Preferences</h2>
             <PreferenceLink
               icon={<Settings size={18} />}
               label="Account Settings"
+              onClick={() => setIsEditOpen(true)}
             />
-            <PreferenceLink
-              icon={<ShieldCheck size={18} />}
-              label="Privacy & Security"
-            />
-            <button className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium">
+            <button className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium cursor-pointer">
               <LogOut size={18} />
               Sign Out
             </button>
@@ -197,15 +135,6 @@ export default function ProfilePage() {
         />
       )}
     </section>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="text-center">
-      <p className="text-2xl font-bold text-(--primary)">{value}</p>
-      <p className="text-sm text-(--text-caption) leading-tight">{label}</p>
-    </div>
   );
 }
 
@@ -240,76 +169,21 @@ function InfoRow({
   );
 }
 
-function PharmacyCard({
-  status,
-  isOpen,
-  name,
-  distance,
-}: {
-  status: string;
-  isOpen: boolean;
-  name: string;
-  distance: string;
-}) {
-  return (
-    <div className="custom-border rounded-lg p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span
-          className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 ${
-            isOpen ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-green-600" : "bg-gray-500"}`}
-          />
-          {status}
-        </span>
-        <Bookmark size={18} className="text-(--primary)" fill="currentColor" />
-      </div>
-      <div>
-        <p className="font-semibold text-sm">{name}</p>
-        <p className="text-xs text-(--text-caption)">{distance}</p>
-      </div>
-      <div className="flex gap-2">
-        <button className="flex-1 bg-(--secondary) text-sm rounded-lg h-9">
-          View Map
-        </button>
-        <button className="w-9 h-9 shrink-0 bg-(--secondary) rounded-lg flex items-center justify-center">
-          <Phone size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function ActivityItem({
+function PreferenceLink({
   icon,
-  title,
-  subtitle,
-  time,
+  label,
+  onClick,
 }: {
   icon: ReactNode;
-  title: string;
-  subtitle: string;
-  time: string;
+  label: string;
+  onClick: () => void;
 }) {
   return (
-    <div className="flex items-center gap-4 py-3">
-      <div className="w-10 h-10 rounded-lg bg-(--secondary) flex items-center justify-center shrink-0 text-(--primary)">
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{title}</p>
-        <p className="text-xs text-(--text-caption) truncate">{subtitle}</p>
-      </div>
-      <p className="text-xs text-(--text-caption) shrink-0">{time}</p>
-    </div>
-  );
-}
-
-function PreferenceLink({ icon, label }: { icon: ReactNode; label: string }) {
-  return (
-    <button className="flex items-center justify-between py-3 text-sm">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-between py-3 text-left text-sm cursor-pointer"
+    >
       <span className="flex items-center gap-3">
         {icon}
         {label}

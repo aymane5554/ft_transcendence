@@ -82,7 +82,7 @@ export default function PopUp({
           </button>
         </div>
 
-        <div className="grid gap-6 px-6 py-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="px-6 py-6">
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="First Name">
@@ -142,36 +142,6 @@ export default function PopUp({
               </div>
             </div>
           </form>
-
-          <div className="rounded-2xl border border-(--borders) bg-white p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-caption)">
-              Preview
-            </p>
-            <div className="mt-4 space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-(--secondary) text-2xl font-semibold text-(--tertiary)">
-                  {`${values.firstName} ${values.lastName}`
-                    .trim()
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
-                </div>
-                <div>
-                  <p className="text-lg font-semibold text-(--text-primary)">
-                    {`${values.firstName} ${values.lastName}`.trim()}
-                  </p>
-                  <p className="text-sm text-(--text-caption)">
-                    {values.email}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3 rounded-2xl bg-(--background) p-4">
-                <PreviewItem label="Phone" value={values.phone} />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -184,16 +154,5 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <span className="text-sm font-medium text-(--text-primary)">{label}</span>
       {children}
     </label>
-  );
-}
-
-function PreviewItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <span className="text-sm text-(--text-caption)">{label}</span>
-      <span className="max-w-[65%] text-right text-sm font-medium text-(--text-primary)">
-        {value}
-      </span>
-    </div>
   );
 }
