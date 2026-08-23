@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
-import { Logo } from '../../../components/logo'
+import { Logo } from '../../components/logo'
 
 export default function Admin_login() {
 

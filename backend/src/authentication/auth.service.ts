@@ -121,7 +121,6 @@ export class AuthService {
             if (!user) {
                 user = await this.prisma.users.create({
                     data: {
-                        user_id: randomUUID(),
                         email: google_user.email,
                         first_name: google_user.first_name,
                         last_name: google_user.last_name,
@@ -187,7 +186,6 @@ export class AuthService {
             })
             await this.prisma.blacklisted_tokens.create({
                 data: {
-                    token_id: randomUUID(),
                     token: onbroading_token,
                     expires_at: new Date(payload.exp * 1000)
                 }
@@ -221,7 +219,6 @@ export class AuthService {
                 try {
                     await this.prisma.blacklisted_tokens.create({
                         data: {
-                            token_id: randomUUID(),
                             token: access_token,
                             expires_at: new Date(decoded_payload.exp * 1000)
                         }

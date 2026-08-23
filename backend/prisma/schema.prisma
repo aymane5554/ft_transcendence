@@ -8,7 +8,7 @@ datasource db {
 }
 
 model blacklisted_tokens {
-  token_id   String   @id @db.Uuid
+  token_id   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   token      String   @unique @db.VarChar
   expires_at DateTime @db.Timestamptz(6)
 

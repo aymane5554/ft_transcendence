@@ -15,10 +15,14 @@ export default function ForgotPassword() {
 
     useEffect(()=> {
         async function verify_token() {
-            const response = await fetch('http://localhost:4000/auth/forgot-password', { credentials: 'include' })
-            if (response.ok) {
-                set_toast('You are already signed in', 0)
-                router.push('/home')
+            try {
+                const response = await fetch('http://localhost:4000/auth/forgot-password', { credentials: 'include' })
+                if (response.ok) {
+                    set_toast('You are already signed in', 0)
+                    router.push('/home')
+                }
+            } catch(error) {
+                console.log(error)
             }
         }
         verify_token()

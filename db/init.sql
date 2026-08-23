@@ -93,7 +93,7 @@ CREATE TABLE messages(
 );
 
 CREATE TABLE blacklisted_tokens(
-    token_id UUID PRIMARY KEY NOT NULL,
+    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     token VARCHAR NOT NULL UNIQUE,
     expires_at TIMESTAMPTZ NOT NULL
 );
