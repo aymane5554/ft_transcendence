@@ -18,7 +18,7 @@ export class AdminController {
         return response.status(200).send()
     }
 
-    @Get('users')
+    @Post('users')
     async get_users(@Req() request: Request, @Res() response: Response) {
         await this.admin_service.get_users_service(request, response)
     }

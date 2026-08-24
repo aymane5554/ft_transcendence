@@ -1,9 +1,9 @@
 'use client';
-import NavLink from './nav_comps/nav_link';
+import NavLink from './nav_link';
 import { LogOut } from 'lucide-react';
-import Logo from './nav_comps/Logo';
+import Logo from './Logo';
 import { motion } from 'framer-motion';
-import { jakarta } from './fonts';
+import { jakarta } from '../fonts';
 import { nls } from './SideBarLinks';
 
 export default function SideBar()

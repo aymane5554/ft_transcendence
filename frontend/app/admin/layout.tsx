@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import SideBar from './ui/SideBar';
+import SideBar from './ui/nav_comps/SideBar';
 import MobileTopBar from "./ui/nav_comps/mobile_top_bar";
 import MobileBottomNav from "./ui/nav_comps/mobile_bottom_nav";
 
@@ -26,13 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-	<>
-		<SideBar />
-		<MobileTopBar />
-		<div className="flex-1 pb-24 md:pb-0 min-w-0">
-			{children}
-		</div>
-		<MobileBottomNav />
-	</>
+      <div className="min-h-screen h-screen flex flex-col md:flex-row overflow-x-hidden">
+        <SideBar />
+        <MobileTopBar />
+        <div className="flex-1 pb-24 md:pb-0 overflow-y-auto">
+            {children}
+        </div>
+        <MobileBottomNav />
+      </div>
   );
 }

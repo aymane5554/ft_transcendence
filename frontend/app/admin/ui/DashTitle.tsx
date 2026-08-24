@@ -18,10 +18,6 @@ export default function DashTile({ title, desc }: { title: string; desc: string 
                         {desc}
                     </p>
                 </div>
-
-                <div className="flex-1 flex w-full justify-center">
-                    <SearchBar />
-                </div>
                 <div className="hidden xl:flex flex-none w-full xl:w-auto justify-center xl:justify-end">
                     <button className="w-12 h-12 sm:w-14 sm:h-14 2xl:w-16 2xl:h-16 shrink-0 bg-gray-100 hover:bg-gray-200 transition-colors rounded-full border-2 border-gray-200 flex items-center justify-center overflow-hidden">
                         <span className="text-gray-600 font-bold text-sm sm:text-base 2xl:text-lg">JD</span>

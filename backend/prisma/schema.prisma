@@ -121,7 +121,7 @@ model users {
   email                                      String          @unique @db.VarChar
   reset_token                                String?         @unique @db.VarChar
   token_expire_time                          DateTime?       @db.Timestamptz(6)
-  role                                       String?         @default("client") @db.VarChar
+  role                                       role?           @default(client)
   password                                   String?         @db.VarChar
   created_at                                 DateTime?       @default(now()) @db.Timestamptz(6)
   conversations_conversations_ph_idTousers   conversations[] @relation("conversations_ph_idTousers")
@@ -135,4 +135,10 @@ enum guard_type {
   JOUR
   NUIT
   HEURES @map("24_HEURES")
+}
+
+enum role {
+  admin
+  client
+  pharmacy
 }

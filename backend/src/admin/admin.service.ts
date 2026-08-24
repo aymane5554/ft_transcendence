@@ -9,9 +9,27 @@ import * as bcrypt from 'bcrypt'
 
 @Injectable()
 export class AdminService {
+    constructor( private prisma: PrismaService ) {}
 
-    async get_users(request: Request, response: Response) {
-        
+    async get_users_service(request: Request, response: Response) {
+        try {
+            const users = await this.prisma.users.findMany({
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    email: true,
+                    phone: true,
+                    role: true
+                },
+                orderBy: {
+                    created_at: 'desc'
+                },
+                take: 20
+            })
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
     }
-
 }
