@@ -1,3 +1,5 @@
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
@@ -6,7 +8,7 @@ CREATE TABLE users (
     email VARCHAR UNIQUE NOT NULL,
     reset_token VARCHAR UNIQUE,
     token_expire_time TIMESTAMPTZ,
-    role Role DEFAULT 'client',
+    role role DEFAULT 'client',
     password VARCHAR NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

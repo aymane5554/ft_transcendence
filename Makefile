@@ -8,7 +8,7 @@ up:
 	docker compose up
 
 down:
-	docker compose down
+	docker compose down -v
 
 clean:
 	docker compose down -v --rmi all

@@ -1,7 +1,8 @@
-import { Controller, Req, Res, Get, Post, Body, UseGuards, UnauthorizedException, BadGatewayException } from '@nestjs/common';
+import { Controller, Req, Res, Get, Post, Body, UseGuards, UnauthorizedException, BadGatewayException, Query } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { AdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
+import { get_users_params_dto } from './admin.dto'
 
 @Controller('admin')
 export class AdminController {
@@ -18,9 +19,9 @@ export class AdminController {
         return response.status(200).send()
     }
 
-    @Post('users')
-    async get_users(@Req() request: Request, @Res() response: Response) {
-        await this.admin_service.get_users_service(request, response)
+    @Get('users')
+    async get_users(@Query() dto: get_users_params_dto , @Res() response: Response) {
+        await this.admin_service.get_users_service(dto, response)
     }
 
 }

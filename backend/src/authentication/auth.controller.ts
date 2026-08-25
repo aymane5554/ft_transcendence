@@ -11,10 +11,21 @@ import { ThrottlerGuard } from '@nestjs/throttler'
 export class AuthController {
 	constructor( private auth_service: AuthService ) {}
 
-	@Get('/login')
+	@Get('/verify-token')
 	@UseGuards(JWTGuard)
-	async login_page(@Res() response: Response) {
+	async verify_token(@Res() response: Response) {
 		return response.status(200).json({ message: 'token valid' })
+	}
+
+	@Get('/verify-onbroading-token')
+	@UseGuards(OnbroadingJWTGuard)
+	async onbroading_page(@Res() response: Response) {
+		return response.status(200).json({ message: 'token valid' })
+	}
+
+	@Get('/verify-reset-password-token')
+	async reset_password_token(@Query('token') token: string, @Res() response: Response) {
+		return await this.auth_service.reset_password_token_service(token, response)
 	}
 
 	@Post('/login')
@@ -22,27 +33,9 @@ export class AuthController {
 		return await this.auth_service.login_users_service(dto, response)
 	}
 
-	@Get('/register')
-	@UseGuards(JWTGuard)
-	async signup_page(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
-	}
-	
 	@Post('/register')
 	async register_user(@Body() dto:register_dto, @Res() response: Response) {
 		return await this.auth_service.register_users_service(dto, response)
-	}
-
-	@Get('/home')
-	@UseGuards(JWTGuard)
-	async home_page(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
-	}
-
-	@Get('/forgot-password')
-	@UseGuards(JWTGuard)
-	async forgot_password_page(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
 	}
 
 	@Post('/forgot-password')
@@ -51,20 +44,9 @@ export class AuthController {
 		return await this.auth_service.forget_password_service(dto, response)
 	}
 
-	@Get('/onbroading')
-	@UseGuards(OnbroadingJWTGuard)
-	async onbroading_page(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
-	}
-
 	@Patch('/onbroading')
 	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.update_google_user_service(dto, request, response)
-	}
-
-	@Get('/reset-password')
-	async reset_password_token(@Query('token') token: string, @Res() response: Response) {
-		return await this.auth_service.reset_password_token_service(token, response)
 	}
 
 	@Patch('/reset-password')

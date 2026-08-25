@@ -87,16 +87,18 @@ export class AuthService {
     }
 
     async reset_password_token_service(token: string, response: Response) {
+        if (!token)
+            throw new UnauthorizedException('invalid or expired session')
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
-            throw new BadRequestException('invalid or expired session')
+            throw new UnauthorizedException('invalid or expired session')
         return response.status(200).send()
     }
 
     async reset_password_service(dto: reset_password_dto, response: Response) {
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
         if (!user || !user.token_expire_time || user.token_expire_time < new Date())
-            throw new BadRequestException('invalid or expired session')
+            throw new UnauthorizedException('invalid or expired session')
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.update({

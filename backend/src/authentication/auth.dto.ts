@@ -1,4 +1,5 @@
 import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn } from 'class-validator';
+import { role } from '@prisma/client'
 
 export class register_dto {
     @IsString()
@@ -12,7 +13,8 @@ export class register_dto {
     @MaxLength(20)
     @Matches(/^[a-zA-Z\s]+$/, { message: 'first name must only contain letters or space' })
     last_name!: string
-
+    
+    @IsString()
     @IsEmail({}, { message: 'email is invalid' })
     email!: string
 
@@ -24,7 +26,7 @@ export class register_dto {
     
     @IsNotEmpty({message: 'role is not selected'})
     @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
-    role !:string
+    role!: role
 
     @IsString()
     @IsNotEmpty()
@@ -35,14 +37,17 @@ export class register_dto {
 }
 
 export class login_dto {
+    @IsString()
     @IsEmail({}, { message: 'invalid email' })
     email !: string
+    
     @IsString()
     @IsNotEmpty()
     password !: string
 }
 
 export class forgot_password_dto {
+    @IsString()
     @IsEmail({}, { message: 'invalid email' })
     email !: string
 }
@@ -65,5 +70,6 @@ export class update_google_user_dto {
     phone_number!: string
 
     @IsNotEmpty({ message: 'role is not selected' })
-    role !:string
+    @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
+    role!: role
 }

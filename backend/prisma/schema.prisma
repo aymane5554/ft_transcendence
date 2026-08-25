@@ -138,7 +138,7 @@ enum guard_type {
 }
 
 enum role {
-  admin
   client
   pharmacy
+  admin
 }
