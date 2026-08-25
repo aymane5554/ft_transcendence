@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum } from 'class-validator'
 import { role } from '@prisma/client'
 
 export class get_users_params_dto {
@@ -10,19 +10,19 @@ export class get_users_params_dto {
 	@IsString()
 	search?: string
 
-	@IsString()
+	@IsEnum(role)
 	@IsOptional()
 	role? : role
 
 	@IsString()
 	@IsIn(['asc' , 'desc'])
-	orderby?: string
+	orderby?: 'asc' | 'desc'
 
-	@IsString()
-	@IsOptional()
-	start_date?: string
+	// @IsString()
+	// @IsOptional()
+	// start_date?: string
 	
-	@IsString()
-	@IsOptional()
-	end_date?: string
+	// @IsString()
+	// @IsOptional()
+	// end_date?: string
 }

@@ -8,7 +8,7 @@ CREATE TABLE users (
     email VARCHAR UNIQUE NOT NULL,
     reset_token VARCHAR UNIQUE,
     token_expire_time TIMESTAMPTZ,
-    role role DEFAULT 'client',
+    role Role DEFAULT 'client',
     password VARCHAR NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

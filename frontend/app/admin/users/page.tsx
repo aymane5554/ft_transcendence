@@ -26,18 +26,27 @@ export default function UsersDashboard() {
     const [users, setUsers] = useState<Users[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
-    const [role, setRole] = useState<'admin' | 'client' | 'pharmacy' | 'all'>('all')
+    const [role, setRole] = useState<string>('')
+    const [page, setPage] = useState<number>(1)
+    const [totalPages, setTotalPages] = useState<number>(1000000)
 
     useEffect(() => {
         
     }, [])
+
+    function NextPreviousPageClick( flag: number ) {
+        if (flag)
+            setPage(page + 1)
+        else
+            setPage(page - 1)
+    }
 
     return (
         <div className="flex flex-col gap-6 w-full min-h-screen bg-[#F8F9FA]">
             <DashTile title="User Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
-                    <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search users..." />
+                    <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search users..." />
                 </div>
                 <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
                     <IoFilterSharp size={20} />
@@ -91,17 +100,16 @@ export default function UsersDashboard() {
                     <p className="text-sm text-gray-500 text-center sm:text-left">Showing 1 of 1 users</p>
                     <div className="flex gap-2">
                         <button 
-                            disabled 
+                            disabled={ page === 1 }
                             className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                        >
-                            Previous
-                        </button>
+                            onClick={() => { NextPreviousPageClick(0) }}
+                        > Previous </button>
                         
                         <button 
+                            disabled={ page === totalPages }
                             className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                        >
-                            Next
-                        </button>
+                            onClick={() => { NextPreviousPageClick(1) }}
+                        > Next </button>
                     </div>
                 </div>
             </div>

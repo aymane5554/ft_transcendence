@@ -20,8 +20,8 @@ export class AdminController {
     }
 
     @Get('users')
-    async get_users(@Query() dto: get_users_params_dto , @Res() response: Response) {
-        await this.admin_service.get_users_service(dto, response)
+    async get_users(@Query() dto: get_users_params_dto) {
+        await this.admin_service.get_users_service(dto)
     }
 
 }
