@@ -9,7 +9,7 @@ export default function Listing_products() {
         <div className="flex-1 min-h-screen bg-[#F8F9FA]">
             <Template>
                 <DashTile title="Schedule & Guards" desc="Your guard duty dates and weekly hours."/>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 m-6">
                     <GuardDutyDates />
                     <WeeklyHours />
                 </div>

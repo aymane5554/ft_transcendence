@@ -39,7 +39,7 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Stock Status</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineArchiveBox size={20} /></span>
@@ -72,7 +72,7 @@ export default function Home() {
                     </div>
                 </div>
 
-                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
+                <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm">
                         <div className={`${jakarta.className} flex items-center justify-between mb-6`}>

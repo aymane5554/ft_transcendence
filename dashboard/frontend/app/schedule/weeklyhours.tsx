@@ -37,13 +37,13 @@ export default function WeeklyHours() {
   }
 
   return (
-    <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6">
+    <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 h-full">
       <h3 className="text-xl font-semibold mb-2">Weekly Hours</h3>
       <p className="text-sm text-[#3F4943] mb-4">
         Morning and evening sessions, with a lunch break in between.
       </p>
 
-      <div className="space-y-3 max-h-full overflow-y-auto pr-1">
+      <div className="space-y-3 overflow-y-auto pr-1">
         {hours.map((h, idx) => (
           <div key={h.day} className="border border-[#E9ECEF] rounded-xl p-3">
             <p className="font-bold text-sm mb-2">{h.day}</p>
@@ -52,7 +52,7 @@ export default function WeeklyHours() {
                 <label className="text-[10px] text-[#3F4943] uppercase tracking-wide">
                   Morning
                 </label>
-                <div className="flex items-center gap-1 mt-1">
+                <div className="block lg:flex lg:items-center gap-1 mt-1">
                   <input
                     type="time"
                     value={h.morningOpen}
@@ -72,7 +72,7 @@ export default function WeeklyHours() {
                 <label className="text-[10px] text-[#3F4943] uppercase tracking-wide">
                   Evening
                 </label>
-                <div className="flex items-center gap-1 mt-1">
+                <div className="block lg:flex lg:items-cente gap-1 mt-1">
                   <input
                     type="time"
                     value={h.eveningOpen}
