@@ -143,7 +143,6 @@ async def store_message(db: AsyncSession,validated_data: Message, sender_role: s
     if not conversation:
         raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
     conversation.updated_at = datetime.now()
-    db.add(conversation)
     new_message = Messages(msg_type=validated_data.type, msg=validated_data.content, sender_id=validated_data.sender_id, receiver_id=validated_data.receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
     db.add(new_message)
     await db.commit()
