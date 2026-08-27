@@ -6,6 +6,7 @@ import { jakarta, inter } from "../ui/fonts";
 import SearchBar from "../ui/nav_comps/searchBar";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
+import List_Product_Modal from "./components/List_Product"
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -27,14 +28,15 @@ const initialProducts: ListedProduct[] = [
 ];
 
 function getStatus(quantity: number) {
-    if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-red-500', badge: 'bg-red-100 text-red-700' };
-    if (quantity <= LOW_STOCK_THRESHOLD) return { label: 'Low Stock', dot: 'bg-yellow-500', badge: 'bg-yellow-100 text-yellow-700' };
-    return { label: 'In Stock', dot: 'bg-primary', badge: 'bg-second/30 text-primary' };
+    if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-tertiary', color: 'text-tertiary' };
+    if (quantity <= LOW_STOCK_THRESHOLD) return { label: 'Low Stock', dot: 'bg-yellow-600', color: 'text-yellow-600' };
+    return { label: 'In Stock', dot: 'bg-primary', color: "text-primary" };
 }
 
 export default function Listing_products() {
     const [products, setProducts] = useState<ListedProduct[]>(initialProducts);
     const [search, setSearch] = useState('');
+    const [apmodal, setApmodal] = useState(false);
 
     const updateQuantity = (id: string, value: number) => {
         setProducts(prev => prev.map(p => p.id === id ? { ...p, quantity: Math.max(0, value) } : p));
@@ -51,17 +53,18 @@ export default function Listing_products() {
     return (
         <div className="flex-1 min-h-screen bg-[#F8F9FA]">
             <Template>
+                <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 2xl:px-16 min-[3840px]:px-32 mb-6">
-                    <div className="lg:flex hidden items-center gap-4 w-full md:w-auto">
+                    <div className="flex items-center gap-4 w-full md:w-auto flex-1">
                         <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search medications..." />
                         <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
                             <IoFilterSharp size={20} />
                         </button>
                     </div>
                     <button
-                        onClick={() => { /* TODO: open the Add Product*/ }}
+                        onClick={() => { setApmodal(true) }}
                         className="flex items-center gap-2 bg-primary text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <HiOutlinePlus size={18} />
@@ -74,13 +77,13 @@ export default function Listing_products() {
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className={`${jakarta.className} border-b border-gray-200`}>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider pl-2">Product Name</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider">Category</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider">Status</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-4">Quantity</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right">Price</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-center">Verified</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-2">Actions</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider pl-2 min-w-21">Product Name</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Category</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Status</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-4 min-w-21">Quantity</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right min-w-21">Price</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-center min-w-21">Verified</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-2 min-w-21">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
@@ -103,7 +106,7 @@ export default function Listing_products() {
                                                 <span className={`${inter.className} text-sm text-gray-500`}>{p.category}</span>
                                             </td>
                                             <td className="py-5">
-                                                <span className={`${jakarta.className} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${status.badge}`}>
+                                                <span className={`${jakarta.className} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${status.color}`}>
                                                     <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`}></span>
                                                     {status.label}
                                                 </span>
@@ -123,7 +126,7 @@ export default function Listing_products() {
                                             <td className="py-5 text-center">
                                                 {p.verified
                                                     ? <HiOutlineCheckCircle className="inline text-primary" size={20} title="Verified by our team" />
-                                                    : <HiOutlineClock className="inline text-orange-400" size={20} title="Unverified — pending review by our team" />
+                                                    : <HiOutlineClock className="inline text-orange-600" size={20} title="Unverified — pending review by our team" />
                                                 }
                                             </td>
                                             <td className="py-5 text-right pr-2">
