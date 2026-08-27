@@ -61,3 +61,20 @@ if (inputMessage.trim() && conversation) {
     }));
     setInputMessage('');
 }};
+
+export const updateConversationOrder =  (conversations: ConversationClass[], setConversations: React.Dispatch<React.SetStateAction<ConversationClass[]>>, newMessage: Message) => {
+    setConversations((prevConversations) => {
+        const conversationIndex = prevConversations.findIndex(
+        (conv) => conv.id === newMessage.conv_id
+        );
+
+        if (conversationIndex <= 0) {
+            return prevConversations;
+        }
+
+        const updatedConversations = prevConversations.slice();
+        const [updatedConversation] = updatedConversations.splice(conversationIndex, 1);
+        updatedConversations.unshift(updatedConversation);
+        return updatedConversations;
+    });
+}

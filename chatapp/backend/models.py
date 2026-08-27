@@ -77,6 +77,7 @@ class Conversations(Base):
     user_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     ph_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
+    updated_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     ph: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[ph_id], back_populates='conversations_ph')
     user: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[user_id], back_populates='conversations_user')

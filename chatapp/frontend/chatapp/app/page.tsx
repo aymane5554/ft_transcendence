@@ -6,7 +6,7 @@ import MobileConversation from "./ui/mconversation";
 import Conversation from "./ui/conversation";
 import './globals.css';
 import { Message } from "./ui/conversation";
-import { useConversation } from "./lib/libconv";
+import { useConversation, updateConversationOrder} from "./lib/libconv";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
@@ -102,11 +102,12 @@ export default function Home() {
           conversationData().then((res) => {
             const newConversation = res;
             setConversations((prevConversations) => {
-              const updatedConversations = [...prevConversations, newConversation];
+              const updatedConversations = [newConversation, ...prevConversations];
               return updatedConversations;
             });
           })
         }
+        updateConversationOrder(conversations, setConversations, newMessage);
       }
       else if (data.type === 'image' || data.type === 'audio') {
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp));
@@ -114,6 +115,7 @@ export default function Home() {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          updateConversationOrder(conversations, setConversations, newMessage);
           return updatedMessages;
         });
       } else if (data.type === 'send_error') {
