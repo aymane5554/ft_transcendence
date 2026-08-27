@@ -265,7 +265,7 @@ class MessageResponse(BaseModel):
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id))
+    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     print(f"Pending messages for user {user_id}: {len(pending_messages)}")

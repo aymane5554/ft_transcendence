@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ConversationClass } from "./sidebar";
 import {Message} from "./conversation";
-import { useConversation, sendMessage} from "../lib/libconv";
-import { MessageContent } from "./message_content";
+import {sendMessage} from "../lib/libconv";
+import MessagesBlock from "./messages_block";
 
 export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
   socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass;
@@ -14,11 +14,6 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
   {
   const [inputMessage, setInputMessage] = useState<string>('');
-  const messageListRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
-  }, [conversation.id, messages]);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
@@ -103,9 +98,9 @@ export default function MobileConversation({ socketRef, conversation, messages, 
             }
           </div>
           <span className="ml-2 h-fit inline-flex items-center rounded-md bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-medium text-[#0e6245]">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="0.8em" height="0.8em" fill="currentColor" className="mr-1" viewBox="0 0 16 16">
-                    <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
-                  </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="0.8em" height="0.8em" fill="currentColor" className="mr-1" viewBox="0 0 16 16">
+              <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+            </svg>
             {conversation?.rating.toFixed(1)}
           </span>
         </div>
@@ -113,45 +108,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
           View Profile
         </button>
       </div>
-      <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
-        {messages.get(conversation.id)?.map((message, index) =>
-          message.senderId !== conversation.receiverId ? (
-            <div key={message.id} className="mb-3 flex w-full flex-row-reverse items-end gap-3">
-              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />
-              <div className="min-w-0 w-[100%] flex flex-col items-end">
-                <div className="max-w-[80%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
-                  <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
-                  <MessageContent message={message} />
-                </div>
-                {
-                (!message.error) ? (
-                  <span className="mt-1 text-xs text-slate-500 flex-1 flex gap-1 items-center">
-                    {message.timestamp}
-                  </span>) : 
-                (
-                  <span className="mt-1 text-red-500 text-xs flex-1 flex gap-1 items-center">
-                    message was not sent
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="red" className="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
-                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4m.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/>
-                    </svg>
-                  </span>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div key={message.id} className="mb-3 flex w-full items-end gap-3">
-              <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className=" self-start h-10 w-10 shrink-0 rounded-full object-cover" />
-              <div className="min-w-0 w-[100%] flex flex-col items-start">
-                <div className="max-w-[80%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
-                  <span className="mb-2 block font-semibold">{conversation?.name}</span>
-                  <MessageContent message={message} />
-                </div>
-                <span className="mt-1 text-xs text-slate-500">{message.timestamp}</span>
-              </div>
-            </div>
-          )
-        )}
-      </div>
+      <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
           <form id="msg-form" className="flex flex-1 min-w-0 items-center gap-2" onSubmit={(e) => handleSubmit(e)}>

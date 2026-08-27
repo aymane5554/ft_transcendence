@@ -26,7 +26,9 @@ ALLOWED_TYPES = {
     "image/jpeg":  [".jpg", ".jpeg"],
     "image/png":   [".png"],
     "image/webp":  [".webp"],
-    "audio/mpeg": [".mp3", ".wav"],
+    "audio/mpeg": [".mp3"],
+    "audio/wav":  [".wav"],
+    "audio/flac": [".flac"],
 }
 
 engine = create_async_engine(
