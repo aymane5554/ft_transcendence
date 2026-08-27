@@ -1,10 +1,8 @@
-
-import express, {type Express, type Request, type Response} from 'express';
+import express, { type Express, type Request, type Response } from "express";
+import { usersRouter } from "./routes/usersRouter.ts";
 
 const app: Express = express();
-
-app.get("/lol", (req: Request, res: Response) => {
-    res.send("waa l3zwa shrawi");
-});
+app.use(express.json());
+app.use("/users", usersRouter);
 
 app.listen(4000);
