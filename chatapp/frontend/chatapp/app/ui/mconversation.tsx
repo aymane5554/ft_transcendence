@@ -4,6 +4,7 @@ import { ConversationClass } from "./sidebar";
 import {Message} from "./conversation";
 import {sendMessage} from "../lib/libconv";
 import MessagesBlock from "./messages_block";
+import ConvLoading from "./conv_loading";
 
 export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
   socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass;
@@ -14,9 +15,11 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
   {
   const [inputMessage, setInputMessage] = useState<string>('');
+  const isLoading = !messages.has(conversation.id);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
+    if (isLoading) return;
     sendMessage(conversation, inputMessage, socketRef, setInputMessage);
   };
 
@@ -59,6 +62,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   };
 
   const textareaOnKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (isLoading) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       sendMessage(conversation, inputMessage, socketRef, setInputMessage);
     }
@@ -108,12 +112,16 @@ export default function MobileConversation({ socketRef, conversation, messages, 
           View Profile
         </button>
       </div>
-      <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
+      {isLoading ? (
+        <ConvLoading />
+      ) : (
+        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
+      )}
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
           <form id="msg-form" className="flex flex-1 min-w-0 items-center gap-2" onSubmit={(e) => handleSubmit(e)}>
-            <textarea className="flex-1 field-sizing-content min-h-[1lh] max-h-[5lh] resize-none border-none bg-transparent px-3 py-2 text-base text-slate-700 outline-none placeholder:text-slate-400" value={inputMessage} onChange={(e) => { textareaOnChange(e); }} onKeyDown={(e) => { textareaOnKeyDown(e); }} name="msg" placeholder="Type your message here..." required />
-            <button type="submit" className="rounded-md bg-[#0e6245] p-2.5 text-white transition hover:bg-[#0a4b35]">
+            <textarea disabled={isLoading} className="flex-1 field-sizing-content min-h-[1lh] max-h-[5lh] resize-none border-none bg-transparent px-3 py-2 text-base text-slate-700 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60" value={inputMessage} onChange={(e) => { textareaOnChange(e); }} onKeyDown={(e) => { textareaOnKeyDown(e); }} name="msg" placeholder="Type your message here..." required />
+            <button type="submit" disabled={isLoading} className="rounded-md bg-[#0e6245] p-2.5 text-white transition hover:bg-[#0a4b35] disabled:cursor-not-allowed disabled:opacity-60">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white">
                 <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z" />
               </svg>
@@ -121,8 +129,8 @@ export default function MobileConversation({ socketRef, conversation, messages, 
           </form>
         </div>
         <form id="sendfile">
-          <input type="file" id="file-input" name="files" className="hidden" onChange={(e) => handleFileChange(e)} multiple/>
-          <label htmlFor="file-input" className="inline-flex cursor-pointer items-center justify-center rounded-md p-2 hover:bg-slate-100">
+          <input type="file" id="file-input" name="files" className="hidden" onChange={(e) => handleFileChange(e)} multiple disabled={isLoading} />
+          <label htmlFor={isLoading ? undefined : 'file-input'} className={`inline-flex cursor-pointer items-center justify-center rounded-md p-2 hover:bg-slate-100 ${isLoading ? 'pointer-events-none opacity-60' : ''}`}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               shapeRendering="geometricPrecision"

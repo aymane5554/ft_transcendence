@@ -269,7 +269,6 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
-    print(f"Pending messages for user {user_id}: {len(pending_messages)}")
     return [MessageResponse(
         id=str(row.ms_id),
         type=row.msg_type,

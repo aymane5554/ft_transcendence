@@ -25,7 +25,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         {
         (index === 0 || messages.get(conversation.id)![index - 1].date.getDate() !== message.date.getDate()) ? (
             <div key={message.id + "-date"} className="mb-2 flex w-full justify-center">
-                <span className="rounded-lg bg-[#e0e0e0] px-4 py-1 text-sm text-slate-800 shadow-sm">
+                <span className="bg-[#eaebed] px-4 py-1 text-sm text-slate-500 shadow-sm">
                     {message.date.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
             </div>
@@ -43,7 +43,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     )
                 }
                 <div className="min-w-0 w-[100%] flex flex-col items-end">
-                    <div className="max-w-[50%] rounded-lg bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
+                    <div className="max-w-[80%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                         {
                             (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                                 <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
@@ -83,7 +83,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     )
                 }
                 <div className="min-w-0 w-[100%] flex flex-col items-start">
-                    <div className="max-w-[50%] rounded-lg bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
+                    <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                         {
                         (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                             <span className="mb-2 block font-semibold">{conversation?.name}</span>

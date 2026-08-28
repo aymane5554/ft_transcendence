@@ -14,14 +14,21 @@ export default function MobileSidebar({ conversation, setConversation, status, s
     news: Map<string, number>;
   }) {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     async function fetchConversations() {
       try {
+        setIsLoading(true);
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversations`, {
           credentials: 'include',
         });
         const data = await response.json();
+        if (!Array.isArray(data)) {
+          console.error('Invalid response format:', data);
+          setIsLoading(false);
+          return;
+        }
         setConversations(
             data.map(
             (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>
@@ -45,6 +52,8 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         );
       } catch (error) {
         console.error('Error fetching conversations:', error);
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchConversations();
@@ -67,42 +76,59 @@ export default function MobileSidebar({ conversation, setConversation, status, s
           <input type="text" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="min-w-0 flex-1 border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
         </div>
       </div>
-      {filteredConversations.map((currConversation) => (
-        <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
-          <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
-          <div className="ml-3 flex min-w-0 flex-1 flex-col">
-            <div className="flex flex-row min-w-0 items-center justify-between">
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">
-                {currConversation.name}
-              </span>
+
+      {isLoading ? (
+        Array.from({ length: 5 }, (_, index) => (
+          <div key={`mobile-sidebar-skeleton-${index}`} className="mb-2 flex animate-pulse items-center rounded-lg px-3 py-3">
+            <div className="h-12 w-12 shrink-0 rounded-full bg-slate-200" />
+            <div className="ml-3 flex min-w-0 flex-1 flex-col gap-2">
+              <div className="h-3 w-full rounded-full bg-slate-200" />
+              <div className="h-2.5 w-2/3 rounded-full bg-slate-200" />
+            </div>
+          </div>
+        ))
+      ) : filteredConversations.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center px-4 py-8">
+          <p className="text-sm text-slate-500">No conversations found</p>
+        </div>
+      ) : (
+        filteredConversations.map((currConversation) => (
+          <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
+            <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+            <div className="ml-3 flex min-w-0 flex-1 flex-col">
+              <div className="flex min-w-0 flex-row items-center justify-between">
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">
+                  {currConversation.name}
+                </span>
+                {
+                  (news.get(currConversation.id) || 0) > 0 && conversation?.id !== currConversation.id ? (
+                    <span className="rounded-full self-center bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#57b37a]">
+                    {news.get(currConversation.id)}
+                    </span>
+                  ) : ''
+                }
+              </div>
               {
-                (news.get(currConversation.id) || 0) > 0 && conversation?.id !== currConversation.id ? (
-                  <span className="rounded-full self-center bg-[#c2e9d4] px-2 py-0.5 text-[0.8em] font-bold text-[#57b37a]">
-                  {news.get(currConversation.id)}
-                  </span>
-                ) : '' 
+                (status.get(currConversation.id) === 'online') ? (
+                    <span className="flex w-fit flex-row rounded-full bg-[#c2e9d4] px-2 py-0.5 text-xs text-[#57b37a]">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill mr-1 self-center" viewBox="0 0 16 16">
+                        <circle cx="8" cy="8" r="8"/>
+                      </svg>
+                      {status.get(currConversation.id)}
+                      </span>
+                  ) : (
+                    <span className="flex flex-row text-xs text-slate-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill mr-1 self-center" viewBox="0 0 16 16">
+                        <circle cx="8" cy="8" r="8"/>
+                      </svg>
+                      {status.get(currConversation.id)}
+                      </span>
+                  )
               }
             </div>
-            {
-              (status.get(currConversation.id) === 'online') ? (
-                  <span className="flex flex-row text-xs w-fit text-[#57b37a] bg-[#c2e9d4] rounded-full px-2 py-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
-                      <circle cx="8" cy="8" r="8"/>
-                    </svg>
-                    {status.get(currConversation.id)}
-                    </span>
-                ) : (
-                  <span className="flex flex-row text-xs text-slate-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" className="bi bi-circle-fill self-center mr-1" viewBox="0 0 16 16">
-                      <circle cx="8" cy="8" r="8"/>
-                    </svg>
-                    {status.get(currConversation.id)}
-                    </span>
-                )
-            }
           </div>
-        </div>
-      ))}
+        ))
+      )}
     </aside>
   );
 }
