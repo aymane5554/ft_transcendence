@@ -66,7 +66,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
   const filteredConversations = (searchTerm === '') ? conversations : conversations.filter((conv) => conv.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
   return (
-    <aside className="flex w-full flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5">
+    <aside className={`flex w-full flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5 ${conversation ? 'hidden' : 'flex'}`}>
       <h1 className="px-2.5 py-2.5 text-xl font-bold text-slate-800">Conversations</h1>
       <div className="px-2.5 pb-2.5">
         <div className="flex w-full items-center rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 shadow-sm">

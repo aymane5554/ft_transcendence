@@ -174,11 +174,8 @@ export default function Home() {
       </div>
     ) : (
       <div className="flex h-screen w-screen bg-[#f8f9fb] text-slate-800">
-        {conversation ? (
           <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews}/>
-        ) : (
           <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
-        )}
       </div>
     )
   );

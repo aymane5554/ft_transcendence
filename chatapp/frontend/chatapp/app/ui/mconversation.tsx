@@ -7,7 +7,7 @@ import MessagesBlock from "./messages_block";
 import ConvLoading from "./conv_loading";
 
 export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
-  socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass;
+  socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass | null;
   messages: Map<string, Message[]>;
   setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
   setConversation: React.Dispatch<React.SetStateAction<ConversationClass | null>>;
@@ -15,6 +15,12 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
   {
   const [inputMessage, setInputMessage] = useState<string>('');
+
+  if (!conversation) {
+    return (
+      <></>
+    );
+  } 
   const isLoading = !messages.has(conversation.id);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
@@ -74,7 +80,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
   };
 
   return (
-    <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
+    <div className={`flex flex-1 min-h-0 min-w-0 flex-col bg-white ${conversation ? 'w-full' : 'hidden'}`}>
       <div className="flex flex-col border-b border-[#cacaca] bg-white shadow-sm py-4 px-4">
         <div className="flex flex-row bg-white mb-4 ">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"  onClick={handleBackClick} fill="#1f2937" className="bi bi-arrow-left-short self-center rounded-md mr-2 w-8 h-8 cursor-pointer hover:bg-[#f0f0f0]" viewBox="0 0 16 16">
@@ -120,7 +126,7 @@ export default function MobileConversation({ socketRef, conversation, messages, 
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
           <form id="msg-form" className="flex flex-1 min-w-0 items-center gap-2" onSubmit={(e) => handleSubmit(e)}>
-            <textarea disabled={isLoading} className="flex-1 field-sizing-content min-h-[1lh] max-h-[5lh] resize-none border-none bg-transparent px-3 py-2 text-base text-slate-700 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60" value={inputMessage} onChange={(e) => { textareaOnChange(e); }} onKeyDown={(e) => { textareaOnKeyDown(e); }} name="msg" placeholder="Type your message here..." required />
+            <textarea disabled={isLoading} className="flex-1 field-sizing-content min-h-[1lh] max-h-[5lh] resize-none border-none bg-transparent px-3 py-2 text-base text-slate-700 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60" value={inputMessage} onChange={(e) => { textareaOnChange(e); }} onKeyDown={(e) => { textareaOnKeyDown(e); }} name="msg" placeholder="Type your message..." required />
             <button type="submit" disabled={isLoading} className="rounded-md bg-[#0e6245] p-2.5 text-white transition hover:bg-[#0a4b35] disabled:cursor-not-allowed disabled:opacity-60">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white">
                 <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z" />

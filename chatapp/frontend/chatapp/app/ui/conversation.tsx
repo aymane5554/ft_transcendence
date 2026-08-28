@@ -109,9 +109,9 @@ export default function Conversation({ socketRef, conversation, messages, setMes
       ) : (
         <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
       )}
-      <div className="flex items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
-        <div className="flex flex-1 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
-          <form id="msg-form" className="flex flex-1 items-center gap-2" onSubmit={(e) => handleSubmit(e)}>
+      <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
+        <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
+          <form id="msg-form" className="flex flex-1 min-w-0 items-center gap-2" onSubmit={(e) => handleSubmit(e)}>
             <textarea disabled={isLoading} className="flex-1 field-sizing-content min-h-[1lh] max-h-[5lh] resize-none border-none bg-transparent px-3 py-2 text-base text-slate-700 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60" value={inputMessage} onChange={(e) => { textareaOnChange(e); }} onKeyDown={(e) => { textareaOnKeyDown(e); }} name="msg" placeholder="Type your message here..." required />
             <button type="submit" disabled={isLoading} className="rounded-md bg-[#0e6245] p-2.5 text-white transition hover:bg-[#0a4b35] disabled:cursor-not-allowed disabled:opacity-60">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white">
