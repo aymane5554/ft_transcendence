@@ -44,6 +44,10 @@ export class AuthController {
 		return await this.auth_service.forget_password_service(dto, response)
 	}
 
+	@Patch('/onbroading')
+	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.update_google_user_service(dto, request, response)
+	}
 
 	@Patch('/reset-password')
 	async reset_password(@Body() dto:reset_password_dto, @Res() response: Response) {
@@ -53,6 +57,12 @@ export class AuthController {
 	@Get('/google')
 	@UseGuards(GoogleOAuthGuard)
 	async google_auth(@Req() request: Request) {}
+
+	@Get('/google/callback')
+	@UseGuards(GoogleOAuthGuard)
+	async google_auth_redirect(@Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.google_auth_redirect_service(request, response)
+	}
 
 	@Post('/logout')
 	async logout_user(@Req() request: Request, @Res() response: Response) {

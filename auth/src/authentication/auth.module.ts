@@ -11,8 +11,8 @@ import { GoogleStrategy } from './google.strategy'
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync(__dirname + '/../../../keys/private.key', 'utf-8'),
-			publicKey: readFileSync(__dirname + '/../../../keys/public.key', 'utf-8'),
+			privateKey: readFileSync(__dirname + '/../../keys/private.key', 'utf-8'),
+			publicKey: readFileSync(__dirname + '/../../keys/public.key', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		}),
 		ThrottlerModule.forRoot([{

@@ -4,10 +4,9 @@ dashboard/dist
 frontend/node_modules
 frontend/.next
 frontend/ex.html
-backend/dist
-backend/node_modules
-backend/build
+auth/dist
+auth/node_modules
+auth/build
 
-backend/keys
 node_modules
 keys/

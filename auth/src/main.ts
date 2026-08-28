@@ -2,7 +2,6 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import cookieParser, * as CookieParser from 'cookie-parser'
-import 'dotenv/config';
 
 
 async function bootstrap() {
@@ -21,6 +20,8 @@ async function bootstrap() {
     origin: 'http://localhost:3000',
     credentials: true
   })
+
+  console.log(process.env.GOOGLE_CLIENT_ID);
   await app.listen(4000)
 }
 bootstrap();

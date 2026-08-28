@@ -47,9 +47,6 @@ export class AuthService {
                 throw new UnauthorizedException('email or password incorrect')
             const payload = {
                 user_id : user.user_id,
-                first_name: user.first_name,
-                last_name: user.last_name,
-                phone_number: user.phone,
                 role: user.role
             }
             const token : string = await this.jwt.signAsync(payload)
@@ -116,6 +113,102 @@ export class AuthService {
         }
     }
 
+    async google_auth_redirect_service(request: any, response: Response) {
+        try {
+            const google_user: any = request.user
+            let user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
+            if (!user) {
+                user = await this.prisma.users.create({
+                    data: {
+                        email: google_user.email,
+                        first_name: google_user.first_name,
+                        last_name: google_user.last_name,
+                        phone: null,
+                        password: null,
+                        role:null
+                    }
+                })
+            }
+            if (!user.role || !user.phone) {
+                const onbroading_payload = {
+                    user_id : user.user_id,
+                    first_name: user.first_name,
+                    last_name: user.last_name
+                }
+                const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
+                response.cookie('onbroading_token', onbroading_token, {
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    maxAge: 10 * 60 * 1000
+                })
+                return response.redirect('http://localhost:3000/onbroading')
+            }
+            const payload = {
+                user_id : user.user_id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                phone_number: user.phone,
+                role: user.role
+            }
+            const access_token: string = await this.jwt.signAsync(payload)
+            response.cookie('access_token', access_token, {
+                httpOnly: true,
+                sameSite: 'lax',
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.redirect('http://localhost:3000/home')
+        } catch(error) {
+            console.log('[REGISTER GOOGLE USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
+        const onbroading_token: string | null = request.cookies['onbroading_token']
+        if (!onbroading_token)
+            throw new UnauthorizedException('Onboarding session expired. Please sign in with Google again.')
+        let payload: any
+        let updated_user: users | null
+        try {
+            payload = await this.jwt.verifyAsync(onbroading_token)
+        } catch(error) {
+            console.log('[UPDATE GOOGLE USER JWT ERROR]: ', error)
+            throw new UnauthorizedException('invalid or expired session')
+        }
+        try {
+            updated_user = await this.prisma.users.update({ 
+                where: { user_id: payload.user_id },
+                data: {
+                    role: dto.role,
+                    phone: dto.phone_number
+                }
+            })
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: onbroading_token,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            })
+            response.clearCookie('onbroading_token')
+            const new_payload = {
+                user_id : updated_user.user_id,
+                first_name: updated_user.first_name,
+                last_name: updated_user.last_name,
+                phone_number: updated_user.phone,
+                role: updated_user.role
+            }
+            const access_token: string = await this.jwt.signAsync(new_payload)
+            response.cookie('access_token', access_token, {
+                httpOnly: true,
+                sameSite: 'lax', // needs to be asked about
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'infos updated successfully' })
+        } catch(error) {
+            console.log('[UPDATE GOOGLE USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
 
     async logout_user_service(request: Request, response: Response) {
         const access_token: string | null = request.cookies.access_token
