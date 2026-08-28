@@ -1,18 +1,11 @@
 'use client';
 import NavLink from './nav_comps/nav_link';
-import { LayoutDashboard, ChartNoAxesCombined, MessagesSquare, LogOut, Pill } from 'lucide-react';
-import { FaBusinessTime } from "react-icons/fa6";
 import Logo from './nav_comps/Logo';
 import { motion } from 'framer-motion';
 import { jakarta } from './fonts';
+import { LogOut } from 'lucide-react';
+import { nls } from './nav_comps/nls';
 
-const nls = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Analytics', href: '/analytics', icon: ChartNoAxesCombined },
-  { name: 'Stock', href: '/stock', icon: Pill },
-  { name: 'Messages', href: '/messages', icon: MessagesSquare },
-  { name: 'Schedule And Guard', href: '/schedule', icon: FaBusinessTime },
-];
 
 export default function SideBar()
 {

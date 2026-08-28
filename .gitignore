@@ -1,11 +1,13 @@
 .env
-dashboard/api/node_modules
-dashboard/api/dist
-dashboard/frontend/node_modules
-dashboard/frontend/.next
-dashboard/frontend/ex.html
+dashboard/node_modules
+dashboard/dist
+frontend/node_modules
+frontend/.next
+frontend/ex.html
 backend/dist
 backend/node_modules
 backend/build
 
 backend/keys
+node_modules
+keys/

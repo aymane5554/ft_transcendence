@@ -1,18 +1,10 @@
 'use client';
-
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, ChartNoAxesCombined, MessagesSquare, LogOut, Pill } from 'lucide-react';
-import { FaBusinessTime } from "react-icons/fa6";
+import { LogOut } from 'lucide-react';
+import { nls } from './nls';
 
-const nls = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Analytics', href: '/analytics', icon: ChartNoAxesCombined },
-  { name: 'Stock', href: '/stock', icon: Pill },
-  { name: 'Messages', href: '/messages', icon: MessagesSquare },
-  { name: 'Schedule And Guard', href: '/schedule', icon: FaBusinessTime },
-];
 
 export default function MobileBottomNav() {
     const pathname = usePathname();
@@ -26,7 +18,7 @@ export default function MobileBottomNav() {
         >
             {nls.map(l => {
                 const Icon = l.icon;
-                const isActive = l.href === '/' ? pathname === '/' : pathname.startsWith(l.href);
+                const isActive = l.href === '/dashboard/' ? pathname === '/dashboard/' : pathname.startsWith(l.href);
 
                 return (
                     <Link key={l.name} href={l.href} aria-label={l.name} className="flex-1 flex justify-center">
