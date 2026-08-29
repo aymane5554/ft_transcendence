@@ -1,8 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import cookieParser, * as CookieParser from 'cookie-parser'
-import 'dotenv/config';
+import cookieParser from 'cookie-parser'
 
 
 async function bootstrap() {
@@ -21,6 +20,6 @@ async function bootstrap() {
     origin: 'http://localhost:3001',
     credentials: true
   })
-  await app.listen(4000)
+  await app.listen(4001)
 }
 bootstrap();

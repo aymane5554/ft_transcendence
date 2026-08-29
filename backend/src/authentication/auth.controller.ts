@@ -2,9 +2,9 @@ import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query } from '
 import type { Response, Request } from 'express'
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { AuthService } from './auth.service'
-import { JWTGuard } from './guards/jwt.guard'
-import { OnbroadingJWTGuard } from './guards/onbroading-jwt.guard'
-import { GoogleOAuthGuard } from './guards/google-oauth.guard'
+import { JWTGuard } from '../guards/jwt.guard'
+import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
+import { GoogleOAuthGuard } from '../guards/google-oauth.guard'
 import { ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('auth')
@@ -39,7 +39,6 @@ export class AuthController {
 	}
 
 	@Post('/forgot-password')
-	@UseGuards(ThrottlerGuard)
 	async forget_password(@Body() dto:forgot_password_dto, @Res() response: Response) {
 		return await this.auth_service.forget_password_service(dto, response)
 	}

@@ -5,20 +5,16 @@ import { AuthService } from './auth.service';
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { GoogleStrategy } from './google.strategy'
+import * as path from 'path';
 
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync(__dirname + '/../../keys/private.key', 'utf-8'),
-			publicKey: readFileSync(__dirname + '/../../keys/public.key', 'utf-8'),
+			privateKey: readFileSync(path.join(process.cwd(), '../keys/private.pem'), 'utf-8'),
+			publicKey: readFileSync(path.join(process.cwd(), '../keys/public.pem'), 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
-		}),
-		ThrottlerModule.forRoot([{
-			ttl: 600000,
-			limit: 10
-		}])
+		})
 	],
 	controllers: [AuthController],
 	providers: [AuthService, PrismaService, MailService, GoogleStrategy]

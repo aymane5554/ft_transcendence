@@ -11,19 +11,19 @@ export default function ResetPassword() {
 
     const router = useRouter()
     const search_params = useSearchParams()
-    const token = search_params.get('token')
+    const token: string | null = search_params.get('token')
 
-    const [password, setpassword] = useState('')
-    const [confirmedpassword, setconfirmedpassword] = useState('')
-    const [loading, setloading] = useState(false)
-    const [tokenstatus, settokenstatus] = useState('valid')
-    const [passwordreseted, setpasswordreseted] = useState(false)
-    const [showpassword, setshowpassword] = useState(false)
+    const [password, setpassword] = useState<string>('')
+    const [confirmedpassword, setconfirmedpassword] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [tokenstatus, settokenstatus] = useState<'valid' | 'invalid' | 'loading'>('loading')
+    const [passwordreseted, setpasswordreseted] = useState<boolean>(false)
+    const [showpassword, setshowpassword] = useState<boolean>(false)
 
     useEffect(() => {
         async function check_token() {
             try {
-                const response = await fetch(`http://localhost:4000/auth/reset-password?token=${token}`)
+                const response = await fetch(`http://localhost:4000/auth/verify-reset-password-token?token=${token}`)
                 if (!response.ok) {
                     settokenstatus('invalid')
                     return
@@ -93,7 +93,7 @@ export default function ResetPassword() {
 
     if (tokenstatus === 'loading') {
         return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 w-full'>
                 <FiLoader className="w-8 h-8 animate-spin text-green-700" />
             </div>
         )
@@ -101,7 +101,7 @@ export default function ResetPassword() {
 
     if (tokenstatus === 'invalid') {
         return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4'>
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4 w-full'>
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className='text-xl font-bold text-gray-900'>Invalid or Expired Link</h1>

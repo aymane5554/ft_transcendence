@@ -8,7 +8,6 @@ import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [AuthModule, ScheduleModule.forRoot(), ConfigModule.forRoot({
-    //                  needs to know about more
     envFilePath: '../.env',
     isGlobal: true
   })],

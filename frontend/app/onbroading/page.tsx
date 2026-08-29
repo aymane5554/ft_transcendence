@@ -7,17 +7,17 @@ import { toast } from 'react-toastify'
 
 export default function Onbroaring() {
     
-    const [phone_number, setphonenumber] = useState('')
-    const [role, setrole] = useState('')
-    const [loading, setloading] = useState(false)
-    const [tokenstate, settokenstate] = useState('loading')
+    const [phone_number, setphonenumber] = useState<string>('')
+    const [role, setrole] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
     
     const router = useRouter()
 
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/onbroading', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-onbroading-token', { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else

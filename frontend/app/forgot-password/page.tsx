@@ -6,17 +6,17 @@ import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
 
 export default function ForgotPassword() {
-
-    const [email, setemail] = useState('')
-    const [loading, setloading] = useState(false)
-    const [sent, setsent] = useState(false)
-
+    
     const router = useRouter()
+
+    const [email, setemail] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [sent, setsent] = useState<boolean>(false)
 
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/forgot-password', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')

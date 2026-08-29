@@ -9,18 +9,18 @@ import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
 
 export default function Login() {
-
-    const [email, setemail] = useState('')
-    const [password, setpassword] = useState('')
-    const [loading, setloading] = useState(false)
-    const [showpassword, setshowpassword] = useState(false)
-
+    
     const router = useRouter()
+
+    const [email, setemail] = useState<string>('')
+    const [password, setpassword] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [showpassword, setshowpassword] = useState<boolean>(false)
 
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/login', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')

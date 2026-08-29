@@ -32,3 +32,19 @@ services:
       - "5050:80"
     depends_on:
       - db
+
+  auth:
+    build:
+      context: ./backend/
+    image: auth:ft_trans
+    container_name: auth
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "4001:4001"
+    depends_on:
+      - db
+    volumes:
+        - ./keys:/usr/src/keys:ro

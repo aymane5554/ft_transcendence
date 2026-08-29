@@ -11,7 +11,7 @@ export default function Home() {
 
     useEffect(()=> {
         async function verify_token() {
-            const response = await fetch('http://localhost:4000/auth/home', { credentials: 'include' })
+            const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
             if (!response.ok)
                 router.push('/login')
         }

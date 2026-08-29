@@ -5,7 +5,7 @@ back:
 	cd backend && npm run start:dev
 
 up:
-	docker compose up
+	docker compose up -d
 
 down:
 	docker compose down -v

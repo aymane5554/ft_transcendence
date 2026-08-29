@@ -15,7 +15,7 @@ export default function Register() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/register', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -27,14 +27,14 @@ export default function Register() {
         verify_token()
     }, [])
 
-    const [first_name, setfirstname] = useState('')
-    const [last_name, setlastname] = useState('')
-    const [phone_number, setphonenumber] = useState('')
-    const [role, setrole] = useState('')
-    const [email, setemail] = useState('')
-    const [password, setpassword] = useState('')
-    const [loading, setloading] = useState(false)
-    const [showpassword, setshowpassword] = useState(false)
+    const [first_name, setfirstname] = useState<string>('')
+    const [last_name, setlastname] = useState<string>('')
+    const [phone_number, setphonenumber] = useState<string>('')
+    const [role, setrole] = useState<string>('')
+    const [email, setemail] = useState<string>('')
+    const [password, setpassword] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [showpassword, setshowpassword] = useState<boolean>(false)
 
     function set_toast(msg: string, option: number) {
         if (!option) {
