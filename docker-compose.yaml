@@ -35,19 +35,21 @@ services:
       - db
 
 
-# auth:
-#   build:
-#     context: ./auth/
-#   image: auth:ft_trans
-#   container_name: auth
-#   networks:
-#     - trans
-#   ports:
-#     - "4000:4000"
-#   depends_on:
-#     -db
-#   volumes:
-#     - auth
+  auth:
+    build:
+      context: ./auth/
+    image: auth:ft_trans
+    container_name: auth
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    volumes:
+        - ./keys:/usr/src/keys:ro
 
 # dashboard:
 #   build:

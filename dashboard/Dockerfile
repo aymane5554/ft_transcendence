@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install nodejs npm -y && \
 
 WORKDIR /usr/api
 
-COPY ./api/package*.json ./
+COPY ./package*.json ./
 
 RUN npm i
 

@@ -6,13 +6,14 @@ import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { GoogleStrategy } from './google.strategy'
+import { GoogleStrategy } from './google.strategy';
+import * as path from 'path';
 
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync(__dirname + '/../../keys/private.key', 'utf-8'),
-			publicKey: readFileSync(__dirname + '/../../keys/public.key', 'utf-8'),
+			privateKey: readFileSync(path.join(process.cwd(), '../keys/private.key'), 'utf-8'),
+			publicKey: readFileSync(path.join(process.cwd(), '../keys/private.key'), 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		}),
 		ThrottlerModule.forRoot([{
