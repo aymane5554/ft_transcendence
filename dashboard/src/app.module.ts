@@ -14,7 +14,7 @@ import { APP_GUARD } from '@nestjs/core';
     imports: [ConfigModule.forRoot({
         envFilePath: '../.env',
     }), JwtModule.register({
-        publicKey: readFileSync(path.join(process.cwd(), '../keys/public.key')),
+        publicKey: readFileSync(path.join(process.cwd(), '../keys/public.pem')),
         verifyOptions: { algorithms: ['RS256'] }
     }), PrismaModule, ListedProductsModule, PharmaciesStandardHoursModule, PharmaciesGuardModule],
     providers: [{
