@@ -7,12 +7,19 @@ import { PharmaciesGuardModule } from './pharmacies_guard/pharmacies_guard.modul
 import { JwtModule } from '@nestjs/jwt';
 import { readFileSync } from 'fs';
 import * as path from 'path';
+import { authGuard } from './auth.guard';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
     imports: [ConfigModule.forRoot({
-        envFilePath: '../../.env',
+        envFilePath: '../.env',
     }), JwtModule.register({
-        publicKey: readFileSync(path.join(process.cwd(), '../keys/public.key'))
+        publicKey: readFileSync(path.join(process.cwd(), '../keys/public.key')),
+        verifyOptions: { algorithms: ['RS256'] }
     }), PrismaModule, ListedProductsModule, PharmaciesStandardHoursModule, PharmaciesGuardModule],
+    providers: [{
+        provide: APP_GUARD,
+        useClass: authGuard
+    }],
 })
 export class AppModule {}

@@ -6,7 +6,6 @@ import { listed_products } from '@prisma/client';
 
 @Injectable()
 export class ListedProductsService {
-
     constructor(private prisma: PrismaService) {}
     
     async list_products(@Body() lproduct: list_product_dto): Promise<{ success: boolean; timestamp: string;  data: listed_products }>
