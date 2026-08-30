@@ -193,7 +193,12 @@ export class AuthService {
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.prisma.blacklisted_tokens.create({ data: { token: onbroading_token } })
+            await this.prisma.blacklisted_tokens.create({     
+                data: {
+                    token: onbroading_token,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            })
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
@@ -218,7 +223,12 @@ export class AuthService {
             if (access_token) {
                 const decoded_payload = this.jwt.decode(access_token)
                 if (decoded_payload && decoded_payload.exp)
-                    await this.prisma.blacklisted_tokens.create({ data: { token: access_token } })
+                    await this.prisma.blacklisted_tokens.create({     
+                        data: {
+                            token: access_token,
+                            expires_at: new Date(decoded_payload.exp * 1000) 
+                        }
+                    })
                 response.clearCookie('acces_token')
             }
         } catch(error) {

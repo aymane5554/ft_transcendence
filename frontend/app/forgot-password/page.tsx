@@ -16,7 +16,7 @@ export default function ForgotPassword() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4001/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -57,7 +57,7 @@ export default function ForgotPassword() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4000/auth/forgot-password', {
+            const response = await fetch('http://localhost:4001/auth/forgot-password', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ email })

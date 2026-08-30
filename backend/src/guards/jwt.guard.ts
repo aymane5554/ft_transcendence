@@ -2,7 +2,8 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import { blacklisted_tokens } from '@prisma/client'
+import { blacklisted_tokens, users } from '@prisma/client'
+import * as path from 'path';
 
 @Injectable()
 export class JWTGuard implements CanActivate {
@@ -17,8 +18,18 @@ export class JWTGuard implements CanActivate {
             const blacklisted_token: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: {token: access_token} })
             if (blacklisted_token)
                 throw new UnauthorizedException('invalid or expired session')
-            const public_key: string = readFileSync(__dirname + '/../../../keys/public.key', 'utf-8')
-            await this.jwt.verifyAsync(access_token, { publicKey: public_key, algorithms: ['RS256'] })
+            const public_key: string = readFileSync(path.join(process.cwd(), 'keys/private-key.pem'), 'utf-8')
+            const payload = await this.jwt.verifyAsync(access_token, { publicKey: public_key, algorithms: ['RS256'] })
+            const user: users | null = await this.prisma.users.findUnique({ where: {user_id: payload.user_id} })
+            if (!user) {
+                await this.prisma.blacklisted_tokens.create({     
+                    data: {
+                        token: access_token,
+                        expires_at: new Date(payload.exp * 1000) 
+                    }
+                })
+                throw new UnauthorizedException('invalid or expired session')
+            }
             return true
         } catch (error) {
             console.log('[JWT GUARD ERROR]: ', error)

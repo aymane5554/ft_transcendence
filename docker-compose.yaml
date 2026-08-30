@@ -48,4 +48,4 @@ services:
     depends_on:
       - db
     volumes:
-        - ./keys:/usr/src/keys:ro
+        - ./keys:/usr/src/app/keys:ro

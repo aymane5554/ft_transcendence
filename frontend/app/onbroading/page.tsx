@@ -17,7 +17,7 @@ export default function Onbroaring() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/verify-onbroading-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4001/auth/verify-onbroading-token', { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else
@@ -58,7 +58,7 @@ export default function Onbroaring() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4000/auth/onbroading', {
+            const response = await fetch('http://localhost:4001/auth/onbroading', {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
