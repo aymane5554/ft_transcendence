@@ -41,15 +41,17 @@ services:
     image: auth:ft_trans
     container_name: auth
     networks:
-      - trans
+        - trans
     env_file:
-      - ../auth/.env
+        - ../auth/.env
     ports:
-      - "4001:4001"
+        - "4001:4001"
     depends_on:
-      - db
+        - db
     volumes:
         - ./keys:/usr/src/keys:ro
+    restart:
+        always
 
 # dashboard:
 #   build:

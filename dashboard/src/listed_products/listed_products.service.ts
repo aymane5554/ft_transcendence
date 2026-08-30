@@ -8,14 +8,14 @@ import { listed_products } from '@prisma/client';
 export class ListedProductsService {
     constructor(private prisma: PrismaService) {}
     
-    async list_products(@Body() lproduct: list_product_dto): Promise<{ success: boolean; timestamp: string;  data: listed_products }>
+    async list_products(id: string, @Body() lproduct: list_product_dto): Promise<{ success: boolean; timestamp: string;  data: listed_products }>
     {
         const product = await this.prisma.products.findUnique({
             where: { pr_id: lproduct.product_id }
         });
 
         const ph = await this.prisma.pharmacies.findUnique({
-            where: { ph_id: lproduct.ph_id }
+            where: { ph_id: id }
         });
 
         if (!product || !ph)
@@ -23,7 +23,7 @@ export class ListedProductsService {
         
         const insert = await this.prisma.listed_products.create({
             data: {
-                ph_id: lproduct.ph_id,
+                ph_id: id,
                 pr_id: lproduct.product_id,
                 quantity: lproduct.quantity
             }
@@ -38,7 +38,7 @@ export class ListedProductsService {
 
 
     //use id in token!!!
-    async Table_Product(@Query() query: table_product_query__dto, @Param('id') id: string)
+    async Table_Product(@Query() query: table_product_query__dto, id: string)
     {
         const data =  await this.prisma.listed_products.findMany({
             where: { ph_id: id },
@@ -96,9 +96,11 @@ export class ListedProductsService {
         };
     }
 
-    async GetListedProducts(): Promise<{ success: boolean; timestamp: string; data: listed_products[] }>
+    async GetListedProducts(id: string): Promise<{ success: boolean; timestamp: string; data: listed_products[] }>
     {
-        const rows = await this.prisma.listed_products.findMany();
+        const rows = await this.prisma.listed_products.findMany({
+            where: { ph_id: id }
+        });
 
         return {
             success: true,

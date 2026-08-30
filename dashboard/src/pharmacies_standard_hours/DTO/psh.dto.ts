@@ -19,13 +19,6 @@ export class pharmacies_standard_hours{
     day_of_week!: number;
 }
 
-export class ph_id_dto
-{
-    @IsNotEmpty()
-    // @IsUUID()
-    id!: string;
-}
-
 export class workingHoursday_dto
 {
     @IsNotEmpty()

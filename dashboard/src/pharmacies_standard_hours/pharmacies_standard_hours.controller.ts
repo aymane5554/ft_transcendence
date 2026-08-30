@@ -1,23 +1,24 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
 import { PharmaciesStandardHoursService } from './pharmacies_standard_hours.service';
-import { ph_id_dto, workingHoursWeek_dto } from './DTO/psh.dto';
+import { workingHoursWeek_dto } from './DTO/psh.dto';
+import { currentUser } from 'src/Decorators/jwtPayload.decorator';
 
 @Controller('pharmacies_standard_hours')
 export class PharmaciesStandardHoursController {
     
     constructor(private PharmaciesStandardHoursService: PharmaciesStandardHoursService) {}
     
-    @Get('/working_hours/:id')
-    async getPharmacyWorkingHours(@Param() params: ph_id_dto)
+    @Get('/working_hours')
+    async getPharmacyWorkingHours(@currentUser('ph_id') id: string)
     {
-        return this.PharmaciesStandardHoursService.getPharmacyWorkingHours(params.id);
+        return this.PharmaciesStandardHoursService.getPharmacyWorkingHours(id);
     }
 
-    @Put("/working_hours/:id")
+    @Put("/working_hours")
     @HttpCode(HttpStatus.CREATED)
-    async UpsertPharmacyworkinghours(@Param() params: ph_id_dto, @Body() body: workingHoursWeek_dto)
+    async UpsertPharmacyworkinghours(@currentUser('ph_id') id: string, @Body() body: workingHoursWeek_dto)
     {
-        return this.PharmaciesStandardHoursService.UpsertPharmacyWorkingHours(params.id, body);
+        return this.PharmaciesStandardHoursService.UpsertPharmacyWorkingHours(id, body);
     }
 }
 

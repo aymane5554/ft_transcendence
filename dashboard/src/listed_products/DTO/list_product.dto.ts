@@ -5,10 +5,6 @@ export class list_product_dto {
     @IsString()
     @IsNotEmpty()
     product_id!: string;
-
-    @IsString()
-    @IsNotEmpty()
-    ph_id!: string;
     
     @IsInt()
     @IsNotEmpty()

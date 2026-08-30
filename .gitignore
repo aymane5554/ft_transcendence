@@ -4,9 +4,6 @@ dashboard/dist
 frontend/node_modules
 frontend/.next
 frontend/ex.html
-auth/dist
-auth/node_modules
-auth/build
 
 node_modules
 keys/

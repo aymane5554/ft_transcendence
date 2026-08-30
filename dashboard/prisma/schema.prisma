@@ -8,9 +8,9 @@ datasource db {
 }
 
 model blacklisted_tokens {
-  token_id   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  token      String   @unique @db.VarChar
-  expires_at DateTime @db.Timestamptz(6)
+  token_id   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token      String    @unique @db.VarChar
+  expires_at DateTime? @default(now()) @db.Timestamptz(6)
 
   @@index([token], map: "indexed_blacklisted_tokens")
 }
