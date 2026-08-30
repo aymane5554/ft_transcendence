@@ -76,7 +76,7 @@ CREATE TABLE products (
 CREATE TABLE listed_products(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    pr_id UUID REFERENCES products(pr_id),
+    pr_id UUID REFERENCES products(pr_id) ON DELETE CASCADE,
     in_stock BOOLEAN DEFAULT FALSE,
     quantity INT DEFAULT 0 NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW(),
@@ -87,7 +87,8 @@ CREATE TABLE conversations(
     conv_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID REFERENCES users(user_id),
     ph_id UUID REFERENCES users(user_id),
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE messages(
@@ -102,7 +103,7 @@ CREATE TABLE messages(
 );
 
 CREATE TABLE blacklisted_tokens(
-    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    token_id UUID PRIMARY KEY NOT NULL,
     token VARCHAR NOT NULL UNIQUE,
     expires_at TIMESTAMPTZ DEFAULT NOW()
 );
