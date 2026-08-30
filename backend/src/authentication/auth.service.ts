@@ -37,9 +37,7 @@ export class AuthService {
     async login_users_service(dto: login_dto, response: Response) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
-            if (!user)
-                throw new UnauthorizedException('email or password incorrect')
-            if (!user.password)
+            if (!user || !user.password)
                 throw new UnauthorizedException('email or password incorrect')
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
@@ -195,12 +193,7 @@ export class AuthService {
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: onbroading_token,
-                    expires_at: new Date(payload.exp * 1000)
-                }
-            })
+            await this.prisma.blacklisted_tokens.create({ data: { token: onbroading_token } })
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
@@ -224,14 +217,8 @@ export class AuthService {
             const access_token: string | null = request.cookies.access_token
             if (access_token) {
                 const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp) {
-                    await this.prisma.blacklisted_tokens.create({
-                        data: {
-                            token: access_token,
-                            expires_at: new Date(decoded_payload.exp * 1000)
-                        }
-                    })
-                }
+                if (decoded_payload && decoded_payload.exp)
+                    await this.prisma.blacklisted_tokens.create({ data: { token: access_token } })
                 response.clearCookie('acces_token')
             }
         } catch(error) {

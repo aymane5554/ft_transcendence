@@ -5,7 +5,6 @@ import { AuthService } from './auth.service'
 import { JWTGuard } from '../guards/jwt.guard'
 import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { GoogleOAuthGuard } from '../guards/google-oauth.guard'
-import { ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('auth')
 export class AuthController {

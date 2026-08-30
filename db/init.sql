@@ -104,7 +104,7 @@ CREATE TABLE messages(
 CREATE TABLE blacklisted_tokens(
     token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     token VARCHAR NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL
+    expires_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);

@@ -38,6 +38,7 @@ services:
       context: ./backend/
     image: auth:ft_trans
     container_name: auth
+    restart: 'always'
     networks:
       - trans
     env_file:
