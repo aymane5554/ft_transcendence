@@ -7,7 +7,7 @@ import Conversation from "./ui/conversation";
 import './globals.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
-import {db_init, getAllMessages, fetchPendingMessages } from "./lib/libcache";
+import {db_init, getAllMessages, fetchPendingMessages, addMessage } from "./lib/libcache";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
@@ -21,17 +21,20 @@ export default function Home() {
   const convRef = useRef<ConversationClass | null>(conversation);
   const dbRef = useRef<any>(null);
   const timestampRef = useRef<number | null>(null);
+  const dbInitRef = useRef(false);
 
   useEffect(() => {
-    if (dbRef.current) return;
+    if (dbInitRef.current) return;
+    dbInitRef.current = true;
+
     async function init() {
       try {
         dbRef.current = await db_init();
 
+        console.log("Database initialized successfully.");
         const cachedMessages = await getAllMessages(dbRef.current);
         const messagesMap = new Map<string, Message[]>();
         cachedMessages.forEach((msg: Message) => {
-          console.log(`Fetched message from IndexedDB: ${msg.content} (conv_id: ${msg.conv_id}, timestamp: ${msg.date})`);
           if (!messagesMap.has(msg.conv_id)) {
             messagesMap.set(msg.conv_id, []);
           }
@@ -95,7 +98,7 @@ export default function Home() {
         if (messagessRef.current.has(data.conv_id)) {
           is_new = false;
         }
-        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp));
+        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp), true);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
@@ -137,13 +140,15 @@ export default function Home() {
           })
         }
         updateConversationOrder(conversations, setConversations, newMessage);
+        addMessage(newMessage, dbRef.current);
       }
       else if (data.type === 'image' || data.type === 'audio') {
-        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp));
+        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp), true);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          addMessage(newMessage, dbRef.current);
           updateConversationOrder(conversations, setConversations, newMessage);
           return updatedMessages;
         });

@@ -38,6 +38,10 @@ export const getMessagesByConversation = async (conv_id: string, db: IDBPDatabas
   return await db.getAllFromIndex('messages', 'byConversation', range);
 };
 
+export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) => {
+  await db.put('messages', message);
+};
+
 export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, timestampRef: React.MutableRefObject<number | null>, messages: Map<string, Message[]>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
     let url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/pending`;
     if (messages.size > 0) {
@@ -54,11 +58,11 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     const pendingMessages = await data.json();
     
     if (pendingMessages && pendingMessages.length > 0) {
-    const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string }) => {
-        const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+    const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; is_read: boolean }) => {
+        const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read);
         if (db)
         {
-        addMessage(ret, db);
+          addMessage(ret, db);
         } 
         return ret;
     });
@@ -73,9 +77,9 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     setNews((prev)=>{
         const updatedNews = new Map(prev);
         newMessages.forEach((msg: Message) => {
-        if (msg.senderId !== localStorage.getItem('user_id')) {
-        const currentCount = updatedNews.get(msg.conv_id) || 0;
-        updatedNews.set(msg.conv_id, currentCount + 1);
+        if (msg.senderId !== localStorage.getItem('user_id') && !msg.is_read) {
+          const currentCount = updatedNews.get(msg.conv_id) || 0;
+          updatedNews.set(msg.conv_id, currentCount + 1);
         }
         });
         return updatedNews;

@@ -254,6 +254,8 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
+                new_mesage.is_read = True
+                await db.commit()
     except WebSocketDisconnect:
         await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
         connections.pop(user_id, None)
@@ -271,6 +273,7 @@ class MessageResponse(BaseModel):
     receiver_id: str
     conv_id: str
     timestamp: str
+    is_read: bool = False
 
 @app.get("/pending")
 async def get_pending_messages(timestamp: int | None = None, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
@@ -285,15 +288,20 @@ async def get_pending_messages(timestamp: int | None = None, user: dict = Depend
         statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
-    return [MessageResponse(
-        id=str(row.ms_id),
-        type=row.msg_type,
-        content=row.msg,
-        sender_id=str(row.sender_id),
-        receiver_id=str(user_id),
-        conv_id=str(row.conv_id),
-        timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S")
-    ) for row in pending_messages]
+    ret = []
+    for row in pending_messages:
+        ret.append(MessageResponse(
+            id=str(row.ms_id),
+            type=row.msg_type,
+            content=row.msg,
+            sender_id=str(row.sender_id),
+            receiver_id=str(user_id),
+            conv_id=str(row.conv_id),
+            timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            is_read=row.is_read
+        ))
+        row.is_read = True
+    return ret
 
 class OneConversationResponse(BaseModel):
     conv_id: str

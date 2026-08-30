@@ -5,7 +5,7 @@ import { sendMessage} from "../lib/libconv";
 import MessagesBlock from "./messages_block";
 import ConvLoading from "./conv_loading";
 export class Message {
-  constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date) {}
+  constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false) {}
 }
 
 export default function Conversation({ socketRef, conversation, messages, setMessages, status, setNews }: { socketRef: React.RefObject<WebSocket | null>;
