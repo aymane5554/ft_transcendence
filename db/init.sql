@@ -1,12 +1,21 @@
+CREATE TABLE temporary_users (
+    user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    first_name VARCHAR NOT NULL,
+    last_name VARCHAR NOT NULL,
+    email VARCHAR UNIQUE NOT NULL
+);
+
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
-    phone VARCHAR NULL,
+    phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
     reset_token VARCHAR UNIQUE,
     token_expire_time TIMESTAMPTZ,
-    role VARCHAR DEFAULT 'client',
+    role Role DEFAULT 'client' NOT NULL,
     password VARCHAR NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -96,7 +105,7 @@ CREATE TABLE messages(
 CREATE TABLE blacklisted_tokens(
     token_id UUID PRIMARY KEY NOT NULL,
     token VARCHAR NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL
+    expires_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
