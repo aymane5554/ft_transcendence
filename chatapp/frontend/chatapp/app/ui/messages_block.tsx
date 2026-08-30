@@ -20,12 +20,14 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
-        {messages.get(conversation.id)?.map((message, index) => (
-        <div key={message.id + "-container"} className="flex w-full flex-col">
+        {messages.get(conversation.id)?.map((message, index) => {
+        const messageKey = `${message.id || 'unknown'}-${index}`;
+        return (
+        <div key={messageKey + "-container"} className="flex w-full flex-col">
         {
         (index === 0 || messages.get(conversation.id)![index - 1].date.getDate() !== message.date.getDate()) ? (
-            <div key={message.id + "-date"} className="mb-2 flex w-full justify-center">
-                <span className="bg-[#eaebed] px-4 py-1 text-sm text-slate-500 shadow-sm">
+            <div key={messageKey + "-date"} className="mb-2 flex w-full justify-center">
+                <span className="bg-[#eaebed] px-4 py-1 text-sm text-slate-500 shadow-sm m-3">
                     {message.date.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
             </div>
@@ -34,7 +36,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         {
         message.senderId !== conversation.receiverId ?
         (
-            <div key={message.id} className="mb-1 flex w-full flex-row-reverse items-end gap-3">
+            <div key={messageKey} className="mb-1 flex w-full flex-row-reverse items-end gap-3">
                 {
                     (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                         <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />):
@@ -72,7 +74,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             </div>
         ) : 
         (
-            <div key={message.id} className="mb-1 flex w-full items-end gap-3">
+            <div key={messageKey} className="mb-1 flex w-full items-end gap-3">
                 {
                     (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000)
                     ? (
@@ -102,8 +104,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             </div>
         )}
         </div>
-        )
-        )}
+        );
+        })}
         </div>
     )
 }

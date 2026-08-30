@@ -6,7 +6,8 @@ import MobileConversation from "./ui/mconversation";
 import Conversation from "./ui/conversation";
 import './globals.css';
 import { Message } from "./ui/conversation";
-import { useConversation, updateConversationOrder} from "./lib/libconv";
+import {updateConversationOrder} from "./lib/libconv";
+import {db_init, getAllMessages, fetchPendingMessages } from "./lib/libcache";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
@@ -18,6 +19,36 @@ export default function Home() {
   const [news, setNews] = useState<Map<string, number>>(new Map());
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
   const convRef = useRef<ConversationClass | null>(conversation);
+  const dbRef = useRef<any>(null);
+  const timestampRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (dbRef.current) return;
+    async function init() {
+      try {
+        dbRef.current = await db_init();
+
+        const cachedMessages = await getAllMessages(dbRef.current);
+        const messagesMap = new Map<string, Message[]>();
+        cachedMessages.forEach((msg: Message) => {
+          console.log(`Fetched message from IndexedDB: ${msg.content} (conv_id: ${msg.conv_id}, timestamp: ${msg.date})`);
+          if (!messagesMap.has(msg.conv_id)) {
+            messagesMap.set(msg.conv_id, []);
+          }
+          messagesMap.get(msg.conv_id)?.push(msg);
+          timestampRef.current = Math.max(timestampRef.current || 0, msg.date.getTime());
+        });
+
+        setMessages(messagesMap);
+        messagessRef.current = messagesMap;
+
+        await fetchPendingMessages(dbRef.current, setMessages, timestampRef, messagesMap, setNews);
+      } catch (error) {
+        console.error("Failed to initialize database and load messages:", error);
+      }
+    }
+    init();
+  }, []);
 
   useEffect(() => {
     messagessRef.current = messages;
@@ -37,8 +68,6 @@ export default function Home() {
         window.removeEventListener('resize', handleResize);
       };
   }, []);
-  
-  useConversation(setMessages, setNews, messages);
 
   useEffect(() => {
     if (conversation) {

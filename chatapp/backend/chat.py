@@ -12,7 +12,7 @@ from os import getenv
 from dotenv import load_dotenv
 import uuid
 import jwt
-from datetime import datetime
+from datetime import datetime, timezone
 import enum
 
 load_dotenv(dotenv_path="../../.env")
@@ -142,8 +142,17 @@ async def store_message(db: AsyncSession,validated_data: Message, sender_role: s
     conversation = result.scalar_one_or_none()
     if not conversation:
         raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
-    conversation.updated_at = datetime.now()
-    new_message = Messages(msg_type=validated_data.type, msg=validated_data.content, sender_id=validated_data.sender_id, receiver_id=validated_data.receiver_id, conv_id=conversation.conv_id, sender_role=sender_role)
+    now = datetime.now(timezone.utc)
+    conversation.updated_at = now
+    new_message = Messages(
+        msg_type=validated_data.type,
+        msg=validated_data.content,
+        sender_id=validated_data.sender_id,
+        receiver_id=validated_data.receiver_id,
+        conv_id=conversation.conv_id,
+        sender_role=sender_role,
+        created_at=now
+    )
     db.add(new_message)
     await db.commit()
     await db.refresh(new_message)
@@ -264,9 +273,16 @@ class MessageResponse(BaseModel):
     timestamp: str
 
 @app.get("/pending")
-async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
+async def get_pending_messages(timestamp: int | None = None, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
+    if timestamp is not None:
+        ts = float(timestamp)
+        if ts > 1_000_000_000_000:
+            ts = ts / 1000.0
+        cutoff = datetime.fromtimestamp(ts, tz=timezone.utc)
+        statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).where(Messages.created_at > cutoff).order_by(Messages.created_at.asc())
+    else:
+        statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     return [MessageResponse(
