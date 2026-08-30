@@ -40,7 +40,7 @@ CREATE TABLE pharmacy_standard_hours (
     UNIQUE(ph_id, day_of_week)
 );
 
-CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
+CREATE TYPE guard_type AS ENUM ('DAY', 'NIGHT', '24_HOURS');
 
 CREATE TABLE pharmacy_guards (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,

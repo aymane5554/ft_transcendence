@@ -37,7 +37,7 @@ export class ListedProductsService {
     }
 
 
-    //use id in token!!!
+
     async Table_Product(@Query() query: table_product_query__dto, id: string)
     {
         const data =  await this.prisma.listed_products.findMany({

@@ -1,4 +1,49 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { insert_guardtdo } from './DTO/guard.dto';
 
 @Injectable()
-export class PharmaciesGuardService {}
+export class PharmaciesGuardService
+{
+    constructor(private prisma: PrismaService) {}
+
+    async get_guards(id: string)
+    {
+        const guards = this.prisma.pharmacy_guards.findMany({
+            where: {ph_id: id}
+        })
+
+        return {
+            success: true,
+            data: guards
+        }
+    }
+
+    async add_guards(id: string, body: insert_guardtdo)
+    {
+        const insert = this.prisma.pharmacy_guards.create({
+            data: {
+                guard_date: body.guard_date,
+                type: body.type
+            }
+        })
+
+        return {
+            success: true,
+            data: {}
+        }
+    }
+
+
+    async delete_guard(id: string, guard_id: string)
+    {
+        const deleted = await this.prisma.pharmacy_guards.delete({
+            where: {ph_id: id, id: guard_id}
+        })
+
+        return {
+            success: true,
+            data: {}
+        }
+    }
+}
