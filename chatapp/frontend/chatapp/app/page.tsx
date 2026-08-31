@@ -82,7 +82,7 @@ export default function Home() {
 
     socket.addEventListener('message', (event) => {
       const data = JSON.parse(event.data);
-      if (data.type === 'chat') {
+      if (data.type === 'chat' || data.type === 'image' || data.type === 'audio') {
         let is_new = true;
         if (messagessRef.current.has(data.conv_id)) {
           is_new = false;
@@ -127,35 +127,6 @@ export default function Home() {
               return updatedConversations;
             });
           })
-        }
-        if (convRef.current && convRef.current.id === data.conv_id) {
-          socketRef.current?.send(JSON.stringify({
-            type: 'read',
-            content: '',
-            conv_id: data.conv_id,
-            sender_id: data.sender_id,
-            receiver_id: data.receiver_id,
-          }));
-          newMessage.is_read = true;
-          addMessage(newMessage, dbRef.current);
-        }
-        updateConversationOrder(conversations, setConversations, newMessage);
-      }
-      else if (data.type === 'image' || data.type === 'audio') {
-        const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp));
-        setMessages((prevMessages) => {
-          const updatedMessages = new Map(prevMessages);
-          const conversationMessages = updatedMessages.get(data.conv_id) || [];
-          updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
-          return updatedMessages;
-        });
-        if (!convRef.current || convRef.current.id !== data.conv_id) {
-            setNews((prev)=>{
-              const updatedNews = new Map(prev);
-              const currentCount = updatedNews.get(data.conv_id) || 0;
-              updatedNews.set(data.conv_id, currentCount + 1);
-              return updatedNews;
-            });
         }
         if (convRef.current && convRef.current.id === data.conv_id) {
           socketRef.current?.send(JSON.stringify({
