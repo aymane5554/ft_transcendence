@@ -13,7 +13,7 @@ export default function AuthMiddleware(
   res: Response,
   next: NextFunction,
 ) {
-  const pubkey = fs.readFileSync("../keys/public.pem", "utf-8");
+  const pubkey = fs.readFileSync("./keys/public.pem", "utf-8");
   const authHeader = req.headers.authorization;
   if (!authHeader) {
     res.status(401).json({ error: "invalid request" });
@@ -33,6 +33,6 @@ export default function AuthMiddleware(
     };
     next();
   } catch (err) {
-    res.status(401).json({ error: "expired token" });
+    res.status(401).json({ error: "expired or invalid token" });
   }
 }
