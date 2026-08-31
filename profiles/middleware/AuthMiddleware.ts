@@ -2,8 +2,14 @@ import { type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import jwt from "jsonwebtoken";
 
+export interface AuthRequest extends Request {
+  user?: {
+    id: string;
+  };
+}
+
 export default function AuthMiddleware(
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) {
@@ -22,6 +28,9 @@ export default function AuthMiddleware(
     const tokenPayload = jwt.verify(token, pubkey, {
       algorithms: ["RS256"],
     });
+    req.user = {
+      id: tokenPayload.sub as string,
+    };
     next();
   } catch (err) {
     res.status(401).json({ error: "expired token" });
