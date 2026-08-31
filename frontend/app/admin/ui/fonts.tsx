@@ -1,5 +1,4 @@
-import { Plus_Jakarta_Sans } from 'next/font/google';
-import { Inter } from 'next/font/google';
+import { Inter, Poppins, Plus_Jakarta_Sans } from 'next/font/google';
 
 
 export const jakarta = Plus_Jakarta_Sans({
@@ -9,3 +8,8 @@ export const jakarta = Plus_Jakarta_Sans({
 export const inter = Inter({
     subsets: ['latin'],
 })
+
+export const poppins = Poppins({ 
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'], 
+});

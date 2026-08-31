@@ -5,12 +5,13 @@ import Logo from './Logo';
 import { motion } from 'framer-motion';
 import { jakarta } from '../fonts';
 import { nls } from './SideBarLinks';
+import { poppins } from '../fonts';
 
 export default function SideBar()
 {
     return (
         // hidden on mobile, flex from md up
-        <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${jakarta.className}`}>
+        <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${poppins.className}`}>
             <Logo />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
                 {nls.map(l => (

@@ -13,6 +13,7 @@ import Select from 'react-select'
 import '../globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
+import { poppins, inter } from "../ui/fonts"
 
 const jakarta = Plus_Jakarta_Sans({
     subsets: ['latin'],
@@ -190,7 +191,7 @@ export default function UsersDashboard() {
     }
 
     return (
-        <div className="flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA]">
+        <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {/* Title & Desc & avatar*/}
             <DashTile title="User Managment" desc="display informations about the users or remove them" />
             {/* Search Bar and filter */}
@@ -207,7 +208,7 @@ export default function UsersDashboard() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full">
                             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-                                <h2 className="text-lg font-bold text-gray-800">Filter Users</h2>
+                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
                                 <button 
                                     onClick={() => setFilterOpen(false)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors"
@@ -217,7 +218,7 @@ export default function UsersDashboard() {
                             </div>
                             <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Order</label>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
                                     <div className="flex gap-2">
                                         <button 
                                             onClick={() => setOrederby('asc')}
@@ -234,7 +235,7 @@ export default function UsersDashboard() {
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Role</label>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
                                     <Select
                                         options={[
                                             { value: "", label: "All Roles" },
@@ -253,7 +254,7 @@ export default function UsersDashboard() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Joined After</label>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
                                     <DatePicker 
                                         selected={ startDate ? new Date(startDate) : null }
                                         onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
@@ -264,7 +265,7 @@ export default function UsersDashboard() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Joined Before</label>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
                                     <DatePicker 
                                         selected={ endDate ? new Date(endDate) : null }
                                         onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
@@ -308,12 +309,12 @@ export default function UsersDashboard() {
                     <table className="w-full table-fixed min-w-[800px] text-center border-collapse">
                         <thead className="border-b border-gray-200">
                             <tr>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">name</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">email</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">phone number</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">role</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">created at</th>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">remove</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>email</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone number</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
