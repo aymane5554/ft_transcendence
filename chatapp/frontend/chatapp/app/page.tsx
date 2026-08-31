@@ -133,8 +133,8 @@ export default function Home() {
             type: 'read',
             content: '',
             conv_id: data.conv_id,
-            sender_id: localStorage.getItem('user_id'),
-            receiver_id: data.sender_id,
+            sender_id: data.sender_id,
+            receiver_id: data.receiver_id,
           }));
           newMessage.is_read = true;
           addMessage(newMessage, dbRef.current);
@@ -162,8 +162,8 @@ export default function Home() {
             type: 'read',
             content: '',
             conv_id: data.conv_id,
-            sender_id: localStorage.getItem('user_id'),
-            receiver_id: data.sender_id,
+            sender_id: data.sender_id,
+            receiver_id: data.receiver_id,
           }));
           newMessage.is_read = true;
           addMessage(newMessage, dbRef.current);
@@ -221,6 +221,13 @@ export default function Home() {
           sender_id: localStorage.getItem('user_id'),
           receiver_id: conversation.receiverId,
         }));
+        const unread_messages = messages.get(conversation.id) || [];
+        unread_messages.forEach((msg) => {
+          if (!msg.is_read) {
+            msg.is_read = true;
+            addMessage(msg, dbRef.current);
+          }
+        });
       }
       setNews((prev) => {
         const updatedNews = new Map(prev);

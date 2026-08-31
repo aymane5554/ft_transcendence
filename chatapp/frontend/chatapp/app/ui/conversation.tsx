@@ -46,7 +46,7 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
               type: filetype,
               content: data[i].file_name,
               conv_id: conversation.id,
-              sender_id: localStorage.getItem('user_id'),
+              sender_id: conversation.senderId,
               receiver_id: conversation.receiverId,
             }));
           }
