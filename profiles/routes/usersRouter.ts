@@ -4,9 +4,10 @@ import express, {
   type Response,
   type Request,
 } from "express";
-import getUserById from "../controllers/getUserbyId";
-import getUser from "../controllers/getUser";
-import updateUser from "../controllers/updateUser";
+import getUserById from "../controllers/getUserbyId.ts";
+import getUser from "../controllers/getUser.ts";
+import updateUser from "../controllers/updateUser.ts";
+import AuthMiddleware from "../middleware/AuthMiddleware.ts";
 
 export const usersRouter: Router = express.Router();
 
@@ -14,7 +15,7 @@ usersRouter.get("/:id", getUserById);
 
 //adding middleware for authorization and authentication
 //own profile (getting id from jwt)
-usersRouter.get("/", getUser);
+usersRouter.get("/", AuthMiddleware, getUser);
 
 //update own profile
-usersRouter.patch("/", updateUser);
+usersRouter.patch("/", AuthMiddleware, updateUser);
