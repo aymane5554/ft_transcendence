@@ -7,6 +7,7 @@ import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, 
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
+import { inter } from '../fonts'
 
 export default function Register() {
 
@@ -15,7 +16,7 @@ export default function Register() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4001/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4500/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -65,7 +66,7 @@ export default function Register() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4001/auth/register', {
+            const response = await fetch('http://localhost:4500/auth/register', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -87,7 +88,7 @@ export default function Register() {
     }
 
     return (
-        <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+        <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                 <Logo width={70} height={70}/>
                 <div className="flex flex-col gap-4 w-full">

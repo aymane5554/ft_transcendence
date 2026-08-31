@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiAlertCircle } from "react-icons/fi"
 import { toast } from 'react-toastify'
+import { poppins, inter } from '../fonts'
+
 
 export default function Onbroaring() {
     
@@ -17,7 +19,7 @@ export default function Onbroaring() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4001/auth/verify-onbroading-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4500/auth/verify-onbroading-token', { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else
@@ -58,7 +60,7 @@ export default function Onbroaring() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4001/auth/onbroading', {
+            const response = await fetch('http://localhost:4500/auth/onbroading', {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -88,10 +90,10 @@ export default function Onbroaring() {
 
     if (tokenstate === 'invalid')
         return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100 p-4'>
+            <div className={`flex justify-center items-center min-h-screen bg-gray-100 p-4 ${inter.className}`}>
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
-                    <h1 className='text-xl font-bold text-gray-900'>Onbroading token is expired or invalid</h1>
+                    <h1 className={`text-xl font-bold text-gray-900 ${poppins.className}`}>Onbroading token is expired or invalid</h1>
                     <p className="text-sm text-gray-600">Onbroading token is either expired or no longer valid. Try registering using google again</p>
                     <button 
                         onClick={() => router.push('/register')}
@@ -104,11 +106,11 @@ export default function Onbroaring() {
         )
 
     return (
-        <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+        <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className='text-3xl font-bold text-green-700'>Please fill the form</h1>
+                        <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Please fill the form</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Phone number */}

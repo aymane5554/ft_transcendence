@@ -127,10 +127,11 @@ model users {
   last_name                                  String          @db.VarChar
   phone                                      String          @db.VarChar
   email                                      String          @unique @db.VarChar
-  reset_token                                String?         @unique @db.VarChar
-  token_expire_time                          DateTime?       @db.Timestamptz(6)
   role                                       role            @default(client)
   password                                   String?         @db.VarChar
+  reset_token                                String?         @unique @db.VarChar
+  reset_token_expire_time                    DateTime?       @db.Timestamptz(6)
+  access_token_version                       Int?
   created_at                                 DateTime?       @default(now()) @db.Timestamptz(6)
   conversations_conversations_ph_idTousers   conversations[] @relation("conversations_ph_idTousers")
   conversations_conversations_user_idTousers conversations[] @relation("conversations_user_idTousers")

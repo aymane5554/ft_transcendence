@@ -44,7 +44,7 @@ services:
     env_file:
       - .env
     ports:
-      - "4001:4001"
+      - "4500:4500"
     depends_on:
       - db
     volumes:

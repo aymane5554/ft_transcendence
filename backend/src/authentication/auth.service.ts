@@ -44,7 +44,8 @@ export class AuthService {
                 throw new UnauthorizedException('email or password incorrect')
             const payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                access_token_version: user.access_token_version
             }
             const token : string = await this.jwt.signAsync(payload)
             response.cookie('access_token', token, {
@@ -69,7 +70,7 @@ export class AuthService {
             const expire_time = new Date(Date.now() + 10 * 60 * 1000)
             await this.prisma.users.update({
                 where: { email: user.email },
-                data: { reset_token: token, token_expire_time: expire_time }
+                data: { reset_token: token, reset_token_expire_time: expire_time }
             })
             await this.mailer.send_reset_email(user.email, token)
             return response.status(200).json({ message: 'verify link was sent to your email successfully' })
@@ -83,7 +84,7 @@ export class AuthService {
         if (!token)
             throw new UnauthorizedException('invalid or expired session')
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
-        if (!user || !user.token_expire_time || user.token_expire_time < new Date())
+        if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
             throw new UnauthorizedException('invalid or expired session')
         return response.status(200).send()
     }
@@ -91,7 +92,7 @@ export class AuthService {
     async reset_password_service(dto: reset_password_dto, response: Response) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
-            if (!user || !user.token_expire_time || user.token_expire_time < new Date())
+            if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
                 throw new UnauthorizedException('invalid or expired session')
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.update({
@@ -99,7 +100,8 @@ export class AuthService {
                 data: {
                     password: encrypted_password,
                     reset_token: null,
-                    token_expire_time: null
+                    reset_token_expire_time: null,
+                    access_token_version: { increment: 1 }
                 }
             })
             return response.status(200).json({ message: 'password changed successfully' })

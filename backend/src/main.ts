@@ -17,9 +17,9 @@ async function bootstrap() {
     }
   }))
   app.enableCors({
-    origin: 'http://localhost:3001',
+    origin: 'http://localhost:3500',
     credentials: true
   })
-  await app.listen(4001)
+  await app.listen(4500)
 }
 bootstrap();

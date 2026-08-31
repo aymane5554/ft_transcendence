@@ -18,7 +18,7 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const blacklisted_token: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: {token: onbroading_token} })
 			if (blacklisted_token)
 				throw new UnauthorizedException('invalid or expired session')
-			const public_key: string = readFileSync(path.join(process.cwd(), 'keys/private-key.pem'), 'utf-8')
+			const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
 			const payload = await this.jwt.verifyAsync(onbroading_token, { publicKey: public_key, algorithms: ['RS256'] })
 			const user: users | null = await this.prisma.users.findUnique({ where: {user_id: payload.user_id} })
 			if (!user) {

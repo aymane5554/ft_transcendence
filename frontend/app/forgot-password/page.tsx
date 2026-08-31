@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
+import { poppins, inter } from '../fonts'
 
 export default function ForgotPassword() {
     
@@ -16,7 +17,7 @@ export default function ForgotPassword() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4001/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4500/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -57,7 +58,7 @@ export default function ForgotPassword() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4001/auth/forgot-password', {
+            const response = await fetch('http://localhost:4500/auth/forgot-password', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ email })
@@ -78,11 +79,11 @@ export default function ForgotPassword() {
 
     return (
         !sent ? (
-            <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+            <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
                 <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                     <div className="flex flex-col gap-4 w-full">
                         <div className="text-center">
-                            <h1 className='text-3xl font-bold text-green-700'>Enter your email address</h1>
+                            <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Enter your email address</h1>
                         </div>
                         <div className="flex flex-col gap-1.5 w-full">
                             {/* Email */}
@@ -124,7 +125,7 @@ export default function ForgotPassword() {
                         <FiMail className="w-8 h-8 text-green-700" />
                     </div>
 
-                    <h1 className='text-3xl font-bold text-green-700'>Check your inbox</h1>
+                    <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Check your inbox</h1>
                     <p className="text-sm font-bold text-gray-500">
                         If an account exists for that email, a password reset link has been sent. Please check your spam folder if you don't see it within a few minutes.
                     </p>

@@ -13,10 +13,11 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
-    reset_token VARCHAR UNIQUE,
-    token_expire_time TIMESTAMPTZ,
     role Role DEFAULT 'client' NOT NULL,
-    password VARCHAR NULL,
+    password VARCHAR,
+    reset_token VARCHAR UNIQUE,
+    reset_token_expire_time TIMESTAMPTZ,
+    access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
