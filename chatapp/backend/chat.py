@@ -110,6 +110,7 @@ class Type(str, enum.Enum):
     text = "chat"
     image = "image"
     audio = "audio"
+    read = "read"
 
 class Message(BaseModel):
     type : Type
@@ -197,6 +198,15 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
                         connections.pop(key, None)
     return
 
+async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
+    user_id = user["user_id"]
+    statement = select(Messages).where(Messages.conv_id == conv_id).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
+    result = await db.execute(statement)
+    unread_messages = result.scalars().all()
+    for message in unread_messages:
+        message.is_read = True
+    await db.commit()
+
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
@@ -215,6 +225,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 validated_data = Message.model_validate(data)
             except Exception:
                 await websocket.send_json({"type": "error", "content": "Invalid message format"})
+                continue
+            if validated_data.type == Type.read:
+                try:
+                    await mark_messages_as_read(validated_data.conv_id, user, db)
+                    await websocket.send_json({"type": "read_ack", "conv_id": validated_data.conv_id})
+                except Exception as e:
+                    print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
+                    await websocket.send_json({"type": "error", "content": "Failed to mark messages as read"})
                 continue
             try:
                 new_mesage = await store_message(db, validated_data, role)
@@ -275,16 +293,9 @@ class MessageResponse(BaseModel):
     is_read: bool = False
 
 @app.get("/pending")
-async def get_pending_messages(timestamp: int | None = None, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
+async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    if timestamp is not None:
-        ts = float(timestamp)
-        if ts > 1_000_000_000_000:
-            ts = ts / 1000.0
-        cutoff = datetime.fromtimestamp(ts, tz=timezone.utc)
-        statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).where(Messages.created_at > cutoff).order_by(Messages.created_at.asc())
-    else:
-        statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).order_by(Messages.created_at.asc())
+    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
@@ -379,18 +390,6 @@ async def get_conversation(conv_id: str, user: dict = Depends(login_required), d
             status="online" if str(client.user_id) in connections else "offline"
         )
     return ret
-
-
-
-@app.put("message/read/{conv_id}")
-async def mark_message_as_read(conv_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
-    user_id = user["user_id"]
-    statement = select(Messages).where(Messages.conv_id == conv_id).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
-    result = await db.execute(statement)
-    unread_messages = result.scalars().all()
-    for message in unread_messages:
-        message.is_read = True
-    return JSONResponse({"message": f"{len(unread_messages)} messages marked as read"}, status_code=200)
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:

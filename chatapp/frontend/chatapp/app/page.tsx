@@ -20,8 +20,8 @@ export default function Home() {
   const [conversations, setConversations] = useState<ConversationClass[]>([]);
   const convRef = useRef<ConversationClass | null>(conversation);
   const dbRef = useRef<any>(null);
-  const timestampRef = useRef<number | null>(null);
   const dbInitRef = useRef(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (dbInitRef.current) return;
@@ -39,13 +39,12 @@ export default function Home() {
             messagesMap.set(msg.conv_id, []);
           }
           messagesMap.get(msg.conv_id)?.push(msg);
-          timestampRef.current = Math.max(timestampRef.current || 0, msg.date.getTime());
         });
 
         setMessages(messagesMap);
         messagessRef.current = messagesMap;
-
-        await fetchPendingMessages(dbRef.current, setMessages, timestampRef, messagesMap, setNews);
+        await fetchPendingMessages(dbRef.current, setMessages, messagesMap, setNews);
+        setIsLoading(false);
       } catch (error) {
         console.error("Failed to initialize database and load messages:", error);
       }
@@ -71,16 +70,6 @@ export default function Home() {
         window.removeEventListener('resize', handleResize);
       };
   }, []);
-
-  useEffect(() => {
-    if (conversation) {
-      setNews((prev) => {
-        const updatedNews = new Map(prev);
-        updatedNews.set(conversation.id, 0);
-        return updatedNews;
-      });
-    }
-  }, [conversation]);
   
   useEffect(() => {
     if (socketRef.current) return;
@@ -139,8 +128,18 @@ export default function Home() {
             });
           })
         }
+        if (convRef.current && convRef.current.id === data.conv_id) {
+          socketRef.current?.send(JSON.stringify({
+            type: 'read',
+            content: '',
+            conv_id: data.conv_id,
+            sender_id: localStorage.getItem('user_id'),
+            receiver_id: data.sender_id,
+          }));
+          newMessage.is_read = true;
+          addMessage(newMessage, dbRef.current);
+        }
         updateConversationOrder(conversations, setConversations, newMessage);
-        addMessage(newMessage, dbRef.current);
       }
       else if (data.type === 'image' || data.type === 'audio') {
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, false, new Date(data.timestamp));
@@ -148,10 +147,28 @@ export default function Home() {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
-          addMessage(newMessage, dbRef.current);
-          updateConversationOrder(conversations, setConversations, newMessage);
           return updatedMessages;
         });
+        if (!convRef.current || convRef.current.id !== data.conv_id) {
+            setNews((prev)=>{
+              const updatedNews = new Map(prev);
+              const currentCount = updatedNews.get(data.conv_id) || 0;
+              updatedNews.set(data.conv_id, currentCount + 1);
+              return updatedNews;
+            });
+        }
+        if (convRef.current && convRef.current.id === data.conv_id) {
+          socketRef.current?.send(JSON.stringify({
+            type: 'read',
+            content: '',
+            conv_id: data.conv_id,
+            sender_id: localStorage.getItem('user_id'),
+            receiver_id: data.sender_id,
+          }));
+          newMessage.is_read = true;
+          addMessage(newMessage, dbRef.current);
+        }
+        updateConversationOrder(conversations, setConversations, newMessage);
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true, new Date(data.timestamp));
         setMessages((prevMessages) => {
@@ -194,12 +211,31 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    if (conversation) {
+      if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+        socketRef.current.send(JSON.stringify({
+          type: 'read',
+          content: '',
+          conv_id: conversation.id,
+          sender_id: localStorage.getItem('user_id'),
+          receiver_id: conversation.receiverId,
+        }));
+      }
+      setNews((prev) => {
+        const updatedNews = new Map(prev);
+        updatedNews.set(conversation.id, 0);
+        return updatedNews;
+      });
+    }
+  }, [conversation]);
+
   return (
     (width >= 768) ? (
       <div className="flex h-screen w-screen overflow-scroll bg-[#f8f9fb] text-slate-800">
         <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
         {conversation ? (
-          <Conversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
+          <Conversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
         ) : (
           <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
             <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
@@ -208,7 +244,7 @@ export default function Home() {
       </div>
     ) : (
       <div className="flex h-screen w-screen bg-[#f8f9fb] text-slate-800">
-          <MobileConversation socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews}/>
+          <MobileConversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews}/>
           <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
       </div>
     )

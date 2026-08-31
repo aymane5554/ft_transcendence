@@ -8,7 +8,7 @@ export class Message {
   constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false) {}
 }
 
-export default function Conversation({ socketRef, conversation, messages, setMessages, status, setNews }: { socketRef: React.RefObject<WebSocket | null>;
+export default function Conversation({ isLoading, socketRef, conversation, messages, setMessages, status, setNews }: { isLoading: boolean; socketRef: React.RefObject<WebSocket | null>;
   conversation: ConversationClass;
   messages: Map<string, Message[]>;
   setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
@@ -16,7 +16,6 @@ export default function Conversation({ socketRef, conversation, messages, setMes
   setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
   {
   const [inputMessage, setInputMessage] = useState<string>('');
-  const isLoading = !messages.has(conversation.id);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();

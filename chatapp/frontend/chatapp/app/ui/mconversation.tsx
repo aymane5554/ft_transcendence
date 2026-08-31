@@ -6,7 +6,8 @@ import {sendMessage} from "../lib/libconv";
 import MessagesBlock from "./messages_block";
 import ConvLoading from "./conv_loading";
 
-export default function MobileConversation({ socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
+export default function MobileConversation({ isLoading, socketRef, conversation, messages, setMessages, setConversation, status, setNews }: {
+  isLoading: boolean;
   socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass | null;
   messages: Map<string, Message[]>;
   setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
@@ -21,7 +22,6 @@ export default function MobileConversation({ socketRef, conversation, messages, 
       <></>
     );
   } 
-  const isLoading = !messages.has(conversation.id);
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();

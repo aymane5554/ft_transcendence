@@ -42,12 +42,8 @@ export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) 
   await db.put('messages', message);
 };
 
-export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, timestampRef: React.MutableRefObject<number | null>, messages: Map<string, Message[]>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
+export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messages: Map<string, Message[]>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
     let url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/pending`;
-    if (messages.size > 0) {
-        url += `?timestamp=${timestampRef.current || 0}`;
-    }
-    console.log("Fetching pending messages...", url);
     const data = await fetch(url, {
         credentials: 'include',
     });
@@ -60,7 +56,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     if (pendingMessages && pendingMessages.length > 0) {
     const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; is_read: boolean }) => {
         const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read);
-        if (db)
+        if (db && msg.is_read)
         {
           addMessage(ret, db);
         } 
