@@ -254,7 +254,6 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
                 })
-                new_mesage.is_read = True
                 await db.commit()
     except WebSocketDisconnect:
         await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
@@ -300,7 +299,6 @@ async def get_pending_messages(timestamp: int | None = None, user: dict = Depend
             timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
             is_read=row.is_read
         ))
-        row.is_read = True
     return ret
 
 class OneConversationResponse(BaseModel):
@@ -381,6 +379,18 @@ async def get_conversation(conv_id: str, user: dict = Depends(login_required), d
             status="online" if str(client.user_id) in connections else "offline"
         )
     return ret
+
+
+
+@app.put("message/read/{conv_id}")
+async def mark_message_as_read(conv_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    statement = select(Messages).where(Messages.conv_id == conv_id).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
+    result = await db.execute(statement)
+    unread_messages = result.scalars().all()
+    for message in unread_messages:
+        message.is_read = True
+    return JSONResponse({"message": f"{len(unread_messages)} messages marked as read"}, status_code=200)
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:
