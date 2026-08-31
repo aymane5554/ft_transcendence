@@ -1,12 +1,21 @@
+CREATE TABLE temporary_users (
+    user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    first_name VARCHAR NOT NULL,
+    last_name VARCHAR NOT NULL,
+    email VARCHAR UNIQUE NOT NULL
+);
+
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
-    phone VARCHAR NULL,
+    phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
     reset_token VARCHAR UNIQUE,
     token_expire_time TIMESTAMPTZ,
-    role VARCHAR DEFAULT 'client',
+    role Role DEFAULT 'client' NOT NULL,
     password VARCHAR NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
