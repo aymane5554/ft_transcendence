@@ -3,10 +3,10 @@ import { type AuthRequest } from "../middleware/AuthMiddleware.ts";
 import prisma from "../prisma.ts";
 
 export default async function getUser(req: AuthRequest, res: Response) {
-  const user_id = req.user?.id;
+  const id = req.user?.id;
   try {
     const user = await prisma.users.findUnique({
-      where: { user_id },
+      where: { user_id: id },
       select: {
         first_name: true,
         last_name: true,
