@@ -14,15 +14,9 @@ export default function AuthMiddleware(
   next: NextFunction,
 ) {
   const pubkey = fs.readFileSync("./keys/public.pem", "utf-8");
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
-    res.status(401).json({ error: "invalid request" });
-    return;
-  }
-  const [schema, token] = authHeader.split(" ");
-  if (schema != "Bearer" || !token) {
-    res.status(401).json({ error: "invalid request" });
-    return;
+  const token = req.cookies.access_token;
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized" });
   }
   try {
     const tokenPayload = jwt.verify(token, pubkey, {
@@ -33,6 +27,7 @@ export default function AuthMiddleware(
     };
     next();
   } catch (err) {
+    console.log(err);
     res.status(401).json({ error: "expired or invalid token" });
   }
 }
