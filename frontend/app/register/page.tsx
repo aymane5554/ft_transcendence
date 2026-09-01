@@ -7,6 +7,7 @@ import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, 
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 import { Logo } from '../../components/Logo'
+import { inter } from '../fonts'
 
 export default function Register() {
 
@@ -15,7 +16,7 @@ export default function Register() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/register', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -27,14 +28,14 @@ export default function Register() {
         verify_token()
     }, [])
 
-    const [first_name, setfirstname] = useState('')
-    const [last_name, setlastname] = useState('')
-    const [phone_number, setphonenumber] = useState('')
-    const [role, setrole] = useState('')
-    const [email, setemail] = useState('')
-    const [password, setpassword] = useState('')
-    const [loading, setloading] = useState(false)
-    const [showpassword, setshowpassword] = useState(false)
+    const [first_name, setfirstname] = useState<string>('')
+    const [last_name, setlastname] = useState<string>('')
+    const [phone_number, setphonenumber] = useState<string>('')
+    const [role, setrole] = useState<string>('')
+    const [email, setemail] = useState<string>('')
+    const [password, setpassword] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [showpassword, setshowpassword] = useState<boolean>(false)
 
     function set_toast(msg: string, option: number) {
         if (!option) {
@@ -87,7 +88,7 @@ export default function Register() {
     }
 
     return (
-        <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+        <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                 <Logo width={70} height={70}/>
                 <div className="flex flex-col gap-4 w-full">

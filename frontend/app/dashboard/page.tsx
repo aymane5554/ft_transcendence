@@ -4,7 +4,7 @@ import Template from "./ui/Template";
 import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle } from "react-icons/hi2";
 import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
-import { jakarta, inter } from "./ui/fonts";
+import { jakarta, inter } from "../fonts";
 
 export default function Home() {
     const unreadMessages = 12;

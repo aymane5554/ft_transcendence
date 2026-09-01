@@ -10,14 +10,15 @@ import * as path from 'path';
 import { authGuard } from './auth.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { OverviewModule } from './overview/overview.module';
+import { GuardModule } from './guard/guard.module';
 
 @Module({
     imports: [ConfigModule.forRoot({
         envFilePath: '../.env',
     }), JwtModule.register({
-        publicKey: readFileSync(path.join(process.cwd(), '../keys/public.pem')),
+        publicKey: readFileSync(path.join(process.cwd(), '../keys/public-key.pem')),
         verifyOptions: { algorithms: ['RS256'] }
-    }), PrismaModule, ListedProductsModule, PharmaciesStandardHoursModule, PharmaciesGuardModule, OverviewModule],
+    }), PrismaModule, ListedProductsModule, PharmaciesStandardHoursModule, PharmaciesGuardModule, OverviewModule, GuardModule],
     providers: [{
         provide: APP_GUARD,
         useClass: authGuard

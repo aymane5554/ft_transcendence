@@ -1,6 +1,6 @@
 'use client';
 import LogoIcon from '@/components/Logo';
-import { jakarta } from '../fonts';
+import { jakarta } from '../../../fonts';
 
 export default function MobileTopBar() {
     return (

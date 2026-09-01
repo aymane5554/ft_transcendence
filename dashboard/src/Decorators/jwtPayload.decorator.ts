@@ -7,6 +7,6 @@ export const currentUser = createParamDecorator(
     {
         const user: jwtPayload = metaData.switchToHttp().getRequest().user;
 
-        return data ? user?.[data] : data;
+        return data ? user?.[data] : user;
     }
 )

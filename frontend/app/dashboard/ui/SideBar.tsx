@@ -2,13 +2,18 @@
 import NavLink from './nav_comps/nav_link';
 import Logo from './nav_comps/Logo';
 import { motion } from 'framer-motion';
-import { jakarta } from './fonts';
+import { jakarta } from '../../fonts';
 import { LogOut } from 'lucide-react';
 import { nls } from './nav_comps/nls';
+import { logout } from '@/lib/logout';
+import { useRouter } from 'next/navigation';
+import { set_toast } from '@/lib/toast';
 
 
 export default function SideBar()
 {
+    const router = useRouter();
+
     return (
         // hidden on mobile, flex from md up
         <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${jakarta.className}`}>
@@ -26,7 +31,19 @@ export default function SideBar()
                     cursor-pointer `}
                 >
                     <LogOut className='mr-4' size={22} />
-                    <span>Logout</span>
+                    <span onClick={async () =>{
+                        const response = await logout();
+                        if (!response.ok)
+                        {
+                            const res = await response.json()
+                            set_toast(res.message, 0);
+                        }
+                        else
+                        {
+                            router.refresh();
+                            router.push("/login");
+                        }
+                    }}>Logout</span>
                 </motion.button>
             </div>
         </nav>

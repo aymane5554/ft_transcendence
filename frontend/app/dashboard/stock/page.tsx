@@ -2,7 +2,7 @@
 import { useState } from "react";
 import DashTile from "../ui/DashTitle";
 import Template from "../ui/Template";
-import { jakarta, inter } from "../ui/fonts";
+import { jakarta, inter } from "../../fonts";
 import SearchBar from "../ui/nav_comps/searchBar";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";

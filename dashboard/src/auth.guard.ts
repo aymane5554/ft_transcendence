@@ -30,8 +30,12 @@ export class authGuard implements CanActivate
                 throw new UnauthorizedException('Token revoked');
 
             const user = await this.prisma.users.findUnique({
-                where: { user_id: payload.user_id }
-            })
+                where: { user_id: payload.user_id },
+                select: {
+                    user_id: true,
+                    role: true
+                }
+            });
             if (!user)
             {
                 const addtobalcklist = await this.prisma.blacklisted_tokens.create({
