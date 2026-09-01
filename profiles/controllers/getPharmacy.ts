@@ -1,0 +1,35 @@
+import { type Request, type Response } from "express";
+import { EnhancedRequest } from "../middleware/PharmacyMiddleware.ts";
+import prisma from "../prisma.ts";
+
+export default async function getPharmacy(req: EnhancedRequest, res: Response) {
+  const id = req.pharmacy?.p_id;
+  try {
+    const pharmacy = await prisma.pharmacies.findUnique({
+      where: { user_id: id },
+      select: {
+        name: true,
+        latitude: true,
+        longitude: true,
+        phone: true,
+        city: true,
+        region: true,
+        created_at: true,
+        users: {
+          select: {
+            first_name: true,
+            last_name: true,
+          },
+        },
+      },
+    });
+    if (!pharmacy) {
+      return res.json({ message: "pharmacy not found" }).status(404);
+    }
+    res.status(200).json(pharmacy);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json("server error");
+    return;
+  }
+}

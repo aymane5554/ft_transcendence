@@ -1,0 +1,34 @@
+import { type Request, type Response } from "express";
+import prisma from "../prisma.ts";
+
+export default async function getPharmacyById(req: Request, res: Response) {
+  const id = req.params.id as string;
+  try {
+    const pharmacy = await prisma.pharmacies.findUnique({
+      where: { ph_id: id },
+      select: {
+        name: true,
+        latitude: true,
+        longitude: true,
+        phone: true,
+        city: true,
+        region: true,
+        created_at: true,
+        users: {
+          select: {
+            first_name: true,
+            last_name: true,
+          },
+        },
+      },
+    });
+    if (!pharmacy) {
+      res.status(404).json({ message: "pharmacy not found" });
+    }
+    res.status(200).json(pharmacy);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json("server error");
+    return;
+  }
+}
