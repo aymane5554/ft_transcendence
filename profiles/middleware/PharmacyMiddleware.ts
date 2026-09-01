@@ -24,7 +24,7 @@ export default async function PharmacyMiddleware(
       where: { user_id: id },
     });
     if (!Pharmacy) {
-      res.status(403).json({ error: "you dont have a pharmacy yet" });
+      res.status(401).json({ error: "you dont have a pharmacy yet" });
       return;
     }
     req.pharmacy = {
