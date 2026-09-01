@@ -1,5 +1,5 @@
 import Image from "next/image"
-import Map from "./Map"
+
 export default function Home()
 {
     return(
