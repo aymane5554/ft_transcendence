@@ -13,10 +13,11 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
-    reset_token VARCHAR UNIQUE,
-    token_expire_time TIMESTAMPTZ,
     role Role DEFAULT 'client' NOT NULL,
-    password VARCHAR NULL,
+    password VARCHAR,
+    reset_token VARCHAR UNIQUE,
+    reset_token_expire_time TIMESTAMPTZ,
+    access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -27,7 +28,7 @@ CREATE TABLE pharmacies (
     patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
-    user_id UUID REFERENCES users(user_id) UNIQUE,
+    user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
     region VARCHAR,
@@ -103,9 +104,9 @@ CREATE TABLE messages(
 );
 
 CREATE TABLE blacklisted_tokens(
-    token_id UUID PRIMARY KEY NOT NULL,
+    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     token VARCHAR NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ DEFAULT NOW()
+    expires_at TIMESTAMPTZ NOT NULL
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);

@@ -1,23 +1,20 @@
 'use client'
 
 import DashTile from "../ui/DashTitle"
-import Template from "../ui/Template"
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import  SearchBar from '../ui/nav_comps/searchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { toast } from 'react-toastify'
 import { FaCircleNotch, FaTrash } from "react-icons/fa"
-import { FaChevronDown } from "react-icons/fa6"
 import Select from 'react-select'
 import '../globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
 import { poppins, inter } from "../ui/fonts"
-
-const jakarta = Plus_Jakarta_Sans({
-    subsets: ['latin'],
-})
+import { FiUser } from "react-icons/fi"
+import { FaStaffSnake } from "react-icons/fa6"
+import { MdAdminPanelSettings } from "react-icons/md"
 
 interface Users {
     user_id :string,
@@ -81,13 +78,15 @@ export default function UsersDashboard() {
 
     async function deleteUser(user_id: string) {
         try {
-            const response = await fetch(`http://localhost:4000/admin/users/${user_id}`, {
+            const response = await fetch(`http://localhost:4500/admin/delete-user/${user_id}`, {
                 method: 'DELETE',
                 credentials: 'include'
             })
             const data = await response.json()
-            if (!response.ok)
+            if (!response.ok) {
                 set_toast(data.message, 0)
+                return
+            }
             await fetchUsers()
         } catch(error) {
             console.log(error)
@@ -109,18 +108,23 @@ export default function UsersDashboard() {
             if (endDate)
                 params.append('end_date', endDate)
             console.log('SENDING REQUEST...\n', params.toString())
-            const response = await fetch(`http://localhost:4000/admin/users?${params.toString()}`, {
+            const response = await fetch(`http://localhost:4500/admin/users?${params.toString()}`, {
                 method: 'GET',
                 credentials: 'include'
             })
             const data = await response.json()
-            if (response.ok)
-                setUsers(data.users)
-            else
+            if (!response.ok){
                 set_toast(data.message, 0)
+                setTableLoading(false)
+                setPageLoading(false)
+                return
+            }
+            setUsers(data.users)
+            setTotalPages(data.metadata.totalPages)
+            if (data.metadata.totalPages && page > data.metadata.totalPages)
+                setPage(data.metadata.totalPages)
             setTableLoading(false)
             setPageLoading(false)
-            setTotalPages(data.metadata.total_pages)
         } catch(error) {
             console.log(error)
         }
@@ -320,27 +324,25 @@ export default function UsersDashboard() {
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {users.map((user => (
                                 <tr key={ user.user_id }>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
-                                        { user.first_name + ' ' + user.last_name }
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.phone } </td>
+                                    <td className="px-6 py-4 align-middle">
+                                        <div className={`flex items-center justify-center gap-2 text-wrap text-sm font-medium ${
+                                            user.role === 'client' ? 'text-black' : 
+                                            user.role === 'pharmacy' ? 'text-green-600' : 
+                                            'text-red-600'
+                                        }`}>
+                                            {user.role === 'client' ? <FiUser className="w-4 h-4" /> :
+                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4" /> :
+                                            <MdAdminPanelSettings className="w-4 h-4" />}
+                                            {user.role}
+                                        </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900">
-                                        { user.email }
-                                    </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
-                                        { user.phone }
-                                    </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
-                                        { user.role }
-                                    </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
-                                        { user.created_at.toString().substring(0, 10) }
-                                    </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button 
-                                            onClick={ () => deleteUser(user.user_id) }
-                                            className="cursor-pointer text-red-600"
-                                        >
-                                        <FaTrash />
+                                        <button onClick={ () => deleteUser(user.user_id) } className="cursor-pointer text-red-600" >
+                                            <FaTrash />
                                         </button>
                                     </td>
                                 </tr>

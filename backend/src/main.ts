@@ -4,7 +4,6 @@ import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import cookieParser, * as CookieParser from 'cookie-parser'
 import 'dotenv/config';
 
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
   app.use(cookieParser())
@@ -18,9 +17,10 @@ async function bootstrap() {
     }
   }))
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: `http://localhost:${process.env.FRONTEND_PORT}`,
     credentials: true
   })
-  await app.listen(4000)
+  await app.listen(process.env.BACKEND_PORT || 4500)
 }
+
 bootstrap();

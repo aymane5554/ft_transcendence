@@ -20,9 +20,9 @@ export class get_users_params_dto {
 
 	@IsString()
 	@IsOptional()
-	start_date?: string
+	startDate?: string
 	
 	@IsString()
 	@IsOptional()
-	end_date?: string
+	endDate?: string
 }

@@ -12,8 +12,8 @@ export class AdminGuard implements CanActivate {
         if (!token)
             throw new UnauthorizedException('no token provided')
         try {
-            const public_key: string = readFileSync(__dirname + '/../../keys/public.key', 'utf-8')
-            request['user'] = await this.jwt.verifyAsync(token, { publicKey: public_key, algorithms: ['RS256'] })
+            const publicKey: string = readFileSync(__dirname + '/../../keys/public.key', 'utf-8')
+            request['user'] = await this.jwt.verifyAsync(token, { publicKey: publicKey, algorithms: ['RS256'] })
             return true
         } catch (error) {
             console.log(error)
