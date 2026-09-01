@@ -1,4 +1,4 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query } from '@nestjs/common'
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
 import { AuthService } from './auth.service'
@@ -12,19 +12,15 @@ export class AuthController {
 
 	@Get('/verify-token')
 	@UseGuards(JWTGuard)
-	async verify_token(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
-	}
+	async verify_token() { return { message: 'token valid' } }
 
 	@Get('/verify-onbroading-token')
 	@UseGuards(OnbroadingJWTGuard)
-	async onbroading_page(@Res() response: Response) {
-		return response.status(200).json({ message: 'token valid' })
-	}
+	async onbroading_page() { return { message: 'token valid' } }
 
 	@Get('/verify-reset-password-token')
-	async reset_password_token(@Query('token') token: string, @Res() response: Response) {
-		return await this.auth_service.reset_password_token_service(token, response)
+	async reset_password_token(@Query('token') token: string) {
+		return await this.auth_service.reset_password_token_service(token)
 	}
 
 	@Post('/login')
@@ -33,13 +29,14 @@ export class AuthController {
 	}
 
 	@Post('/register')
-	async register_user(@Body() dto:register_dto, @Res() response: Response) {
-		return await this.auth_service.register_users_service(dto, response)
+	@HttpCode(201)
+	async register_user(@Body() dto:register_dto) {
+		return await this.auth_service.register_users_service(dto)
 	}
 
 	@Post('/forgot-password')
-	async forget_password(@Body() dto:forgot_password_dto, @Res() response: Response) {
-		return await this.auth_service.forget_password_service(dto, response)
+	async forget_password(@Body() dto:forgot_password_dto) {
+		return await this.auth_service.forget_password_service(dto)
 	}
 
 	@Patch('/onbroading')
@@ -48,13 +45,13 @@ export class AuthController {
 	}
 
 	@Patch('/reset-password')
-	async reset_password(@Body() dto:reset_password_dto, @Res() response: Response) {
-		return await this.auth_service.reset_password_service(dto, response)
+	async reset_password(@Body() dto:reset_password_dto) {
+		return await this.auth_service.reset_password_service(dto)
 	}
 
 	@Get('/google')
 	@UseGuards(GoogleOAuthGuard)
-	async google_auth(@Req() request: Request) {}
+	async google_auth() {}
 
 	@Get('/google/callback')
 	@UseGuards(GoogleOAuthGuard)
@@ -62,7 +59,7 @@ export class AuthController {
 		return await this.auth_service.google_auth_redirect_service(request, response)
 	}
 
-	@Post('/logout')
+	@Get('/logout')
 	async logout_user(@Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.logout_user_service(request, response)
 	}

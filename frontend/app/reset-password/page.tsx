@@ -24,7 +24,7 @@ export default function ResetPassword() {
     useEffect(() => {
         async function check_token() {
             try {
-                const response = await fetch(`http://localhost:4500/auth/verify-reset-password-token?token=${token}`)
+                const response = await fetch(`http://localhost:4000/auth/verify-reset-password-token?token=${token}`)
                 if (!response.ok) {
                     settokenstatus('invalid')
                     return
@@ -73,7 +73,7 @@ export default function ResetPassword() {
             return
         }
         try {
-            const response = await fetch('http://localhost:4500/auth/reset-password', {
+            const response = await fetch('http://localhost:4000/auth/reset-password', {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ password, token })

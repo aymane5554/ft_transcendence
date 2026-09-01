@@ -16,7 +16,7 @@ export default function Register() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4500/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
@@ -66,7 +66,7 @@ export default function Register() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4500/auth/register', {
+            const response = await fetch('http://localhost:4000/auth/register', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',

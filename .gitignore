@@ -1,5 +1,6 @@
 .env
-backend/node_modules
 frontend/node_modules
-register_script.py
+frontend/.next
+backend/node_modules
+backend/dist
 keys/

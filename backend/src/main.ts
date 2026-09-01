@@ -17,9 +17,9 @@ async function bootstrap() {
     }
   }))
   app.enableCors({
-    origin: 'http://localhost:3500',
+    origin: `http://localhost:${process.env.FRONTEND_PORT}`,
     credentials: true
   })
-  await app.listen(4500)
+  await app.listen(process.env.BACKEND_PORT || 4000)
 }
 bootstrap();

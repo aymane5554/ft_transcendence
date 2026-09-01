@@ -19,7 +19,7 @@ export default function Onbroaring() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4500/auth/verify-onbroading-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-onbroading-token', { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else
@@ -56,11 +56,11 @@ export default function Onbroaring() {
     }
 
     async function send_button_handler() {
-        if (loading)
-            return
-        setloading(true)
         try {
-            const response = await fetch('http://localhost:4500/auth/onbroading', {
+            if (loading)
+                return
+            setloading(true)
+            const response = await fetch('http://localhost:4000/auth/onbroading', {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -83,14 +83,14 @@ export default function Onbroaring() {
 
     if (tokenstate === 'loading')
         return (
-            <div className='flex justify-center items-center min-h-screen bg-gray-100'>
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 w-full'>
                 <FiLoader className="w-8 h-8 animate-spin text-green-700" />
             </div>
         )
 
     if (tokenstate === 'invalid')
         return (
-            <div className={`flex justify-center items-center min-h-screen bg-gray-100 p-4 ${inter.className}`}>
+            <div className={`flex justify-center items-center w-full min-h-screen bg-gray-100 p-4 ${inter.className}`}>
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className={`text-xl font-bold text-gray-900 ${poppins.className}`}>Onbroading token is expired or invalid</h1>
