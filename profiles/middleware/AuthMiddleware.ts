@@ -1,7 +1,7 @@
 import { type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import jwt from "jsonwebtoken";
-import prisma from "../prisma";
+import prisma from "../prisma.ts";
 
 export interface AuthRequest extends Request {
   user?: {
