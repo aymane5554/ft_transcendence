@@ -8,6 +8,7 @@ import './globals.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage } from "./lib/libcache";
+import  Window  from "./ui/window";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
