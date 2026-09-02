@@ -23,6 +23,7 @@ export default async function updateUser(req: AuthRequest, res: Response) {
       data: {
         first_name,
         last_name,
+        phone,
       },
     });
   } catch (err) {}
