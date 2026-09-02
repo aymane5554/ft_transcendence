@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import { EnhancedRequest } from "../middleware/PharmacyMiddleware.ts";
+import { type EnhancedRequest } from "../middleware/PharmacyMiddleware.ts";
 import prisma from "../prisma.ts";
 
 export default async function getPharmacy(req: EnhancedRequest, res: Response) {

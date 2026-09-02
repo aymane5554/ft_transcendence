@@ -28,7 +28,7 @@ export default async function getPharmacyById(req: Request, res: Response) {
     res.status(200).json(pharmacy);
   } catch (err) {
     console.log(err);
-    res.status(500).json("server error");
+    res.status(500).json({error: "server error"});
     return;
   }
 }
