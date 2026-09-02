@@ -2,10 +2,10 @@ import { type Request, type Response } from "express";
 import prisma from "../prisma.ts";
 
 export default async function getUserById(req: Request, res: Response) {
-  const user_id = req.params.id as string;
+  const id = req.params.id as string;
   try {
     const user = await prisma.users.findUnique({
-      where: { user_id },
+      where: { user_id: id },
       select: {
         first_name: true,
         last_name: true,
