@@ -119,7 +119,8 @@ class Message(BaseModel):
     sender_id : str
     conv_id : str
 
-async def store_message(db: AsyncSession,validated_data: Message, sender_role: str) -> Messages:
+async def store_message(db: AsyncSession,validated_data: Message, user: dict) -> Messages:
+    sender_role = user["role"]
     if sender_role == "client":
         ph_user_id = validated_data.receiver_id
         client_user_id = validated_data.sender_id
@@ -235,7 +236,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     await websocket.send_json({"type": "error", "content": "Failed to mark messages as read"})
                 continue
             try:
-                new_mesage = await store_message(db, validated_data, role)
+                new_mesage = await store_message(db, validated_data, user)
             except Exception as e:
                 if role == "client":
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
@@ -295,7 +296,7 @@ class MessageResponse(BaseModel):
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
     user_id = user["user_id"]
-    statement = select(Messages).where(or_(Messages.receiver_id == user_id, Messages.sender_id == user_id)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
+    statement = select(Messages).where(Messages.receiver_id == user_id).where(Messages.is_read == False).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
@@ -428,6 +429,7 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     phone=client.phone,
                     status="online" if str(client.user_id) in connections else "offline"
                 ))
+    print(f"Returning {len(ret)} conversations for user {user_id}")
     return ret
 
 class loginRequest(BaseModel):

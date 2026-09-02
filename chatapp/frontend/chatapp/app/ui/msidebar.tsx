@@ -64,6 +64,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
   };
 
   const filteredConversations = (searchTerm === '') ? conversations : conversations.filter((conv) => conv.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const uniqueConversations = Array.from(new Map(filteredConversations.map((conv) => [conv.id, conv])).values());
 
   return (
     <aside className={`flex w-full flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5 ${conversation ? 'hidden' : 'flex'}`}>
@@ -87,12 +88,12 @@ export default function MobileSidebar({ conversation, setConversation, status, s
             </div>
           </div>
         ))
-      ) : filteredConversations.length === 0 ? (
+      ) : uniqueConversations.length === 0 ? (
         <div className="flex flex-1 items-center justify-center px-4 py-8">
           <p className="text-sm text-slate-500">No conversations found</p>
         </div>
       ) : (
-        filteredConversations.map((currConversation) => (
+        uniqueConversations.map((currConversation) => (
           <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
             <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
             <div className="ml-3 flex min-w-0 flex-1 flex-col">
