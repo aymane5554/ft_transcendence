@@ -113,6 +113,8 @@ model users {
   phone                                String          @db.VarChar
   email                                String          @unique @db.VarChar
   role                                 role            @default(client)
+  enable_2fa                           Boolean?        @default(false)
+  code_2fa                             String?         @db.VarChar
   password                             String?         @db.VarChar
   reset_token                          String?         @unique @db.VarChar
   reset_token_expire_time              DateTime?       @db.Timestamptz(6)
