@@ -1,10 +1,11 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
+import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from './auth.dto'
 import { AuthService } from './auth.service'
 import { JWTGuard } from '../guards/jwt.guard'
 import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { GoogleOAuthGuard } from '../guards/google-oauth.guard'
+import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
 @Controller('auth')
 export class AuthController {
@@ -63,4 +64,17 @@ export class AuthController {
 	async logout_user(@Req() request: Request, @Res() response: Response) {
 		return await this.auth_service.logout_user_service(request, response)
 	}
+
+	@Get('/send-2fa-code')
+	@UseGuards(JWT2faGuard)
+	async send_2fa_code(@Req() request: Request) {
+		return await this.auth_service.send_2fa_code_service(request)
+	}
+
+	@Post('/verify-2fa')
+	@UseGuards(JWT2faGuard)
+	async verify_2fa(@Req() request: Request, @Body() dto: code_2fa_dto) {
+		return await this.auth_service.verify_2fa_code_service(request, dto)
+	}
+
 }

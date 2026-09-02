@@ -1,14 +1,17 @@
+up:
+	docker compose up -d --build
+
 front:
 	cd frontend && npm run dev
 
 back:
 	cd backend && npm run start:dev
 
-up:
-	docker compose up -d --build
-
 down:
 	docker compose down
+
+re:
+	make down && make up
 
 clean:
 	docker compose down -v

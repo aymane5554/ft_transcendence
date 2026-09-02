@@ -1,5 +1,5 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto } from './auth.dto'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException, ForbiddenException } from '@nestjs/common'
+import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
@@ -7,6 +7,7 @@ import { JwtService } from '@nestjs/jwt'
 import { randomBytes } from 'crypto'
 import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -43,6 +44,18 @@ export class AuthService {
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
                 throw new UnauthorizedException('email or password incorrect')
+            if (user.enable_2fa) {
+                const payload = {
+                    user_id: user.user_id,
+                    access_token_version: user.access_token_version
+                }
+                const token: string = await this.jwt.signAsync(payload)
+                response.cookie('token_2fa', token, {
+                    httpOnly: true,
+                    maxAge: 5 * 60 * 1000
+                })
+                return response.status(200).json({ enable_2fa: true })
+            }
             const payload = {
                 user_id : user.user_id,
                 role: user.role,
@@ -241,6 +254,45 @@ export class AuthService {
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async send_2fa_code_service(request: Request) {
+        try {
+            const request_user: any = request.user
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            if (!user)
+                throw new UnauthorizedException('unauthorized for this page')
+            const code: number = crypto.randomInt(100000, 999999)
+            console.log(code)
+            const updated_user: users | null = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: { code_2fa: code.toString() }
+            })
+            if (!updated_user || !updated_user.code_2fa)
+                throw 'error'
+            await this.mailer.send2faCodeEmail(user.email, updated_user.code_2fa)
+            return { message: 'verification code was sent successfully' }
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async verify_2fa_code_service(request: Request, dto: code_2fa_dto) {
+        try {
+            const request_user: any = request.user
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            if (!user)
+                throw new UnauthorizedException('invalid or expired session, try to login again')
+            if (user.code_2fa !== dto.code)
+                throw new BadRequestException('verification code invalid')
+            return { messsage: 'logged in successfully' }
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }

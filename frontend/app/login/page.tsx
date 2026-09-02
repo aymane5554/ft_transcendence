@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
 import { poppins, inter } from '../fonts'
+import { set_toast } from '../../utils/toast'
 
 
 export default function Login() {
@@ -23,42 +23,16 @@ export default function Login() {
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
-                const data = await response.json()
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/home')
                 }
-                set_toast(data.message, 0)
             } catch (error) {
                 console.log(error)
             }
         }
         verify_token()
     }, [])
-    
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
 
     async function login_handler() {
         try {
@@ -73,13 +47,13 @@ export default function Login() {
             })
             const data = await response.json()
             if (!response.ok) {
-                console.log(data.message)
                 setloading(false)
                 set_toast(data.message, 0)
-                console.log('kdsfkdsgfjkhsdag')
                 return
             }
             setloading(false)
+            if (data.enable_2fa)
+                router.push('/login/2fa')
             set_toast(data.message, 1)
             router.push('/home')
         } catch(error) {

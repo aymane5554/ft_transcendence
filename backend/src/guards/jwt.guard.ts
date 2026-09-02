@@ -20,10 +20,9 @@ export class JWTGuard implements CanActivate {
 				throw new UnauthorizedException('invalid or expired session')
 			const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
 			const payload = await this.jwt.verifyAsync(access_token, { publicKey: public_key, algorithms: ['RS256'] })
-			console.log(payload)
 			const user: users | null = await this.prisma.users.findUnique({ where: {user_id: payload.user_id} })
 			if (!user) {
-				await this.prisma.blacklisted_tokens.create({     
+				await this.prisma.blacklisted_tokens.create({
 					data: {
 						token: access_token,
 						expires_at: new Date(payload.exp * 1000) 
@@ -31,9 +30,9 @@ export class JWTGuard implements CanActivate {
 				})
 				throw new UnauthorizedException('invalid or expired session')
 			}
-			console.log(user)
 			if (user.access_token_version !== payload.access_token_version)
 				throw new UnauthorizedException('invalid or expired session')
+			request['user'] = payload
 			return true
 		} catch (error) {
 			console.log('[JWT GUARD ERROR]: ', error)
