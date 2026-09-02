@@ -1,5 +1,5 @@
 import { type Request, type Response, type NextFunction } from "express";
-import { AuthRequest } from "./AuthMiddleware.ts";
+import { type AuthRequest } from "./AuthMiddleware.ts";
 import prisma from "../prisma.ts";
 
 export interface EnhancedRequest extends AuthRequest {
