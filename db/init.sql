@@ -14,6 +14,8 @@ CREATE TABLE users (
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
     role Role DEFAULT 'client' NOT NULL,
+    enable_2fa BOOLEAN DEFAULT false,
+    code_2fa VARCHAR,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
