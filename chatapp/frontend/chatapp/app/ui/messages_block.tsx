@@ -17,7 +17,38 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
     useEffect(() => {
         messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
-    }, [conversation.id, messages]);
+    }, [conversation.id]);
+
+    // useEffect(() => {
+    //     console.log("messageListRef.current:", messageListRef.current);
+    //     if (!messageListRef.current) return;
+    //     messageListRef.current?.addEventListener("scroll", async () => {
+    //         const scroll_height = messageListRef.current?.scrollHeight;
+    //         if (messageListRef.current?.scrollTop === 0) {
+    //             const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messages.get(conversation.id)?.[0]?.id}`, {
+    //                 method: "GET",
+    //                 credentials: "include",
+    //             });
+    //             if (response.ok) {
+    //                 const data = await response.json();
+    //                 console.log("Fetched previous messages:", data.length);
+    //                 if (data.length > 0) {
+    //                     const newMessages = data.map((msg: any) => new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp)));
+    //                     setMessages(prevMessages => {
+    //                         const updatedMessages = new Map(prevMessages);
+    //                         const currentMessages = updatedMessages.get(conversation.id) || [];
+    //                         updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
+    //                         return updatedMessages;
+    //                     });
+    //                     messageListRef.current?.scrollTo({ top: scroll_height });
+    //                 }
+    //             } else {
+    //                 console.error("Failed to fetch previous messages");
+    //             }
+    //         }
+    //     })
+
+    // }, [messageListRef]);
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">

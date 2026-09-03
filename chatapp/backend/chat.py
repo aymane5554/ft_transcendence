@@ -313,6 +313,29 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
         ))
     return ret
 
+@app.get("/previous_messages/{conv_id}")
+async def get_previous_messages(conv_id: str, last_message_id: str , limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
+    user_id = user["user_id"]
+    last_message = await db.get(Messages, last_message_id)
+    if not last_message:
+        raise HTTPException(status_code=404, detail="Last message not found")
+    statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc())
+    result = await db.scalars(statement)
+    messages = result.all()
+    ret = []
+    for row in messages:
+        ret.append(MessageResponse(
+            id=str(row.ms_id),
+            type=row.msg_type,
+            content=row.msg,
+            sender_id=str(row.sender_id),
+            receiver_id=str(row.receiver_id),
+            conv_id=str(row.conv_id),
+            timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            is_read=row.is_read
+        ))
+    return ret
+
 class OneConversationResponse(BaseModel):
     conv_id: str
     user_id: str
