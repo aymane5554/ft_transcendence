@@ -14,6 +14,10 @@ export default async function getUserById(req: Request, res: Response) {
         created_at: true,
       },
     });
+    if (!user) {
+      res.json({ error: "user not found" }).status(404);
+      return;
+    }
     res.status(200).json(user);
   } catch (err) {
     console.log(err);
