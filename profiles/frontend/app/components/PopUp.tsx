@@ -19,6 +19,8 @@ type PopUpProps = {
 
 const inputBase =
   "w-full rounded-xl border border-[var(--borders)] bg-white px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2 focus:ring-emerald-100";
+const namePattern = /^\p{L}+$/u;
+const phonePattern = /^\+?[0-9\s().-]+$/;
 
 export default function PopUp({
   open,
@@ -27,6 +29,9 @@ export default function PopUp({
   onSave,
 }: PopUpProps) {
   const [values, setValues] = useState(initialValues);
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ProfileFormValues, string>>
+  >({});
 
   useEffect(() => {
     if (!open) {
@@ -49,11 +54,45 @@ export default function PopUp({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const nextErrors: Partial<Record<keyof ProfileFormValues, string>> = {};
+
+    if (!values.firstName.trim()) {
+      nextErrors.firstName = "First name is required.";
+    } else if (!namePattern.test(values.firstName.trim())) {
+      nextErrors.firstName = "First name must contain letters only.";
+    }
+
+    if (!values.lastName.trim()) {
+      nextErrors.lastName = "Last name is required.";
+    } else if (!namePattern.test(values.lastName.trim())) {
+      nextErrors.lastName = "Last name must contain letters only.";
+    }
+
+    if (!values.phone.trim()) {
+      nextErrors.phone = "Phone number is required.";
+    } else if (!phonePattern.test(values.phone.trim())) {
+      nextErrors.phone = "Enter a valid phone number.";
+    } else {
+      const digitCount = values.phone.replace(/\D/g, "").length;
+
+      if (digitCount < 7 || digitCount > 15) {
+        nextErrors.phone = "Phone number must contain 7 to 15 digits.";
+      }
+    }
+
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
     onSave(values);
   };
 
   const updateField = (field: keyof ProfileFormValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   return (
@@ -87,41 +126,39 @@ export default function PopUp({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="First Name">
                 <input
-                  className={inputBase}
+                  className={`${inputBase} ${errors.firstName ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+
                   value={values.firstName}
                   onChange={(event) =>
                     updateField("firstName", event.target.value)
                   }
                   placeholder="First name"
                 />
+                {errors.firstName && <FieldError message={errors.firstName} />}
               </Field>
               <Field label="Last Name">
                 <input
-                  className={inputBase}
+                  className={`${inputBase} ${errors.lastName ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+
                   value={values.lastName}
                   onChange={(event) =>
                     updateField("lastName", event.target.value)
                   }
                   placeholder="Last name"
                 />
+                {errors.lastName && <FieldError message={errors.lastName} />}
               </Field>
             </div>
-            <Field label="Email Address">
-              <input
-                className={inputBase}
-                type="email"
-                value={values.email}
-                onChange={(event) => updateField("email", event.target.value)}
-                placeholder="name@example.com"
-              />
-            </Field>
             <Field label="Phone Number">
               <input
-                className={inputBase}
+                className={`${inputBase} ${errors.phone ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+                type="tel"
+
                 value={values.phone}
                 onChange={(event) => updateField("phone", event.target.value)}
-                placeholder="+1 (555) 123-4567"
+                placeholder="+212 676767919"
               />
+              {errors.phone && <FieldError message={errors.phone} />}
             </Field>
             <div className="flex items-center justify-between gap-3 pt-2">
               <div className="flex w-full justify-between">
@@ -155,4 +192,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       {children}
     </label>
   );
+}
+
+function FieldError({ message }: { message: string }) {
+  return <span className="text-xs text-red-600">{message}</span>;
 }
