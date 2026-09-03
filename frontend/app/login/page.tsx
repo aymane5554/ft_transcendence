@@ -23,10 +23,8 @@ export default function Login() {
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
-                if (response.ok) {
-                    set_toast('You are already signed in', 0)
+                if (response.ok)
                     router.push('/home')
-                }
             } catch (error) {
                 console.log(error)
             }
@@ -52,8 +50,11 @@ export default function Login() {
                 return
             }
             setloading(false)
-            if (data.enable_2fa)
+            console.log(data.enable_2fa)
+            if (data.enable_2fa){
                 router.push('/login/2fa')
+                return
+            }
             set_toast(data.message, 1)
             router.push('/home')
         } catch(error) {

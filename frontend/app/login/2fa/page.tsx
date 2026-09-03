@@ -1,16 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
-import { FcGoogle } from 'react-icons/fc'
 import { set_toast } from '../../../utils/toast'
-import { Logo } from '../../../components/logo'
 import { poppins, inter } from '../../fonts'
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { PinInput } from "@/components/base/input/pin-input";
-import { send } from 'process'
 
 export default function twofaPage() {
 
@@ -21,12 +16,12 @@ export default function twofaPage() {
 	useEffect(() => {
 		async function sendCode() {
 			try {
-				const response = await fetch('http://localhost:4000/auth/send-2fa-code', { credentials: 'include' })
-				const data = await response.json()
-				if (!response.ok) {
-					set_toast(data.message, 0)
-					return
-				}
+				const firstResponse = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
+				if (firstResponse.ok)
+					return router.push('/home')
+				const secondResponse = await fetch('http://localhost:4000/auth/send-2fa-code', { credentials: 'include' })
+				if (!secondResponse.ok)
+					return router.push('/login')
 			} catch (error) {
 				console.log(error)
 			}
@@ -43,10 +38,8 @@ export default function twofaPage() {
 				body: JSON.stringify({ code })
 			})
 			const data = await response.json()
-			if (!response.ok) {
-				set_toast(data.message, 0)
-				return
-			}
+			if (!response.ok)
+				return set_toast(data.message, 0)
 			set_toast(data.message, 1)
 			router.push('/home')
 		} catch(error) {

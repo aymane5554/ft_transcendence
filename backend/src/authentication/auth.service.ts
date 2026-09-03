@@ -1,13 +1,15 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException, ForbiddenException } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
 import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from './auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
 import { randomBytes } from 'crypto'
+import { readFileSync } from 'fs'
 import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto';
+import * as path from 'path';
 
 @Injectable()
 export class AuthService {
@@ -44,6 +46,7 @@ export class AuthService {
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
                 throw new UnauthorizedException('email or password incorrect')
+            // 2fa condition
             if (user.enable_2fa) {
                 const payload = {
                     user_id: user.user_id,
@@ -129,7 +132,7 @@ export class AuthService {
         try {
             const google_user: any = request.user
             const user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
-            console.log('something')
+            // google user doesnt exist
             if (!user) {
                 try {
                     const temporary_user: temporary_users = await this.prisma.temporary_users.create({
@@ -186,15 +189,15 @@ export class AuthService {
     }
 
     async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
-        const onbroading_token: string | null = request.cookies['onbroading_token']
+        const onbroading_token: string | null = request.cookies.onbroading_token
         if (!onbroading_token)
-            throw new UnauthorizedException('Onboarding session expired. Please sign in with Google again.')
+            throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
         let payload: any
         try {
             payload = await this.jwt.verifyAsync(onbroading_token)
         } catch(error) {
             console.log('[UPDATE GOOGLE USER JWT ERROR]: ', error)
-            throw new UnauthorizedException('invalid or expired session')
+            throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
         }
         try {
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: payload.temporary_user_id } })
@@ -223,7 +226,6 @@ export class AuthService {
                 role: user.role,
                 access_token_version: user.access_token_version
             }
-            console.log('PAYLOAD', payload)
             const access_token: string = await this.jwt.signAsync(new_payload)
             response.cookie('access_token', access_token, {
                 httpOnly: true,
@@ -243,13 +245,14 @@ export class AuthService {
             if (access_token) {
                 response.clearCookie('access_token')
                 const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp)
+                if (decoded_payload && decoded_payload.exp) {
                     await this.prisma.blacklisted_tokens.create({     
                         data: {
                             token: access_token,
                             expires_at: new Date(decoded_payload.exp * 1000) 
                         }
                     })
+                }
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
@@ -281,18 +284,42 @@ export class AuthService {
         }
     }
 
-    async verify_2fa_code_service(request: Request, dto: code_2fa_dto) {
+    async verify_2fa_code_service(dto: code_2fa_dto, request: Request, response: Response) {
         try {
-            const request_user: any = request.user
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            const token_2fa = request.cookies.token_2fa
+            if (!token_2fa)
+                throw new UnauthorizedException('invalid or expired session, try to login again')
+            const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
+            const payload = await this.jwt.verifyAsync(token_2fa, { publicKey: public_key, algorithms: ['RS256'] })
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: payload.user_id } })
             if (!user)
                 throw new UnauthorizedException('invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
-            return { messsage: 'logged in successfully' }
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: token_2fa,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            })
+            const new_payload = {
+                user_id : user.user_id,
+                role: user.role,
+                access_token_version: user.access_token_version
+            }
+            const token : string = await this.jwt.signAsync(new_payload)
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'user logged successfully' })
         } catch (error) {
             if (error instanceof HttpException)
                 throw error
+            if (error instanceof Error) {
+				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
+					throw new UnauthorizedException('invalid or expired session, try to login again')
+			}
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }

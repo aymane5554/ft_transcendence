@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { FiLogOut } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
+import { set_toast } from '../../utils/toast'
 
 export default function Home() {
 
@@ -17,31 +18,6 @@ export default function Home() {
         }
         verify_token()
     }, [])
-
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
-
 
     async function logout_button() {
         try {

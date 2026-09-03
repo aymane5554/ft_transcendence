@@ -73,8 +73,8 @@ export class AuthController {
 
 	@Post('/verify-2fa')
 	@UseGuards(JWT2faGuard)
-	async verify_2fa(@Req() request: Request, @Body() dto: code_2fa_dto) {
-		return await this.auth_service.verify_2fa_code_service(request, dto)
+	async verify_2fa(@Body() dto: code_2fa_dto, @Req() request: Request, @Res() response: Response) {
+		return await this.auth_service.verify_2fa_code_service(dto, request, response)
 	}
 
 }

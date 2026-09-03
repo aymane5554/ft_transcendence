@@ -5,6 +5,8 @@ import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
 import { poppins, inter } from '../fonts'
+import { set_toast } from '../../utils/toast'
+
 
 export default function ForgotPassword() {
     
@@ -18,40 +20,14 @@ export default function ForgotPassword() {
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
-                if (response.ok) {
-                    set_toast('You are already signed in', 0)
+                if (response.ok)
                     router.push('/home')
-                }
             } catch(error) {
                 console.log(error)
             }
         }
         verify_token()
     }, [])
-
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
 
     async function send_button_handler() {
         if (loading)

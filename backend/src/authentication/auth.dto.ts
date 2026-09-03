@@ -85,7 +85,7 @@ export class code_2fa_dto {
     @IsString({ message: 'code must be a string' })
     @IsNotEmpty({ message: 'code not provided' })
     @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })
-    @MinLength(10, { message: 'code must contain 6 numbers' })
-    @MaxLength(10, { message: 'code must be 6 numbers' })
+    @MinLength(6, { message: 'code must contain 6 numbers' })
+    @MaxLength(6, { message: 'code must be 6 numbers' })
     code!: string
 }

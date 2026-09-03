@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
 import { inter } from '../fonts'
+import { set_toast } from '../../utils/toast'
 
 export default function Register() {
 
@@ -17,10 +17,8 @@ export default function Register() {
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
-                if (response.ok) {
-                    set_toast('You are already signed in', 0)
+                if (response.ok)
                     router.push('/home')
-                }
             } catch(error) {
                 console.log(error)
             }
@@ -36,30 +34,6 @@ export default function Register() {
     const [password, setpassword] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
     const [showpassword, setshowpassword] = useState<boolean>(false)
-
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
 
     async function login_handler() {
         if (loading)

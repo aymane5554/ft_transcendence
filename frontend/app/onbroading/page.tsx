@@ -3,9 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiAlertCircle } from "react-icons/fi"
-import { toast } from 'react-toastify'
 import { poppins, inter } from '../fonts'
-
+import { set_toast } from '../../utils/toast'
 
 export default function Onbroaring() {
     
@@ -30,30 +29,6 @@ export default function Onbroaring() {
         }
         verify_token()
     }, [])
-
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
 
     async function send_button_handler() {
         try {
