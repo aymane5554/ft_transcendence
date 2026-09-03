@@ -15,6 +15,10 @@ export default async function getUser(req: AuthRequest, res: Response) {
         created_at: true,
       },
     });
+    if (!user) {
+      res.json({ error: "unauthorized" }).status(401);
+      return;
+    }
     res.status(200).json(user);
   } catch (err) {
     res.status(500).json("server error");
