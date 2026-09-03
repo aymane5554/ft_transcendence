@@ -1,4 +1,5 @@
 import Pagination from "./Pagination";
+import { redirect } from "next/navigation";
 
 const medicaments = [
   { id: 1, name: "Paracetamol", price: 25 },
@@ -21,10 +22,16 @@ export default async function Products({ searchParams }) {
     const medicamentsPerPage = 3;
     const start = (page - 1) * medicamentsPerPage;
 
+    
     const results = medicaments.filter((medicament) =>
         medicament.name.toLowerCase().includes(search.toLowerCase())
     )
-    
+    const totalPages = Math.ceil(
+        results.length / medicamentsPerPage
+    );
+    if (page < 1 || page > totalPages) {
+        redirect(`?q=${encodeURIComponent(search)}&page=1`);
+    }
     const displayMedicaments = results.slice(start, start + medicamentsPerPage);
 
     return (
