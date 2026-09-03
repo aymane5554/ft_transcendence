@@ -1,17 +1,39 @@
+import Pagination from "./Pagination";
+
 const medicaments = [
   { id: 1, name: "Paracetamol", price: 25 },
   { id: 2, name: "Ibuprofen", price: 30 },
   { id: 3, name: "Amoxicillin", price: 45 },
+  { id: 4, name: "Aspirin", price: 20 },
+  { id: 5, name: "Cetirizine", price: 35 },
+  { id: 6, name: "Omeprazole", price: 40 },
+  { id: 7, name: "Metformin", price: 50 },
+  { id: 8, name: "Azithromycin", price: 60 },
 ];
 
-export default function Products() {
+
+export default async function Products({ searchParams }) {
+
+    const params = await searchParams;
+    const search = params.q || "";
+
+    const page = Number(params.page) || 1;
+    const medicamentsPerPage = 3;
+    const start = (page - 1) * medicamentsPerPage;
+
+    const results = medicaments.filter((medicament) =>
+        medicament.name.toLowerCase().includes(search.toLowerCase())
+    )
+    
+    const displayMedicaments = results.slice(start, start + medicamentsPerPage);
+
     return (
         <div className="p-16 ">
-            <div className="flex justify-between ">
-                <h1 className="text-5xl">Results for "Pain Relief"</h1>
+            <div className="flex justify-between py-5">
+                <h1 className="text-5xl">Results for {search}</h1>
                 <button className="bg-mist-100 px-18 font-bold">Sort by: Nearest </button>
             </div>
-            <div className="p-4 flex content-center gap-2 text-gray-500 ">
+            <div className="p-4 flex content-center gap-2 text-gray-500 py-5">
                 <svg className="w-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
                     <circle cx="12" cy="10" r="2.5"/>
@@ -21,7 +43,7 @@ export default function Products() {
                 </div>
             </div>
             <div className="p-3 flex flex-row">
-                <div className="flex-none w-100 p-8 flex-row space-between bg-mist-100">
+                <div className="flex w-100 p-8 gap-5 flex-col space-between bg-gray-100 rounded-xl">
                     <h2 className="text-2xl font-bold pb-5">Filters</h2>
                     <hr />
                     <h2 className="py-4 text-mist-500">PHARMACY TYPE</h2>
@@ -90,9 +112,9 @@ export default function Products() {
                 </div>
                 <div className="flex-1 px-20">
                     {
-                        medicaments.map((medicament) =>{
+                        displayMedicaments.map((medicament) =>{
                             return (
-                            <div key={medicament.id} className="flex gap-5 p-10 mb-8 border border-mist-300">
+                            <div key={medicament.id} className="flex gap-5 p-10 mb-6 border border-mist-300 rounded-xl">
                                 <img src="/pic.jpg" alt="" className="w-40" />
                                 <div className="flex-1">
                                     <div className="flex justify-between">
@@ -145,8 +167,15 @@ export default function Products() {
                             </div>)
                         })
                     }
+                    <hr  className="text-mist-300 mt-10"/>
+                    
                 </div>
             </div>
+            <Pagination medicamentsPerPage={medicamentsPerPage}
+                        totalMedicaments={results.length}
+                        currentPage={page}
+                        searchParams={params}
+                    />
         </div>
     );
 }

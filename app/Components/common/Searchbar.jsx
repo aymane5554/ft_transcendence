@@ -2,7 +2,7 @@
 
 
 import Image from "next/image";
-
+import { useRouter } from "next/navigation";
 
 const medicaments = [
   { id: 1, name: "Paracetamol", price: 25 },
@@ -19,6 +19,7 @@ const medicaments = [
 export default function SearchBar({searchVal, setSearchVal})
 {
     
+    const router = useRouter();
 
     const display_results = (event) =>
     {
@@ -28,6 +29,17 @@ export default function SearchBar({searchVal, setSearchVal})
     const results = medicaments.filter((medicament) =>
         medicament.name.toLowerCase().includes(searchVal.toLowerCase())
     )
+
+    function triggerSearch(e)
+    {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const search = formData.get("search").trim();
+        if (!search)
+            return;
+        router.push(`/products?q=${encodeURIComponent(search)}`);
+        setSearchVal("")
+    }
 
     return (
         <>
@@ -45,7 +57,9 @@ export default function SearchBar({searchVal, setSearchVal})
                     d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 1 6.04 6.04a7.5 7.5 0 0 1 10.61 10.61Z"
                 />
             </svg>
-            <input type="text" value={searchVal} onChange={display_results} placeholder="Search Pharmacies.." className="w-full px-1 py-2 outline-none"/>
+            <form onSubmit={triggerSearch}>
+                <input type="text" name="search" value={searchVal} onChange={display_results} placeholder="Search Pharmacies.." className="w-full px-1 py-2 outline-none"/>
+            </form>
             <div className="bg-white absolute left-0 right-0 top-full max-h-64 overflow-y-auto border border-mist-300 shadow-lg">
                 {searchVal && results.map((medicament) => {
                     return (
