@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import { MessageContent } from "./message_content";
 import { Message } from "./conversation";
@@ -20,18 +20,27 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef<boolean>(false);
     const loadingFirstTimeRef = useRef<boolean>(false);
+    const scrollHeightRef = useRef<number>(0);
+    const isScrollRef = useRef<boolean>(false);
 
     useEffect(() => {
         messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
     }, [conversation.id]);
 
+    useEffect(() => {
+        if (isScrollRef.current){
+            isScrollRef.current = false;
+            messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight - scrollHeightRef.current});
+        }
+        else{
+            messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight });
+        }
+    }, [messages]);
 
     useEffect(() => {
-        console.log("messageListRef.current:", messageListRef.current);
         if (!messageListRef.current || loadingRef.current) return;
         loadingRef.current = true;
         messageListRef.current?.addEventListener("scroll", async () => {
-            const scroll_height = messageListRef.current?.scrollHeight;
             if (messageListRef.current?.scrollTop === 0) {
                 const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messagessRef?.current?.get(conversation.id)?.[0]?.id}`, {
                     method: "GET",
@@ -52,7 +61,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                             updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
                             return updatedMessages;
                         });
-                        messageListRef.current?.scrollTo({ top: scroll_height });
+                        scrollHeightRef.current = messageListRef.current?.scrollHeight;
+                        isScrollRef.current = true;
                         loadingRef.current = false;
                     }
                 } else {
@@ -73,7 +83,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         {
             lastMessage = "&last_message_id=" + messagessRef!.current!.get(conversation.id)![0].id;
         }
-        // Note: what if 20 messages wherent enough to fill the screen?
         const limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 7) || 20 // 6rem in py + 1rem in font-size
         fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
             method: "GET",
@@ -99,6 +108,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
                     return updatedMessages;
                 });
+                scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
+                isScrollRef.current = true;
             }
         })
         .catch(error => {
