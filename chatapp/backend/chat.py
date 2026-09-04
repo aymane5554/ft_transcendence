@@ -314,14 +314,20 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     return ret
 
 @app.get("/previous_messages/{conv_id}")
-async def get_previous_messages(conv_id: str, last_message_id: str , limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
+async def get_previous_messages(conv_id: str, last_message_id: str | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
     user_id = user["user_id"]
-    last_message = await db.get(Messages, last_message_id)
-    if not last_message:
-        raise HTTPException(status_code=404, detail="Last message not found")
-    statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc())
-    result = await db.scalars(statement)
-    messages = result.all()
+    messages = []
+    if last_message_id:
+        last_message = await db.get(Messages, last_message_id)
+        if not last_message:
+            raise HTTPException(status_code=404, detail="Last message not found")
+        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc()).limit(limit)
+        result = await db.scalars(statement)
+        messages = result.all()
+    else:
+        statement = select(Messages).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc()).limit(limit)
+        result = await db.scalars(statement)
+        messages = result.all()
     ret = []
     for row in messages:
         ret.append(MessageResponse(

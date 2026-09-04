@@ -8,7 +8,6 @@ import './globals.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage } from "./lib/libcache";
-import  Window  from "./ui/window";
 
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
@@ -214,7 +213,7 @@ export default function Home() {
       <div className="flex h-screen w-screen overflow-scroll bg-[#f8f9fb] text-slate-800">
         <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
         {conversation ? (
-          <Conversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
+          <Conversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
         ) : (
           <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
             <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
@@ -223,7 +222,7 @@ export default function Home() {
       </div>
     ) : (
       <div className="flex h-screen w-screen bg-[#f8f9fb] text-slate-800">
-          <MobileConversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews}/>
+          <MobileConversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
           <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
       </div>
     )

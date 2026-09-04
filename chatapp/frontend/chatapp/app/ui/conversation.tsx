@@ -9,13 +9,15 @@ export class Message {
   constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false) {}
 }
 
-export default function Conversation({ isLoading, socketRef, conversation, messages, setMessages, status, setNews }: { isLoading: boolean; socketRef: React.RefObject<WebSocket | null>;
+export default function Conversation({ isLoading, socketRef, conversation, messages, setMessages, status, setNews, dbRef , messagessRef }: { isLoading: boolean; socketRef: React.RefObject<WebSocket | null>;
   conversation: ConversationClass;
   messages: Map<string, Message[]>;
   setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
   status: Map<string, string>;
-  setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
-  {
+  setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>;
+  dbRef: React.RefObject<any | null>;
+  messagessRef: React.RefObject<Map<string, Message[]>>;
+ }) {
   const [inputMessage, setInputMessage] = useState<string>('');
   const [isUploading, setIsUploading] = useState<boolean>(false);
 
@@ -112,7 +114,7 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
       {isLoading ? (
         <ConvLoading />
       ) : (
-        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews}/>
+        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef} />
       )}
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">

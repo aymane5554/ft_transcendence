@@ -4,51 +4,106 @@ import { ConversationClass } from "./sidebar";
 import { MessageContent } from "./message_content";
 import { Message } from "./conversation";
 import  MessageComponent  from "./message";
+import { addMessage, ChatDB } from "../lib/libcache";
+import { IDBPDatabase } from "idb/build/entry.js";
 
-export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews }:{ 
+export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef }:{ 
     socketRef: React.RefObject<WebSocket | null>;
     conversation: ConversationClass;
     messages: Map<string, Message[]>;
     setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>;
     status: Map<string, string>;
-    setNews: React.Dispatch<React.SetStateAction<Map<string, number>>> })
-{
+    setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>;
+    dbRef: React.RefObject<any | null>;
+    messagessRef: React.RefObject<Map<string, Message[]>>;
+}) {
     const messageListRef = useRef<HTMLDivElement | null>(null);
+    const loadingRef = useRef<boolean>(false);
+    const loadingFirstTimeRef = useRef<boolean>(false);
 
     useEffect(() => {
         messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
     }, [conversation.id]);
 
-    // useEffect(() => {
-    //     console.log("messageListRef.current:", messageListRef.current);
-    //     if (!messageListRef.current) return;
-    //     messageListRef.current?.addEventListener("scroll", async () => {
-    //         const scroll_height = messageListRef.current?.scrollHeight;
-    //         if (messageListRef.current?.scrollTop === 0) {
-    //             const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messages.get(conversation.id)?.[0]?.id}`, {
-    //                 method: "GET",
-    //                 credentials: "include",
-    //             });
-    //             if (response.ok) {
-    //                 const data = await response.json();
-    //                 console.log("Fetched previous messages:", data.length);
-    //                 if (data.length > 0) {
-    //                     const newMessages = data.map((msg: any) => new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp)));
-    //                     setMessages(prevMessages => {
-    //                         const updatedMessages = new Map(prevMessages);
-    //                         const currentMessages = updatedMessages.get(conversation.id) || [];
-    //                         updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
-    //                         return updatedMessages;
-    //                     });
-    //                     messageListRef.current?.scrollTo({ top: scroll_height });
-    //                 }
-    //             } else {
-    //                 console.error("Failed to fetch previous messages");
-    //             }
-    //         }
-    //     })
 
-    // }, [messageListRef]);
+    useEffect(() => {
+        console.log("messageListRef.current:", messageListRef.current);
+        if (!messageListRef.current || loadingRef.current) return;
+        loadingRef.current = true;
+        messageListRef.current?.addEventListener("scroll", async () => {
+            const scroll_height = messageListRef.current?.scrollHeight;
+            if (messageListRef.current?.scrollTop === 0) {
+                const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messagessRef?.current?.get(conversation.id)?.[0]?.id}`, {
+                    method: "GET",
+                    credentials: "include",
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.length > 0) {
+                        const newMessages = data.map((msg: any) => {
+
+                            const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                            addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
+                            return ret;
+                        });
+                        setMessages(prevMessages => {
+                            const updatedMessages = new Map(prevMessages);
+                            const currentMessages = updatedMessages.get(conversation.id) || [];
+                            updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
+                            return updatedMessages;
+                        });
+                        messageListRef.current?.scrollTo({ top: scroll_height });
+                        loadingRef.current = false;
+                    }
+                } else {
+                    console.error("Failed to fetch previous messages");
+                }
+            }
+        })
+    }, [messageListRef]);
+
+    useEffect(() => {
+        const is_scroll = (messageListRef.current && messageListRef.current.scrollHeight > messageListRef.current.clientHeight)
+        if (loadingFirstTimeRef.current || is_scroll) {
+            return;
+        }
+        loadingFirstTimeRef.current = true;
+        let lastMessage = "";
+        if (messagessRef!.current!.has(conversation.id) && messagessRef!.current!.get(conversation.id)!.length > 0)
+        {
+            lastMessage = "&last_message_id=" + messagessRef!.current!.get(conversation.id)![0].id;
+        }
+        // Note: what if 20 messages wherent enough to fill the screen?
+        fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20${lastMessage}`, {
+            method: "GET",
+            credentials: "include",
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error("Failed to fetch previous messages");
+            }
+        })
+        .then(data => {
+            if (data.length > 0) {
+                const newMessages = data.map((msg: any) => {
+                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                    addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
+                    return ret;
+                });
+                setMessages(prevMessages => {
+                    const updatedMessages = new Map(prevMessages);
+                    const currentMessages = updatedMessages.get(conversation.id) || [];
+                    updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
+                    return updatedMessages;
+                });
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching previous messages:", error);
+        });
+    }, []);
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
