@@ -60,7 +60,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 }
             }
         })
-    }, [messageListRef]);
+    }, []);
 
     useEffect(() => {
         const is_scroll = (messageListRef.current && messageListRef.current.scrollHeight > messageListRef.current.clientHeight)
@@ -74,7 +74,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             lastMessage = "&last_message_id=" + messagessRef!.current!.get(conversation.id)![0].id;
         }
         // Note: what if 20 messages wherent enough to fill the screen?
-        fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20${lastMessage}`, {
+        const limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 7) || 20 // 6rem in py + 1rem in font-size
+        fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
             method: "GET",
             credentials: "include",
         })

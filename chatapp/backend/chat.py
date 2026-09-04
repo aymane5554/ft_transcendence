@@ -321,24 +321,24 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
         last_message = await db.get(Messages, last_message_id)
         if not last_message:
             raise HTTPException(status_code=404, detail="Last message not found")
-        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc()).limit(limit)
+        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     else:
-        statement = select(Messages).where(Messages.conv_id == conv_id).order_by(Messages.created_at.asc()).limit(limit)
+        statement = select(Messages).where(Messages.conv_id == conv_id).order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     ret = []
-    for row in messages:
+    for row in range(len(messages) - 1, -1, -1):
         ret.append(MessageResponse(
-            id=str(row.ms_id),
-            type=row.msg_type,
-            content=row.msg,
-            sender_id=str(row.sender_id),
-            receiver_id=str(row.receiver_id),
-            conv_id=str(row.conv_id),
-            timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-            is_read=row.is_read
+            id=str( messages[row].ms_id),
+            type=messages[row].msg_type,
+            content=messages[row].msg,
+            sender_id=str(messages[row].sender_id),
+            receiver_id=str(messages[row].receiver_id),
+            conv_id=str(messages[row].conv_id),
+            timestamp=messages[row].created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            is_read=messages[row].is_read
         ))
     return ret
 
