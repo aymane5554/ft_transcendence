@@ -16,6 +16,7 @@ CREATE TABLE users (
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
+    -- google users shouldnt have 2fa
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,

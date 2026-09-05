@@ -11,8 +11,7 @@ import { poppins, inter } from '../fonts'
 export default function ResetPassword() {
 
     const router = useRouter()
-    const search_params = useSearchParams()
-    const token: string | null = search_params.get('token')
+    const token: string | null = useSearchParams().get('token')
 
     const [password, setpassword] = useState<string>('')
     const [confirmedpassword, setconfirmedpassword] = useState<string>('')
@@ -37,7 +36,7 @@ export default function ResetPassword() {
         if (!token)
             settokenstatus('invalid')
         check_token()
-    }, [token])
+    }, [])
 
     function set_toast(msg: string, option: number) {
         if (!option) {

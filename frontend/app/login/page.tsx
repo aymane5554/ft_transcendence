@@ -50,7 +50,6 @@ export default function Login() {
                 return
             }
             setloading(false)
-            console.log(data.enable_2fa)
             if (data.enable_2fa){
                 router.push('/login/2fa')
                 return

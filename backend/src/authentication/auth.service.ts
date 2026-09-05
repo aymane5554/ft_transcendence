@@ -287,11 +287,8 @@ export class AuthService {
     async verify_2fa_code_service(dto: code_2fa_dto, request: Request, response: Response) {
         try {
             const token_2fa = request.cookies.token_2fa
-            if (!token_2fa)
-                throw new UnauthorizedException('invalid or expired session, try to login again')
-            const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-            const payload = await this.jwt.verifyAsync(token_2fa, { publicKey: public_key, algorithms: ['RS256'] })
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: payload.user_id } })
+            const request_user: any = request.user
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
             if (!user)
                 throw new UnauthorizedException('invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
@@ -299,8 +296,12 @@ export class AuthService {
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: token_2fa,
-                    expires_at: new Date(payload.exp * 1000)
+                    expires_at: new Date(request_user.exp * 1000)
                 }
+            })
+            await this.prisma.users.update({
+                where: { user_id: request_user.user_id },
+                data: {code_2fa: null}
             })
             const new_payload = {
                 user_id : user.user_id,
