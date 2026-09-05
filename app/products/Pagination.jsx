@@ -10,7 +10,6 @@ export default function Pagination({searchParams, medicamentsPerPage, totalMedic
     {
         pageNumbers.push(i);
     }
-    
 
     return (
         <nav>
