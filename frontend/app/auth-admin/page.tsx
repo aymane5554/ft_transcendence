@@ -5,42 +5,54 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import { toast } from 'react-toastify'
 import { Logo } from '../../components/logo'
+import { setToast } from '@/tools/toast'
 
-export default function Admin_login() {
+export default function AdminLogin() {
+
+    const router = useRouter()
 
     const [email, setemail] = useState<string>('')
     const [password, setpassword] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
     const [showpassword, setshowpassword] = useState<boolean>(false)
 
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
+    useEffect(()=> {
+        async function verify_token() {
+            try {
+                const response = await fetch('http://localhost:4000/admin/verify-token', { credentials: 'include' })
+                if (response.ok)
+                    router.push('/admin')
+            } catch (error) {
+                console.log(error)
+            }
         }
-    }
+        verify_token()
+    }, [])
 
-    async function login_handler() {
 
+    async function loginHandler() {
+        try {
+            if (loading)
+                return
+            setloading(true)
+            const response = await fetch('http://localhost:4000/admin/login', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({email, password})
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setloading(false)
+                setToast(data.message, 0)
+                return
+            }
+            setloading(false)
+            router.push('/auth-admin/2fa')
+        } catch(error) {
+            console.log(error)
+        }
     }
 
     return (
@@ -93,7 +105,7 @@ export default function Admin_login() {
                     </div>
                 </div>
                 <button
-                    onClick={login_handler}
+                    onClick={loginHandler}
                     className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm 
                         ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                 >

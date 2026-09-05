@@ -2,9 +2,20 @@ import { Module } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { AdminController } from './admin.controller';
 import { PrismaService } from '../prisma/prisma.service';
+import { JwtModule } from '@nestjs/jwt';
+import { MailService } from '../mail/mail.service';
+import { readFileSync } from 'fs'
+import * as path from 'path';
 
 @Module({
-  providers: [AdminService, PrismaService],
+	imports: [
+		JwtModule.register({
+			privateKey: readFileSync(path.join(process.cwd(), '../keys/private-key.pem'), 'utf-8'),
+			publicKey: readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8'),
+			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
+		})
+	],
+  providers: [AdminService, PrismaService, MailService],
   controllers: [AdminController]
 })
 export class AdminModule {}

@@ -1,19 +1,48 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { get_users_params_dto } from './admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto } from './admin.dto'
+import { JWTGuard } from '../guards/jwt.guard'
+import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
 @Controller('admin')
 export class AdminController {
-    constructor(private adminService: AdminService) {}
+    constructor( private adminService: AdminService ) {}
+
+    @Get('/verify-token')
+    @UseGuards(JWTGuard)
+    async verifyToken() { return { message: 'token is valid' } }
+
+    @Post('/login')
+    async loginUsers(@Body() dto: loginDto, @Res() response: Response) {
+        return await this.adminService.loginUsersService(dto, response)
+    }
+
+	@Get('/send-2fa-code')
+	@UseGuards(JWT2faGuard)
+	async send_2fa_code(@Req() request: Request) {
+		return await this.adminService.send2faCodeService(request)
+	}
+
+	@Post('/verify-2fa')
+	@UseGuards(JWT2faGuard)
+	async verify_2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+		return await this.adminService.verify2faCodeService(dto, request, response)
+	}
 
     @Get('/users')
-    async getUsers(@Query() dto: get_users_params_dto) { return await this.adminService.getUsersService(dto) }
+    async getUsers(@Query() dto: getUsersParamsDto) {
+        return await this.adminService.getUsersService(dto)
+    }
 
     @Delete('/delete-user/:id')
-    async deleteUsers(@Param('id') user_id: string) { return await this.adminService.deleteUserService(user_id) }
+    async deleteUsers(@Param('id') user_id: string) {
+        return await this.adminService.deleteUserService(user_id)
+    }
 
     @Patch('/add-admin/:id')
-    async addAdmin(@Param('id') user_id: string) { return await this.adminService.addAdminService(user_id) }
+    async addAdmin(@Param('id') user_id: string) {
+        return await this.adminService.addAdminService(user_id)
+    }
 
 }

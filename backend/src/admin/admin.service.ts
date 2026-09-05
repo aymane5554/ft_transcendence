@@ -1,13 +1,103 @@
-import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
-import { get_users_params_dto } from './admin.dto'
+import type { Response, Request } from 'express'
+import { MailService } from '../mail/mail.service'
+import { getUsersParamsDto, loginDto, code2faDto } from './admin.dto'
 import { users } from '@prisma/client'
+import * as bcrypt from 'bcrypt'
+import { JwtService } from '@nestjs/jwt'
+import * as crypto from 'crypto';
+import * as path from 'path';
+
 
 @Injectable()
 export class AdminService {
-    constructor( private prisma: PrismaService ) {}
+    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService ) {}
 
-    async getUsersService(dto: get_users_params_dto) {
+    async loginUsersService(dto: loginDto, response: Response) {
+        const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
+        if (!user || !user.password)
+            throw new UnauthorizedException('email or password incorrect')
+        const password_check: boolean = await bcrypt.compare(dto.password, user.password)
+        if (!password_check)
+            throw new UnauthorizedException('email or password incorrect')
+        if (user.role !== 'admin')
+            throw new ForbiddenException('unauthorized for this page')
+        const payload = {
+            user_id: user.user_id,
+            access_token_version: user.access_token_version
+        }
+        const token: string = await this.jwt.signAsync(payload)
+        response.cookie('token_2fa', token, {
+            httpOnly: true,
+            maxAge: 5 * 60 * 1000
+        })
+    }
+
+    async send2faCodeService(request: Request) {
+        try {
+            const request_user: any = request['user']
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            if (!user)
+                throw new UnauthorizedException('unauthorized for this page')
+            const code: number = crypto.randomInt(100000, 999999)
+            const updated_user: users | null = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: { code_2fa: code.toString() }
+            })
+            if (!updated_user || !updated_user.code_2fa)
+                throw 'error'
+            await this.mailer.send2faCodeEmail(user.email, updated_user.code_2fa)
+            return { message: 'verification code was sent successfully' }
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
+        try {
+            const token_2fa = request.cookies.token_2fa
+            const request_user: any = request['user']
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            if (!user)
+                throw new UnauthorizedException('invalid or expired session, try to login again')
+            if (user.code_2fa !== dto.code)
+                throw new BadRequestException('verification code invalid')
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: token_2fa,
+                    expires_at: new Date(request_user.exp * 1000)
+                }
+            })
+            await this.prisma.users.update({
+                where: { user_id: request_user.user_id },
+                data: {code_2fa: null}
+            })
+            const new_payload = {
+                user_id : user.user_id,
+                role: user.role,
+                access_token_version: user.access_token_version
+            }
+            const token : string = await this.jwt.signAsync(new_payload)
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'user logged successfully' })
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
+            if (error instanceof Error) {
+				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
+					throw new UnauthorizedException('invalid or expired session, try to login again')
+			}
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+    
+    async getUsersService(dto: getUsersParamsDto) {
         try {
             let currentPage: number = Number(dto.page)
             const whereFilters: any = { role: dto.role }
@@ -97,3 +187,4 @@ export class AdminService {
         }
     }
 }
+
