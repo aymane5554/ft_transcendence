@@ -6,6 +6,7 @@ import { Message } from "./conversation";
 import  MessageComponent  from "./message";
 import { addMessage, ChatDB } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
+import { DashRing } from "./upload_ui";
 
 export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef }:{ 
     socketRef: React.RefObject<WebSocket | null>;
@@ -19,6 +20,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 }) {
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
     const loadingFirstTimeRef = useRef<boolean>(false);
     const scrollHeightRef = useRef<number>(0);
     const isScrollRef = useRef<boolean>(false);
@@ -38,10 +40,14 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     }, [messages]);
 
     useEffect(() => {
-        if (!messageListRef.current || loadingRef.current) return;
+        if (!messageListRef.current || loadingRef.current)
+            return;
         loadingRef.current = true;
-        messageListRef.current?.addEventListener("scroll", async () => {
-            if (messageListRef.current?.scrollTop === 0) {
+        messageListRef.current.addEventListener("scroll", async () => {
+            if (!messageListRef.current)
+                return;
+            if (messageListRef.current.scrollTop <= 0) {
+                setIsLoading(true);
                 const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messagessRef?.current?.get(conversation.id)?.[0]?.id}`, {
                     method: "GET",
                     credentials: "include",
@@ -63,8 +69,9 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         });
                         scrollHeightRef.current = messageListRef.current?.scrollHeight;
                         isScrollRef.current = true;
-                        loadingRef.current = false;
                     }
+                    loadingRef.current = false;
+                    setIsLoading(false);
                 } else {
                     console.error("Failed to fetch previous messages");
                 }
@@ -119,6 +126,9 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
+        {
+            (isLoading) ? (<div className="flex justify-center items-center h-fit"><DashRing /></div>) : (<></>)
+        }
         {messages.get(conversation.id)?.map((message, index) => {
             return (
                 <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation}/>
