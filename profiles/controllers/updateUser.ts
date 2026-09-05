@@ -25,5 +25,8 @@ export default async function updateUser(req: AuthRequest, res: Response) {
         phone,
       },
     });
+    if (!updated) {
+      res.status(401).json({ error: "pharmacy not found" });
+    }
   } catch (err) {}
 }
