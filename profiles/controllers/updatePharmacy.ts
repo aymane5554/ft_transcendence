@@ -33,5 +33,11 @@ export default async function updatePharmacy(
         longitude: longitude,
       },
     });
-  } catch (error) {}
+    if (!updated) {
+      return res.status(404).json({ error: "cannot update profile" });
+    }
+  } catch (error) {
+    console.log(error);
+    res.json({ error: "server error" }).status(500);
+  }
 }
