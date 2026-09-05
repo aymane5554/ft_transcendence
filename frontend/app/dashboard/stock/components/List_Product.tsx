@@ -1,5 +1,7 @@
 'use client';
+import { set_toast } from '@/lib/toast';
 import { useState, useEffect, useRef } from 'react';
+import { jakarta, inter } from '@/app/fonts';
 
 interface Product {
   pr_id: string;
@@ -29,7 +31,6 @@ export default function AddStockModal({
   const [selected, setSelected] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState('1');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // debounced search
@@ -45,11 +46,11 @@ export default function AddStockModal({
       setSearching(true);
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/products/search?q=${encodeURIComponent(query)}`,
+          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/product/search?q=${encodeURIComponent(query)}`,
           { credentials: 'include' }
         );
         const data = await res.json();
-        setResults(data);
+        setResults(data.data);
       } catch {
         setResults([]);
       } finally {
@@ -68,7 +69,6 @@ export default function AddStockModal({
     setResults([]);
     setSelected(null);
     setQuantity('1');
-    setError(null);
     setApmodal(false);
   }
 
@@ -81,27 +81,25 @@ export default function AddStockModal({
     if (!selected) return;
     const qty = Number(quantity);
     if (isNaN(qty) || qty < 0) {
-      setError('Enter a valid quantity.');
+      set_toast('Enter a valid quantity.', 0);
       return;
     }
 
     setSubmitting(true);
-    setError(null);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/listed-products`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          pr_id: selected.pr_id,
+          product_id: selected.pr_id,
           quantity: qty,
-          in_stock: qty > 0,
         }),
       });
       if (!res.ok) throw new Error();
       resetAndClose();
     } catch {
-      setError('Failed to list product. Try again.');
+      set_toast('Failed to list product. Try again.', 0);
     } finally {
       setSubmitting(false);
     }
@@ -115,12 +113,12 @@ export default function AddStockModal({
       onClick={resetAndClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[85vh] bg-white border border-gray-300 rounded-3xl flex flex-col overflow-hidden"
+        className={`w-full max-w-2xl max-h-[85vh] bg-white border border-gray-300 rounded-3xl flex flex-col overflow-hidden ${inter.className}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className={`text-lg font-semibold ${jakarta.className}`}>
             {step === 'search' && 'Add Product to Stock'}
             {step === 'quantity' && 'Set Quantity'}
             {step === 'add-new' && 'Add New Product'}
@@ -130,7 +128,7 @@ export default function AddStockModal({
           </button>
         </div>
 
-        {/* STEP 1: search */}
+
         {step === 'search' && (
           <div className="flex-1 min-h-0 flex flex-col px-6 py-4">
             <input
@@ -145,11 +143,11 @@ export default function AddStockModal({
             <div className="flex-1 min-h-0 overflow-y-auto mt-3 space-y-2">
               {searching && <p className="text-sm text-gray-400">Searching...</p>}
 
-              {!searching && query.trim().length >= 2 && results.length === 0 && (
+              {!searching && query.trim().length >= 2 && results?.length === 0 && (
                 <p className="text-sm text-gray-500">No products found for "{query}".</p>
               )}
 
-              {results.map((p) => (
+              {results?.map((p) => (
                 <button
                   key={p.pr_id}
                   onClick={() => pickProduct(p)}
@@ -175,7 +173,6 @@ export default function AddStockModal({
           </div>
         )}
 
-        {/* STEP 2: quantity */}
         {step === 'quantity' && selected && (
           <div className="flex-1 min-h-0 flex flex-col px-6 py-4">
             <div className="border border-gray-200 rounded-xl px-4 py-3 mb-4">
@@ -184,12 +181,6 @@ export default function AddStockModal({
                 {[selected.form, selected.dosage, selected.manufacturer].filter(Boolean).join(' · ')}
               </p>
             </div>
-
-            {error && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3">
-                {error}
-              </p>
-            )}
 
             <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Quantity</label>
             <input
@@ -216,7 +207,6 @@ export default function AddStockModal({
           </div>
         )}
 
-        {/* STEP 3: add new product */}
         {step === 'add-new' && (
           <NewProductForm
             initialName={query}
@@ -232,47 +222,90 @@ export default function AddStockModal({
   );
 }
 
-function NewProductForm({
-  initialName,
-  onCreated,
-  onBack,
-}: {
-  initialName: string;
-  onCreated: (p: Product) => void;
-  onBack: () => void;
-}) {
-  const [form, setForm] = useState({
-    name: initialName,
-    form: '',
-    dosage: '',
-    manufacturer: '',
-    amm_number: '',
-    ppm_price: '',
-    tableau: '',
-    is_reimbursable: false,
-    code_tarif_reference: '',
-    base_remboursement: '',
-    category: '',
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function NewProductsquantity({product}: {product: Product | null})
+{
 
-  function update<K extends keyof typeof form>(field: K, value: (typeof form)[K]) {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  }
+    const [submitting, setSubmitting] = useState(false);
+    const [quantity, setQuantity] = useState(0);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
+    const List_Product = async (id : string | null | undefined) =>
+    {
+      try
+      {
+        setSubmitting(true);
 
-    if (!form.name.trim() || !form.ppm_price) {
-      setError('Name and price are required.');
-      return;
+        const insert = fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+              product_id: id,
+              quantity: quantity
+          })
+        })
+      }
+      catch(err: any)
+      {
+        set_toast("somthing went wrong, please try again", 0);
+      }
+      finally
+      {
+        setSubmitting(false);
+      }
+    }
+
+    return (
+      <button
+        key={product?.pr_id}
+        onClick={() => List_Product(product?.pr_id)}
+        className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 flex justify-between items-center"
+      >
+        <div>
+          <p className="text-sm font-medium">{product?.name}</p>
+          <p className="text-xs text-gray-500">
+            {[product?.form, product?.dosage, product?.manufacturer].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <span className="text-sm font-semibold">{product?.ppm_price} DH</span>
+      </button>
+    )
+}
+
+function NewProductForm({initialName, onCreated, onBack, }: { initialName: string; onCreated: (p: Product) => void; onBack: () => void; })
+{
+    const [form, setForm] = useState({
+        name: initialName,
+        form: '',
+        dosage: '',
+        manufacturer: '',
+        amm_number: '',
+        ppm_price: '',
+        tableau: '',
+        is_reimbursable: false,
+        base_remboursement: '',
+        category: '',
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    function update<K extends keyof typeof form>(field: K, value: (typeof form)[K])
+    {
+      setForm((prev) => ({ ...prev, [field]: value }));
+    }
+
+    async function handleSubmit(e: React.FormEvent)
+    {
+      e.preventDefault();
+      setError(null);
+
+      if (!form.name.trim() || !form.ppm_price) {
+        setError('Name and price are required.');
+        return;
     }
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/product`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -284,11 +317,18 @@ function NewProductForm({
           tableau: form.tableau || null,
         }),
       });
-      if (!res.ok) throw new Error();
-      const created: Product = await res.json();
+
+      const json = await res.json();
+      if (!res.ok)
+      {
+        throw new Error();
+      } 
+
+      const created: Product = json.data;
+      
       onCreated(created);
     } catch {
-      setError('Failed to add product. Try again.');
+      set_toast('Failed to add product. Try again.', 0);
     } finally {
       setSubmitting(false);
     }
@@ -300,10 +340,6 @@ function NewProductForm({
         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           This product will be added as unverified and won't appear as trusted until an admin reviews it.
         </p>
-
-        {error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
-        )}
 
         <div>
           <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Name *</label>
@@ -318,8 +354,9 @@ function NewProductForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Form</label>
+            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Form *</label>
             <input
+              required
               type="text"
               value={form.form}
               onChange={(e) => update('form', e.target.value)}
@@ -339,8 +376,30 @@ function NewProductForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Manufacturer</label>
+            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Category *</label>
             <input
+              type="text"
+              required
+              value={form.category}
+              onChange={(e) => update('category', e.target.value)}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">base remboursement</label>
+            <input
+              type="number"
+              step="0.01"
+              value={form.base_remboursement}
+              disabled={!form.is_reimbursable}
+              onChange={(e) => update('base_remboursement', e.target.value)}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Manufacturer *</label>
+            <input
+              required
               type="text"
               value={form.manufacturer}
               onChange={(e) => update('manufacturer', e.target.value)}

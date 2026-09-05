@@ -5,30 +5,91 @@ import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle } from "rea
 import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
 import { jakarta, inter } from "../fonts";
+import { useEffect, useState } from "react";
+import { set_toast } from "@/lib/toast";
+import DashboardSkeleton from "./ui/DashboardSkeleton";
+import { useRouter } from "next/navigation";
+
+interface DashboardOverview
+{
+    totalManaged: number,
+    inStockCount: number,
+    outOfStockCount: number,
+    unreadMessages: number,
+    conversations: conversations[],
+    isOnGuardToday: boolean
+}
+
+interface conversations{
+    convId: string,
+    senderId: string,
+    name: string,
+    initials: string,
+    rawtime: Date,
+    time: string,
+    preview: string,
+    unread: boolean,
+}
 
 export default function Home() {
-    const unreadMessages = 12;
-    const inStockCount = 412;
-    const outOfStockCount = 28;
-    const totalManaged = inStockCount + outOfStockCount;
-    const isOnGuardToday = true;
-    const profileCompletion = 85;
+    const router = useRouter();
 
-    const conversations = [
-        { initials: 'SJ', name: 'Sarah J.', time: '10:42 AM', preview: 'Prescription renewal request for Lisinopril 10mg.', unread: true },
-        { initials: 'ML', name: 'Marc L.', time: 'Yesterday', preview: 'Question regarding possible interaction with new supplement.', unread: true },
-        { initials: 'ER', name: 'Elena R.', time: 'Mon', preview: 'Thank you, I will pick it up this afternoon.', unread: false },
-        { initials: 'ER', name: 'Elena R.', time: 'Mon', preview: 'Thank you, I will pick it up this afternoon.', unread: false },
-    ];
+    const [data, setData] = useState<DashboardOverview | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    const fetching_data = async () => {
+        setLoading(true);
+        try {
+            console.log('test');
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/overview`, {
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                set_toast('failed to fetch data', 0);
+                return;
+            }
+
+            const json = await response.json();
+            console.log('raw response:', json);
+            setData(json.data);
+        } catch (err: any) {
+            console.error(err.message);
+            set_toast('failed to fetch data', 0);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetching_data();
+    }, []);
+
+    const unreadMessages = data?.unreadMessages;
+    const inStockCount = data?.inStockCount;
+    const outOfStockCount = data?.outOfStockCount;
+    const totalManaged = data?.totalManaged;
+    const isOnGuardToday = data?.isOnGuardToday;
+    const profileCompletion = 52;
+
+    const conversations = data?.conversations;
+    conversations?.forEach( conv => {
+        conv.time = new Date(conv.rawtime).toDateString();
+    });
 
     return (
         <div className="flex-1 min-h-screen flex flex-col bg-[#F8F9FA]">
             <Template>
                 <DashTile title="Dashboard Hub" desc="Overview of pharmacy performance and operations." />
 
+            {loading ? (
+                <DashboardSkeleton />
+            ) : (
+            <>
                 <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16">
 
-                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow" 
+                    onClick={() => { router.push("/dashboard/messages"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>
@@ -39,7 +100,8 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+                        onClick={() => { router.push("/dashboard/stock"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Stock Status</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineArchiveBox size={20} /></span>
@@ -56,7 +118,8 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+                     onClick={() => { router.push("/dashboard/schedule"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Guard Duty</h1>
                             <span className="text-primary bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
@@ -77,7 +140,9 @@ export default function Home() {
                     <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm">
                         <div className={`${jakarta.className} flex items-center justify-between mb-6`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">My Stock Snapshot</h1>
-                            <button className="text-primary font-semibold text-sm hover:underline cursor-pointer">View All</button>
+                            <button className="text-primary font-semibold text-sm hover:underline cursor-pointer" onClick={() => {
+                                router.push("/dashboard/stock")
+                            }}>View All</button>
                         </div>
                         <div className="flex-1 relative">
                             <div className="w-full h-full min-h-37.5 bg-gray-100 rounded-2xl flex items-center justify-center border border-gray-200">
@@ -97,7 +162,7 @@ export default function Home() {
                     </div>
                 </div>
                 
-                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
+                <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm">
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
@@ -105,7 +170,7 @@ export default function Home() {
                             <span className={`${inter.className} text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full`}>Recent</span>
                         </div>
                         <div className="flex flex-col gap-1">
-                            {conversations.map((c, i) => (
+                            {conversations ? conversations.map((c, i) => (
                                 <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-100 hover:shadow-[-5px_0_0_0_#006948] rounded-xl transition-all cursor-pointer border-b border-gray-100 last:border-0">
                                     <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold ${c.unread ? 'bg-second/30 text-primary' : 'bg-gray-100 text-gray-500'}`}>
                                         {c.initials}
@@ -119,9 +184,10 @@ export default function Home() {
                                     </div>
                                     <div className={`w-2.5 h-2.5 rounded-full ${c.unread ? 'bg-primary' : 'bg-transparent'}`}></div>
                                 </div>
-                            ))}
+                            )) : 'no messages incoming'}
                         </div>
-                        <button className="mt-4 w-full font-semibold text-sm text-primary bg-second h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer">
+                        <button className="mt-4 w-full font-semibold text-sm text-primary bg-second h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer" 
+                        onClick={() => { router.push("/dashboard/messages"); }}>
                             View All Messages
                         </button>
                     </div>
@@ -145,6 +211,8 @@ export default function Home() {
                         <p className={`${inter.className} text-xs text-gray-500 mt-4`}>Finish your weekly hours to reach 100%.</p>
                     </div>
                 </div>
+            </>
+        )}
             </Template>
         </div>
     );

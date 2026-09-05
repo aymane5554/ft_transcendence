@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import "./globals.css"
-import dashboardLayout from "./dashboard/layout"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

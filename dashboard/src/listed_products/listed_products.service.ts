@@ -40,51 +40,45 @@ export class ListedProductsService {
 
     async Table_Product(@Query() query: table_product_query__dto, id: string)
     {
-        const data =  await this.prisma.listed_products.findMany({
-            where: { ph_id: id },
-            take: query.limit,
-            skip: (query.page - 1) * query.limit,
-            select: {
-                id: true,
-                products: {
-                    select: {
-                        name: true,
-                        form: true,
-                        dosage: true,
-                        category: true,
-                        ppm_price: true
-                    } 
+        const [data, totalItems] = await this.prisma.$transaction([
+  
+            this.prisma.listed_products.findMany({
+                where: { ph_id: id },
+                take: query.limit,
+                skip: (query.page - 1) * query.limit,
+                select: {
+                    id: true,
+                    products: {
+                        select: {
+                            name: true,
+                            form: true,
+                            dosage: true,
+                            category: true,
+                            ppm_price: true,
+                            verified: true
+                        } 
+                    },
+                    in_stock: true,
+                    quantity: true,
                 },
-                in_stock: true,
-                quantity: true,
-            }
-        })
+                orderBy: { products: {
+                    name: 'asc'
+                }}
+            }),
+
+           this.prisma.listed_products.count({
+                where: { ph_id:  id} 
+            })
+        ])
+
+        const totalPages = Math.ceil(totalItems / query.limit);
 
         const flatobj = data.map(item => {
             const { products, quantity, ...rest } = item;
-            
-            const squantity = quantity ?? 0;
-
-            let statusVariant = 'danger';
-            let status = 'OUT OF STOCK';
-            
-
-            if (squantity > 10)
-            {
-                statusVariant = 'success';
-                status = 'IN STOCK';
-            }
-            else if (squantity <= 10 && squantity > 0)
-            {
-                statusVariant = 'neutral';
-                status = 'LOW STOCK';
-            }
-
 
             return {
                 ...rest,
-                statusVariant,
-                status,
+                quantity,
                 ...products
             }
         });
@@ -92,6 +86,7 @@ export class ListedProductsService {
         return {
             success: true,
             timestamp: new Date().toISOString(),
+            totalpages: totalPages,
             data: flatobj
         };
     }
@@ -99,7 +94,7 @@ export class ListedProductsService {
     async GetListedProducts(id: string): Promise<{ success: boolean; timestamp: string; data: listed_products[] }>
     {
         const rows = await this.prisma.listed_products.findMany({
-            where: { ph_id: id }
+            where: { ph_id: id },
         });
 
         return {
@@ -119,13 +114,10 @@ export class ListedProductsService {
         if (!lp_check)
             throw new NotFoundException("The Product Is Not Listed");
 
-        const in_stock = body.quantity > 0 ? true : false;
-
         const update = await this.prisma.listed_products.update({
             where: { id: id },
             data: {
                 quantity: body.quantity,
-                in_stock: in_stock
             }
         })
 
@@ -136,12 +128,10 @@ export class ListedProductsService {
         }
     }
 
-    async unlistProduct(lpid: string)
+    async unlistProduct(id: string)
     {
-        console.log("lpid: " + lpid)
-
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: lpid }
+            where: { id: id}
         });
 
         if (!lp_check)
@@ -149,7 +139,7 @@ export class ListedProductsService {
 
         await this.prisma.listed_products.delete({
             where: {
-                id: lpid
+                id: id
             }
         })
 

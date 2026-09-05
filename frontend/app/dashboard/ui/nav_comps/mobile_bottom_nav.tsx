@@ -4,10 +4,14 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { LogOut } from 'lucide-react';
 import { nls } from './nls';
+import { useRouter } from 'next/navigation';
+import { logout } from '@/lib/logout';
+import { set_toast } from '@/lib/toast';
 
 
 export default function MobileBottomNav() {
     const pathname = usePathname();
+    const router = useRouter();
 
     return (
         <nav
@@ -33,7 +37,20 @@ export default function MobileBottomNav() {
                 );
             })}
 
-            <button aria-label="Logout" className="flex-1 flex justify-center">
+            <button aria-label="Logout" className="flex-1 flex justify-center"
+            onClick={async () =>{
+                const response = await logout();
+                if (!response.ok)
+                {
+                    const res = await response.json()
+                    set_toast(res.message, 0);
+                }
+                else
+                {
+                    router.refresh();
+                    router.push("/login");
+                }
+            }}>
                 <motion.div
                     whileTap={{ scale: 0.88 }}
                     className="flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-red-500 transition-colors duration-300 ease-in-out"

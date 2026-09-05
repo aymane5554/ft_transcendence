@@ -12,7 +12,7 @@ const cookieParser = require('cookie-parser');
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     
-    app.setGlobalPrefix('/api/v1/');
+    app.setGlobalPrefix('dashboard');
     app.useGlobalFilters(new HttpExceptionFilter(), new PrismaExceptionfilter());
 
     app.use(cookieParser());

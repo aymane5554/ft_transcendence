@@ -12,6 +12,8 @@ export class ListedProductsController {
     {
         return this.ListedProductsService.GetListedProducts(id);
     }
+
+    
     
     //TODO add auth middlewire
     @Get('Table_Product')
@@ -27,16 +29,16 @@ export class ListedProductsController {
         return this.ListedProductsService.list_products(id, lproduct);
     }
 
-    @Patch()
+    @Patch(":id")
     @HttpCode(HttpStatus.OK)
-    async UpdateListedProduct(@currentUser('ph_id') id: string, @Body() body: UpdateListedProduct_dto)
+    async UpdateListedProduct(@Param('id') id: string, @Body() body: UpdateListedProduct_dto)
     {
         return this.ListedProductsService.UpdateListedProduct(id, body);
     }
 
-    @Delete()
+    @Delete(":id")
     @HttpCode(HttpStatus.NO_CONTENT)
-    async unlistProduct(@currentUser('ph_id') id: string)
+    async unlistProduct(@Param("id") id :string)
     {
         return this.ListedProductsService.unlistProduct(id);
     }

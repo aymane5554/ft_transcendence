@@ -1,5 +1,5 @@
 'use client';
-import { useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import DashTile from "../ui/DashTitle";
 import Template from "../ui/Template";
 import { jakarta, inter } from "../../fonts";
@@ -7,6 +7,7 @@ import SearchBar from "../ui/nav_comps/searchBar";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
+import { set_toast } from "@/lib/toast";
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -16,16 +17,9 @@ interface ListedProduct {
     form: string;
     category: string;
     quantity: number;
-    price: number;
+    ppm_price: number;
     verified: boolean;
 }
-
-const initialProducts: ListedProduct[] = [
-    { id: 'p1', name: 'Ibuprofen 400mg', form: 'Tablets', category: 'Pain Relief', quantity: 0, price: 12.50, verified: true },
-    { id: 'p2', name: 'Lisinopril 10mg', form: 'Tablets', category: 'Cardio', quantity: 12, price: 24.00, verified: false },
-    { id: 'p3', name: 'Omeprazole 20mg', form: 'Capsules', category: 'Gastro', quantity: 89, price: 18.75, verified: true },
-    { id: 'p4', name: 'Omeprazole 20mg', form: 'Capsules', category: 'Gastro', quantity: 2, price: 18.75, verified: true },
-];
 
 function getStatus(quantity: number) {
     if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-tertiary', color: 'text-tertiary' };
@@ -34,19 +28,89 @@ function getStatus(quantity: number) {
 }
 
 export default function Listing_products() {
-    const [products, setProducts] = useState<ListedProduct[]>(initialProducts);
+    const [products, setProducts] = useState<ListedProduct[]>();
     const [search, setSearch] = useState('');
     const [apmodal, setApmodal] = useState(false);
+    const [page, setPage] = useState(1);
+    const [totalpages, setTotalpages] = useState(1);
+    const [update, setUpdate] = useState(false);
 
-    const updateQuantity = (id: string, value: number) => {
-        setProducts(prev => prev.map(p => p.id === id ? { ...p, quantity: Math.max(0, value) } : p));
+    const fetchTbale = async () => {
+        try{
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?limit=5&page=${page}`, { credentials: 'include'});
+
+            const data = await response.json();
+            if (!response.ok)
+            {
+                const err_message = data.error.message || "Somthing Went Wrong"
+                set_toast(data.error.message, 0);
+                return ;
+            }
+
+            setProducts(data.data);
+            setTotalpages(data.totalpages);
+
+        }catch(err: any)
+        {
+            set_toast("Somthing Went Wrong", 0);
+            console.log(err.message);
+        }
+    }
+
+    useEffect(() => {
+        fetchTbale()
+    }, [page, update]);
+
+    const updateQuantity = async (id: string, value: number) => {
+        try{
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/${id}`,{
+                method: "PATCH",
+                headers: {
+                "Content-Type": "application/json", 
+                },
+                body: JSON.stringify({"quantity": value}),
+                credentials: "include"
+            })
+
+                if (!response.ok)
+            {
+                const json = await response.json();
+                const err_message = json.error.message || "Somthing Went Wrong"
+                set_toast(json.error.message, 0);
+                return ;
+            }
+
+            // set_toast("Updated Succesfully", 1);
+            setUpdate(prev => !prev);
+        }catch(err: any)
+        {
+            set_toast("Somthing Went Wrong", 0);
+            console.log(err.message);
+        }
     };
 
-    const removeProduct = (id: string) => {
-        setProducts(prev => prev.filter(p => p.id !== id));
+    const removeProduct = async (id: string) => {
+        try{
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/${id}`, {method: 'DELETE', credentials: 'include'});
+
+            if (!response.ok)
+            {
+                const json = await response.json();
+                set_toast(json.error.message, 0);
+                return ;
+            }
+            // set_toast('The Product Got Unlisted Succesufly', 1);
+            setUpdate(prev => !prev);
+            setPage(prev => prev >= totalpages ? prev - 1: prev);
+        }catch (err: any)
+        {
+            set_toast("Somthing Went Wrong", 0);
+            console.log(err.message);
+            return ;
+        }
     };
 
-    const visibleProducts = products.filter(p =>
+    const visibleProducts = products?.filter(p =>
         p.name.toLowerCase().includes(search.toLowerCase())
     );
 
@@ -87,7 +151,7 @@ export default function Listing_products() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {visibleProducts.map(p => {
+                                {visibleProducts?.map(p => {
                                     const status = getStatus(p.quantity);
                                     return (
                                         <tr key={p.id} className="hover:bg-gray-50 transition-colors group">
@@ -121,7 +185,7 @@ export default function Listing_products() {
                                                 />
                                             </td>
                                             <td className={`${inter.className} py-5 text-right text-sm`}>
-                                                {p.price.toFixed(2)} DH
+                                                {Number(p.ppm_price).toFixed(2)} DH
                                             </td>
                                             <td className="py-5 text-center">
                                                 {p.verified
@@ -140,7 +204,7 @@ export default function Listing_products() {
                                         </tr>
                                     );
                                 })}
-                                {visibleProducts.length === 0 && (
+                                {visibleProducts?.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className={`${inter.className} py-10 text-center text-sm text-gray-500`}>
                                             No products match your search.
@@ -152,10 +216,14 @@ export default function Listing_products() {
                     </div>
 
                     <div className="mt-6 pt-6 border-t border-gray-200 flex items-center justify-between">
-                        <p className={`${inter.className} text-xs text-gray-500`}>Showing {visibleProducts.length} of {products.length} products</p>
+                        <p className={`${inter.className} text-xs text-gray-500`}>Showing {page} of {totalpages} pages</p>
                         <div className="flex gap-2">
-                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer" disabled>Prev</button>
-                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs cursor-pointer">Next</button>
+                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer"  disabled={page <= 1}
+                            onClick={() => setPage(prev => prev - 1)}
+                            >Prev</button>
+                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs cursor-pointer" disabled={page >= totalpages}
+                            onClick={() => setPage(prev => prev + 1)}
+                            >Next</button>
                         </div>
                     </div>
                 </div>

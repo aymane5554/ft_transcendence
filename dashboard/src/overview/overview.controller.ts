@@ -8,9 +8,9 @@ export class OverviewController {
     constructor(private prisma: PrismaService, private overviewService: OverviewService) {}
 
     @Get()
-    async dashboardoverview(@currentUser("ph_id") id: string)
+    async dashboardoverview(@currentUser("ph_id") id: string, @currentUser("user_id") user_id: string)
     {
-        return this.overviewService.dashboardoverview(id);
+        return this.overviewService.dashboardoverview(id, user_id);
     }
 
 }

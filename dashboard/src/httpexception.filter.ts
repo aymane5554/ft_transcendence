@@ -17,7 +17,7 @@ export class HttpExceptionFilter implements ExceptionFilter
         ? exception.getResponse()
             : 'Internal server error';
         
-        console.error(exception.message);
+        console.error(exception);
 
         response.status(status).json({
             success: false,
