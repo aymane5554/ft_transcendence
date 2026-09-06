@@ -73,14 +73,13 @@ export default function Results({search, displayMedicaments})
 
     return (
         <>
-            <div className="flex justify-between px-2 py-5 sm:px-4 lg:px-1">
+            <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">
                 <h1 className="text-3xl font-bold sm:text-4xl lg:text-5xl">Results for {search}</h1>
             </div>
-            <div className="flex content-center gap-2 px-2 py-4 text-gray-500 sm:px-4">
-                <svg className="w-6 sm:w-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
-                    <circle cx="12" cy="10" r="2.5"/>
-                </svg>
+            <div className="hidden md:flex content-center gap-2 px-2 py-4 text-gray-500 sm:px-4">
+                <span className="material-symbols-outlined">
+                    location_on
+                </span>
                 <div className="text-base sm:text-xl">
                     in Downton Medical District
                 </div>
