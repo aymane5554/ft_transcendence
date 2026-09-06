@@ -30,6 +30,12 @@ export const getConvPrevMessages = async (conv_id: string, last_message_id: stri
   ) : IDBKeyRange.lowerBound([conv_id, -Infinity]);
 
   const messages = await db.getAllFromIndex('messages', 'byConversation', range);
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].id === last_message_id) {
+      messages.splice(i, 1);
+      break;
+    }
+  }
   return messages.slice(-limit);
 };
 

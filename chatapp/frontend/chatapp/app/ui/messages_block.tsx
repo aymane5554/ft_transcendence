@@ -48,28 +48,60 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 return;
             if (messageListRef.current.scrollTop <= 0) {
                 setIsLoading(true);
-                const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=20&last_message_id=${messagessRef?.current?.get(conversation.id)?.[0]?.id}`, {
+
+                let cachedMessages: Message[] = [];
+                let limit = 20;
+
+                console.log("fetching from cache");
+                let lastMessageId;
+                if (!messagessRef.current.has(conversation.id))
+                    lastMessageId = undefined;
+                else
+                {
+                    lastMessageId = messagessRef.current.get(conversation.id)![0].id;
+                }
+                cachedMessages = await getConvPrevMessages(conversation.id, lastMessageId, limit, dbRef.current as IDBPDatabase<ChatDB>);
+                limit -= cachedMessages.length;
+                console.log("cached messages length: ", cachedMessages.length);
+
+                if (limit == 0)
+                {
+                    setMessages(prevMessages => {
+                        const updatedMessages = new Map(prevMessages);
+                        const currentMessages = updatedMessages.get(conversation.id) || [];
+                        updatedMessages.set(conversation.id, [...cachedMessages, ...currentMessages]);
+                        messagessRef.current = updatedMessages;
+                        return updatedMessages;
+                    });
+                    loadingRef.current = false;
+                    setIsLoading(false);
+                    return ;
+                }
+                console.log("fetching from backend");
+                if (cachedMessages.length > 0)
+                    lastMessageId = "&last_message_id=" + cachedMessages[0].id;
+                else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
+                    lastMessageId = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
+                const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessageId}`, {
                     method: "GET",
                     credentials: "include",
                 });
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.length > 0) {
-                        const newMessages = data.map((msg: any) => {
-
-                            const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
-                            addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
-                            return ret;
-                        });
-                        setMessages(prevMessages => {
-                            const updatedMessages = new Map(prevMessages);
-                            const currentMessages = updatedMessages.get(conversation.id) || [];
-                            updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
-                            return updatedMessages;
-                        });
-                        scrollHeightRef.current = messageListRef.current?.scrollHeight;
-                        isScrollRef.current = true;
-                    }
+                    const oldMessages = data.map((msg: any) => {
+                        const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                        addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
+                        return ret;
+                    });
+                    setMessages(prevMessages => {
+                        const updatedMessages = new Map(prevMessages);
+                        const currentMessages = updatedMessages.get(conversation.id) || [];
+                        updatedMessages.set(conversation.id, [...oldMessages, ...cachedMessages, ...currentMessages]);
+                        messagessRef.current = updatedMessages;
+                        return updatedMessages;
+                    });
+                    scrollHeightRef.current = messageListRef.current?.scrollHeight;
+                    isScrollRef.current = true;
                     loadingRef.current = false;
                     setIsLoading(false);
                 } else {
@@ -109,6 +141,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
                     updatedMessages.set(conversation.id, [...cachedMessages, ...currentMessages]);
+                    messagessRef.current = updatedMessages;
                     return updatedMessages;
                 });
                 return ;
@@ -117,7 +150,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             let lastMessage = "";
             if (cachedMessages.length > 0)
             {
-                lastMessage = "&last_message_id=" + cachedMessages[0];
+                lastMessage = "&last_message_id=" + cachedMessages[0].id;
             }
             else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
             {
@@ -136,22 +169,20 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 }
             })
             .then(data => {
-                if (data.length > 0) {
-                    const oldMessages = data.map((msg: any) => {
-                        const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
-                        addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
-                        return ret;
-                    });
-                    setMessages(prevMessages => {
-                        const updatedMessages = new Map(prevMessages);
-                        const currentMessages = updatedMessages.get(conversation.id) || [];
-                        updatedMessages.set(conversation.id, [...oldMessages, ...cachedMessages, ...currentMessages]);
-                        messagessRef.current = updatedMessages;
-                        return updatedMessages;
-                    });
-                    scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
-                    isScrollRef.current = true;
-                }
+                const oldMessages = data.map((msg: any) => {
+                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                    addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
+                    return ret;
+                });
+                setMessages(prevMessages => {
+                    const updatedMessages = new Map(prevMessages);
+                    const currentMessages = updatedMessages.get(conversation.id) || [];
+                    updatedMessages.set(conversation.id, [...oldMessages, ...cachedMessages, ...currentMessages]);
+                    messagessRef.current = updatedMessages;
+                    return updatedMessages;
+                });
+                scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
+                isScrollRef.current = true;
             })
             .catch(error => {
                 console.error("Error fetching previous messages:", error);
