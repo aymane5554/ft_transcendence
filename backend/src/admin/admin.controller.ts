@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto } from './admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto } from '../dto/admin.dto'
 import { JWTGuard } from '../guards/jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
@@ -14,19 +14,19 @@ export class AdminController {
     async verifyToken() { return { message: 'token is valid' } }
 
     @Post('/login')
-    async loginUsers(@Body() dto: loginDto, @Res() response: Response) {
-        return await this.adminService.loginUsersService(dto, response)
+    async loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
+        return await this.adminService.loginAdminService(dto, response)
     }
 
 	@Get('/send-2fa-code')
 	@UseGuards(JWT2faGuard)
-	async send_2fa_code(@Req() request: Request) {
+	async send2faCode(@Req() request: Request) {
 		return await this.adminService.send2faCodeService(request)
 	}
 
 	@Post('/verify-2fa')
 	@UseGuards(JWT2faGuard)
-	async verify_2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+	async verify2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
 		return await this.adminService.verify2faCodeService(dto, request, response)
 	}
 
@@ -40,7 +40,7 @@ export class AdminController {
         return await this.adminService.deleteUserService(user_id)
     }
 
-    @Patch('/add-admin/:id')
+    @Patch('/add-admin')
     async addAdmin(@Param('id') user_id: string) {
         return await this.adminService.addAdminService(user_id)
     }

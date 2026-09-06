@@ -1,11 +1,9 @@
 'use client'
 
 import DashTile from "../ui/DashTitle"
-import { Plus_Jakarta_Sans } from 'next/font/google'
 import  SearchBar from '../ui/nav_comps/searchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
-import { toast } from 'react-toastify'
 import { FaCircleNotch, FaTrash } from "react-icons/fa"
 import Select from 'react-select'
 import '../globals.css'
@@ -15,6 +13,7 @@ import { poppins, inter } from "../ui/fonts"
 import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
+import { setToast } from "@/tools/toast"
 
 interface Users {
     user_id :string,
@@ -25,7 +24,6 @@ interface Users {
     role: 'admin' | 'client' | 'pharmacy',
     created_at: Date
 }
-
 
 export default function UsersDashboard() {
 
@@ -45,30 +43,6 @@ export default function UsersDashboard() {
         fetchUsers()
     }, [page, search])
 
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
-
     async function NextPreviousClick( flag: number ) {
         if (flag === 1)
             setPage(page + 1)
@@ -84,7 +58,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                setToast(data.message, 0)
                 return
             }
             await fetchUsers()
@@ -104,17 +78,16 @@ export default function UsersDashboard() {
             if (search?.trim())
                 params.append('search', search.trim())
             if (startDate)
-                params.append('start_date', startDate)
+                params.append('startDate', startDate)
             if (endDate)
-                params.append('end_date', endDate)
-            console.log('SENDING REQUEST...\n', params.toString())
+                params.append('endDate', endDate)
             const response = await fetch(`http://localhost:4500/admin/users?${params.toString()}`, {
                 method: 'GET',
                 credentials: 'include'
             })
             const data = await response.json()
             if (!response.ok){
-                set_toast(data.message, 0)
+                setToast(data.message, 0)
                 setTableLoading(false)
                 setPageLoading(false)
                 return
@@ -135,25 +108,19 @@ export default function UsersDashboard() {
             <div className="flex flex-1 flex-col gap-6 w-full h-screen pb-8 bg-[#F8F9FA] animate-pulse">
                 <div className="w-full px-4 sm:px-8 md:px-12 lg:px-16 py-6 sm:py-12">
                     <div className="flex flex-col xl:flex-row justify-between items-center gap-4 sm:gap-8 w-full">
-                        {/* Title & Desc Skeleton */}
                         <div className="flex-1 w-full xl:min-w-max flex flex-col items-center xl:items-start">
-                            {/* Title block */}
                             <div className="h-8 sm:h-10 md:h-12 2xl:h-14 bg-gray-200 rounded-lg w-48 sm:w-72 md:w-96"></div>
-                            {/* Description block */}
                             <div className="h-4 sm:h-5 bg-gray-200 rounded-lg w-64 sm:w-96 mt-3 sm:mt-5 xl:ml-2"></div>
                         </div>
-                        {/* Avatar Skeleton */}
                         <div className="hidden xl:flex flex-none w-full xl:w-auto justify-center xl:justify-end">
                             <div className="w-12 h-12 sm:w-14 sm:h-14 2xl:w-16 2xl:h-16 shrink-0 bg-gray-200 rounded-full"></div>
                         </div>
                     </div>
                 </div>
-                {/* Search Bar and filter Skeleton */}
                 <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                     <div className="w-full max-w-[400px] sm:max-w-[500px] h-12 bg-gray-200 rounded-xl"></div>
                     <div className="h-12 w-12 rounded-xl bg-gray-200"></div>
                 </div>
-                {/* Table skeleton */}
                 <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full table-fixed min-w-[800px] text-center border-collapse">
@@ -181,7 +148,6 @@ export default function UsersDashboard() {
                             </tbody>
                         </table>
                     </div>
-                    {/* Pagination Skeleton */}
                     <div className="px-6 py-3 border-t border-gray-200 flex items-center justify-between">
                         <div className="h-4 bg-gray-200 rounded w-40"></div>
                         <div className="flex gap-2">
@@ -196,9 +162,7 @@ export default function UsersDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            {/* Title & Desc & avatar*/}
             <DashTile title="User Managment" desc="display informations about the users or remove them" />
-            {/* Search Bar and filter */}
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
@@ -307,7 +271,6 @@ export default function UsersDashboard() {
                     </div>
                 )}
             </div>
-            {/* Table */}
             <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
                     <table className="w-full table-fixed min-w-[800px] text-center border-collapse">
@@ -326,11 +289,11 @@ export default function UsersDashboard() {
                                 <tr key={ user.user_id }>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.phone } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.phone } </td>
                                     <td className="px-6 py-4 align-middle">
                                         <div className={`flex items-center justify-center gap-2 text-wrap text-sm font-medium ${
-                                            user.role === 'client' ? 'text-black' : 
-                                            user.role === 'pharmacy' ? 'text-green-600' : 
+                                            user.role === 'client' ? 'text-black' :
+                                            user.role === 'pharmacy' ? 'text-green-600' :
                                             'text-red-600'
                                         }`}>
                                             {user.role === 'client' ? <FiUser className="w-4 h-4" /> :
@@ -355,7 +318,6 @@ export default function UsersDashboard() {
                         </div>
                     )}
                 </div>
-                {/* Pagination */}
                 <div className="px-6 py-2 border-t border-gray-200 flex items-center justify-between">
                     <p className="text-sm text-gray-500 text-center sm:text-left">Showing { !totalPages ? '0' : page} of {totalPages} pages</p>
                     <div className="flex gap-2">
