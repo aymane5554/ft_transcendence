@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { set_toast } from "@/lib/toast";
+import { useEffect, useState } from "react";
 
 interface DayHours {
-  day: string;
-  morningOpen: string;
-  morningClose: string;
-  eveningOpen: string;
-  eveningClose: string;
+  day: number;
+  morning_open: string;
+  morning_close: string;
+  evening_open: string;
+  evening_close: string;
 }
 
-type HourField = "morningOpen" | "morningClose" | "eveningOpen" | "eveningClose";
+type HourField = "morning_open" | "morning_close" | "evening_open" | "evening_close";
 
 const dayNames = [
   "Monday",
@@ -19,22 +20,74 @@ const dayNames = [
 ];
 
 
-const initialHours: DayHours[] = dayNames.map((day) => ({
-  day,
-  morningOpen: "08:30",
-  morningClose: "12:30",
-  eveningOpen: "15:00",
-  eveningClose: "20:00",
+const initialHours: DayHours[] = dayNames.map((day, idx) => ({
+  day: idx,
+  morning_open: "--:--",
+  morning_close: "--:--",
+  evening_open: "--:--",
+  evening_close: "--:--",
 }));
 
 export default function WeeklyHours() {
   const [hours, setHours] = useState<DayHours[]>(initialHours);
+  // const [update, setUpdate] = useState(false);
 
   function updateHour(idx: number, field: HourField, value: string) {
     setHours((prev) =>
       prev.map((h, i) => (i === idx ? { ...h, [field]: value } : h))
     );
   }
+
+    const fetchdata = async () => {
+      try
+      {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/working_hours`, { credentials: 'include'});
+
+        const data = await response.json();
+
+        if (!response.ok)
+        {
+          set_toast(data.error.message, 0);
+          return;
+        }
+
+        if (data.data.length)
+          setHours(data.data);
+      }catch (err: any)
+      {
+        set_toast("somthing went wrong!", 0);
+        console.log(err.message);
+      }
+    }
+
+    useEffect(() => {
+      fetchdata();
+    }, []);
+
+    const submitData = async () => {
+      try
+      {
+          const submit = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/working_hours`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", },
+            credentials: 'include',
+            body: JSON.stringify({ days: hours })
+          })
+
+          if (!submit.ok)
+          {
+            const json = await submit.json();
+            set_toast(json.error.message, 0);
+            return ;
+          }
+
+          set_toast('Working Hours Has Benn Updated Succefuly', 1);
+      }catch (err:any)
+      {
+        console.log(err.message);
+        set_toast("failed to update Hours, please try again", 0);
+      }
+    }
 
   return (
     <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 h-full">
@@ -43,10 +96,10 @@ export default function WeeklyHours() {
         Morning and evening sessions, with a lunch break in between.
       </p>
 
-      <div className="space-y-3 overflow-y-auto pr-1">
+      <div className="space-y-3 overflow-y-auto pr-1 mb-4">
         {hours.map((h, idx) => (
-          <div key={h.day} className="border border-[#E9ECEF] rounded-xl p-3">
-            <p className="font-bold text-sm mb-2">{h.day}</p>
+          <div key={idx} className="border border-[#E9ECEF] rounded-xl p-3">
+            <p className="font-bold text-sm mb-2">{dayNames[h.day]}</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-[10px] text-[#3F4943] uppercase tracking-wide">
@@ -55,15 +108,15 @@ export default function WeeklyHours() {
                 <div className="block lg:flex lg:items-center gap-1 mt-1">
                   <input
                     type="time"
-                    value={h.morningOpen}
-                    onChange={(e) => updateHour(idx, "morningOpen", e.target.value)}
+                    value={h.morning_open}
+                    onChange={(e) => updateHour(idx, "morning_open", e.target.value)}
                     className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
                   />
                   <span className="text-[#6F7A72] text-xs">–</span>
                   <input
                     type="time"
-                    value={h.morningClose}
-                    onChange={(e) => updateHour(idx, "morningClose", e.target.value)}
+                    value={h.morning_close}
+                    onChange={(e) => updateHour(idx, "morning_close", e.target.value)}
                     className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
                   />
                 </div>
@@ -72,18 +125,18 @@ export default function WeeklyHours() {
                 <label className="text-[10px] text-[#3F4943] uppercase tracking-wide">
                   Evening
                 </label>
-                <div className="block lg:flex lg:items-cente gap-1 mt-1">
+                <div className="block lg:flex lg:items-center gap-1 mt-1">
                   <input
                     type="time"
-                    value={h.eveningOpen}
-                    onChange={(e) => updateHour(idx, "eveningOpen", e.target.value)}
+                    value={h.evening_open}
+                    onChange={(e) => updateHour(idx, "evening_open", e.target.value)}
                     className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
                   />
                   <span className="text-[#6F7A72] text-xs">–</span>
                   <input
                     type="time"
-                    value={h.eveningClose}
-                    onChange={(e) => updateHour(idx, "eveningClose", e.target.value)}
+                    value={h.evening_close}
+                    onChange={(e) => updateHour(idx, "evening_close", e.target.value)}
                     className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
                   />
                 </div>
@@ -92,6 +145,12 @@ export default function WeeklyHours() {
           </div>
         ))}
       </div>
+
+          <button className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold w-full cursor-pointer" onClick={
+            () =>{
+              submitData();
+            }
+          }>Submit</button>
     </section>
   );
 }

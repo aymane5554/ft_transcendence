@@ -3,7 +3,6 @@ import { useEffect, useState, useRef } from "react";
 import DashTile from "../ui/DashTitle";
 import Template from "../ui/Template";
 import { jakarta, inter } from "../../fonts";
-import SearchBar from "../ui/nav_comps/searchBar";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
@@ -37,7 +36,7 @@ export default function Listing_products() {
 
     const fetchTbale = async () => {
         try{
-            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?limit=5&page=${page}`, { credentials: 'include'});
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?limit=5&page=${page}&q=${search}`, { credentials: 'include'});
 
             const data = await response.json();
             if (!response.ok)
@@ -59,7 +58,7 @@ export default function Listing_products() {
 
     useEffect(() => {
         fetchTbale()
-    }, [page, update]);
+    }, [page, update, apmodal, search]);
 
     const updateQuantity = async (id: string, value: number) => {
         try{
@@ -122,7 +121,15 @@ export default function Listing_products() {
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 2xl:px-16 min-[3840px]:px-32 mb-6">
                     <div className="flex items-center gap-4 w-full md:w-auto flex-1">
-                        <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search medications..." />
+                        {/* <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search medications..." /> */}
+                            <input
+                                autoFocus
+                                type="text"
+                                value={search}
+                                onChange={(e: any) => setSearch(e.target.value)}
+                                placeholder="Search by product name..."
+                                className="w-full h-14 border border-gray-300  px-3 py-2 text-sm bg-white rounded-2xl max-w-2xl"
+                                />
                         <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
                             <IoFilterSharp size={20} />
                         </button>
@@ -221,7 +228,7 @@ export default function Listing_products() {
                             <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer"  disabled={page <= 1}
                             onClick={() => setPage(prev => prev - 1)}
                             >Prev</button>
-                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs cursor-pointer" disabled={page >= totalpages}
+                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer" disabled={page >= totalpages}
                             onClick={() => setPage(prev => prev + 1)}
                             >Next</button>
                         </div>

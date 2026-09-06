@@ -222,54 +222,6 @@ export default function AddStockModal({
   );
 }
 
-function NewProductsquantity({product}: {product: Product | null})
-{
-
-    const [submitting, setSubmitting] = useState(false);
-    const [quantity, setQuantity] = useState(0);
-
-    const List_Product = async (id : string | null | undefined) =>
-    {
-      try
-      {
-        setSubmitting(true);
-
-        const insert = fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-              product_id: id,
-              quantity: quantity
-          })
-        })
-      }
-      catch(err: any)
-      {
-        set_toast("somthing went wrong, please try again", 0);
-      }
-      finally
-      {
-        setSubmitting(false);
-      }
-    }
-
-    return (
-      <button
-        key={product?.pr_id}
-        onClick={() => List_Product(product?.pr_id)}
-        className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 flex justify-between items-center"
-      >
-        <div>
-          <p className="text-sm font-medium">{product?.name}</p>
-          <p className="text-xs text-gray-500">
-            {[product?.form, product?.dosage, product?.manufacturer].filter(Boolean).join(' · ')}
-          </p>
-        </div>
-        <span className="text-sm font-semibold">{product?.ppm_price} DH</span>
-      </button>
-    )
-}
 
 function NewProductForm({initialName, onCreated, onBack, }: { initialName: string; onCreated: (p: Product) => void; onBack: () => void; })
 {
@@ -393,7 +345,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
               value={form.base_remboursement}
               disabled={!form.is_reimbursable}
               onChange={(e) => update('base_remboursement', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:opacity-50 "
             />
           </div>
           <div>
