@@ -40,6 +40,8 @@ export default function NavBar() {
                 <SearchBar
                     searchVal={searchVal}
                     setSearchVal={setSearchVal}
+                    displayBar={displayBar}
+                    setDisplayBar={setDisplayBar}
                 />
             </div>
 
@@ -75,6 +77,8 @@ export default function NavBar() {
                     <SearchBar
                         searchVal={searchVal}
                         setSearchVal={setSearchVal}
+                        displayBar={displayBar}
+                        setDisplayBar={setDisplayBar}
                     />
                 </div>
             )}

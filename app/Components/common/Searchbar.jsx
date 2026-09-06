@@ -16,7 +16,7 @@ const medicaments = [
 ];
 
 
-export default function SearchBar({searchVal, setSearchVal})
+export default function SearchBar({searchVal, setSearchVal, displayBar, setDisplayBar})
 {
     
     const router = useRouter();
@@ -39,6 +39,7 @@ export default function SearchBar({searchVal, setSearchVal})
             return;
         router.push(`/products?q=${encodeURIComponent(search)}`);
         setSearchVal("")
+        setDisplayBar(false)
     }
 
     return (
