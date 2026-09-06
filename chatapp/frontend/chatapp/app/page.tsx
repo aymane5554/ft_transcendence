@@ -30,20 +30,7 @@ export default function Home() {
     async function init() {
       try {
         dbRef.current = await db_init();
-
-        console.log("Database initialized successfully.");
-        const cachedMessages = await getAllMessages(dbRef.current);
-        const messagesMap = new Map<string, Message[]>();
-        cachedMessages.forEach((msg: Message) => {
-          if (!messagesMap.has(msg.conv_id)) {
-            messagesMap.set(msg.conv_id, []);
-          }
-          messagesMap.get(msg.conv_id)?.push(msg);
-        });
-
-        setMessages(messagesMap);
-        messagessRef.current = messagesMap;
-        await fetchPendingMessages(dbRef.current, setMessages, messagesMap, setNews);
+        await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews);
         setIsLoading(false);
       } catch (error) {
         console.error("Failed to initialize database and load messages:", error);
@@ -92,6 +79,7 @@ export default function Home() {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          messagessRef.current = updatedMessages;
           return updatedMessages;
         });
         if (!convRef.current || convRef.current.id !== data.conv_id) {
@@ -146,6 +134,7 @@ export default function Home() {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          messagessRef.current = updatedMessages;
           return updatedMessages;
         });
       } else if (data.type === 'error') {

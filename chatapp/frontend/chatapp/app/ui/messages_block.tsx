@@ -4,7 +4,7 @@ import { ConversationClass } from "./sidebar";
 import { MessageContent } from "./message_content";
 import { Message } from "./conversation";
 import  MessageComponent  from "./message";
-import { addMessage, ChatDB } from "../lib/libcache";
+import { addMessage, ChatDB, getConvPrevMessages } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
 import { DashRing } from "./upload_ui";
 
@@ -85,42 +85,77 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             return;
         }
         loadingFirstTimeRef.current = true;
-        let lastMessage = "";
-        if (messagessRef!.current!.has(conversation.id) && messagessRef!.current!.get(conversation.id)!.length > 0)
-        {
-            lastMessage = "&last_message_id=" + messagessRef!.current!.get(conversation.id)![0].id;
-        }
-        const limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 7) || 20 // 6rem in py + 1rem in font-size
-        fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
-            method: "GET",
-            credentials: "include",
-        })
-        .then(response => {
-            if (response.ok) {
-                return response.json();
-            } else {
-                throw new Error("Failed to fetch previous messages");
+        let limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 2.5) || 20 // 2.5 is min height of a message and 6rem in padding-y + 1rem in font-size
+        limit -= messagessRef.current.get(conversation.id)?.length || 0;
+        let cachedMessages: Message[] = [];
+
+        async function fetchCachedMessages() {
+            console.log("fetching from cache");
+            let lastMessageId;
+            if (!messagessRef.current.has(conversation.id))
+                lastMessageId = undefined;
+            else
+            {
+                lastMessageId = messagessRef.current.get(conversation.id)![0].id;
             }
-        })
-        .then(data => {
-            if (data.length > 0) {
-                const newMessages = data.map((msg: any) => {
-                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
-                    addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
-                    return ret;
-                });
+            cachedMessages = await getConvPrevMessages(conversation.id, lastMessageId,limit, dbRef.current as IDBPDatabase<ChatDB>);
+            limit -= cachedMessages.length;
+        }
+        fetchCachedMessages()
+        .then(() =>{
+            if (limit == 0)
+            {
                 setMessages(prevMessages => {
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
-                    updatedMessages.set(conversation.id, [...newMessages, ...currentMessages]);
+                    updatedMessages.set(conversation.id, [...cachedMessages, ...currentMessages]);
                     return updatedMessages;
                 });
-                scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
-                isScrollRef.current = true;
+                return ;
             }
-        })
-        .catch(error => {
-            console.error("Error fetching previous messages:", error);
+            // calculate how much left to scroll
+            let lastMessage = "";
+            if (cachedMessages.length > 0)
+            {
+                lastMessage = "&last_message_id=" + cachedMessages[0];
+            }
+            else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
+            {
+                lastMessage = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
+            }
+            console.log("fetching from backend");
+            fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
+                method: "GET",
+                credentials: "include",
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to fetch previous messages");
+                }
+            })
+            .then(data => {
+                if (data.length > 0) {
+                    const oldMessages = data.map((msg: any) => {
+                        const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                        addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
+                        return ret;
+                    });
+                    setMessages(prevMessages => {
+                        const updatedMessages = new Map(prevMessages);
+                        const currentMessages = updatedMessages.get(conversation.id) || [];
+                        updatedMessages.set(conversation.id, [...oldMessages, ...cachedMessages, ...currentMessages]);
+                        messagessRef.current = updatedMessages;
+                        return updatedMessages;
+                    });
+                    scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
+                    isScrollRef.current = true;
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching previous messages:", error);
+            });
         });
     }, []);
 

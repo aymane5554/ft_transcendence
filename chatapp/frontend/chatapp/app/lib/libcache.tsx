@@ -22,6 +22,17 @@ export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
   });
 };
 
+export const getConvPrevMessages = async (conv_id: string, last_message_id: string | undefined, limit: number, db: IDBPDatabase<ChatDB>) => {
+  const lastMessage = last_message_id ? await db.get('messages', last_message_id) : null;
+  const range = lastMessage ? IDBKeyRange.bound(
+    [conv_id, -Infinity],
+    [conv_id, lastMessage.timestamp]
+  ) : IDBKeyRange.lowerBound([conv_id, -Infinity]);
+
+  const messages = await db.getAllFromIndex('messages', 'byConversation', range);
+  return messages.slice(-limit);
+};
+
 export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB>) => {
   await db.put('messages', message);
 };
@@ -42,8 +53,8 @@ export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) 
   await db.put('messages', message);
 };
 
-export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messages: Map<string, Message[]>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
-    let url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/pending`;
+export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/pending`;
     const data = await fetch(url, {
         credentials: 'include',
     });
@@ -68,6 +79,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
             const conversationMessages = updatedMessages.get(msg.conv_id) || [];
             updatedMessages.set(msg.conv_id, [...conversationMessages, msg]);
         });
+        messagesRef.current = updatedMessages;
         return updatedMessages;
     });
     setNews((prev)=>{
