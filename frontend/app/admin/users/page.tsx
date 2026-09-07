@@ -44,10 +44,8 @@ export default function UsersDashboard() {
     }, [page, search])
 
     async function NextPreviousClick( flag: number ) {
-        if (flag === 1)
-            setPage(page + 1)
-        else if(flag === 0)
-            setPage(page - 1)
+        if (flag === 1) setPage(page + 1)
+        else if(flag === 0) setPage(page - 1)
     }
 
     async function deleteUser(user_id: string) {

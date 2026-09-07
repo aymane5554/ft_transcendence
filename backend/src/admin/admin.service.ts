@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto } from '../dto/admin.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -127,7 +127,6 @@ export class AdminService {
                 }
             }
             if (dto.startDate && dto.endDate) {
-                console.log('error')
                 const startDate: Date = new Date(dto.startDate)
                 const endDate: Date = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
@@ -178,6 +177,72 @@ export class AdminService {
                 throw new NotFoundException('user not found')
             await this.prisma.users.delete({ where: { user_id } })
             return { message: 'User deleted successfully' }
+        } catch(error) {
+            console.log(error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getPharamaciesService(dto: getPharmaciesParamsDto) {
+        try {
+            let currentPage: number = Number(dto.page)
+            const limit: number = 10
+            const whereFilters: any = { region: dto.region, city: dto.city }
+            if (dto.search) {
+                const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
+                if (searchContainsNumbers)
+                    whereFilters.users = { phone: { contains: dto.search, mode: 'insensitive' } }
+                else {
+                    whereFilters.OR = [
+                        { name: { contains: dto.search, mode: 'insensitive' } },
+                        { users: {
+                            OR: [
+                                { email: { contains: dto.search, mode: 'insensitive' } },
+                                { first_name: { contains: dto.search, mode: 'insensitive' } },
+                                { last_name: { contains: dto.search, mode: 'insensitive' } },
+                            ]
+                        } }
+                    ]
+                }
+            }
+            if (dto.startDate && dto.endDate) {
+                const startDate: Date = new Date(dto.startDate)
+                const endDate: Date = new Date(dto.endDate)
+                endDate.setHours(23, 59, 59, 999)
+                if (endDate < startDate) {
+                    throw new BadRequestException('the end date cant before or the same as the start date')
+                }
+                whereFilters.created_at = { gte: startDate, lte: endDate }
+            }
+            else if (dto.startDate)
+                whereFilters.created_at = { gte: new Date(dto.startDate) }
+            else if (dto.endDate)
+                whereFilters.created_at = { lte: new Date(dto.endDate) }
+            const [totalPharmacies, pharmacies] = await this.prisma.$transaction([
+                this.prisma.pharmacies.count({ where: whereFilters }),
+                this.prisma.pharmacies.findMany({
+                    select: {
+                        ph_id: true,
+                        name: true,
+                        city: true,
+                        region: true,
+                        created_at: true,
+                        views: true,
+                        users: { select: { first_name: true, last_name: true, email: true, phone: true } }
+                    },
+                    where: whereFilters,
+                    orderBy: { created_at: dto.orderby },
+                    skip: (currentPage - 1) * limit,
+                    take: limit
+                })
+            ])
+            const totalPages = Math.ceil(totalPharmacies / limit)
+            return {
+                pharmacies,
+                metadata: { totalPages }
+            }
         } catch(error) {
             console.log(error)
             if (error instanceof HttpException)

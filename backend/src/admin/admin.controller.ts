@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto } from '../dto/admin.dto'
 import { JWTGuard } from '../guards/jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
@@ -38,6 +38,11 @@ export class AdminController {
     @Delete('/delete-user/:id')
     async deleteUsers(@Param('id') user_id: string) {
         return await this.adminService.deleteUserService(user_id)
+    }
+
+    @Get('/pharamacies')
+    async getPharamacies(@Query() dto: getPharmaciesParamsDto) {
+        return await this.adminService.getPharamaciesService(dto)
     }
 
     @Patch('/add-admin')

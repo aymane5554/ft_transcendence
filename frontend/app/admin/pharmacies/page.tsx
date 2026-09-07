@@ -8,37 +8,45 @@ import { FaCircleNotch, FaTrash } from "react-icons/fa"
 import Select from 'react-select'
 import '../globals.css'
 import "react-datepicker/dist/react-datepicker.css"
-import DatePicker from "react-datepicker"
 import { poppins, inter } from "../ui/fonts"
-import { FiUser } from "react-icons/fi"
-import { FaStaffSnake } from "react-icons/fa6"
-import { MdAdminPanelSettings } from "react-icons/md"
 import { setToast } from "@/tools/toast"
+import "react-datepicker/dist/react-datepicker.css"
+import DatePicker from "react-datepicker"
 
 interface Users {
-    user_id :string,
     first_name: string,
     last_name: string,
     email: string,
     phone: string,
-    role: 'admin' | 'client' | 'pharmacy',
-    created_at: Date
+}
+
+interface Pharmacies {
+    ph_id :string,
+    name: string,
+    owner: string,
+    email: string,
+    city: string,
+    region: string,
+    phone: string,
+    views: number,
+    created_at: Date,
+    users: Users
 }
 
 export default function PharmaciesDashboard() {
 
     const [pageLoading, setPageLoading] = useState<boolean>(false)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
-    const [pharmacies, setPharmacies] = useState<Users[]>([])
-    const [users, setUsers] = useState<Users[]>([])
+    const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
-    const [role, setRole] = useState<string>('')
     const [city, setCity] = useState<string>('')
+    const [owner, setOnwer] = useState<string>('')
     const [region, setRegion] = useState<string>('')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
+    const [rowOpen, setRowOpen] = useState<boolean>(false)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
 
@@ -47,10 +55,8 @@ export default function PharmaciesDashboard() {
     // }, [page, search])
 
     async function NextPreviousClick( flag: number ) {
-        if (flag === 1)
-            setPage(page + 1)
-        else if(flag === 0)
-            setPage(page - 1)
+        if (flag === 1) setPage(page + 1)
+        else if(flag === 0) setPage(page - 1)
     }
 
     async function deletePharmacy(user_id: string) {
@@ -146,7 +152,6 @@ export default function PharmaciesDashboard() {
                             <tr>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>onwer</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone number</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>region</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>city</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
@@ -154,26 +159,15 @@ export default function PharmaciesDashboard() {
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {users.map((user => (
-                                <tr key={ user.user_id } className="curs">
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.phone } </td>
-                                    <td className="px-6 py-4 align-middle">
-                                        <div className={`flex items-center justify-center gap-2 text-wrap text-sm font-medium ${
-                                            user.role === 'client' ? 'text-black' : 
-                                            user.role === 'pharmacy' ? 'text-green-600' : 
-                                            'text-red-600'
-                                        }`}>
-                                            {user.role === 'client' ? <FiUser className="w-4 h-4" /> :
-                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4" /> :
-                                            <MdAdminPanelSettings className="w-4 h-4" />}
-                                            {user.role}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
+                            {pharmacies.map((pharmacy => (
+                                <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setRowOpen(true)}>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.owner } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.city } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => deletePharmacy(user.user_id) } className="cursor-pointer text-red-600" >
+                                        <button onClick={ () => deletePharmacy(pharmacy.ph_id) } className="cursor-pointer text-red-600" >
                                             <FaTrash />
                                         </button>
                                     </td>

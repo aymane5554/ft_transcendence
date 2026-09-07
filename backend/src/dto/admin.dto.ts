@@ -2,27 +2,27 @@ import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsO
 import { role } from '@prisma/client'
 
 export class getUsersParamsDto {
-	@IsNotEmpty()
-	@IsString()
+	@IsNotEmpty({ message: 'page should not be empty' })
+	@IsString({ message: 'page should be a string' })
 	page?: string
 
 	@IsOptional()
-	@IsString()
+	@IsString({ message: 'search should be a string' })
 	search?: string
 
-	@IsEnum(role)
+	@IsEnum(role, { message: 'role should be an admin, client or pharmacy' })
 	@IsOptional()
 	role? : role
 
-	@IsString()
-	@IsIn(['asc' , 'desc'])
+	@IsString({ message: 'orderby should be a string' })
+	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
 	orderby?: 'asc' | 'desc'
 
-	@IsString()
+	@IsString({ message: 'start date should be a string' })
 	@IsOptional()
 	startDate?: string
-	
-	@IsString()
+
+	@IsString({ message: 'end date should be a string' })
 	@IsOptional()
 	endDate?: string
 }
@@ -45,4 +45,34 @@ export class code2faDto {
     @MinLength(6, { message: 'code must contain 6 numbers' })
     @MaxLength(6, { message: 'code must be 6 numbers' })
     code!: string
+}
+
+export class getPharmaciesParamsDto {
+	@IsNotEmpty({ message: 'page should not be empty' })
+	@IsString({ message: 'page should be a string' })
+	page?: string
+
+	@IsOptional()
+	@IsString({ message: 'search should be a string' })
+	search?: string
+
+	@IsOptional()
+	@IsString({ message: 'city should be a string' })
+	city?: string
+
+	@IsOptional()
+	@IsString({ message: 'region should be a string' })
+	region?: string
+
+	@IsString({ message: 'orderby should be a string' })
+	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
+	orderby?: 'asc' | 'desc'
+
+	@IsString({ message: 'start date should be a string' })
+	@IsOptional()
+	startDate?: string
+
+	@IsString({ message: 'end date should be a string' })
+	@IsOptional()
+	endDate?: string
 }
