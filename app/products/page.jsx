@@ -37,7 +37,7 @@ export default async function Products({ searchParams }) {
 
 
     return (
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
+        <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
             {results.length === 0 && (
                 <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
                     No medicaments found for "{search}"
