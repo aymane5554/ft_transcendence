@@ -21,6 +21,11 @@ export default async function enable2fa(req: AuthRequest, res: Response) {
     if (!toggled) {
       return res.json({ error: "2fa error" }).status(401);
     }
+    res
+      .json({
+        enable_2fa: toggled.enable_2fa,
+      })
+      .status(200);
   } catch (err) {
     console.log(err);
     res.json({ error: "server error" }).status(500);
