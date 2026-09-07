@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PopUp, { type ProfileFormValues } from "./components/PopUp";
+import ProfileSetting from "./components/profileSetting";
 
 const initialProfile = {
   name: "David Henderson",
@@ -42,6 +43,7 @@ function combineName(firstName: string, lastName: string) {
 
 export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
 
   const handleSaveProfile = (nextProfile: ProfileFormValues) => {
@@ -86,7 +88,6 @@ export default function ProfilePage() {
               </button>
             </div>
           </div>
-
         </div>
         <div className="w-full lg:h-[40%] lg:mt-8 flex flex-col gap-8 lg:flex-row">
           <div className="w-full lg:w-[60%] lg:h-full custom-border p-4 sm:p-6 flex flex-col gap-5">
@@ -112,7 +113,7 @@ export default function ProfilePage() {
             <PreferenceLink
               icon={<Settings size={18} />}
               label="Account Settings"
-              onClick={() => setIsEditOpen(true)}
+              onClick={() => setIsSettingsOpen(true)}
             />
             <button className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium cursor-pointer">
               <LogOut size={18} />
@@ -134,6 +135,11 @@ export default function ProfilePage() {
           onSave={handleSaveProfile}
         />
       )}
+      <ProfileSetting
+        open={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onEditProfile={() => setIsEditOpen(true)}
+      />
     </section>
   );
 }
