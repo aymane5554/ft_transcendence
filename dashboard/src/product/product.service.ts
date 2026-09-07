@@ -10,7 +10,6 @@ export class ProductService {
 
     async search(query: string)
     {
-        console.log(query);
         if (!query)
             return {
                 success: true,

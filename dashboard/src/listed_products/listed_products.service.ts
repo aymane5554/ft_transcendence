@@ -40,10 +40,21 @@ export class ListedProductsService {
 
     async Table_Product(@Query() query: table_product_query__dto, id: string)
     {
+
+        const search = query.q || "";
         const [data, totalItems] = await this.prisma.$transaction([
-  
             this.prisma.listed_products.findMany({
-                where: { ph_id: id },
+                where: { ph_id: id,
+                    ...(search && {
+                        products:
+                        {
+                            name:{
+                                contains: search,
+                                mode: "insensitive"
+                            }
+                        }
+                    })
+                 },
                 take: query.limit,
                 skip: (query.page - 1) * query.limit,
                 select: {
@@ -56,7 +67,7 @@ export class ListedProductsService {
                             category: true,
                             ppm_price: true,
                             verified: true
-                        } 
+                        },
                     },
                     in_stock: true,
                     quantity: true,

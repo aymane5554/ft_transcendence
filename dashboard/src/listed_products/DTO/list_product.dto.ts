@@ -25,6 +25,10 @@ export class table_product_query__dto
     @Min(3)
     @Max(100)
     limit: number = 3;
+
+    @IsOptional()
+    @IsString()
+    q?: string;
 }
 
 // export class table_product_query_param

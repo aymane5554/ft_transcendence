@@ -1,24 +1,52 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { pharmacies_standard_hours, workingHoursWeek_dto } from './DTO/psh.dto';
+import { workingHoursWeek_dto } from './DTO/psh.dto';
 import { pharmacy_standard_hours } from '@prisma/client';
+
+export interface formated_pharmacy_standard_hours
+{
+    day: number;
+    morning_open: string | null;
+    morning_close: string | null;
+    evening_open: string | null;
+    evening_close: string | null;
+}
 
 @Injectable()
 export class PharmaciesStandardHoursService {
     constructor(private prisma: PrismaService){ }
     
-    async getPharmacyWorkingHours(ph_id: string): Promise<{ success: boolean;  data: pharmacy_standard_hours[] }> 
+    async getPharmacyWorkingHours(ph_id: string): Promise<{ success: boolean; data: formated_pharmacy_standard_hours[] }> 
     {
+
+        function toMilitaryTime(date: Date | null): string | null {
+            if (!date) return null;
+
+            const hours = date.getUTCHours().toString().padStart(2, "0");
+            const minutes = date.getUTCMinutes().toString().padStart(2, "0");
+
+            return `${hours}:${minutes}`;
+        }
+
+
         const data = await this.prisma.pharmacy_standard_hours.findMany({
             where: { ph_id: ph_id }
-        })
+        });
 
         if (!data)
             throw new NotFoundException("the pharmacy didn't setup the working hours");
+
+        const formatedData = data.map<formated_pharmacy_standard_hours>((hours) => ({
+            day: hours.day_of_week,
+            morning_open: toMilitaryTime(hours.morning_open),
+            morning_close: toMilitaryTime(hours.morning_close),
+            evening_open: toMilitaryTime(hours.evening_open),
+            evening_close: toMilitaryTime(hours.evening_close),
+        }));
         
         return {
             success: true,
-            data: data
+            data: formatedData
         }
     }
 
