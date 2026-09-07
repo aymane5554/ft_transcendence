@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ChevronRight,
   Download,
@@ -18,6 +18,7 @@ type ProfileSettingProps = {
   onEditProfile: () => void;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
+  onChangePassword?: (password: string) => void;
 };
 
 export default function ProfileSetting({
@@ -26,10 +27,16 @@ export default function ProfileSetting({
   onEditProfile,
   onSignOut,
   onDeleteAccount,
+  onChangePassword,
 }: ProfileSettingProps) {
   const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false);
+  const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmedPassword, setConfirmedPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -56,6 +63,44 @@ export default function ProfileSetting({
     }
     setIsDeleteConfirmationOpen(false);
     onClose();
+  };
+
+  const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError("");
+    setPasswordMessage("");
+
+    if (newPassword.length < 8) {
+      setPasswordError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (!/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      setPasswordError("Use at least one uppercase letter and one number.");
+      return;
+    }
+
+    if (newPassword !== confirmedPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    onChangePassword?.(newPassword);
+    setPasswordMessage(
+      onChangePassword
+        ? "Your password has been changed."
+        : "Password change is ready to connect to the server.",
+    );
+    setNewPassword("");
+    setConfirmedPassword("");
+  };
+
+  const closePasswordForm = () => {
+    setIsPasswordFormOpen(false);
+    setNewPassword("");
+    setConfirmedPassword("");
+    setPasswordError("");
+    setPasswordMessage("");
   };
 
   return (
@@ -117,11 +162,79 @@ export default function ProfileSetting({
             label="Edit profile"
             onClick={handleEditProfile}
           />
-          <SettingAction
-            icon={<KeyRound size={18} />}
-            label="Change password"
-            onClick={() => alert("Password change will be available soon.")}
-          />
+          {isPasswordFormOpen ? (
+            <form
+              className="space-y-4 rounded-2xl border border-(--borders) bg-white p-4"
+              onSubmit={handlePasswordSubmit}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <KeyRound className="text-(--primary)" size={18} />
+                  <p className="text-sm font-medium text-(--text-primary)">
+                    Change password
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closePasswordForm}
+                  className="text-xs font-medium text-(--text-caption) hover:text-(--text-primary)"
+                >
+                  Cancel
+                </button>
+              </div>
+              <label className="block space-y-2">
+                <span className="text-xs font-medium text-(--text-primary)">
+                  New password
+                </span>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100"
+                  placeholder="Enter a new password"
+                  autoComplete="new-password"
+                />
+              </label>
+              <label className="block space-y-2">
+                <span className="text-xs font-medium text-(--text-primary)">
+                  Confirm new password
+                </span>
+                <input
+                  type="password"
+                  value={confirmedPassword}
+                  onChange={(event) => setConfirmedPassword(event.target.value)}
+                  className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100"
+                  placeholder="Repeat your new password"
+                  autoComplete="new-password"
+                />
+              </label>
+              <p className="text-xs text-(--text-caption)">
+                Use at least 8 characters, one uppercase letter, and one number.
+              </p>
+              {passwordError && (
+                <p className="text-xs text-red-600" role="alert">
+                  {passwordError}
+                </p>
+              )}
+              {passwordMessage && (
+                <p className="text-xs text-(--primary)" role="status">
+                  {passwordMessage}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-(--primary) px-4 py-3 text-sm font-medium text-white transition hover:opacity-95"
+              >
+                Save new password
+              </button>
+            </form>
+          ) : (
+            <SettingAction
+              icon={<KeyRound size={18} />}
+              label="Change password"
+              onClick={() => setIsPasswordFormOpen(true)}
+            />
+          )}
           <SettingAction
             icon={<Download size={18} />}
             label="Request my data"
