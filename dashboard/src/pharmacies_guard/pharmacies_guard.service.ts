@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { insert_guardtdo } from './DTO/guard.dto';
+import { guard_type } from '@prisma/client';
 
 @Injectable()
 export class PharmaciesGuardService
@@ -9,9 +10,14 @@ export class PharmaciesGuardService
 
     async get_guards(id: string)
     {
-        const guards = this.prisma.pharmacy_guards.findMany({
-            where: {ph_id: id}
-        })
+        const guards = await this.prisma.pharmacy_guards.findMany({
+            where: {ph_id: id},
+            select: {
+                id:true,
+                guard_date: true,
+                type: true
+            }
+        });
 
         return {
             success: true,
@@ -21,9 +27,11 @@ export class PharmaciesGuardService
 
     async add_guards(id: string, body: insert_guardtdo)
     {
-        const insert = this.prisma.pharmacy_guards.create({
+
+        const insert = await this.prisma.pharmacy_guards.create({
             data: {
-                guard_date: body.guard_date,
+                ph_id: id,
+                guard_date: new Date(body.guard_date),
                 type: body.type
             }
         })

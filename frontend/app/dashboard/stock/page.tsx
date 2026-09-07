@@ -7,6 +7,7 @@ import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
 import { set_toast } from "@/lib/toast";
+import { BiSolidFileExport } from "react-icons/bi";
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -27,7 +28,7 @@ function getStatus(quantity: number) {
 }
 
 export default function Listing_products() {
-    const [products, setProducts] = useState<ListedProduct[]>();
+    const [products, setProducts] = useState<ListedProduct[]>([]);
     const [search, setSearch] = useState('');
     const [apmodal, setApmodal] = useState(false);
     const [page, setPage] = useState(1);
@@ -47,7 +48,7 @@ export default function Listing_products() {
             }
 
             setProducts(data.data);
-            setTotalpages(data.totalpages);
+            setTotalpages(data.totalpages ? data.totalpages : 1);
 
         }catch(err: any)
         {
@@ -100,7 +101,9 @@ export default function Listing_products() {
             }
             // set_toast('The Product Got Unlisted Succesufly', 1);
             setUpdate(prev => !prev);
-            setPage(prev => prev >= totalpages ? prev - 1: prev);
+            if (page >= totalpages)
+                setPage(prev => prev - 1 ? prev - 1: prev);
+                
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -128,7 +131,7 @@ export default function Listing_products() {
                                 value={search}
                                 onChange={(e: any) => setSearch(e.target.value)}
                                 placeholder="Search by product name..."
-                                className="w-full h-14 border border-gray-300  px-3 py-2 text-sm bg-white rounded-2xl max-w-2xl"
+                                className="w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-xl max-w-2xl"
                                 />
                         <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
                             <IoFilterSharp size={20} />
@@ -213,8 +216,8 @@ export default function Listing_products() {
                                 })}
                                 {visibleProducts?.length === 0 && (
                                     <tr>
-                                        <td colSpan={7} className={`${inter.className} py-10 text-center text-sm text-gray-500`}>
-                                            No products match your search.
+                                        <td colSpan={7} className={`${inter.className} pt-10 pb-7 text-center text-sm text-gray-500`}>
+                                            {search ? "No products match your search.": "No product is listed yet"}
                                         </td>
                                     </tr>
                                 )}

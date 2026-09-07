@@ -1,12 +1,12 @@
 import { guard_type } from "@prisma/client";
-import { IsDate, IsNotEmpty, IsString } from "class-validator";
+import { IsISO8601, IsNotEmpty, IsString } from "class-validator";
 
 
 export class insert_guardtdo
 {
     @IsNotEmpty()
-    @IsDate()
-    guard_date!: Date
+    @IsISO8601()
+    guard_date!: string
 
 
     @IsNotEmpty()

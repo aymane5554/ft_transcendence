@@ -1,56 +1,120 @@
-import { useState } from "react";
+import { set_toast } from "@/lib/toast";
+import { useEffect, useState } from "react";
 import { MdDelete } from "react-icons/md";
  
-type GuardType = "JOUR" | "NUIT" | "24_HEURES";
+type GuardType = "JOUR" | "NUIT" | "HEURES";
  
 interface GuardShift {
-  date: string;
+  id: string;
+  guard_date: string;
   type: GuardType;
 }
  
 const shiftLabels: Record<GuardType, string> = {
   JOUR: "Day",
   NUIT: "Night",
-  "24_HEURES": "24-Hour",
+  "HEURES": "24-Hour",
 };
  
 const guardTypeOptions: { key: GuardType; label: string }[] = [
   { key: "JOUR", label: "Day" },
   { key: "NUIT", label: "Night" },
-  { key: "24_HEURES", label: "24-Hour" },
+  { key: "HEURES", label: "24-Hour" },
 ];
  
 function formatGuardDate(d: string) {
-  return new Date(`${d}T00:00:00`).toLocaleDateString("en-US", {
+  console.log(d)
+  return new Date(d).toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 }
- 
-const initialShifts: GuardShift[] = [
-  { date: "2026-08-01", type: "JOUR" },
-  { date: "2026-08-15", type: "NUIT" },
-];
+
  
 export default function GuardDutyDates() {
-  const [shifts, setShifts] = useState<GuardShift[]>(initialShifts);
+  const [shifts, setShifts] = useState<GuardShift[]>([]);
   const [date, setDate] = useState("");
   const [type, setType] = useState<GuardType>("JOUR");
+  const [update, setUpdate] = useState(false);
  
-  const sorted = [...shifts].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...shifts].sort((a, b) => a.guard_date.localeCompare(b.guard_date));
+
+  const fetch_guards = async () => {
+    try{
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies-guard` , { credentials: "include"});
+
+        const json = await res.json();
+
+        if (!res.ok)
+        {
+          set_toast(json.error.message, 0);
+          return; 
+        }
+
+        setShifts(json.data);
+    }catch (err: any)
+    {
+      set_toast("Somthing Went Wrong", 0);
+    }
+  }
+
+  useEffect(() => {
+    fetch_guards();
+  }, [update])
  
-  function addGuardDate() {
+  async function addGuardDate() {
     if (!date) return;
-    // UNIQUE(ph_id, guard_date) — one row per date, so replace any existing entry for it
-    setShifts((prev) => [...prev.filter((s) => s.date !== date), { date, type }]);
-    setDate("");
-    setType("JOUR");
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies-guard`, {
+          credentials: "include",
+          method: "POST",
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+              "guard_date": date,
+              "type": type
+          })
+        })
+
+        if (!res.ok)
+        {
+          const json = await res.json();
+          set_toast(json.error.message, 0);
+          return ;
+        }
+
+        setDate("");
+        setType("JOUR");
+        setUpdate(prev => !prev);
+    }
+    catch (err: any)
+    {
+      set_toast("Somthing Went Wrong", 0);
+    }
   }
  
-  function removeGuardDate(d: string) {
-    setShifts((prev) => prev.filter((s) => s.date !== d));
+  async function removeGuardDate(id: string) {
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies-guard/${id}`, {
+          credentials: "include",
+          method: "DELETE"
+        })
+
+        if (!res.ok)
+        {
+          const json = await res.json();
+          set_toast(json.error.message, 0);
+          return ;
+        }
+
+        setUpdate(prev => !prev);
+    }
+    catch (err: any)
+    {
+      set_toast("Somthing Went Wrong", 0);
+    }
   }
  
   return (
@@ -99,17 +163,17 @@ export default function GuardDutyDates() {
         )}
         {sorted.map((s) => (
           <div
-            key={s.date}
+            key={s.id}
             className="flex justify-between items-center p-3 bg-[#F3F4F5] rounded-xl"
           >
             <div>
-              <span className="font-bold text-sm">{formatGuardDate(s.date)}</span>
+              <span className="font-bold text-sm">{formatGuardDate(s.guard_date)}</span>
               <span className="text-xs text-[#3F4943] ml-2">{shiftLabels[s.type]}</span>
             </div>
             <button
-              onClick={() => removeGuardDate(s.date)}
+              onClick={() => removeGuardDate(s.id)}
               className="text-[#3F4943] hover:text-[#BA1A1A]"
-              aria-label={`Remove guard date ${s.date}`}
+              aria-label={`Remove guard date ${s.guard_date}`}
             >
               <span className="material-symbols-outlined"><MdDelete /></span>
             </button>
