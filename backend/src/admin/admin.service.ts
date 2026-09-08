@@ -1,12 +1,14 @@
-import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto } from '../dto/admin.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
+import { Prisma } from '@prisma/client';
+
 
 
 @Injectable()
@@ -201,7 +203,7 @@ export class AdminService {
                             OR: [
                                 { email: { contains: dto.search, mode: 'insensitive' } },
                                 { first_name: { contains: dto.search, mode: 'insensitive' } },
-                                { last_name: { contains: dto.search, mode: 'insensitive' } },
+                                { last_name: { contains: dto.search, mode: 'insensitive' } }
                             ]
                         } }
                     ]
@@ -230,6 +232,7 @@ export class AdminService {
                         region: true,
                         created_at: true,
                         views: true,
+                        status: true,
                         users: { select: { first_name: true, last_name: true, email: true, phone: true } }
                     },
                     where: whereFilters,
@@ -251,6 +254,15 @@ export class AdminService {
         }
     }
 
+    async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
+        try {
+            await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
+        } catch(error) {
+            console.log(error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
     async addAdminService(user_id: string) {
         try {
             const users: users | null = await this.prisma.users.findUnique({ where: { user_id } })
@@ -265,5 +277,33 @@ export class AdminService {
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
+
+  async registerPharmacy(dto: CreatePharmacyDto) {
+    try {
+      const pharmacy = await this.prisma.pharmacies.create({
+        data: {
+          name: dto.name,
+          phone: dto.phone,
+          inpe: dto.inpe,
+          rc: dto.rc,
+          patente: dto.patente,
+          longitude: dto.longitude,
+          latitude: dto.latitude,
+          region: dto.region,
+          city: dto.city,
+          user_id: dto.user_id,
+        },
+      });
+      return pharmacy;
+    } catch (error) {
+      // unique constraint violation (inpe, rc, or user_id already taken)
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const field = (error.meta?.target as string[])?.join(', ');
+        throw new ConflictException(`${field} already in use`);
+      }
+      throw new InternalServerErrorException('failed to register pharmacy');
+    }
+  }
+
 }
 

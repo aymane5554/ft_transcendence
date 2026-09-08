@@ -79,10 +79,7 @@ export default function UsersDashboard() {
                 params.append('startDate', startDate)
             if (endDate)
                 params.append('endDate', endDate)
-            const response = await fetch(`http://localhost:4500/admin/users?${params.toString()}`, {
-                method: 'GET',
-                credentials: 'include'
-            })
+            const response = await fetch(`http://localhost:4500/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
                 setToast(data.message, 0)
@@ -160,7 +157,7 @@ export default function UsersDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            <DashTile title="User Managment" desc="display informations about the users or remove them" />
+            <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />

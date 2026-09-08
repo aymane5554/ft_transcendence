@@ -73,6 +73,7 @@ model pharmacies {
   region                  String?                   @db.VarChar
   city                    String?                   @db.VarChar
   views                   Int                       @default(0)
+  status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
   users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
@@ -152,4 +153,10 @@ enum guard_type {
   JOUR
   NUIT
   HEURES @map("24_HEURES")
+}
+
+enum status {
+  pending
+  accepted
+  rejected
 }

@@ -29,6 +29,7 @@ interface Pharmacies {
     region: string,
     phone: string,
     views: number,
+    status: 'pending' | 'accepted' | 'rejected',
     created_at: Date,
     users: Users
 }
@@ -69,7 +70,21 @@ export default function PharmaciesDashboard() {
 
     async function fetchPharmacies() {
         try {
-            
+            setTableLoading(true)
+            const params = new URLSearchParams()
+            params.append('page', page.toString())
+            params.append('orderby', orderby)
+            if (search?.trim())
+                params.append('search', search.trim())
+            if (region)
+                params.append('region', city)
+            if (city)
+                params.append('city', city)
+            if (startDate)
+                params.append('startDate', startDate)
+            if (endDate)
+                params.append('endDate', endDate)
+            const response = await fetch(`http://localhost:4500/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
         } catch(error) {
             console.log(error)
         }
@@ -134,7 +149,7 @@ export default function PharmaciesDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            <DashTile title="User Managment" desc="display informations about the users or remove them" />
+            <DashTile title="Pharmacies Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
@@ -154,17 +169,19 @@ export default function PharmaciesDashboard() {
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>onwer</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>region</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>city</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {pharmacies.map((pharmacy => (
+                            {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
                                 <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setRowOpen(true)}>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.owner } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.city } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.city } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.status } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
                                         <button onClick={ () => deletePharmacy(pharmacy.ph_id) } className="cursor-pointer text-red-600" >
@@ -172,7 +189,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            )))}
+                            ))) : <td colSpan={7} className="h-30 text-gray-600">No Pharmacies found</td>}
                         </tbody>
                     </table>
                     {tableLoading && (

@@ -1,28 +1,28 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum } from 'class-validator'
-import { role } from '@prisma/client'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsEmpty, IsNumber, IsUUID } from 'class-validator'
+import { role, status } from '@prisma/client'
 
 export class getUsersParamsDto {
-	@IsNotEmpty({ message: 'page should not be empty' })
-	@IsString({ message: 'page should be a string' })
+	@IsNotEmpty({ message: 'page must not be empty' })
+	@IsString({ message: 'page must be a string' })
 	page?: string
 
 	@IsOptional()
-	@IsString({ message: 'search should be a string' })
+	@IsString({ message: 'search must be a string' })
 	search?: string
 
-	@IsEnum(role, { message: 'role should be an admin, client or pharmacy' })
+	@IsEnum(role, { message: 'role must be an admin, client or pharmacy' })
 	@IsOptional()
 	role? : role
 
-	@IsString({ message: 'orderby should be a string' })
+	@IsString({ message: 'orderby must be a string' })
 	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
 	orderby?: 'asc' | 'desc'
 
-	@IsString({ message: 'start date should be a string' })
+	@IsString({ message: 'start date must be a string' })
 	@IsOptional()
 	startDate?: string
 
-	@IsString({ message: 'end date should be a string' })
+	@IsString({ message: 'end date must be a string' })
 	@IsOptional()
 	endDate?: string
 }
@@ -49,30 +49,81 @@ export class code2faDto {
 
 export class getPharmaciesParamsDto {
 	@IsNotEmpty({ message: 'page should not be empty' })
-	@IsString({ message: 'page should be a string' })
+	@IsString({ message: 'page must be a string' })
 	page?: string
 
 	@IsOptional()
-	@IsString({ message: 'search should be a string' })
+	@IsString({ message: 'search must be a string' })
 	search?: string
 
 	@IsOptional()
-	@IsString({ message: 'city should be a string' })
+	@IsString({ message: 'city must be a string' })
 	city?: string
 
 	@IsOptional()
-	@IsString({ message: 'region should be a string' })
+	@IsString({ message: 'region must be a string' })
 	region?: string
 
-	@IsString({ message: 'orderby should be a string' })
+	@IsString({ message: 'orderby must be a string' })
 	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
 	orderby?: 'asc' | 'desc'
 
-	@IsString({ message: 'start date should be a string' })
+	@IsString({ message: 'start date must be a string' })
 	@IsOptional()
 	startDate?: string
 
-	@IsString({ message: 'end date should be a string' })
+	@IsString({ message: 'end date must be a string' })
 	@IsOptional()
 	endDate?: string
+}
+
+export class acceptRejectPharmacyDto {
+	@IsEnum(status, { message: 'status must accepted or rejected' })
+	@IsEmpty({ message: 'status must not be empty' })
+	status!: status
+
+	@IsString({ message: 'ph_id must be a string' })
+	@IsEmpty({ message: 'ph_id must not be empty' })
+	ph_id!: string
+}
+
+export class CreatePharmacyDto {
+  @IsString()
+  name!: string;
+
+  @IsString()
+  @Matches(/^[0-9+ ]{9,15}$/, { message: 'invalid phone format' })
+  phone!: string;
+
+  @IsOptional()
+  @IsString()
+  inpe?: string;
+
+  @IsOptional()
+  @IsString()
+  rc?: string;
+
+  @IsOptional()
+  @IsString()
+  patente?: string;
+
+  @IsOptional()
+  @IsNumber()
+  longitude?: number;
+
+  @IsOptional()
+  @IsNumber()
+  latitude?: number;
+
+  @IsOptional()
+  @IsString()
+  region?: string;
+
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @IsOptional()
+  @IsUUID()
+  user_id?: string; // owner, if linked at registration time
 }

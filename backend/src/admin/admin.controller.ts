@@ -1,7 +1,7 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param } from '@nestjs/common'
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto } from '../dto/admin.dto'
 import { JWTGuard } from '../guards/jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
@@ -45,9 +45,20 @@ export class AdminController {
         return await this.adminService.getPharamaciesService(dto)
     }
 
+    @Patch('/accept-reject-pharmacy')
+    async acceptRejectPharmacy(@Query() dto: acceptRejectPharmacyDto) {
+        return await this.adminService.acceptRejectPharmacyService(dto)
+    }
+
     @Patch('/add-admin')
     async addAdmin(@Param('id') user_id: string) {
         return await this.adminService.addAdminService(user_id)
+    }
+
+    @Post('/pharmacies')
+    @HttpCode(201)
+    async register(@Body() dto: CreatePharmacyDto) {
+        return this.adminService.registerPharmacy(dto);
     }
 
 }
