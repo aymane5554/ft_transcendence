@@ -40,7 +40,7 @@ export class AdminController {
         return await this.adminService.deleteUserService(user_id)
     }
 
-    @Get('/pharamacies')
+    @Get('/pharmacies')
     async getPharamacies(@Query() dto: getPharmaciesParamsDto) {
         return await this.adminService.getPharamaciesService(dto)
     }

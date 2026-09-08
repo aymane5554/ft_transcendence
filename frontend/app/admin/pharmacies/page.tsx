@@ -12,19 +12,19 @@ import { poppins, inter } from "../ui/fonts"
 import { setToast } from "@/tools/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
+import { LuClock3 } from "react-icons/lu";
+import { FaCheck } from "react-icons/fa";
+import { FaXmark } from "react-icons/fa6";
 
 interface Users {
     first_name: string,
     last_name: string,
-    email: string,
-    phone: string,
+    email: string
 }
 
 interface Pharmacies {
     ph_id :string,
     name: string,
-    owner: string,
-    email: string,
     city: string,
     region: string,
     phone: string,
@@ -36,13 +36,13 @@ interface Pharmacies {
 
 export default function PharmaciesDashboard() {
 
-    const [pageLoading, setPageLoading] = useState<boolean>(false)
-    const [tableLoading, setTableLoading] = useState<boolean>(false)
+    const [pageLoading, setPageLoading] = useState<boolean>(true)
+    const [tableLoading, setTableLoading] = useState<boolean>(true)
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
+    const [status, setStatus] = useState<'pending' | 'accepted' | 'rejected' | ''>('')
     const [city, setCity] = useState<string>('')
-    const [owner, setOnwer] = useState<string>('')
     const [region, setRegion] = useState<string>('')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
@@ -51,9 +51,9 @@ export default function PharmaciesDashboard() {
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
 
-    // useEffect(() => {
-    //     fetchPharmacies()
-    // }, [page, search])
+    useEffect(() => {
+        fetchPharmacies()
+    }, [page, search])
 
     async function NextPreviousClick( flag: number ) {
         if (flag === 1) setPage(page + 1)
@@ -76,8 +76,10 @@ export default function PharmaciesDashboard() {
             params.append('orderby', orderby)
             if (search?.trim())
                 params.append('search', search.trim())
+            if (status)
+                params.append('status', status)
             if (region)
-                params.append('region', city)
+                params.append('region', region)
             if (city)
                 params.append('city', city)
             if (startDate)
@@ -85,6 +87,19 @@ export default function PharmaciesDashboard() {
             if (endDate)
                 params.append('endDate', endDate)
             const response = await fetch(`http://localhost:4500/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                setTableLoading(false)
+                setPageLoading(false)
+                return
+            }
+            setPharmacies(data.pharmacies)
+            setTotalPages(data.metadata.totalPages)
+            if (data.metadata.totalPages && page > data.metadata.totalPages)
+                setPage(data.metadata.totalPages)
+            setTableLoading(false)
+            setPageLoading(false)
         } catch(error) {
             console.log(error)
         }
@@ -98,9 +113,6 @@ export default function PharmaciesDashboard() {
                         <div className="flex-1 w-full xl:min-w-max flex flex-col items-center xl:items-start">
                             <div className="h-8 sm:h-10 md:h-12 2xl:h-14 bg-gray-200 rounded-lg w-48 sm:w-72 md:w-96"></div>
                             <div className="h-4 sm:h-5 bg-gray-200 rounded-lg w-64 sm:w-96 mt-3 sm:mt-5 xl:ml-2"></div>
-                        </div>
-                        <div className="hidden xl:flex flex-none w-full xl:w-auto justify-center xl:justify-end">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 2xl:w-16 2xl:h-16 shrink-0 bg-gray-200 rounded-full"></div>
                         </div>
                     </div>
                 </div>
@@ -178,10 +190,10 @@ export default function PharmaciesDashboard() {
                             {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
                                 <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setRowOpen(true)}>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.owner } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.city } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.status } </td>
+                                    <td className={`px-6 py-4 text-wrap text-sm font-medium text-gray-900 ${ pharmacy.status === 'accepted' ? 'text-green-700' : pharmacy.status === 'rejected' ? 'text-red-700' : 'text-orange-400' }`}> { pharmacy.status } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
                                         <button onClick={ () => deletePharmacy(pharmacy.ph_id) } className="cursor-pointer text-red-600" >
@@ -189,7 +201,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <td colSpan={7} className="h-30 text-gray-600">No Pharmacies found</td>}
+                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && !status && !region && !city && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

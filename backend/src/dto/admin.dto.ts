@@ -64,6 +64,10 @@ export class getPharmaciesParamsDto {
 	@IsString({ message: 'region must be a string' })
 	region?: string
 
+	@IsEnum(status, { message: 'role must be pending, accepted or rejected' })
+	@IsOptional()
+	status?: status
+
 	@IsString({ message: 'orderby must be a string' })
 	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
 	orderby?: 'asc' | 'desc'

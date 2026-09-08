@@ -230,10 +230,11 @@ export class AdminService {
                         name: true,
                         city: true,
                         region: true,
-                        created_at: true,
+                        phone: true,
                         views: true,
                         status: true,
-                        users: { select: { first_name: true, last_name: true, email: true, phone: true } }
+                        created_at: true,
+                        users: { select: { first_name: true, last_name: true, email: true } }
                     },
                     where: whereFilters,
                     orderBy: { created_at: dto.orderby },

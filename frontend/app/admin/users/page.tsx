@@ -107,9 +107,6 @@ export default function UsersDashboard() {
                             <div className="h-8 sm:h-10 md:h-12 2xl:h-14 bg-gray-200 rounded-lg w-48 sm:w-72 md:w-96"></div>
                             <div className="h-4 sm:h-5 bg-gray-200 rounded-lg w-64 sm:w-96 mt-3 sm:mt-5 xl:ml-2"></div>
                         </div>
-                        <div className="hidden xl:flex flex-none w-full xl:w-auto justify-center xl:justify-end">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 2xl:w-16 2xl:h-16 shrink-0 bg-gray-200 rounded-full"></div>
-                        </div>
                     </div>
                 </div>
                 <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
@@ -280,7 +277,7 @@ export default function UsersDashboard() {
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {users.map((user => (
+                            {users.length > 0 ? users.map((user => (
                                 <tr key={ user.user_id }>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
@@ -289,7 +286,7 @@ export default function UsersDashboard() {
                                         <div className={`flex items-center justify-center gap-2 text-wrap text-sm font-medium ${
                                             user.role === 'client' ? 'text-black' :
                                             user.role === 'pharmacy' ? 'text-green-600' :
-                                            'text-red-600'
+                                            'text-blue-600'
                                         }`}>
                                             {user.role === 'client' ? <FiUser className="w-4 h-4" /> :
                                             user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4" /> :
@@ -304,7 +301,7 @@ export default function UsersDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            )))}
+                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && !role && !startDate && !endDate ? 'Couldn\'t fetch for users' : 'No users found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (
