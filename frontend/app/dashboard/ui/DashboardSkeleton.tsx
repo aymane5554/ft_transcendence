@@ -2,8 +2,8 @@ export default function DashboardSkeleton() {
     return (
         <div className="animate-pulse w-full">
             <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16">
-                <div className="bg-white border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-[160px]">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="bg-white border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-40">
+                    <div className="flex items-center justify-between ">
                         <div className="h-6 w-24 bg-gray-200 rounded-md"></div>
                         <div className="h-9 w-9 bg-gray-200 rounded-full"></div>
                     </div>
@@ -13,8 +13,8 @@ export default function DashboardSkeleton() {
                     </div>
                 </div>
 
-                <div className="bg-white lg:hidden border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-[160px]">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="bg-white lg:hidden border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-40">
+                    <div className="flex items-center justify-between ">
                         <div className="h-6 w-28 bg-gray-200 rounded-md"></div>
                         <div className="h-9 w-9 bg-gray-200 rounded-full"></div>
                     </div>
@@ -30,25 +30,24 @@ export default function DashboardSkeleton() {
                     </div>
                 </div>
 
-                <div className="bg-second/10 border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-[160px]">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="bg-second/10 border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-40">
+                    <div className="flex items-center justify-between ">
                         <div className="h-6 w-24 bg-gray-200 rounded-md"></div>
                         <div className="h-9 w-9 bg-gray-200 rounded-full"></div>
                     </div>
                     <div>
                         <div className="h-6 w-24 bg-gray-200 rounded-full mb-3"></div>
                         <div className="h-8 w-12 bg-gray-200 rounded-md mb-2"></div>
-                        <div className="h-4 w-28 bg-gray-200 rounded-md"></div>
                     </div>
                 </div>
             </div>
             <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
-                <div className="bg-white border border-gray-200 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm h-[280px]">
+                <div className="bg-white border border-gray-200 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm h-70">
                     <div className="flex items-center justify-between mb-6">
                         <div className="h-7 w-48 bg-gray-200 rounded-md"></div>
                         <div className="h-5 w-16 bg-gray-200 rounded-md"></div>
                     </div>
-                    <div className="flex-1 relative w-full h-full min-h-[150px] bg-gray-100 rounded-2xl border border-gray-200">
+                    <div className="flex-1 relative w-full h-full min-h-37.5 bg-gray-100 rounded-2xl border border-gray-200">
                         <div className="absolute bottom-4 right-4 bg-gray-200 h-16 w-48 rounded-xl"></div>
                     </div>
                 </div>

@@ -54,7 +54,6 @@ export default function Home() {
             console.log('raw response:', json);
             setData(json.data);
         } catch (err: any) {
-            console.error(err.message);
             set_toast('failed to fetch data', 0);
         } finally {
             setLoading(false);
@@ -72,7 +71,7 @@ export default function Home() {
     const isOnGuardToday = data?.isOnGuardToday;
     const profileCompletion = 52;
 
-    const conversations = data?.conversations;
+    const conversations = data?.conversations || [];
     conversations?.forEach( conv => {
         conv.time = new Date(conv.rawtime).toDateString();
     });
@@ -88,7 +87,7 @@ export default function Home() {
             <>
                 <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16">
 
-                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow" 
+                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
                     onClick={() => { router.push("/dashboard/messages"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
@@ -100,7 +99,7 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+                    <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                         onClick={() => { router.push("/dashboard/stock"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Stock Status</h1>
@@ -118,10 +117,10 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+                    <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                      onClick={() => { router.push("/dashboard/schedule"); }}>
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
-                            <h1 className="text-lg 2xl:text-xl font-bold">Guard Duty</h1>
+                            <h1 className="text-lg 2xl:text-xl font-bold">Today Guard Duty</h1>
                             <span className="text-primary bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
                         </div>
                         <div>
@@ -137,7 +136,7 @@ export default function Home() {
 
                 <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
-                    <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm">
+                    <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${jakarta.className} flex items-center justify-between mb-6`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">My Stock Snapshot</h1>
                             <button className="text-primary font-semibold text-sm hover:underline cursor-pointer" onClick={() => {
@@ -164,13 +163,13 @@ export default function Home() {
                 
                 <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
-                    <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm">
+                    <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">Inbox Preview</h1>
                             <span className={`${inter.className} text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full`}>Recent</span>
                         </div>
                         <div className="flex flex-col gap-1">
-                            {conversations ? conversations.map((c, i) => (
+                            {conversations.length > 0 ? conversations.map((c, i) => (
                                 <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-100 hover:shadow-[-5px_0_0_0_#006948] rounded-xl transition-all cursor-pointer border-b border-gray-100 last:border-0">
                                     <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold ${c.unread ? 'bg-second/30 text-primary' : 'bg-gray-100 text-gray-500'}`}>
                                         {c.initials}
@@ -184,7 +183,9 @@ export default function Home() {
                                     </div>
                                     <div className={`w-2.5 h-2.5 rounded-full ${c.unread ? 'bg-primary' : 'bg-transparent'}`}></div>
                                 </div>
-                            )) : 'no messages incoming'}
+                            )) : <div className={`w-full ${inter.className} text-gray-500 h-24 flex justify-center items-center`}>
+                                    <p>no messages incoming</p>
+                                </div>}
                         </div>
                         <button className="mt-4 w-full font-semibold text-sm text-primary bg-second h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer" 
                         onClick={() => { router.push("/dashboard/messages"); }}>
@@ -192,7 +193,7 @@ export default function Home() {
                         </button>
                     </div>
 
-                    <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm">
+                    <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
                         <div>
                             <div className={`${jakarta.className} flex items-center gap-3 mb-4`}>
                                 <HiOutlineUserCircle className="text-primary" size={22} />

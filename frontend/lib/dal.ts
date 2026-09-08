@@ -19,16 +19,14 @@ export const verfyDashboard = cache(async () => {
 
         if (!res.ok) {
             const errorMessage = response.error.message || "Authentication failed";
-            throw new Error(errorMessage);
+            redirect(`/login`);
         }
     
         return response;
     }
     catch (err: any) {
-        console.error("Auth Error:", err.message);
+        const errorMessage = encodeURIComponent('An unknown error occurred');
         
-        const encodedError = encodeURIComponent(err.message || 'An unknown error occurred');
-        
-        redirect(`/?error=${encodedError}`);
+        redirect(`/login`);
     }
 });
