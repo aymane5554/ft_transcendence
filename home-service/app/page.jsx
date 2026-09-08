@@ -7,9 +7,9 @@ import NearbyPharmacy from "./components/NearbyPharmacy.jsx"
 export default function Home() {
 
     const [pharmacyCount, setPharmacyCount] = useState(0);
-    const [location, setLocation] = useState(null)
+    const [location, setLocation] = useState(null);
     const [closest, setClosest] = useState(null);
-    const [closestCount, setClosestCount] = useState(0)
+    const [closestCount, setClosestCount] = useState(0);
     useGeoLocation(setLocation);
     useEffect(() =>{
         if (!Array.isArray(location)) {
@@ -62,7 +62,9 @@ export default function Home() {
                     <button className="rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800">
                     Find nearby care
                     </button>
-                    
+                    <button className="bg-mist-200 rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold  shadow-lg shadow-emerald-200 transition ">
+                        List my pharmacy
+                    </button>
                 </div>
 
                 <div className="mt-10 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2">
