@@ -23,5 +23,22 @@ model Pharmacy {
   views      Int       @default(0)
   created_at DateTime  @default(now())
 
+  standardHours PharmacyStandardHours[]
+
   @@map("pharmacy")
+}
+
+model PharmacyStandardHours {
+  id          String    @id @default(uuid())
+  ph_id       String
+  day_of_week Int
+  morning_open  DateTime? @db.Time(0)
+  morning_close DateTime? @db.Time(0)
+  evening_open  DateTime? @db.Time(0)
+  evening_close DateTime? @db.Time(0)
+
+  pharmacy Pharmacy @relation(fields: [ph_id], references: [ph_id])
+
+  @@unique([ph_id, day_of_week])
+  @@map("pharmacy_standard_hours")
 }

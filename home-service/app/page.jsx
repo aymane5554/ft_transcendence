@@ -8,18 +8,32 @@ export default function Home() {
 
     const [pharmacyCount, setPharmacyCount] = useState(0);
     const [location, setLocation] = useState(null)
-
-    useGeoLocation(location, setLocation);
-
+    const [closest, setClosest] = useState(null);
+    const [closestCount, setClosestCount] = useState(0)
+    useGeoLocation(setLocation);
     useEffect(() =>{
-        fetch("http://localhost:3002/api/home/stats").then((response) => response.json())
+        if (!Array.isArray(location)) {
+             fetch(`http://localhost:3002/api/home`).then((response) => response.json())
+            .then((data) =>{
+                setPharmacyCount(data.pharmacyCount)
+                setClosestCount(0)
+            })
+            .catch((error) => {
+                console.error("Failed to fecth home stats", error)
+            })
+            return;
+        }
+        const [lat, lon] = location
+        fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`).then((response) => response.json())
         .then((data) =>{
             setPharmacyCount(data.pharmacyCount)
+            setClosest(data.closest)
+            setClosestCount(data.nearbyCount)
         })
         .catch((error) => {
             console.error("Failed to fecth home stats", error)
         })
-    }, []);
+    }, [location]);
 
 
   return (
@@ -64,7 +78,7 @@ export default function Home() {
                 </div>
             </div>
 
-            <NearbyPharmacy location={location} setLocation={setLocation}/>
+            <NearbyPharmacy closest={closest} closestCount={closestCount}/>
         </section>
 
         <section className="mt-8 grid gap-6 md:grid-cols-2">

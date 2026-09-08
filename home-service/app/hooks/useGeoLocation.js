@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export default function useGeoLocation(location, setLocation) {
+export default function useGeoLocation(setLocation) {
     useEffect(() => {
         if (!navigator.geolocation) {
             console.error("Geolocation is not supported by this browser.");
@@ -13,7 +13,7 @@ export default function useGeoLocation(location, setLocation) {
             (position) => {
                 const lat = position.coords.latitude;
                 const lon = position.coords.longitude;
-
+                
                 setLocation([lat, lon])
             },
             (error) => {
