@@ -1,0 +1,27 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Pharmacy {
+  ph_id      String    @id @default(uuid())
+  name       String
+  phone      String
+  longitude  Decimal?
+  latitude   Decimal?
+  region     String?
+  city       String?
+  views      Int       @default(0)
+  created_at DateTime  @default(now())
+
+  @@map("pharmacy")
+}
