@@ -1,5 +1,5 @@
 import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from './auth.dto'
+import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from '../dto/auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
@@ -18,7 +18,7 @@ export class AuthService {
     async register_users_service(dto: register_dto) {
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
-            await this.prisma.users.create({ data: {
+            const user: users = await this.prisma.users.create({ data: {
                 first_name: dto.first_name,
                 last_name: dto.last_name,
                 email: dto.email,
@@ -27,6 +27,7 @@ export class AuthService {
                 password: encrypted_password,
                 access_token_version: 1
             } })
+            return { user_id: user.user_id , message: 'user created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -35,7 +36,6 @@ export class AuthService {
             }
             throw new InternalServerErrorException('something went wrong, try again later')
         }
-        return { message: 'user created successfully' }
     }
 
     async login_users_service(dto: login_dto, response: Response) {

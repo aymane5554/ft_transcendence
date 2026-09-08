@@ -16,13 +16,14 @@ CREATE TABLE users (
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
-    -- google users shouldnt have 2fa
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
     access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
 
 CREATE TABLE pharmacies (
     ph_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -37,6 +38,7 @@ CREATE TABLE pharmacies (
     region VARCHAR,
     city VARCHAR,
     views INTEGER DEFAULT 0 NOT NULL,
+    status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

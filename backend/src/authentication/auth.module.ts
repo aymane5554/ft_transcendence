@@ -5,7 +5,7 @@ import { AuthService } from './auth.service';
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
-import { GoogleStrategy } from './google.strategy'
+import { GoogleStrategy } from '../strategy/google.strategy'
 import * as path from 'path';
 
 @Module({
