@@ -14,6 +14,8 @@ import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
 import { setToast } from "@/tools/toast"
+import { FaX } from "react-icons/fa6";
+
 
 interface Users {
     user_id :string,
@@ -36,6 +38,7 @@ export default function UsersDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
+    const [userDelete, setUserDelete] = useState<string | null>(null)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
 
@@ -154,6 +157,141 @@ export default function UsersDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
+            {filterOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full">
+                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
+                            <button
+                                onClick={() => setFilterOpen(false)}
+                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
+                                <div className="flex gap-2">
+                                    <button 
+                                        onClick={() => setOrederby('asc')}
+                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'asc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                    >
+                                        Ascending
+                                    </button>
+                                    <button 
+                                        onClick={() => setOrederby('desc')}
+                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'desc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                    >
+                                        Descending
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
+                                <Select
+                                    options={[
+                                        { value: "", label: "All Roles" },
+                                        { value: "admin", label: "Admins" },
+                                        { value: "client", label: "Clients" },
+                                        { value: "pharmacy", label: "Pharmacies" },
+                                    ]}
+                                    value={{ value: role, label: role === "admin" ? "Admins" : role === "client" ? "Clients" : role === "pharmacy" ? "Pharmacies" : "All Roles" }}
+                                    onChange={(selectedOption) => {selectedOption? setRole(selectedOption.value) : setRole('')}}                                        
+                                    unstyled
+                                    classNames={{
+                                        control: (state) => `flex bg-white border ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border border-gray-200 rounded-lg overflow-hidden w-full",
+                                        option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
+                                <DatePicker 
+                                    selected={ startDate ? new Date(startDate) : null }
+                                    onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    wrapperClassName="w-full"
+                                    placeholderText="Select start date..."
+                                    dateFormat="yyyy-MM-dd"
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
+                                <DatePicker 
+                                    selected={ endDate ? new Date(endDate) : null }
+                                    onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    wrapperClassName="w-full"
+                                    placeholderText="Select end date..."
+                                    dateFormat="yyyy-MM-dd"
+                                />
+                            </div>
+                        </div>
+                        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                            <button 
+                                onClick={() => {
+                                    setRole("")
+                                    setStartDate("")
+                                    setEndDate("")
+                                    setOrederby("desc")
+                                }}
+                                className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Reset Filters
+                            </button>
+                            <button 
+                                onClick={() => {
+                                    setPage(1)
+                                    fetchUsers()
+                                    setFilterOpen(false)
+                                }}
+                                className="px-5 py-2.5 text-sm font-medium text-white border border-gray-500 bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {userDelete && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
+                            <button
+                                onClick={() => setUserDelete(null)}
+                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <p className="text-sm text-gray-600">
+                                Are you sure you want to delete this user? This action cannot be undone.
+                            </p>
+                        </div>
+                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                            <button
+                                onClick={() => setUserDelete(null)}
+                                className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => {
+                                    deleteUser(userDelete);
+                                    setUserDelete(null);
+                                }}
+                                className="px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
@@ -164,104 +302,6 @@ export default function UsersDashboard() {
                     className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
                     <IoFilterSharp size={20} />
                 </button>
-                {filterOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full">
-                            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
-                                <button 
-                                    onClick={() => setFilterOpen(false)}
-                                    className="text-gray-400 hover:text-gray-700 transition-colors"
-                                >
-                                    <span className="text-2xl leading-none">&times;</span>
-                                </button>
-                            </div>
-                            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div>
-                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
-                                    <div className="flex gap-2">
-                                        <button 
-                                            onClick={() => setOrederby('asc')}
-                                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'asc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
-                                        >
-                                            Ascending
-                                        </button>
-                                        <button 
-                                            onClick={() => setOrederby('desc')}
-                                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'desc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
-                                        >
-                                            Descending
-                                        </button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
-                                    <Select
-                                        options={[
-                                            { value: "", label: "All Roles" },
-                                            { value: "admin", label: "Admins" },
-                                            { value: "client", label: "Clients" },
-                                            { value: "pharmacy", label: "Pharmacies" },
-                                        ]}
-                                        value={{ value: role, label: role === "admin" ? "Admins" : role === "client" ? "Clients" : role === "pharmacy" ? "Pharmacies" : "All Roles" }}
-                                        onChange={(selectedOption) => {selectedOption? setRole(selectedOption.value) : setRole('')}}                                        
-                                        unstyled
-                                        classNames={{
-                                            control: (state) => `flex bg-white border ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
-                                            menu: () => "bg-white border border-gray-200 rounded-lg overflow-hidden w-full",
-                                            option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
-                                        }}
-                                    />
-                                </div>
-                                <div>
-                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
-                                    <DatePicker 
-                                        selected={ startDate ? new Date(startDate) : null }
-                                        onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
-                                        className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                        wrapperClassName="w-full"
-                                        placeholderText="Select start date..."
-                                        dateFormat="yyyy-MM-dd"
-                                    />
-                                </div>
-                                <div>
-                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
-                                    <DatePicker 
-                                        selected={ endDate ? new Date(endDate) : null }
-                                        onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
-                                        className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                        wrapperClassName="w-full"
-                                        placeholderText="Select end date..."
-                                        dateFormat="yyyy-MM-dd"
-                                    />
-                                </div>
-                            </div>
-                            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                                <button 
-                                    onClick={() => {
-                                        setRole("")
-                                        setStartDate("")
-                                        setEndDate("")
-                                        setOrederby("desc")
-                                    }}
-                                    className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
-                                >
-                                    Reset Filters
-                                </button>
-                                <button 
-                                    onClick={() => {
-                                        setPage(1)
-                                        fetchUsers()
-                                        setFilterOpen(false)
-                                    }}
-                                    className="px-5 py-2.5 text-sm font-medium text-white border border-gray-500 bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                                >
-                                    Apply Filters
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
             <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
@@ -282,21 +322,21 @@ export default function UsersDashboard() {
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.phone } </td>
-                                    <td className="px-6 py-4 align-middle">
-                                        <div className={`flex items-center justify-center gap-2 text-wrap text-sm font-medium ${
+                                    <td className="px-6 py-4">
+                                        <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
                                             user.role === 'client' ? 'text-black' :
                                             user.role === 'pharmacy' ? 'text-green-600' :
                                             'text-blue-600'
                                         }`}>
-                                            {user.role === 'client' ? <FiUser className="w-4 h-4" /> :
-                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4" /> :
-                                            <MdAdminPanelSettings className="w-4 h-4" />}
+                                            {user.role === 'client' ? <FiUser className="w-4 h-4 flex-shrink-0" /> :
+                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4 flex-shrink-0" /> :
+                                            <MdAdminPanelSettings className="w-4 h-4 flex-shrink-0" />}
                                             {user.role}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => deleteUser(user.user_id) } className="cursor-pointer text-red-600" >
+                                        <button onClick={ () => setUserDelete(user.user_id) } className="cursor-pointer text-red-700" >
                                             <FaTrash />
                                         </button>
                                     </td>

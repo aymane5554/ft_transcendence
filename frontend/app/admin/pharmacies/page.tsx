@@ -12,9 +12,9 @@ import { poppins, inter } from "../ui/fonts"
 import { setToast } from "@/tools/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
-import { LuClock3 } from "react-icons/lu";
+import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
+import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { FaXmark } from "react-icons/fa6";
 
 interface Users {
     first_name: string,
@@ -47,7 +47,10 @@ export default function PharmaciesDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [rowOpen, setRowOpen] = useState<boolean>(false)
+    const [rejectloading, setRejectloading] = useState<boolean>(false)
+    const [acceptloading, setAcceptloading] = useState<boolean>(false)
+    const [pharmacyDelete, setPharmacyDelete] = useState<string | null>(null)
+    const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
 
@@ -60,7 +63,7 @@ export default function PharmaciesDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function deletePharmacy(user_id: string) {
+    async function deletePharmacy(ph_id: string) {
         try {
             
         } catch(error) {
@@ -161,6 +164,96 @@ export default function PharmaciesDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
+            {pharmacyOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm ">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{pharmacyOpen.name}</h2>
+                            <button
+                                onClick={() => setPharmacyOpen(null)}
+                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <p className="text-sm text-gray-600">
+                                this window is for Phamrmacy infos, under construction...
+                            </p>
+                        </div>
+                        <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-6">
+                            {
+                                pharmacyOpen.status === 'pending' ?
+                                    <>
+                                        <button
+                                            onClick={() => setPharmacyOpen(null)}
+                                            className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-red-700 border border-gray-300 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                                        >
+                                            {!rejectloading ? <FaX className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                            Reject
+                                        </button>
+                                        <button
+                                            onClick={() => { setPharmacyOpen(null) }}
+                                            className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                        >
+                                            {!acceptloading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                            Approve
+                                        </button>
+                                    </>
+                                :
+                                pharmacyOpen.status === 'accepted' ?
+                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
+                                    <FaCheck className="w-4 h-4"/>
+                                    <p>Approved</p>
+                                </div>
+                                :
+                                <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
+                                    <FaX className="w-4 h-4"/>
+                                    <p>Rejected</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            )}
+            {pharmacyDelete && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
+                            <button
+                                onClick={() => setPharmacyDelete(null)}
+                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <p className="text-sm text-gray-600">
+                                Are you sure you want to delete this pharmacy? This action cannot be undone.
+                            </p>
+                        </div>
+                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                            <button
+                                onClick={() => setPharmacyDelete(null)}
+                                className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => {
+                                    deletePharmacy(pharmacyDelete);
+                                    setPharmacyDelete(null);
+                                }}
+                                className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                            >
+                                <FaTrash />
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <DashTile title="Pharmacies Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-[400px] sm:max-w-[500px]">
@@ -188,15 +281,26 @@ export default function PharmaciesDashboard() {
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
-                                <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setRowOpen(true)}>
+                                <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
                                     <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.city } </td>
-                                    <td className={`px-6 py-4 text-wrap text-sm font-medium text-gray-900 ${ pharmacy.status === 'accepted' ? 'text-green-700' : pharmacy.status === 'rejected' ? 'text-red-700' : 'text-orange-400' }`}> { pharmacy.status } </td>
+                                    <td className="px-6 py-4">
+                                        <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
+                                            pharmacy.status === 'accepted' ? 'text-green-700' :
+                                            pharmacy.status === 'rejected' ? 'text-red-700' :
+                                            'text-orange-500'
+                                        }`}>
+                                            {pharmacy.status === 'accepted' ? <HiOutlineCheckCircle className="w-4 h-4 flex-shrink-0" /> :
+                                            pharmacy.status === 'rejected' ? <HiOutlineXCircle className="w-4 h-4 flex-shrink-0" /> :
+                                            <HiOutlineClock className="w-4 h-4 flex-shrink-0" />}
+                                            {pharmacy.status}
+                                        </div>
+                                    </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => deletePharmacy(pharmacy.ph_id) } className="cursor-pointer text-red-600" >
+                                        <button onClick={ () => setPharmacyDelete(pharmacy.ph_id) } className="cursor-pointer text-red-700" >
                                             <FaTrash />
                                         </button>
                                     </td>

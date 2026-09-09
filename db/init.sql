@@ -5,7 +5,7 @@ CREATE TABLE temporary_users (
     email VARCHAR UNIQUE NOT NULL
 );
 
-CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin', 'superadmin');
 
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
