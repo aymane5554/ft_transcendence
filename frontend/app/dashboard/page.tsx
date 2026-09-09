@@ -51,7 +51,6 @@ export default function Home() {
             }
 
             const json = await response.json();
-            console.log('raw response:', json);
             setData(json.data);
         } catch (err: any) {
             set_toast('failed to fetch data', 0);

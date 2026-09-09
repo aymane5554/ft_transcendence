@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { jakarta } from '../../fonts';
 import { LogOut } from 'lucide-react';
 import { nls } from './nav_comps/nls';
-import { logout } from '@/lib/logout';
 import { useRouter } from 'next/navigation';
 import { set_toast } from '@/lib/toast';
 
@@ -32,16 +31,18 @@ export default function SideBar()
                 >
                     <LogOut className='mr-4' size={22} />
                     <span onClick={async () =>{
-                        const response = await logout();
-                        if (!response.ok)
+                        try{
+                            const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
+                            if (!response.ok)
+                            {
+                                const res = await response.json()
+                                set_toast(res.message, 0);
+                            }
+                            else
+                                router.push("/login");
+                        }catch(err: any)
                         {
-                            const res = await response.json()
-                            set_toast(res.message, 0);
-                        }
-                        else
-                        {
-                            router.refresh();
-                            router.push("/login");
+                            set_toast("Somthing Went Wrong", 0);
                         }
                     }}>Logout</span>
                 </motion.button>

@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { LogOut } from 'lucide-react';
 import { nls } from './nls';
 import { useRouter } from 'next/navigation';
-import { logout } from '@/lib/logout';
 import { set_toast } from '@/lib/toast';
 
 
@@ -39,16 +38,18 @@ export default function MobileBottomNav() {
 
             <button aria-label="Logout" className="flex-1 flex justify-center"
             onClick={async () =>{
-                const response = await logout();
-                if (!response.ok)
+                try{
+                    const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
+                    if (!response.ok)
+                    {
+                        const res = await response.json()
+                        set_toast(res.message, 0);
+                    }
+                    else
+                        router.push("/login");
+                }catch(err: any)
                 {
-                    const res = await response.json()
-                    set_toast(res.message, 0);
-                }
-                else
-                {
-                    router.refresh();
-                    router.push("/login");
+                    set_toast("Somthing Went Wrong", 0);
                 }
             }}>
                 <motion.div

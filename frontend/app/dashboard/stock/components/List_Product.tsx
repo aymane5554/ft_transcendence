@@ -2,6 +2,7 @@
 import { set_toast } from '@/lib/toast';
 import { useState, useEffect, useRef } from 'react';
 import { jakarta, inter } from '@/app/fonts';
+import { motion } from 'framer-motion';
 
 interface Product {
   pr_id: string;
@@ -148,7 +149,10 @@ export default function AddStockModal({
               )}
 
               {results?.map((p) => (
-                <button
+                <motion.button
+                   initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ease: 'easeInOut', duration: 0.4 }}
                   key={p.pr_id}
                   onClick={() => pickProduct(p)}
                   className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 flex justify-between items-center"
@@ -160,7 +164,7 @@ export default function AddStockModal({
                     </p>
                   </div>
                   <span className="text-sm font-semibold">{p.ppm_price} DH</span>
-                </button>
+                </motion.button>
               ))}
             </div>
 

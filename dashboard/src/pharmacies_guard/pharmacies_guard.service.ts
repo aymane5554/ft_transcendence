@@ -10,8 +10,11 @@ export class PharmaciesGuardService
 
     async get_guards(id: string)
     {
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+
         const guards = await this.prisma.pharmacy_guards.findMany({
-            where: {ph_id: id},
+            where: { ph_id: id, guard_date: { gte: today } },
             select: {
                 id:true,
                 guard_date: true,
@@ -30,7 +33,7 @@ export class PharmaciesGuardService
 
         const guard_date = new Date(body.guard_date);
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        today.setUTCHours(0, 0, 0, 0);
 
         if (guard_date < today)
             throw new BadRequestException("Please provide a valid day");

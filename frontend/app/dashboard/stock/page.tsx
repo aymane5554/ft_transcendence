@@ -8,6 +8,8 @@ import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircl
 import List_Product_Modal from "./components/List_Product"
 import { set_toast } from "@/lib/toast";
 import { BiSolidFileExport } from "react-icons/bi";
+import { motion } from 'framer-motion';
+
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -160,11 +162,15 @@ export default function Listing_products() {
                                     <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-2 min-w-21">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <motion.tbody 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ ease: 'easeInOut', duration: 0.4 }}
+                                className="divide-y divide-gray-100">
                                 {visibleProducts?.map(p => {
                                     const status = getStatus(p.quantity);
                                     return (
-                                        <tr key={p.id} className="hover:bg-gray-50 transition-colors group">
+                                        <motion.tr initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ease: 'easeInOut', duration: 0.4 }} key={p.id} className="hover:bg-gray-50 transition-colors group">
                                             <td className="py-5 pl-2">
                                                 <div className="flex items-center gap-4">
                                                     <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-primary border border-gray-200">
@@ -211,7 +217,7 @@ export default function Listing_products() {
                                                     <HiOutlineTrash size={18} />
                                                 </button>
                                             </td>
-                                        </tr>
+                                        </motion.tr>
                                     );
                                 })}
                                 {visibleProducts?.length === 0 && (
@@ -221,7 +227,7 @@ export default function Listing_products() {
                                         </td>
                                     </tr>
                                 )}
-                            </tbody>
+                            </motion.tbody>
                         </table>
                     </div>
 
