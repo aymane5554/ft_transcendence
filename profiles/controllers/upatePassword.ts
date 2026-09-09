@@ -25,7 +25,11 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
       return res.status(404).json({ error: "user doesnt exist" });
     }
     if (!user.password) {
-      return res.json({ error: "password is empty" }).status(403);
+      return res
+        .json({
+          error: "you signed in with google you cant change your password",
+        })
+        .status(403);
     }
     const has_correct_password = await bcrypt.compare(
       curr_password,
