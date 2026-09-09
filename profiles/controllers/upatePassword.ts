@@ -14,7 +14,7 @@ export const passwordSchema = z
 
 export default async function updatePassword(req: AuthRequest, res: Response) {
   const id = req.user?.id;
-  const { curr_password, new_password } = req.body;
+  const { new_password } = req.body;
   const result = passwordSchema.safeParse(new_password);
   if (!result.success) {
     return res.json({ error: result.error.issues }).status(400);
@@ -32,7 +32,7 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
         .status(403);
     }
     const has_correct_password = await bcrypt.compare(
-      curr_password,
+      new_password,
       user.password,
     );
     if (!has_correct_password) {
