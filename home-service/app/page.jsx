@@ -54,7 +54,7 @@ export default function Home() {
                 </h1>
 
                 <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-                    Locate 24/7 pharmacies nearby, compare live availability, check medication stock in real time,
+                    Locate pharmacies nearby, compare live availability, check medication stock in real time,
                     and speak with a licensed pharmacist whenever you need trusted guidance.
                 </p>
 
@@ -105,9 +105,9 @@ export default function Home() {
 
             <div className="mt-8 space-y-4">
                 {[
-                { title: "Search nearby", text: "Filter by open status, distance, and medication type." },
-                { title: "Compare availability", text: "See live stock and waiting times before you leave home." },
-                { title: "Book or visit", text: "Reserve a consultation or head straight to the nearest verified location." },
+                { title: "Search nearby", text: "Filter medicaments by price and distance" },
+                { title: "Compare availability", text: "See live stock  before you leave home." },
+                { title: "Don't waste time", text: "Check Open pharmacies near you" },
                 ].map((item, index) => (
                 <div key={item.title} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-sm font-bold text-emerald-700">
@@ -126,15 +126,15 @@ export default function Home() {
             <article className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm">
                 <span className="material-symbols-outlined !text-3xl text-emerald-600">local_pharmacy</span>
                 <h3 className="mt-4 text-2xl font-bold text-slate-900">Pharmacy finder</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">Discover nearby vetted pharmacies with transparent hours, reviews, and stock updates.</p>
+                <p className="mt-3 text-sm leading-6 text-slate-600">Discover nearby pharmacies with transparent hours, and stock updates.</p>
                 <a href="#" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">Explore map <span className="material-symbols-outlined !text-base">arrow_forward</span></a>
             </article>
 
             <article className="rounded-[1.75rem] bg-slate-900 p-6 text-white shadow-lg shadow-slate-200">
                 <span className="material-symbols-outlined !text-3xl text-emerald-300">video_call</span>
                 <h3 className="mt-4 text-2xl font-bold">Pharmacist consult</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-300">Speak with a licensed professional for medication guidance and low-risk care advice.</p>
-                <a href="#" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">Book session <span className="material-symbols-outlined !text-base">arrow_forward</span></a>
+                <p className="mt-3 text-sm leading-6 text-slate-300">Speak with your local pahrmacist for perspictions and stock updates</p>
+                <a href="#" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">Chat with pharamacist <span className="material-symbols-outlined !text-base">arrow_forward</span></a>
             </article>
 
             <article className="rounded-[1.75rem] bg-emerald-600 p-6 text-white shadow-lg shadow-emerald-200 md:col-span-2">
@@ -149,29 +149,6 @@ export default function Home() {
             </article>
             </div>
         </section>
-
-        {/* <section id="care" className="mt-20 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-8 shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
-            <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">Trusted by families</p>
-                <h2 className="mt-4 text-4xl font-black tracking-[-0.05em] text-slate-900">Support you can count on, from first symptom to final refill.</h2>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-                {[
-                { icon: "groups", value: "18k+", label: "patients helped" },
-                { icon: "security", value: "100%", label: "verified network" },
-                { icon: "speed", value: "12 min", label: "average response" },
-                ].map((metric) => (
-                <div key={metric.label} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                    <span className="material-symbols-outlined !text-3xl text-emerald-600">{metric.icon}</span>
-                    <p className="mt-4 text-2xl font-black tracking-[-0.04em] text-slate-900">{metric.value}</p>
-                    <p className="mt-1 text-sm text-slate-600">{metric.label}</p>
-                </div>
-                ))}
-            </div>
-            </div>
-        </section> */}
 
         <section id="support" className="mt-18 pb-6 pt-16">
             <div className="rounded-[2rem] bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 px-8 py-10 text-white shadow-[0_24px_60px_rgba(16,185,129,0.18)] lg:px-10">
