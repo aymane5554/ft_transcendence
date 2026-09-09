@@ -35,8 +35,8 @@ services:
     container_name: backend_trans
     restart: unless-stopped
 
-    env_file:
-      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
 
     networks:
       - trans

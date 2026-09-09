@@ -283,6 +283,13 @@ const pharmacies = [
 ];
 
 async function main() {
+    const existingPharmacies = await prisma.pharmacy.count();
+
+    if (existingPharmacies > 0) {
+        console.log("Seed skipped: pharmacies already exist.");
+        return;
+    }
+
     for (const pharmacy of pharmacies) {
         await prisma.pharmacy.create({
             data: pharmacy,
