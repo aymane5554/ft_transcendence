@@ -4,14 +4,46 @@ import { useEffect, useState } from "react";
 import useGeoLocation from "./hooks/useGeoLocation.js"
 import NearbyPharmacy from "./components/NearbyPharmacy.jsx"
 
+
 export default function Home() {
 
     const [pharmacyCount, setPharmacyCount] = useState(0);
     const [location, setLocation] = useState(null);
     const [closest, setClosest] = useState(null);
     const [closestCount, setClosestCount] = useState(0);
+    const [logged, setLogged] = useState(false);
     useGeoLocation(setLocation);
+
+    async function handleLogout() {
+        try {
+            await fetch('http://localhost:4000/auth/logout', {
+                credentials: 'include',
+            });
+        } catch (error) {
+            console.error('Failed to log out:', error);
+        } finally {
+            setLogged(false);
+        }
+    }
+    
     useEffect(() =>{
+        async function verify_token()
+        {
+            try{
+                const response = await fetch('http://localhost:4000/auth/verify-token', {credentials: 'include'})
+                setLogged(response.ok)
+            } catch(error)
+            {
+                console.error("Failed to verify token:", error)
+                setLogged(false);
+            }
+        }
+        verify_token();
+    }, [])
+
+    useEffect(() =>{
+
+       
         if (!Array.isArray(location)) {
              fetch(`http://localhost:3002/api/home`).then((response) => response.json())
             .then((data) =>{
@@ -38,7 +70,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-        <NavBar />
+        <NavBar logged={logged} onLogout={handleLogout}/>
 
         <main className="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
         <section className="grid items-center gap-12 pb-6 pt-6 lg:grid-cols-[1.15fr_0.85fr] lg:pt-10">
