@@ -18,7 +18,7 @@ app.get("/api/home", async(req, res) =>{
         const hasLocation = Number.isFinite(lat) && Number.isFinite(lon);
     
         const [pharmacyCount, closest, nearbyCount] = await Promise.all([
-            prisma.pharmacy.count(),
+            prisma.pharmacies.count(),
             hasLocation ? prisma.$queryRaw`
             SELECT
                 ph_id,
@@ -47,13 +47,13 @@ app.get("/api/home", async(req, res) =>{
                     )
                 ) AS distance
     
-            FROM "pharmacy"
+            FROM "pharmacies"
             ORDER BY distance ASC
             LIMIT 1;
         ` : Promise.resolve([]),
             hasLocation ? prisma.$queryRaw`
         SELECT COUNT(*) AS count
-        FROM "pharmacy"
+        FROM "pharmacies"
         WHERE
             2 * 6371 * ASIN(
                 SQRT(
@@ -72,6 +72,7 @@ app.get("/api/home", async(req, res) =>{
         })
     } catch(error)
     {
+        console.error("Failed to fetch home data:", error);
         return res.status(500).json({
             error: "Failed to fetch home data"
         });
