@@ -28,6 +28,19 @@ const initialHours: DayHours[] = dayNames.map((day, idx) => ({
   evening_close: "--:--",
 }));
 
+const formatTime = (time: string): Date => {
+    return new Date(`1970-01-01T${time}:00.000Z`);
+};
+
+const validate_hours = (open: string, close: string,  label: string, day: number) => {
+    if (formatTime(open) >= formatTime(close))
+    {
+      set_toast(`${dayNames[day]}: ${label} open time must be before close time.`, 0);
+      return false;
+    }
+    return true;
+}
+
 export default function WeeklyHours() {
   const [hours, setHours] = useState<DayHours[]>(initialHours);
   // const [update, setUpdate] = useState(false);
@@ -92,8 +105,9 @@ export default function WeeklyHours() {
               hour.evening_open === "--:--" || hour.evening_close === "--:--") {
             hasEmpty = true;
             break;
+          }
         }
-}
+
         if (hasEmpty)
         {
           setFlag(true);
@@ -101,22 +115,30 @@ export default function WeeklyHours() {
           setTimeout(() => { setFlag(false) }, 5000);
           return ;
         }
+
+        for (const hour of hours)
+        {
+          if (!validate_hours(hour.morning_open, hour.morning_close, "Morning", hour.day))
+            return;
+          if (!validate_hours(hour.evening_open, hour.evening_close, "Evening", hour.day))
+            return;
+        }
           
-          const submit = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/working_hours`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json", },
-            credentials: 'include',
-            body: JSON.stringify({ days: hours })
-          })
+        const submit = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/working_hours`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", },
+          credentials: 'include',
+          body: JSON.stringify({ days: hours })
+        })
 
-          if (!submit.ok)
-          {
-            const json = await submit.json();
-            set_toast(json.error.message, 0);
-            return ;
-          }
+        if (!submit.ok)
+        {
+          const json = await submit.json();
+          set_toast(json.error.message, 0);
+          return ;
+        }
 
-          set_toast('Working Hours Has Been Updated Succefuly', 1);
+        set_toast('Working Hours Has Been Updated Succefuly', 1);
       }catch (err:any)
       {
         console.log(err.message);

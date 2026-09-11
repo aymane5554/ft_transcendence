@@ -7,8 +7,8 @@ import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
 import { set_toast } from "@/lib/toast";
-import { BiSolidFileExport } from "react-icons/bi";
 import { motion } from 'framer-motion';
+import { MdOutlineImportExport } from "react-icons/md";
 
 
 const LOW_STOCK_THRESHOLD = 10;
@@ -33,6 +33,7 @@ export default function Listing_products() {
     const [products, setProducts] = useState<ListedProduct[]>([]);
     const [search, setSearch] = useState('');
     const [apmodal, setApmodal] = useState(false);
+    const [aiemodal, setiemodal] = useState(false);
     const [page, setPage] = useState(1);
     const [totalpages, setTotalpages] = useState(1);
     const [update, setUpdate] = useState(false);
@@ -139,6 +140,13 @@ export default function Listing_products() {
                             <IoFilterSharp size={20} />
                         </button>
                     </div>
+                    <button
+                        onClick={() => { setiemodal(true) }}
+                        className="flex items-center gap-2 border border-primary  text-primary h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                    >
+                        <MdOutlineImportExport size={18} />
+                        export / import Data
+                    </button>
                     <button
                         onClick={() => { setApmodal(true) }}
                         className="flex items-center gap-2 bg-primary text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
