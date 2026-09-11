@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   Pencil,
@@ -45,7 +45,26 @@ export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
-
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch("http://localhost:4000/profile/user");
+        if (!res.ok) {
+          throw new Error("Failed to fetch the user");
+        }
+        const user = await res.json();
+        setProfile({
+          ...profile,
+          name: combineName(user.first_name, user.last_name),
+          email: user.email,
+          phone: user.phone,
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchUser();
+  }, []);
   const handleSaveProfile = (nextProfile: ProfileFormValues) => {
     setProfile({
       ...profile,
