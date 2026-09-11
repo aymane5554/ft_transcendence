@@ -28,7 +28,7 @@ export default async function PharmacyMiddleware(
       return;
     }
     req.pharmacy = {
-      p_id: Pharmacy.ph_id as string,
+      p_id: Pharmacy.ph_id,
     };
     next();
   } catch (err) {
