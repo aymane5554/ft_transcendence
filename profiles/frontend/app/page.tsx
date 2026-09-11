@@ -18,6 +18,7 @@ const initialProfile = {
   name: "David Henderson",
   email: "david.h@modernwell.com",
   phone: "+1 (555) 012-3456",
+  createdAt: "",
 };
 
 function splitName(fullName: string) {
@@ -41,6 +42,19 @@ function combineName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
 }
 
+function formatMemberSince(createdAt: string) {
+  const date = new Date(createdAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Member since";
+  }
+
+  return `Member since ${new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(date)}`;
+}
+
 export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -53,12 +67,13 @@ export default function ProfilePage() {
           throw new Error("Failed to fetch the user");
         }
         const user = await res.json();
-        setProfile({
-          ...profile,
+        setProfile((currentProfile) => ({
+          ...currentProfile,
           name: combineName(user.first_name, user.last_name),
           email: user.email,
           phone: user.phone,
-        });
+          createdAt: user.created_at,
+        }));
       } catch (error) {
         console.log(error);
       }
@@ -95,7 +110,7 @@ export default function ProfilePage() {
                 {profile.name}
               </h1>
               <p className="text-sm text-(--text-caption)">
-                Member since June 2022 • Gold Status
+                {formatMemberSince(profile.createdAt)}
               </p>
               <button
                 className="flex items-center justify-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
