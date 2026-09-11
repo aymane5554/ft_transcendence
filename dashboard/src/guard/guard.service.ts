@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { jwtPayload } from 'src/types/jwtPayload.type';
+import type { jwtPayload } from '../types/jwtPayload.type';
 
 @Injectable()
 export class GuardService {

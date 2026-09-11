@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { insert_guardtdo } from './DTO/guard.dto';
 import { guard_type } from '@prisma/client';
 

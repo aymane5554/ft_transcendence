@@ -242,7 +242,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         category: '',
     });
     const [submitting, setSubmitting] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<boolean>(false);
 
     function update<K extends keyof typeof form>(field: K, value: (typeof form)[K])
     {
@@ -252,10 +252,11 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
     async function handleSubmit(e: React.FormEvent)
     {
       e.preventDefault();
-      setError(null);
+      setError(false);
 
-      if (!form.name.trim() || !form.ppm_price) {
-        setError('Name and price are required.');
+      if (!form.name.trim() || !form.ppm_price || !form.form || !form.category || !form.manufacturer) {
+        setError(true);
+        set_toast("please fill the required Fields", 0);
         return;
     }
 
@@ -298,25 +299,23 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         </p>
 
         <div>
-          <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Name *</label>
+          <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.name) ? 'text-red-500' : 'text-gray-600'}`}>Name *</label>
           <input
             type="text"
-            required
             value={form.name}
             onChange={(e) => update('name', e.target.value)}
-            className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+            className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.name) ? 'border-red-500' : 'border-gray-300'}`}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Form *</label>
+            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.form) ? 'text-red-500' : 'text-gray-600'}`}>Form *</label>
             <input
-              required
               type="text"
               value={form.form}
               onChange={(e) => update('form', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.form) ? 'border-red-500' : 'border-gray-300'}`}
             />
           </div>
           <div>
@@ -332,13 +331,12 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Category *</label>
+            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.category) ? 'text-red-500' : 'text-gray-600'}`}>Category *</label>
             <input
               type="text"
-              required
               value={form.category}
               onChange={(e) => update('category', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.category) ? 'border-red-500' : 'border-gray-300'}`}
             />
           </div>
           <div>
@@ -346,6 +344,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <input
               type="number"
               step="0.01"
+              min={0}
               value={form.base_remboursement}
               disabled={!form.is_reimbursable}
               onChange={(e) => update('base_remboursement', e.target.value)}
@@ -353,24 +352,23 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Manufacturer *</label>
+            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.manufacturer) ? 'text-red-500' : 'text-gray-600'}`}>Manufacturer *</label>
             <input
-              required
               type="text"
               value={form.manufacturer}
               onChange={(e) => update('manufacturer', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm (${(error && !form.manufacturer) ? 'border-red-500' : 'border-gray-300'}`}
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Price (PPM) *</label>
+            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.ppm_price) ? 'text-red-500' : 'text-gray-600'}`}>Price (PPM) *</label>
             <input
               type="number"
               step="0.01"
-              required
+              min={0}
               value={form.ppm_price}
               onChange={(e) => update('ppm_price', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.ppm_price) ? 'border-red-500' : 'border-gray-300'}`}
             />
           </div>
         </div>

@@ -68,7 +68,7 @@ model pharmacies {
   views                   Int                       @default(0)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
-  users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
   pharmacy_guards         pharmacy_guards[]
   pharmacy_standard_hours pharmacy_standard_hours[]
 }
@@ -114,6 +114,13 @@ model products {
   listed_products      listed_products[]
 }
 
+model temporary_users {
+  user_id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  first_name String @db.VarChar
+  last_name  String @db.VarChar
+  email      String @unique @db.VarChar
+}
+
 model users {
   user_id                                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   first_name                                 String          @db.VarChar
@@ -121,6 +128,8 @@ model users {
   phone                                      String          @db.VarChar
   email                                      String          @unique @db.VarChar
   role                                       role            @default(client)
+  enable_2fa                                 Boolean?        @default(false)
+  code_2fa                                   String?         @db.VarChar
   password                                   String?         @db.VarChar
   reset_token                                String?         @unique @db.VarChar
   reset_token_expire_time                    DateTime?       @db.Timestamptz(6)
@@ -131,13 +140,6 @@ model users {
   messages_messages_receiver_idTousers       messages[]      @relation("messages_receiver_idTousers")
   messages_messages_sender_idTousers         messages[]      @relation("messages_sender_idTousers")
   pharmacies                                 pharmacies?
-}
-
-model temporary_users {
-  user_id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  first_name String @db.VarChar
-  last_name  String @db.VarChar
-  email      String @unique @db.VarChar
 }
 
 enum guard_type {

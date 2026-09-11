@@ -1,7 +1,7 @@
 import { Controller, Req, Get, HttpCode, HttpStatus } from '@nestjs/common';
 import { GuardService } from './guard.service';
-import { currentUser } from 'src/Decorators/jwtPayload.decorator';
-import type { jwtPayload } from 'src/types/jwtPayload.type';
+import { currentUser } from '../Decorators/jwtPayload.decorator';
+import type { jwtPayload } from '../types/jwtPayload.type';
 
 
 @Controller('guard')

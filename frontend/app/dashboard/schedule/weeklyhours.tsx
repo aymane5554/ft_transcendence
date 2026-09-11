@@ -24,13 +24,14 @@ const initialHours: DayHours[] = dayNames.map((day, idx) => ({
   day: idx,
   morning_open: "--:--",
   morning_close: "--:--",
-  evening_open: "--:--",
+  evening_open:"--:--",
   evening_close: "--:--",
 }));
 
 export default function WeeklyHours() {
   const [hours, setHours] = useState<DayHours[]>(initialHours);
   // const [update, setUpdate] = useState(false);
+  const [flag, setFlag] = useState<boolean>(false)
 
   function updateHour(idx: number, field: HourField, value: string) {
     setHours((prev) =>
@@ -50,7 +51,6 @@ export default function WeeklyHours() {
           set_toast(data.error.message, 0);
           return;
         }
-
         if (data.data.length)
           setHours(data.data);
       }catch (err: any)
@@ -67,6 +67,22 @@ export default function WeeklyHours() {
     const submitData = async () => {
       try
       {
+        let hasEmpty = false;
+        for (const hour of hours) {
+          if (hour.morning_open === "--:--" || hour.morning_close === "--:--" ||
+              hour.evening_open === "--:--" || hour.evening_close === "--:--") {
+            hasEmpty = true;
+            break;
+        }
+}
+        if (hasEmpty)
+        {
+          setFlag(true);
+          set_toast("please fill the weekly hours", 0);
+          setTimeout(() => { setFlag(false) }, 5000);
+          return ;
+        }
+          
           const submit = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/working_hours`, {
             method: "PUT",
             headers: { "Content-Type": "application/json", },
@@ -81,7 +97,7 @@ export default function WeeklyHours() {
             return ;
           }
 
-          set_toast('Working Hours Has Benn Updated Succefuly', 1);
+          set_toast('Working Hours Has Been Updated Succefuly', 1);
       }catch (err:any)
       {
         console.log(err.message);
@@ -110,14 +126,14 @@ export default function WeeklyHours() {
                     type="time"
                     value={h.morning_open}
                     onChange={(e) => updateHour(idx, "morning_open", e.target.value)}
-                    className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
+                    className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.morning_open === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                   />
                   <span className="text-[#6F7A72] text-xs">–</span>
                   <input
                     type="time"
                     value={h.morning_close}
                     onChange={(e) => updateHour(idx, "morning_close", e.target.value)}
-                    className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
+                    className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.morning_close === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                   />
                 </div>
               </div>
@@ -130,14 +146,14 @@ export default function WeeklyHours() {
                     type="time"
                     value={h.evening_open}
                     onChange={(e) => updateHour(idx, "evening_open", e.target.value)}
-                    className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
+                    className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.evening_open === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                   />
                   <span className="text-[#6F7A72] text-xs">–</span>
                   <input
                     type="time"
                     value={h.evening_close}
                     onChange={(e) => updateHour(idx, "evening_close", e.target.value)}
-                    className="w-full border border-[#BEC9C1] rounded-lg px-2 py-1 text-sm"
+                    className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.evening_close === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                   />
                 </div>
               </div>
@@ -146,11 +162,13 @@ export default function WeeklyHours() {
         ))}
       </div>
 
-          <button className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold w-full cursor-pointer" onClick={
+          <button className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold w-full cursor-pointer disabled:opacity-70"
+          onClick={
             () =>{
               submitData();
-            }
-          }>Submit</button>
+            }}
+            disabled={flag}
+            >Submit</button>
     </section>
   );
 }

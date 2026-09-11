@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
 import { PharmaciesStandardHoursService } from './pharmacies_standard_hours.service';
 import { workingHoursWeek_dto } from './DTO/psh.dto';
-import { currentUser } from 'src/Decorators/jwtPayload.decorator';
+import { currentUser } from '../Decorators/jwtPayload.decorator';
 
 @Controller('pharmacies_standard_hours')
 export class PharmaciesStandardHoursController {

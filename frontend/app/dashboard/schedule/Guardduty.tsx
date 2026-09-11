@@ -132,7 +132,7 @@ export default function GuardDutyDates() {
           className="w-full border border-[#BEC9C1] rounded-xl px-4 py-2"
         />
  
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 ">
           {guardTypeOptions.map((o) => (
             <button
               key={o.key}

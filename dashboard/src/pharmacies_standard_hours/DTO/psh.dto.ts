@@ -13,19 +13,21 @@ export class workingHoursday_dto
     @Min(0)
     day!: number
 
+    @IsNotEmpty()
     @IsMilitaryTime() //00:00
     morning_open!: string;
 
+    @IsNotEmpty()
     @IsMilitaryTime()
     morning_close!: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsMilitaryTime()
-    evening_open?: string | null;
+    evening_open!: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsMilitaryTime()
-    evening_close?: string | null;
+    evening_close!: string;
 }
 
 export class workingHoursWeek_dto

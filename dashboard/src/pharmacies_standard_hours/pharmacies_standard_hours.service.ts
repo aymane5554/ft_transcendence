@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { workingHoursWeek_dto } from './DTO/psh.dto';
 import { pharmacy_standard_hours } from '@prisma/client';
 
@@ -30,7 +30,8 @@ export class PharmaciesStandardHoursService {
 
 
         const data = await this.prisma.pharmacy_standard_hours.findMany({
-            where: { ph_id: ph_id }
+            where: { ph_id: ph_id },
+            orderBy: { day_of_week: 'asc'}
         });
 
         if (!data)
@@ -52,10 +53,22 @@ export class PharmaciesStandardHoursService {
 
     async UpsertPharmacyWorkingHours(id: string, week: workingHoursWeek_dto) : Promise<{ success: boolean; data: pharmacy_standard_hours[] }>
     {
-        const formatTime = (time: string | null | undefined): Date | null => {
-        if (!time) return null;
+        const formatTime = (time: string): Date => {
             return new Date(`1970-01-01T${time}:00.000Z`);
         };
+
+        const dayNames = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+        ];
+
+        const validate_hours = (open: string, close: string,  label: string, day: number) => {
+            if (formatTime(open) >= formatTime(close))
+                 throw new BadRequestException(`${dayNames[day]}: ${label} open time must be before close time.`);
+        }
 
         const pharmacy = await this.prisma.pharmacies.findUnique({
             where: { ph_id: id }
@@ -64,7 +77,12 @@ export class PharmaciesStandardHoursService {
         if (!pharmacy)
             throw new NotFoundException("pharmacy doesn't exist");
 
-        const days = week.days.map((e) => e.day);
+        const days = week.days.map((day) => {
+            validate_hours(day.morning_open, day.morning_close, 'Morning', day.day);
+            validate_hours(day.evening_open, day.evening_close, 'Morning', day.day);
+
+            return day.day
+        });
         if (new Set(days).size !== days.length) {
             throw new BadRequestException('Duplicate day_of_week entries in payload.');
         }

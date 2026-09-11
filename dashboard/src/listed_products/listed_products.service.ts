@@ -1,6 +1,6 @@
 import { Body, Param, Query, NotFoundException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 

@@ -1,6 +1,6 @@
 import { Controller, Get, Patch, Body, Post, HttpCode, HttpStatus, Delete, Param } from '@nestjs/common';
 import { PharmaciesGuardService } from './pharmacies_guard.service';
-import { currentUser } from 'src/Decorators/jwtPayload.decorator';
+import { currentUser } from '../Decorators/jwtPayload.decorator';
 import { insert_guardtdo } from './DTO/guard.dto';
 
 @Controller('pharmacies-guard')
