@@ -23,7 +23,6 @@ const guardTypeOptions: { key: GuardType; label: string }[] = [
 ];
  
 function formatGuardDate(d: string) {
-  console.log(d)
   return new Date(d).toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
@@ -68,6 +67,24 @@ export default function GuardDutyDates() {
   async function addGuardDate() {
     if (!date) return;
     try {
+        const today = new Date().setUTCHours(0, 0, 0, 0);
+        const guarddate = new Date(date).setUTCHours(0, 0, 0, 0);
+
+        if (guarddate < today)
+        {
+          set_toast("Please Provide a Valid Date", 0);
+          return ;
+        }
+
+        for (const shift of shifts)
+        {
+          if (shift.guard_date.split("T")[0] === date)
+          {
+              set_toast("You already have a guard this day", 0);
+              return;
+          }
+        }
+
         const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies-guard`, {
           credentials: "include",
           method: "POST",

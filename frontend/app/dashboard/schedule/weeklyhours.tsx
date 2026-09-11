@@ -52,7 +52,26 @@ export default function WeeklyHours() {
           return;
         }
         if (data.data.length)
-          setHours(data.data);
+        {
+          const updated = [...initialHours];
+
+          for (const day of data.data)
+          {
+            const idx = updated.findIndex(e => e.day == day.day);
+            if (idx !== -1)
+            {
+              updated[idx] = {
+                ...updated[idx],
+                morning_open: day.morning_open,
+                morning_close: day.morning_close,
+                evening_open: day.evening_open,
+                evening_close: day.evening_close,
+              }
+            }
+          }
+
+          setHours(updated);
+        }
       }catch (err: any)
       {
         set_toast("somthing went wrong!", 0);
