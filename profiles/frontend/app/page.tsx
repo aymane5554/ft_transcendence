@@ -13,13 +13,7 @@ import {
 } from "lucide-react";
 import PopUp, { type ProfileFormValues } from "./components/PopUp";
 import ProfileSetting from "./components/profileSetting";
-
-const initialProfile = {
-  name: "David Henderson",
-  email: "david.h@modernwell.com",
-  phone: "+1 (555) 012-3456",
-  createdAt: "",
-};
+import ProfileSkeleton from "./components/ProfileSkeleton";
 
 function splitName(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -55,10 +49,14 @@ function formatMemberSince(createdAt: string) {
   }).format(date)}`;
 }
 
+interface User extends ProfileFormValues {
+  createdAt?: string;
+}
+
 export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [profile, setProfile] = useState(initialProfile);
+  const [profile, setProfile] = useState<User | null>(null);
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -69,7 +67,8 @@ export default function ProfilePage() {
         const user = await res.json();
         setProfile((currentProfile) => ({
           ...currentProfile,
-          name: combineName(user.first_name, user.last_name),
+          firstName: user.first_name,
+          lastName: user.last_name,
           email: user.email,
           phone: user.phone,
           createdAt: user.created_at,
@@ -81,15 +80,41 @@ export default function ProfilePage() {
     fetchUser();
   }, []);
   const handleSaveProfile = (nextProfile: ProfileFormValues) => {
+    const saveProfile = async () => {
+      try {
+        const updated = await fetch("http://localhost:4000/profile/user", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            first_name: nextProfile.firstName,
+            last_name: nextProfile.lastName,
+            phone: nextProfile.phone,
+          }),
+        });
+        //need to add a toast for errors
+        if (!updated.ok) {
+          throw new Error("failed to fetch the api");
+        }
+      } catch (error) {
+        console.log(error);
+        return;
+      }
+    };
+    saveProfile();
     setProfile({
       ...profile,
-      name: combineName(nextProfile.firstName, nextProfile.lastName),
+      firstName: nextProfile.firstName,
+      lastName: nextProfile.lastName,
       email: nextProfile.email,
       phone: nextProfile.phone,
     });
     setIsEditOpen(false);
   };
-
+  if (!profile) {
+    return <ProfileSkeleton />;
+  }
   return (
     <section className="flex flex-col min-h-screen lg:h-screen">
       <div className="w-full h-15 custom-bottom-border shrink-0"></div>
@@ -99,7 +124,7 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 flex-1 text-center sm:text-left">
             <Image
               src="/pfp.jpg"
-              alt={profile.name}
+              alt={combineName(profile.firstName, profile.lastName)}
               width={120}
               height={120}
               loading="eager"
@@ -107,10 +132,10 @@ export default function ProfilePage() {
             />
             <div className="flex flex-col gap-2 items-center sm:items-start">
               <h1 className="text-2xl sm:text-3xl font-semibold">
-                {profile.name}
+                {combineName(profile.firstName, profile.lastName)}
               </h1>
               <p className="text-sm text-(--text-caption)">
-                {formatMemberSince(profile.createdAt)}
+                {formatMemberSince(profile.createdAt as string)}
               </p>
               <button
                 className="flex items-center justify-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
@@ -161,7 +186,8 @@ export default function ProfilePage() {
         <PopUp
           open={isEditOpen}
           initialValues={{
-            ...splitName(profile.name),
+            firstName: profile?.firstName,
+            lastName: profile?.lastName,
             email: profile.email,
             phone: profile.phone,
           }}
