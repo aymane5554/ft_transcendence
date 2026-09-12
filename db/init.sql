@@ -115,3 +115,33 @@ CREATE TABLE blacklisted_tokens(
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
+
+WITH new_user AS (
+    INSERT INTO users (first_name, last_name, phone, email, role, password)
+    VALUES (
+        'Amine',
+        'El Fassi',
+        '+212523123456',
+        'pharmacie.alchifa@example.com',
+        'pharmacy',
+        '$2b$10$/9gT3XUvkCQRNIh4RElcourjJabZB0s0gQyTnbVgatdp6//3lEbP.' -- the password is amin123
+    )
+    RETURNING user_id
+)
+INSERT INTO pharmacies (
+    inpe, rc, patente, name, phone, user_id,
+    longitude, latitude, region, city, status
+)
+SELECT
+    'INPE-0001234',
+    'RC-56789',
+    'PAT-4321',
+    'Pharmacie Al Chifa',
+    '+212523987654',
+    user_id,
+    -6.9063,
+    32.8811,
+    'Béni Mellal-Khénifra',
+    'Khouribga',
+    'accepted'
+FROM new_user;
