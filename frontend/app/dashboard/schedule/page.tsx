@@ -6,7 +6,7 @@ import WeeklyHours from "./weeklyhours";
 
 export default function Listing_products() {
     return (
-        <div className="flex-1 min-h-screen bg-[#F8F9FA]">
+        <div className="flex-1 min-h-screen">
             <Template>
                 <DashTile title="Schedule & Guards" desc="Your guard duty dates and weekly hours."/>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 m-6">

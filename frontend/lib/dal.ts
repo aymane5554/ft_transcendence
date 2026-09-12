@@ -19,7 +19,7 @@ export const verfyDashboard = cache(async () => {
 
         if (!res.ok) {
             const errorMessage = response.error.message || "Authentication failed";
-            redirect(`/login`);
+            redirect(`/`);
         }
     
         return response;
@@ -27,6 +27,6 @@ export const verfyDashboard = cache(async () => {
     catch (err: any) {
         const errorMessage = encodeURIComponent('An unknown error occurred');
         
-        redirect(`/login`);
+        redirect(`/`);
     }
 });

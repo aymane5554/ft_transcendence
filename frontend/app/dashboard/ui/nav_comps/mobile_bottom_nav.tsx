@@ -37,21 +37,21 @@ export default function MobileBottomNav() {
             })}
 
             <button aria-label="Logout" className="flex-1 flex justify-center"
-            onClick={async () =>{
-                try{
-                    const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
-                    if (!response.ok)
+                onClick={async () =>{
+                    try{
+                        const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
+                        if (!response.ok)
+                        {
+                            const res = await response.json()
+                            set_toast(res.message, 0);
+                        }
+                        else
+                            router.push("/login");
+                    }catch(err: any)
                     {
-                        const res = await response.json()
-                        set_toast(res.message, 0);
+                        set_toast("Somthing Went Wrong", 0);
                     }
-                    else
-                        router.push("/login");
-                }catch(err: any)
-                {
-                    set_toast("Somthing Went Wrong", 0);
-                }
-            }}>
+                }}>
                 <motion.div
                     whileTap={{ scale: 0.88 }}
                     className="flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-red-500 transition-colors duration-300 ease-in-out"

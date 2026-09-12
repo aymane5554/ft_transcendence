@@ -16,14 +16,26 @@ interface Product {
   verified: boolean;
 }
 
+interface ListedProduct {
+    id: string;
+    name: string;
+    form: string;
+    category: string;
+    quantity: number;
+    ppm_price: number;
+    verified: boolean;
+}
+
 type Step = 'search' | 'quantity' | 'add-new';
 
 export default function AddStockModal({
   apmodal,
   setApmodal,
+  list
 }: {
   apmodal: boolean;
   setApmodal: (v: boolean) => void;
+  list: ListedProduct[] | [];
 }) {
   const [step, setStep] = useState<Step>('search');
   const [query, setQuery] = useState('');
@@ -88,6 +100,14 @@ export default function AddStockModal({
 
     setSubmitting(true);
     try {
+      const isListed = list.find(e => e.name === selected.name);
+
+      if (isListed)
+      {
+        set_toast("The Product is already listed", 0);
+        resetAndClose()
+        return;
+      }
       const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -383,18 +403,21 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         </label>
       </div>
 
-      <div className="flex justify-between px-6 py-4 border-t border-gray-200 shrink-0">
-        <button type="button" onClick={onBack} className="px-4 py-2 text-sm rounded-lg border border-gray-300">
-          Back to Search
-        </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="px-4 py-2 text-sm rounded-lg bg-emerald-700 text-white disabled:opacity-50"
-        >
-          {submitting ? 'Adding...' : 'Add Product'}
-        </button>
-      </div>
+              <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50">
+          <button
+            onClick={onBack}
+            className={`${jakarta.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={submitting}
+            className={`${jakarta.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            {submitting ? 'Please wait…' : "Add Product"}
+          </button>
+        </div>
     </form>
   );
 }

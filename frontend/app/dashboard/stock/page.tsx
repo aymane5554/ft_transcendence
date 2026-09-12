@@ -9,6 +9,8 @@ import List_Product_Modal from "./components/List_Product"
 import { set_toast } from "@/lib/toast";
 import { motion } from 'framer-motion';
 import { MdOutlineImportExport } from "react-icons/md";
+import  Exportimportstock from "./components/import_export"
+import Filtermodal from "./components/Filter_modal";
 
 
 const LOW_STOCK_THRESHOLD = 10;
@@ -33,7 +35,8 @@ export default function Listing_products() {
     const [products, setProducts] = useState<ListedProduct[]>([]);
     const [search, setSearch] = useState('');
     const [apmodal, setApmodal] = useState(false);
-    const [aiemodal, setiemodal] = useState(false);
+    const [iemodal, setIemodal] = useState(false);
+    const [filtermodal, setFiltermodal] = useState(false);
     const [page, setPage] = useState(1);
     const [totalpages, setTotalpages] = useState(1);
     const [update, setUpdate] = useState(false);
@@ -120,9 +123,11 @@ export default function Listing_products() {
     );
 
     return (
-        <div className="flex-1 min-h-screen bg-[#F8F9FA]">
+        <div className="flex-1 min-h-screen">
             <Template>
-                <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal}/>
+                <Filtermodal filtermodal={filtermodal} setFiltermodal={setFiltermodal}/>
+                <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
+                <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 2xl:px-16 min-[3840px]:px-32 mb-6">
@@ -136,12 +141,16 @@ export default function Listing_products() {
                                 placeholder="Search by product name..."
                                 className="w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-xl max-w-2xl"
                                 />
-                        <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
+                        <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer"
+                            onClick={() => {
+                                setFiltermodal(true);
+                            }}
+                        >
                             <IoFilterSharp size={20} />
                         </button>
                     </div>
                     <button
-                        onClick={() => { setiemodal(true) }}
+                        onClick={() => { setIemodal(true) }}
                         className="flex items-center gap-2 border border-primary  text-primary h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <MdOutlineImportExport size={18} />

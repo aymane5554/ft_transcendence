@@ -29,7 +29,7 @@ export default async function dashboardLayout({
       <>
         <SideBar />
         <MobileTopBar />
-        <div className="flex-1 pb-24 md:pb-0">
+        <div className="flex-1 pb-24 md:pb-0 bg-[#F8F9FA]">
             {children}
             </div>
         <MobileBottomNav />

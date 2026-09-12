@@ -14,7 +14,6 @@ export default function SideBar()
     const router = useRouter();
 
     return (
-        // hidden on mobile, flex from md up
         <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${jakarta.className}`}>
             <Logo />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
@@ -28,9 +27,7 @@ export default function SideBar()
                     w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-tertiary gap-2
                     hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold
                     cursor-pointer `}
-                >
-                    <LogOut className='mr-4' size={22} />
-                    <span onClick={async () =>{
+                    onClick={async () =>{
                         try{
                             const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
                             if (!response.ok)
@@ -44,7 +41,10 @@ export default function SideBar()
                         {
                             set_toast("Somthing Went Wrong", 0);
                         }
-                    }}>Logout</span>
+                    }}
+                >
+                    <LogOut className='mr-4' size={22} />
+                    <span>Logout</span>
                 </motion.button>
             </div>
         </nav>
