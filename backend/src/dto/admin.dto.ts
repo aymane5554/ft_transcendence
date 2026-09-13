@@ -27,6 +27,12 @@ export class getUsersParamsDto {
 	endDate?: string
 }
 
+export class deleteUserDto {
+	@IsUUID('4', { message: 'user_id is not a valid UUID' })
+	@IsEmpty({ message: 'user_id must not be empty' })
+	user_id!: string
+}
+
 export class loginDto {
     @IsString({ message: 'email must be a string' })
     @IsNotEmpty({ message: 'email not provided' })
@@ -81,12 +87,18 @@ export class getPharmaciesParamsDto {
 	endDate?: string
 }
 
+export class deletePharmacyDto {
+	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
+	@IsEmpty({ message: 'ph_id must not be empty' })
+	ph_id!: string
+}
+
 export class acceptRejectPharmacyDto {
 	@IsEnum(status, { message: 'status must accepted or rejected' })
 	@IsEmpty({ message: 'status must not be empty' })
 	status!: status
 
-	@IsString({ message: 'ph_id must be a string' })
+	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
 	@IsEmpty({ message: 'ph_id must not be empty' })
 	ph_id!: string
 

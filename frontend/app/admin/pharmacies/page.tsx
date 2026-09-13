@@ -50,9 +50,9 @@ export default function PharmaciesDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [rejectloading, setRejectloading] = useState<boolean>(false)
-    const [acceptloading, setAcceptloading] = useState<boolean>(false)
-    const [deleteloading, setDeleteloading] = useState<boolean>(false)
+    const [rejectLoading, setRejectLoading] = useState<boolean>(false)
+    const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
+    const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [pharmacyDelete, setPharmacyDelete] = useState<Pharmacies | null>(null)
     const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
     const [startDate, setStartDate] = useState<string>('')
@@ -68,27 +68,46 @@ export default function PharmaciesDashboard() {
     }
 
     async function rejectAcceptPharmacy(pharmacy: Pharmacies, flag: number) {
-        flag ? setAcceptloading(true) : setRejectloading(true)
-        const response = await fetch('http://localhost:4500/admin/accept-reject-pharmacy', {
-            method: 'PATCH',
-            headers: { 'content-type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ status: flag ? 'accepted' : 'rejected', ph_id: pharmacy.ph_id, email: pharmacy.users.email })
-        })
-        flag ? setAcceptloading(false) : setRejectloading(false)
-        const data = await response.json()
-        if (!response.ok) {
-            setToast(data.message, 0)
-            return
+        try {
+            flag ? setAcceptLoading(true) : setRejectLoading(true)
+            const response = await fetch('http://localhost:4500/admin/accept-reject-pharmacy', {
+                method: 'PATCH',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ status: flag ? 'accepted' : 'rejected', ph_id: pharmacy.ph_id, email: pharmacy.users.email })
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            await fetchPharmacies()
+        } catch(error) {
+            console.log(error)
+        } finally {
+            flag ? setAcceptLoading(false) : setRejectLoading(false)
         }
-        await fetchPharmacies()
     }
 
     async function deletePharmacy(pharmacy: Pharmacies) {
         try {
-            
+            setDeleteLoading(true)
+            const params = new URLSearchParams()
+            params.append('ph_id', pharmacy.ph_id)
+            const response = await fetch(`http://localhost:4500/admin/delete-pharmacy?${params.toString()}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            await fetchPharmacies()
         } catch(error) {
             console.log(error)
+        } finally {
+            setDeleteLoading(false)
         }
     }
 
@@ -114,18 +133,17 @@ export default function PharmaciesDashboard() {
             const data = await response.json()
             if (!response.ok) {
                 setToast(data.message, 0)
-                setTableLoading(false)
-                setPageLoading(false)
                 return
             }
             setPharmacies(data.pharmacies)
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-            setTableLoading(false)
-            setPageLoading(false)
         } catch(error) {
             console.log(error)
+        } finally {
+            setTableLoading(false)
+            setPageLoading(false)
         }
     }
 
@@ -187,7 +205,7 @@ export default function PharmaciesDashboard() {
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {pharmacyOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setPharmacyOpen(null)}}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{pharmacyOpen.name}</h2>
                             <button
@@ -286,16 +304,18 @@ export default function PharmaciesDashboard() {
                                     <>
                                         <button
                                             onClick={() => rejectAcceptPharmacy(pharmacyOpen, 0)}
+                                            disabled={rejectLoading}
                                             className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-red-700 border border-gray-300 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                                         >
-                                            {!rejectloading ? <FaX className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                            {!rejectLoading ? <FaX className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                             Reject
                                         </button>
                                         <button
                                             onClick={() => rejectAcceptPharmacy(pharmacyOpen, 1)}
+                                            disabled={acceptLoading}
                                             className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                                         >
-                                            {!acceptloading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                            {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                             Approve
                                         </button>
                                     </>
@@ -317,7 +337,7 @@ export default function PharmaciesDashboard() {
             )}
             {pharmacyDelete && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => setPharmacyDelete(null)}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
                             <button
@@ -341,9 +361,10 @@ export default function PharmaciesDashboard() {
                             </button>
                             <button
                                 onClick={() => { deletePharmacy(pharmacyDelete); setPharmacyDelete(null) }}
+                                disabled={deleteLoading}
                                 className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
-                                {!deleteloading ? <FaTrash className="w-3 h-3"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                {!deleteLoading ? <FaTrash className="w-3 h-3"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                 Delete
                             </button>
                         </div>

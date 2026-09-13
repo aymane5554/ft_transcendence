@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deletePharmacyDto, deleteUserDto } from '../dto/admin.dto'
 import { JWTGuard } from '../guards/jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
@@ -35,14 +35,20 @@ export class AdminController {
         return await this.adminService.getUsersService(dto)
     }
 
-    @Delete('/delete-user/:id')
-    async deleteUsers(@Param('id') user_id: string) {
-        return await this.adminService.deleteUserService(user_id)
+    @Delete('/delete-user')
+    async deleteUsers(@Query() dto: deleteUserDto) {
+        return await this.adminService.deleteUserService(dto.user_id)
     }
 
     @Get('/pharmacies')
     async getPharamacies(@Query() dto: getPharmaciesParamsDto) {
         return await this.adminService.getPharamaciesService(dto)
+    }
+    
+    @Post('/pharmacies')
+    @HttpCode(201)
+    async register(@Body() dto: CreatePharmacyDto) {
+        return this.adminService.registerPharmacy(dto);
     }
 
     @Patch('/accept-reject-pharmacy')
@@ -50,15 +56,14 @@ export class AdminController {
         return await this.adminService.acceptRejectPharmacyService(dto)
     }
 
+    @Delete('/delete-pharmacy')
+    async deletePharmacy(@Query() dto: deletePharmacyDto) {
+        return await this.adminService.deletePharmacyService(dto.ph_id)
+    }
+
     @Patch('/add-admin')
     async addAdmin(@Param('id') user_id: string) {
         return await this.adminService.addAdminService(user_id)
-    }
-
-    @Post('/pharmacies')
-    @HttpCode(201)
-    async register(@Body() dto: CreatePharmacyDto) {
-        return this.adminService.registerPharmacy(dto);
     }
 
     @Get('/logout')

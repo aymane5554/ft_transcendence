@@ -8,7 +8,7 @@ import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
-
+import { validate as uuidValidate, version as uuidVersion } from 'uuid';
 
 
 @Injectable()
@@ -265,7 +265,9 @@ export class AdminService {
             this.mailer.sendRejectAcceptEmail(dto.email, 1)
             return { message: 'pharmacy accepted' }
         } catch(error) {
-            console.log(error)
+            console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
