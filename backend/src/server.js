@@ -6,7 +6,11 @@ import { prisma } from "../lib/prisma.js";
 const app = express();
 const PORT = 3002;
 
-app.use(cors());
+app.use(cors({
+    origin: "http://localhost:3001",
+    credentials: true
+}));
+
 app.use(express.json());
 
 app.get("/api/home", async(req, res) =>{

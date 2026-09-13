@@ -4,11 +4,11 @@ networks:
 
 services:
 
-  home-service:
+  frontend:
     build:
-      context: ./home-service
+      context: ./frontend
 
-    container_name: home_trans
+    container_name: home_frontend
 
     restart: unless-stopped
 
@@ -19,7 +19,7 @@ services:
       - "3001:3000"
 
     volumes:
-      - ./home-service:/app
+      - ./frontend:/app
       - /app/node_modules
       - /app/.next
 
@@ -86,7 +86,8 @@ services:
       ports:
           - "4000:4000"
       depends_on:
-          - home-db
+          home-db:
+              condition: service_healthy
       volumes:
           - ./keys:/usr/src/keys:ro
       restart:

@@ -22,7 +22,7 @@ export default function Login() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/')
@@ -63,7 +63,7 @@ export default function Login() {
             return
         setloading(true)
         try {
-            const response = await fetch('/auth/login', {
+            const response = await fetch('http://localhost:4000/auth/login', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
