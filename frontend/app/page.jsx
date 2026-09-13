@@ -45,7 +45,9 @@ export default function Home() {
 
        
         if (!Array.isArray(location)) {
-             fetch(`http://localhost:3002/api/home`).then((response) => response.json())
+             fetch(`http://localhost:3002/api/home`, {
+    credentials: "include"
+}).then((response) => response.json())
             .then((data) =>{
                 setPharmacyCount(data.pharmacyCount)
                 setClosestCount(0)
@@ -56,18 +58,20 @@ export default function Home() {
             return;
         }
         const [lat, lon] = location
-        fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`).then((response) => response.json())
+        fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`, {
+    credentials: "include"
+}).then((response) => response.json())
         .then((data) =>{
             setPharmacyCount(data.pharmacyCount)
             setClosest(data.closest)
             setClosestCount(data.nearbyCount)
+            console.log(data.userRole)
         })
         .catch((error) => {
             console.error("Failed to fecth home stats", error)
         })
     }, [location]);
 
-    console.log(location)
   return (
     <div className="min-h-screen">
         <NavBar logged={logged} onLogout={handleLogout}/>

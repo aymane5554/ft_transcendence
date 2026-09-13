@@ -44,6 +44,8 @@ services:
     depends_on:
       home-db:
         condition: service_healthy
+    volumes:
+      - ./keys:/app/keys:ro
 
   home-db:
     image: postgres:15
