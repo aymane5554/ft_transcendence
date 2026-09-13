@@ -149,7 +149,7 @@ export default function GuardDutyDates() {
           className="w-full border border-[#BEC9C1] rounded-xl px-4 py-2"
         />
  
-        <div className="flex flex-wrap gap-2 ">
+        <div className="flex flex-wrap gap-2">
           {guardTypeOptions.map((o) => (
             <button
               key={o.key}
@@ -168,7 +168,7 @@ export default function GuardDutyDates() {
  
         <button
           onClick={addGuardDate}
-          className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold"
+          className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold cursor-pointer"
         >
           Add Guard Date
         </button>

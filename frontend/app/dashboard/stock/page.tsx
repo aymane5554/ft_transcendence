@@ -151,7 +151,7 @@ export default function Listing_products() {
                     </div>
                     <button
                         onClick={() => { setIemodal(true) }}
-                        className="flex items-center gap-2 border border-primary  text-primary h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                        className="flex items-center gap-2 border border-gray-300 hover:border-primary text-gray-500 bg-white hover:text-primary h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <MdOutlineImportExport size={18} />
                         export / import Data
@@ -251,10 +251,10 @@ export default function Listing_products() {
                     <div className="mt-6 pt-6 border-t border-gray-200 flex items-center justify-between">
                         <p className={`${inter.className} text-xs text-gray-500`}>Showing {page} of {totalpages} pages</p>
                         <div className="flex gap-2">
-                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer"  disabled={page <= 1}
+                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 disabled:cursor-default cursor-pointer"  disabled={page <= 1}
                             onClick={() => setPage(prev => prev - 1)}
                             >Prev</button>
-                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 cursor-pointer" disabled={page >= totalpages}
+                            <button className="px-3 py-1 border border-gray-300 rounded-md text-gray-500 hover:bg-gray-50 transition-colors text-xs disabled:opacity-50 disabled:cursor-default cursor-pointer" disabled={page >= totalpages}
                             onClick={() => setPage(prev => prev + 1)}
                             >Next</button>
                         </div>

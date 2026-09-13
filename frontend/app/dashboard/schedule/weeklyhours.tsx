@@ -203,7 +203,7 @@ export default function WeeklyHours() {
         ))}
       </div>
 
-          <button className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold w-full cursor-pointer disabled:opacity-70"
+          <button className="bg-[#004F35] text-white py-2.5 rounded-xl flex items-center justify-center gap-1 text-sm font-semibold w-full cursor-pointer disabled:opacity-70 disabled:cursor-default"
           onClick={
             () =>{
               submitData();
