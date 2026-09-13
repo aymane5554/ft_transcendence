@@ -15,6 +15,9 @@ import DatePicker from "react-datepicker"
 import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
+import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icons/fi";
+import { IoMdPhotos } from "react-icons/io";
+import { IoCart } from "react-icons/io5";
 
 interface Users {
     first_name: string,
@@ -49,7 +52,8 @@ export default function PharmaciesDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [rejectloading, setRejectloading] = useState<boolean>(false)
     const [acceptloading, setAcceptloading] = useState<boolean>(false)
-    const [pharmacyDelete, setPharmacyDelete] = useState<string | null>(null)
+    const [deleteloading, setDeleteloading] = useState<boolean>(false)
+    const [pharmacyDelete, setPharmacyDelete] = useState<Pharmacies | null>(null)
     const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
@@ -58,12 +62,29 @@ export default function PharmaciesDashboard() {
         fetchPharmacies()
     }, [page, search])
 
-    async function NextPreviousClick( flag: number ) {
+    async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function deletePharmacy(ph_id: string) {
+    async function rejectAcceptPharmacy(pharmacy: Pharmacies, flag: number) {
+        flag ? setAcceptloading(true) : setRejectloading(true)
+        const response = await fetch('http://localhost:4500/admin/accept-reject-pharmacy', {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ status: flag ? 'accepted' : 'rejected', ph_id: pharmacy.ph_id, email: pharmacy.users.email })
+        })
+        flag ? setAcceptloading(false) : setRejectloading(false)
+        const data = await response.json()
+        if (!response.ok) {
+            setToast(data.message, 0)
+            return
+        }
+        await fetchPharmacies()
+    }
+
+    async function deletePharmacy(pharmacy: Pharmacies) {
         try {
             
         } catch(error) {
@@ -165,8 +186,8 @@ export default function PharmaciesDashboard() {
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {pharmacyOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm ">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setPharmacyOpen(null)}}>
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col">
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{pharmacyOpen.name}</h2>
                             <button
@@ -176,24 +197,102 @@ export default function PharmaciesDashboard() {
                                 <FaX className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="p-6">
-                            <p className="text-sm text-gray-600">
-                                this window is for Phamrmacy infos, under construction...
-                            </p>
+
+                        <div className="p-6 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Owner</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiUser className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {pharmacyOpen.users.first_name} {pharmacyOpen.users.last_name}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Phone</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiPhone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.phone}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">region</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiMapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {pharmacyOpen.region}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">city</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiMapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {pharmacyOpen.city}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Email</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiMail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.users.email}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Views</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiEye className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.views}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Created At</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <FiCalendar className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {pharmacyOpen.created_at.toString().substring(0, 10)}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Photos</p>
+                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                        <IoMdPhotos className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+
                         <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-6">
                             {
                                 pharmacyOpen.status === 'pending' ?
                                     <>
                                         <button
-                                            onClick={() => setPharmacyOpen(null)}
+                                            onClick={() => rejectAcceptPharmacy(pharmacyOpen, 0)}
                                             className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-red-700 border border-gray-300 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                                         >
                                             {!rejectloading ? <FaX className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                             Reject
                                         </button>
                                         <button
-                                            onClick={() => { setPharmacyOpen(null) }}
+                                            onClick={() => rejectAcceptPharmacy(pharmacyOpen, 1)}
                                             className="flex items-center gap-2 px-5 py-3 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                                         >
                                             {!acceptloading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
@@ -217,7 +316,7 @@ export default function PharmaciesDashboard() {
                 </div>
             )}
             {pharmacyDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => setPharmacyDelete(null)}>
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
@@ -241,13 +340,10 @@ export default function PharmaciesDashboard() {
                                 Cancel
                             </button>
                             <button
-                                onClick={() => {
-                                    deletePharmacy(pharmacyDelete);
-                                    setPharmacyDelete(null);
-                                }}
+                                onClick={() => { deletePharmacy(pharmacyDelete); setPharmacyDelete(null) }}
                                 className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
-                                <FaTrash />
+                                {!deleteloading ? <FaTrash className="w-3 h-3"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                 Delete
                             </button>
                         </div>
@@ -300,8 +396,8 @@ export default function PharmaciesDashboard() {
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => setPharmacyDelete(pharmacy.ph_id) } className="cursor-pointer text-red-700" >
-                                            <FaTrash />
+                                        <button onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } } className="cursor-pointer text-red-700" >
+                                            <FaTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
                                 </tr>

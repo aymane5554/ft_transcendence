@@ -6,9 +6,27 @@ import { motion } from 'framer-motion';
 import { jakarta } from '../fonts';
 import { nls } from './SideBarLinks';
 import { poppins } from '../fonts';
+import { setToast } from '@/tools/toast';
+import { useRouter } from 'next/navigation'
 
 export default function SideBar()
 {
+    const router = useRouter()
+
+    async function logoutButton() {
+        try {
+            const response = await fetch('http://localhost:4500/admin/logout', { credentials: 'include' })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            router.push('/login-admin')
+        } catch (error) {
+            console.log(error)
+        }
+    } 
+
     return (
         // hidden on mobile, flex from md up
         <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${poppins.className}`}>
@@ -18,6 +36,7 @@ export default function SideBar()
                     <NavLink key={l.name} name={l.name} icon={l.icon} link={l.href} />
                 ))}
                 <motion.button
+                    onClick={logoutButton}
                     whileHover={{ scale: 1.10, x: 4 }}
                     whileTap={{ scale: 0.97 }}
                     className={`flex justify-start items-center rounded-xl

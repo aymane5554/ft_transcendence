@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto } from '../dto/admin.dto'
-import { users } from '@prisma/client'
+import { pharmacies, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
@@ -174,13 +174,13 @@ export class AdminService {
 
     async deleteUserService(user_id: string) {
         try {
-            const users: users | null = await this.prisma.users.findUnique({ where: { user_id } })
-            if (!users)
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
+            if (!user)
                 throw new NotFoundException('user not found')
-            await this.prisma.users.delete({ where: { user_id } })
+            await this.prisma.users.delete({ where: { user_id: user.user_id } })
             return { message: 'User deleted successfully' }
         } catch(error) {
-            console.log(error)
+            console.log('[DELETE USER ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -201,7 +201,6 @@ export class AdminService {
                         { name: { contains: dto.search, mode: 'insensitive' } },
                         { users: {
                             OR: [
-                                { email: { contains: dto.search, mode: 'insensitive' } },
                                 { first_name: { contains: dto.search, mode: 'insensitive' } },
                                 { last_name: { contains: dto.search, mode: 'insensitive' } }
                             ]
@@ -248,7 +247,7 @@ export class AdminService {
                 metadata: { totalPages }
             }
         } catch(error) {
-            console.log(error)
+            console.log('[GET PHARMACIES ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -257,9 +256,31 @@ export class AdminService {
 
     async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
         try {
+            if (dto.status === 'rejected') {
+                this.deletePharmacyService(dto.ph_id)
+                this.mailer.sendRejectAcceptEmail(dto.email, 0)
+                return { message: 'pharmacy rejected' }
+            }
             await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
+            this.mailer.sendRejectAcceptEmail(dto.email, 1)
+            return { message: 'pharmacy accepted' }
         } catch(error) {
             console.log(error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async deletePharmacyService(ph_id: string) {
+        try {
+            const pharmacy: pharmacies | null = await this.prisma.pharmacies.findUnique({ where: { ph_id } })
+            if (!pharmacy)
+                throw new NotFoundException('pharmacy not found')
+            await this.prisma.pharmacies.delete({ where: { ph_id } })
+            return { message: 'pharmacy deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE PHARMACY ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -279,32 +300,54 @@ export class AdminService {
         }
     }
 
-  async registerPharmacy(dto: CreatePharmacyDto) {
+    async registerPharmacy(dto: CreatePharmacyDto) {
     try {
-      const pharmacy = await this.prisma.pharmacies.create({
+        const pharmacy = await this.prisma.pharmacies.create({
         data: {
-          name: dto.name,
-          phone: dto.phone,
-          inpe: dto.inpe,
-          rc: dto.rc,
-          patente: dto.patente,
-          longitude: dto.longitude,
-          latitude: dto.latitude,
-          region: dto.region,
-          city: dto.city,
-          user_id: dto.user_id,
+            name: dto.name,
+            phone: dto.phone,
+            inpe: dto.inpe,
+            rc: dto.rc,
+            patente: dto.patente,
+            longitude: dto.longitude,
+            latitude: dto.latitude,
+            region: dto.region,
+            city: dto.city,
+            user_id: dto.user_id,
         },
-      });
-      return pharmacy;
+        });
+        return pharmacy;
     } catch (error) {
-      // unique constraint violation (inpe, rc, or user_id already taken)
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        // unique constraint violation (inpe, rc, or user_id already taken)
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         const field = (error.meta?.target as string[])?.join(', ');
         throw new ConflictException(`${field} already in use`);
-      }
-      throw new InternalServerErrorException('failed to register pharmacy');
+        }
+        throw new InternalServerErrorException('failed to register pharmacy');
     }
-  }
+    }
+
+    async logoutAdminService(request: Request, response: Response) {
+        try {
+            const access_token: string | null = request.cookies.access_token
+            if (access_token) {
+                response.clearCookie('access_token')
+                const decoded_payload = this.jwt.decode(access_token)
+                if (decoded_payload && decoded_payload.exp) {
+                    await this.prisma.blacklisted_tokens.create({     
+                        data: {
+                            token: access_token,
+                            expires_at: new Date(decoded_payload.exp * 1000) 
+                        }
+                    })
+                }
+            }
+            return response.status(200).json({ message: 'logged out successfully' })
+        } catch(error) {
+            console.log('[LOGOUT USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
 
 }
 

@@ -38,7 +38,8 @@ export default function UsersDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [userDelete, setUserDelete] = useState<string | null>(null)
+    const [userDelete, setUserDelete] = useState<Users | null>(null)
+    const [deleteloading, setDeleteloading] = useState<boolean>(false)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
 
@@ -51,9 +52,9 @@ export default function UsersDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function deleteUser(user_id: string) {
+    async function deleteUser(user: Users) {
         try {
-            const response = await fetch(`http://localhost:4500/admin/delete-user/${user_id}`, {
+            const response = await fetch(`http://localhost:4500/admin/delete-user/${user.user_id}`, {
                 method: 'DELETE',
                 credentials: 'include'
             })
@@ -158,7 +159,7 @@ export default function UsersDashboard() {
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setFilterOpen(false)}}>
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full">
                         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
@@ -256,7 +257,7 @@ export default function UsersDashboard() {
                 </div>
             )}
             {userDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setUserDelete(null)}}>
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
@@ -280,12 +281,10 @@ export default function UsersDashboard() {
                                 Cancel
                             </button>
                             <button
-                                onClick={() => {
-                                    deleteUser(userDelete);
-                                    setUserDelete(null);
-                                }}
-                                className="px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                                onClick={() => { deleteUser(userDelete); setUserDelete(null) }}
+                                className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
+                                {!deleteloading ? <FaTrash className="w-3 h-3"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                 Delete
                             </button>
                         </div>
@@ -336,8 +335,8 @@ export default function UsersDashboard() {
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => setUserDelete(user.user_id) } className="cursor-pointer text-red-700" >
-                                            <FaTrash />
+                                        <button onClick={ () => setUserDelete(user) } className="cursor-pointer text-red-700" >
+                                            <FaTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
                                 </tr>

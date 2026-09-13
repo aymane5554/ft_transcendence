@@ -66,4 +66,11 @@ export class MailService {
             `
         })
     }
+    async sendRejectAcceptEmail(recipient: string, flag: number) {
+        await this.mailer.sendMail({
+            from: 'Pharmap <contact@transcendence.com>',
+            to: recipient,
+            subject: flag ? 'Your pharmacy had been accepted' : 'Your pharmacy had been rejected',
+        })
+    }
 }

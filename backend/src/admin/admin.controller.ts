@@ -61,4 +61,8 @@ export class AdminController {
         return this.adminService.registerPharmacy(dto);
     }
 
+    @Get('/logout')
+    async logoutAdmin(@Req() request:Request, @Res() response: Response) {
+        return this.adminService.logoutAdminService(request, response)
+    }
 }

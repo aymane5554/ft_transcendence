@@ -89,6 +89,11 @@ export class acceptRejectPharmacyDto {
 	@IsString({ message: 'ph_id must be a string' })
 	@IsEmpty({ message: 'ph_id must not be empty' })
 	ph_id!: string
+
+    @IsString({ message: 'email must be a string' })
+    @IsNotEmpty({ message: 'email not provided' })
+    @IsEmail({}, { message: 'email is invalid' })
+    email !: string
 }
 
 export class CreatePharmacyDto {

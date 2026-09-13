@@ -2,7 +2,7 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import { blacklisted_tokens, users } from '@prisma/client'
+import { blacklisted_tokens } from '@prisma/client'
 import * as path from 'path';
 
 @Injectable()
