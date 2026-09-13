@@ -22,7 +22,7 @@ export default function Login() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
+                const response = await fetch('/auth/verify-token', { credentials: 'include' })
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/')
@@ -63,7 +63,7 @@ export default function Login() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4000/auth/login', {
+            const response = await fetch('/auth/login', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -154,7 +154,7 @@ export default function Login() {
                         <div className="flex-grow border-t border-gray-300"></div>
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
-                            onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
+                            onClick={() => { window.location.href = '/auth/google' }}>
                         <FcGoogle className="w-5 h-5" />
                         Login with Google
                     </button>

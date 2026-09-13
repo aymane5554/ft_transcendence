@@ -67,7 +67,7 @@ export default function Home() {
         })
     }, [location]);
 
-
+    console.log(location)
   return (
     <div className="min-h-screen">
         <NavBar logged={logged} onLogout={handleLogout}/>

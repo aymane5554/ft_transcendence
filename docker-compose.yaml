@@ -35,9 +35,6 @@ services:
     container_name: backend_trans
     restart: unless-stopped
 
-    environment:
-      DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
-
     networks:
       - trans
 
@@ -69,9 +66,30 @@ services:
 
     volumes:
       - home_db:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
 
     networks:
       - trans
 
+  auth:
+      build:
+        context: ../trans_auth/backend/
+      image: auth:ft_trans
+      container_name: auth
+      networks:
+          - trans
+      env_file:
+          - ../trans_auth/.env
+      environment:
+          DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
+      ports:
+          - "4000:4000"
+      depends_on:
+          - home-db
+      volumes:
+          - ./keys:/usr/src/keys:ro
+      restart:
+          always
 volumes:
   home_db:
