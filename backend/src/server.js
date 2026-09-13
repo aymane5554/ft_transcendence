@@ -2,6 +2,10 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { prisma } from "../lib/prisma.js";
+import cookieParser from "cookie-parser";
+import jwt from "jsonwebtoken";
+import fs from "fs";
+
 
 const app = express();
 const PORT = 3002;
@@ -12,10 +16,52 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(cookieParser());
 
-app.get("/api/home", async(req, res) =>{
+function authMiddleware(req, res, next)
+{
 
+    try
+    {
+        const token = req.cookies.access_token;
+
+        if (!token)
+        {
+            return res.status(401).json({
+                message: "Not authenticated"
+            });
+        }
+
+        const publicKey = fs.readFileSync(
+            "./keys/public-key.pem",
+            "utf8"
+        );
+
+        const payload = jwt.verify(token, publicKey, {
+            algorithms: ["RS256"]
+        });
+
+        console.log("PAYLOAD:", payload);
+
+        req.user = payload;
+
+        next(); //finished with middleware process with next
+    }
+    catch (error)
+    {
+        console.error("JWT ERROR:", error);
+
+        return res.status(401).json({
+            message: "Invalid or expired token"
+        });
+    }
+}
+
+app.get("/api/home", authMiddleware, async(req, res) =>
+     {
     try{
+
+        const userRole = req.user.role;
 
         const lat = Number(req.query.lat);
         const lon = Number(req.query.lon);
@@ -70,6 +116,7 @@ app.get("/api/home", async(req, res) =>{
             ) <= 10;` : Promise.resolve([])
         ])
         return res.json({
+            userRole,
             pharmacyCount,
             closest: closest[0] ?? null,
             nearbyCount: Number(nearbyCount[0]?.count ?? 0)
