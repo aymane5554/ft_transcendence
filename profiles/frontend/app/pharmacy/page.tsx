@@ -116,7 +116,29 @@ export default function PharmacyPage() {
 
   const handleSaveProfile = (values: PharmacyFormValues) => {
     const updatePayload = toPharmacyUpdatePayload(values);
-
+    const updateProfile = async () => {
+      try {
+        const res = await fetch("http://localhost:4000/profile/pharmacy", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: updatePayload.name,
+            phone: updatePayload.phone_number,
+            city: updatePayload.city,
+            region: updatePayload.region,
+            longitude: updatePayload.longitude,
+            latitude: updatePayload.latitude,
+          }),
+        });
+        if (!res.ok) {
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    updateProfile();
     setProfile((currentProfile) =>
       currentProfile
         ? {
