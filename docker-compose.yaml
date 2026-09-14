@@ -16,7 +16,7 @@ services:
       - trans
 
     ports:
-      - "3001:3000"
+      - "3000:3000"
 
     volumes:
       - ./frontend:/app
@@ -40,6 +40,8 @@ services:
 
     ports:
       - "3002:3002"
+    env_file:
+      - ./.env
 
     depends_on:
       home-db:

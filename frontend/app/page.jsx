@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import useGeoLocation from "./hooks/useGeoLocation.js"
 import NearbyPharmacy from "./components/NearbyPharmacy.jsx"
 
+const emptyPharmacyForm = {
+    name: "",
+    phone: "",
+    city: "",
+    region: "",
+    latitude: "",
+    longitude: "",
+};
 
 export default function Home() {
 
@@ -12,6 +20,15 @@ export default function Home() {
     const [closest, setClosest] = useState(null);
     const [closestCount, setClosestCount] = useState(0);
     const [logged, setLogged] = useState(false);
+    const [role, setRole] = useState(null);
+
+
+    const [pharmacyErrors, setPharmacyErrors] = useState({});
+    const [showPharmacyForm, setShowPharmacyForm] = useState(true)
+    const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
+    const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
+    const [isSubmittingPharmacy, setIsSubmittingPharmacy] = useState(false)
+
     useGeoLocation(setLocation);
 
     async function handleLogout() {
@@ -23,6 +40,7 @@ export default function Home() {
             console.error('Failed to log out:', error);
         } finally {
             setLogged(false);
+            setRole(null);
         }
     }
     
@@ -46,11 +64,12 @@ export default function Home() {
        
         if (!Array.isArray(location)) {
              fetch(`http://localhost:3002/api/home`, {
-    credentials: "include"
-}).then((response) => response.json())
+                credentials: "include"
+            }).then((response) => response.json())
             .then((data) =>{
                 setPharmacyCount(data.pharmacyCount)
                 setClosestCount(0)
+                setRole(data.userRole)
             })
             .catch((error) => {
                 console.error("Failed to fecth home stats", error)
@@ -59,18 +78,64 @@ export default function Home() {
         }
         const [lat, lon] = location
         fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`, {
-    credentials: "include"
-}).then((response) => response.json())
+            credentials: "include"
+        }).then((response) => response.json())
         .then((data) =>{
             setPharmacyCount(data.pharmacyCount)
             setClosest(data.closest)
             setClosestCount(data.nearbyCount)
-            console.log(data.userRole)
+            setRole(data.userRole)
         })
         .catch((error) => {
             console.error("Failed to fecth home stats", error)
         })
     }, [location]);
+
+    function resetPharmacyForm()
+    {
+        setPharmacyForm(emptyPharmacyForm)
+        setPharmacyErrors({});
+        setPharmacySubmitError("");
+    }
+
+    function validatePharmacyErrors()
+    {
+        const errors = {};
+        const name = pharmacyForm.name.trim();
+        const phone = pharmacyForm.phone.trim();
+        const city = pharmacyForm.city.trim();
+        const region = pharmacyForm.region.trim();
+        const latitude = Number(pharmacyForm.latitude);
+        const longitude = Number(pharmacyForm.longitude);
+
+        if (!name) 
+            errors.name = "Pharmacy name is required";
+        if (!phone)
+            errors.phone = "Phone number is required";
+        else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) 
+            errors.phone = "invalid phone number"
+        if (!city)
+            errors.city = "City is required"
+        if (!region)
+            errors.region = "City is required"
+
+        return (errors);
+    }
+
+    function handlePharmacySubmit(event)
+    {
+        event.preventDefault();
+        const validationErrors = validatePharmacyErrors()
+
+        setPharmacyErrors(validationErrors);
+    }
+
+    function handlePharmacyFormChange(event)
+    {
+        const {name, value} = event.target;
+        setPharmacyForm((current => ({...current, [name]: value})));
+        setPharmacyErrors((current) => ({...current, [name]: ""}));
+    }
 
   return (
     <div className="min-h-screen">
@@ -98,9 +163,11 @@ export default function Home() {
                     <button className="rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800">
                     Find nearby care
                     </button>
-                    <button className="bg-mist-200 rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold  shadow-lg shadow-emerald-200 transition ">
-                        List my pharmacy
-                    </button>
+                    {role === 'pharmacy' &&
+                            <button onClick={() => {setShowPharmacyForm(true)}} className="bg-mist-200 rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold  shadow-lg shadow-emerald-200 transition ">
+                                List my pharmacy
+                            </button> 
+                    }
                 </div>
 
                 <div className="mt-10 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2">
@@ -200,6 +267,135 @@ export default function Home() {
             </div>
         </section>
         </main>
+        {showPharmacyForm && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+                <div className="w-full max-w-2xl rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-300/30">
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-emerald-700">Pharmacy profile</p>
+                            <h2 className="mt-2 text-3xl font-black tracking-[-0.05em] text-slate-900">List your pharmacy</h2>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setShowPharmacyForm(false);
+                                resetPharmacyForm();
+                            }}
+                            className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                            aria-label="Close pharmacy form"
+                        >
+                            <span className="material-symbols-outlined !text-2xl">close</span>
+                        </button>
+                    </div>
+
+                    <form onSubmit={handlePharmacySubmit} className="mt-6 space-y-5">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Pharmacy name</label>
+                                <input
+                                    name="name"
+                                    value={pharmacyForm.name}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="CareLink Pharmacy"
+                                />
+                                {pharmacyErrors.name && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.name}</p>}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Phone</label>
+                                <input
+                                    name="phone"
+                                    value={pharmacyForm.phone}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="+212 5xx xxx xxx"
+                                />
+                                {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">City</label>
+                                <input
+                                    name="city"
+                                    value={pharmacyForm.city}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="Casablanca"
+                                />
+                                {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
+                                <input
+                                    name="region"
+                                    value={pharmacyForm.region}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="Grand Casablanca"
+                                />
+                                {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Latitude</label>
+                                <input
+                                    type="number"
+                                    step="any"
+                                    name="latitude"
+                                    value={pharmacyForm.latitude}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="33.5731"
+                                />
+                                {pharmacyErrors.latitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.latitude}</p>}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Longitude</label>
+                                <input
+                                    type="number"
+                                    step="any"
+                                    name="longitude"
+                                    value={pharmacyForm.longitude}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    placeholder="-7.5898"
+                                />
+                                {pharmacyErrors.longitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.longitude}</p>}
+                            </div>
+                        </div>
+
+                        {pharmacySubmitError && (
+                            <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                                {pharmacySubmitError}
+                            </p>
+                        )}
+
+                        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setShowPharmacyForm(false);
+                                    resetPharmacyForm();
+                                }}
+                                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSubmittingPharmacy}
+                                className="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-emerald-400"
+                            >
+                                {isSubmittingPharmacy ? "Submitting..." : "Submit pharmacy"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        )}
     </div>
   );
 }
