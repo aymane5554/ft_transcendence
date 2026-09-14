@@ -31,13 +31,6 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
         })
         .status(403);
     }
-    const has_correct_password = await bcrypt.compare(
-      new_password,
-      user.password,
-    );
-    if (!has_correct_password) {
-      return res.json({ message: "password mismatch" }).status(401);
-    }
     const hashedPassword = await bcrypt.hash(new_password, 10);
     const updatedUser = await prisma.users.update({
       where: { user_id: id },
