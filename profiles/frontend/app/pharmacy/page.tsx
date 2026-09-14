@@ -1,16 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
   Building2,
   CalendarDays,
   FileText,
+  LayoutDashboard,
   LogOut,
   MapPin,
   Navigation,
   Pencil,
   Phone,
-  Settings,
   UserRound,
 } from "lucide-react";
 
@@ -53,14 +54,23 @@ export default function PharmacyPage() {
               <p className="text-sm text-(--text-caption)">
                 Member since {memberSince} • Pharmacy Profile
               </p>
-              <button
-                className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--primary) px-5 text-sm font-medium text-(--background)"
-                onClick={() => setIsEditOpen(true)}
-                type="button"
-              >
-                <Pencil size={16} />
-                Edit Profile
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                <button
+                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--primary) px-5 text-sm font-medium text-(--background)"
+                  onClick={() => setIsEditOpen(true)}
+                  type="button"
+                >
+                  <Pencil size={16} />
+                  Edit Profile
+                </button>
+                <Link
+                  className="flex h-10 items-center justify-center gap-2 rounded-lg border border-(--primary) px-5 text-sm font-medium text-(--primary)"
+                  href="/"
+                >
+                  <LayoutDashboard size={16} />
+                  Dashboard
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -126,11 +136,6 @@ export default function PharmacyPage() {
 
           <div className="custom-border flex w-full flex-col p-4 sm:p-6 lg:row-span-2">
             <h2 className="mb-2 text-xl font-semibold">Preferences</h2>
-            <PreferenceLink
-              icon={<Settings size={18} />}
-              label="Account Settings"
-              onClick={() => setIsEditOpen(true)}
-            />
             <button
               className="flex cursor-pointer items-center gap-3 py-3 text-sm font-medium text-red-600"
               type="button"
@@ -191,29 +196,5 @@ function InfoRow({
         <p className="wrap-break-word text-sm font-medium">{value}</p>
       </div>
     </div>
-  );
-}
-
-function PreferenceLink({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full cursor-pointer items-center justify-between py-3 text-left text-sm"
-    >
-      <span className="flex items-center gap-3">
-        {icon}
-        {label}
-      </span>
-      <span className="text-(--text-caption)">›</span>
-    </button>
   );
 }
