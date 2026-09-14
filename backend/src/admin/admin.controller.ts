@@ -37,7 +37,7 @@ export class AdminController {
 
     @Delete('/delete-user')
     async deleteUsers(@Query() dto: deleteUserDto) {
-        return await this.adminService.deleteUserService(dto.user_id)
+        return await this.adminService.deleteUserService(dto.id)
     }
 
     @Get('/pharmacies')
@@ -58,7 +58,7 @@ export class AdminController {
 
     @Delete('/delete-pharmacy')
     async deletePharmacy(@Query() dto: deletePharmacyDto) {
-        return await this.adminService.deletePharmacyService(dto.ph_id)
+        return await this.adminService.deletePharmacyService(dto.id)
     }
 
     @Patch('/add-admin')

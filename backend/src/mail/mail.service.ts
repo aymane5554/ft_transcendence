@@ -16,7 +16,7 @@ export class MailService {
 
     async send2faCodeEmail(recipient: string, code: string) {
         await this.mailer.sendMail({
-            from: 'Pharmap <contact@transcendence.com>',
+            from: 'Pharminfo <contact@transcendence.com>',
             to: recipient,
             subject: 'Resetting password request',
             html: `
@@ -66,11 +66,74 @@ export class MailService {
             `
         })
     }
-    async sendRejectAcceptEmail(recipient: string, flag: number) {
+    async sendAcceptEmail(recipient: string) {
         await this.mailer.sendMail({
-            from: 'Pharmap <contact@transcendence.com>',
+            from: 'Pharminfo <contact@transcendence.com>',
             to: recipient,
-            subject: flag ? 'Your pharmacy had been accepted' : 'Your pharmacy had been rejected',
+            subject: 'Your pharmacy had been accepted',
+            html: `
+                <html>
+                <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f3f4f6; padding: 40px 16px;">
+                    <tr>
+                        <td align="center">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 480px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 36px 32px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+
+                            <tr>
+                            <td align="center" style="padding-bottom: 24px;">
+                                <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #166534;">Pharmacy Approved</h1>
+                                <p style="margin: 8px 0 0 0; font-size: 14px; color: #4b5563;">Your professional account is now active.</p>
+                            </td>
+                            </tr>
+
+                            <tr>
+                            <td style="padding-bottom: 28px; font-size: 14px; line-height: 1.6; color: #374151; text-align: center;">
+                                Congratulations! Your pharmacy registration details have been successfully reviewed and verified by our admin team. You can now access your dashboard from your home page to manage your schedule, update your inventory, and configure your profile.
+                            </td>
+                            </tr>
+
+                        </table>
+                        </td>
+                    </tr>
+                    </table>
+                </body>
+                </html>
+            `
+        })
+    }
+    async sendRejectEmail(recipient: string, message: string | undefined) {
+        await this.mailer.sendMail({
+            from: 'Pharminfo <contact@transcendence.com>',
+            to: recipient,
+            subject: 'Your pharmacy had been Rejected',
+            html: `
+                <html>
+                <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f3f4f6; padding: 40px 16px;">
+                    <tr>
+                        <td align="center">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 480px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 36px 32px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+
+                            <tr>
+                            <td align="center" style="padding-bottom: 24px;">
+                                <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #166534;">Pharmacy Rejected</h1>
+                                <p style="margin: 8px 0 0 0; font-size: 14px; color: #4b5563;">Your Pharmacy has been Rejected.</p>
+                            </td>
+                            </tr>
+
+                            <tr>
+                            <td style="padding-bottom: 28px; font-size: 14px; line-height: 1.6; color: #374151; text-align: center;">
+                                ${message}
+                            </td>
+                            </tr>
+
+                        </table>
+                        </td>
+                    </tr>
+                    </table>
+                </body>
+                </html>
+            `
         })
     }
 }

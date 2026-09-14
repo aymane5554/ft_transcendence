@@ -1,4 +1,4 @@
-import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
@@ -8,7 +8,6 @@ import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
-import { validate as uuidValidate, version as uuidVersion } from 'uuid';
 
 
 @Injectable()
@@ -258,11 +257,11 @@ export class AdminService {
         try {
             if (dto.status === 'rejected') {
                 this.deletePharmacyService(dto.ph_id)
-                this.mailer.sendRejectAcceptEmail(dto.email, 0)
+                this.mailer.sendRejectEmail(dto.email, dto.message)
                 return { message: 'pharmacy rejected' }
             }
             await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
-            this.mailer.sendRejectAcceptEmail(dto.email, 1)
+            this.mailer.sendAcceptEmail(dto.email)
             return { message: 'pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)

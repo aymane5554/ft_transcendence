@@ -30,7 +30,7 @@ export class JWTGuard implements CanActivate {
                 })
                 throw new UnauthorizedException('invalid or expired session')
             }
-            if (user.role !== 'admin')
+            if (user.role !== 'admin' && user.role !== 'superadmin')
                 throw new ForbiddenException('you are unauthorized for this page')
             return true
         } catch (error) {

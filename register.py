@@ -6,7 +6,7 @@ from faker import Faker
 fake = Faker()
  
 REGISTER_URL = "http://localhost:4000/auth/register"
-LOOKUP_URL = "http://localhost:4500/admin/users"          # adjust if your lookup endpoint differs
+LOOKUP_URL = "http://localhost:4500/admin/users"
 PHARMACIES_URL = "http://localhost:4500/admin/pharmacies"
 
 TOTAL_USERS = 25
@@ -24,17 +24,21 @@ registered = 0
 pharmacies_created = 0
 failed = 0
  
- 
 def get_user_id_by_email(email):
     try:
-        res = requests.get(LOOKUP_URL, params={"email": email}, timeout=10)
+        res = requests.get(LOOKUP_URL, params={"search": email, "page": "1", "orderby": "desc"}, timeout=10)
         if res.status_code == 200:
             data = res.json()
-            return data.get("user_id") or data.get("id")
+            users = data.get("users", [])
+            if users:
+                return users[0].get("user_id")
+            print(f"   ⚠️ no user found for {email}")
+        else:
+            data = res.json()
+            print(f"   ⚠️ couldn't find user_id for {email}, for {data}")
     except requests.RequestException:
         pass
     return None
- 
  
 def create_pharmacy(user_id, owner_last_name):
     payload = {
@@ -52,7 +56,7 @@ def create_pharmacy(user_id, owner_last_name):
     try:
         res = requests.post(PHARMACIES_URL, json=payload, timeout=10)
         if res.status_code in (200, 201):
-            print(f"   🏥 Pharmacy created: {payload['name']}")
+            print(f"   ✅ Pharmacy created: {payload['name']}")
             return True
         print(f"   ❌ Pharmacy creation failed ({res.status_code}): {res.text}")
         return False

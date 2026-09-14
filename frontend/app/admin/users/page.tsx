@@ -55,7 +55,7 @@ export default function UsersDashboard() {
     async function deleteUser(user: Users) {
         try {
             const params = new URLSearchParams()
-            params.append('user_id', user.user_id)
+            params.append('id', user.user_id)
             const response = await fetch(`http://localhost:4500/admin/delete-user?${params.toString()}`, {
                 method: 'DELETE',
                 credentials: 'include'
@@ -117,12 +117,12 @@ export default function UsersDashboard() {
                     </div>
                 </div>
                 <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
-                    <div className="w-full max-w-[400px] sm:max-w-[500px] h-12 bg-gray-200 rounded-xl"></div>
+                    <div className="w-full max-w-100 sm:max-w-125 h-12 bg-gray-200 rounded-xl"></div>
                     <div className="h-12 w-12 rounded-xl bg-gray-200"></div>
                 </div>
                 <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full table-fixed min-w-[800px] text-center border-collapse">
+                        <table className="w-full table-fixed min-w-200 text-center border-collapse">
                             <thead className="border-b border-gray-200">
                                 <tr>
                                     <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider"><div className="h-4 bg-gray-200 rounded w-20 mx-auto"></div></th>
@@ -179,13 +179,13 @@ export default function UsersDashboard() {
                                 <div className="flex gap-2">
                                     <button 
                                         onClick={() => setOrederby('asc')}
-                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'asc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors cursor-pointer ${orderby === 'asc' ? 'bg-green-700 text-white' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
                                     >
                                         Ascending
                                     </button>
                                     <button 
                                         onClick={() => setOrederby('desc')}
-                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${orderby === 'desc' ? 'bg-green-700 text-white border-gray-500' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors cursor-pointer ${orderby === 'desc' ? 'bg-green-700 text-white' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
                                     >
                                         Descending
                                     </button>
@@ -204,8 +204,8 @@ export default function UsersDashboard() {
                                     onChange={(selectedOption) => {selectedOption? setRole(selectedOption.value) : setRole('')}}                                        
                                     unstyled
                                     classNames={{
-                                        control: (state) => `flex bg-white border ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
-                                        menu: () => "bg-white border border-gray-200 rounded-lg overflow-hidden w-full",
+                                        control: (state) => `flex bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg overflow-hidden w-full",
                                         option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
                                     }}
                                 />
@@ -215,7 +215,7 @@ export default function UsersDashboard() {
                                 <DatePicker 
                                     selected={ startDate ? new Date(startDate) : null }
                                     onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
                                     wrapperClassName="w-full"
                                     placeholderText="Select start date..."
                                     dateFormat="yyyy-MM-dd"
@@ -226,7 +226,7 @@ export default function UsersDashboard() {
                                 <DatePicker 
                                     selected={ endDate ? new Date(endDate) : null }
                                     onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
                                     wrapperClassName="w-full"
                                     placeholderText="Select end date..."
                                     dateFormat="yyyy-MM-dd"
@@ -241,7 +241,7 @@ export default function UsersDashboard() {
                                     setEndDate("")
                                     setOrederby("desc")
                                 }}
-                                className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2 text-l font-bold bg-gray-100 hover:bg-gray-200 border-2 rounded-lg transition-colors cursor-pointer"
                             >
                                 Reset Filters
                             </button>
@@ -251,7 +251,7 @@ export default function UsersDashboard() {
                                     fetchUsers()
                                     setFilterOpen(false)
                                 }}
-                                className="px-5 py-2.5 text-sm font-medium text-white border border-gray-500 bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2 text-l text-green-700 font-bold bg-gray-100 hover:bg-green-100 border-2 border-green-700 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply Filters
                             </button>
@@ -284,7 +284,7 @@ export default function UsersDashboard() {
                                 Cancel
                             </button>
                             <button
-                                onClick={() => { deleteUser(userDelete); setUserDelete(null) }}
+                                onClick={async () => { await deleteUser(userDelete); setUserDelete(null) }}
                                 disabled={deleteLoading}
                                 className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
@@ -297,7 +297,7 @@ export default function UsersDashboard() {
             )}
             <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
-                <div className="w-full max-w-[400px] sm:max-w-[500px]">
+                <div className="w-full max-w-100 sm:max-w-125">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
                 </div>
                 <button
@@ -308,7 +308,7 @@ export default function UsersDashboard() {
             </div>
             <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-fixed min-w-[800px] text-center border-collapse">
+                    <table className="w-full table-fixed min-w-200 text-center border-collapse">
                         <thead className="border-b border-gray-200">
                             <tr>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
@@ -331,9 +331,9 @@ export default function UsersDashboard() {
                                             user.role === 'pharmacy' ? 'text-green-600' :
                                             'text-blue-600'
                                         }`}>
-                                            {user.role === 'client' ? <FiUser className="w-4 h-4 flex-shrink-0" /> :
-                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4 flex-shrink-0" /> :
-                                            <MdAdminPanelSettings className="w-4 h-4 flex-shrink-0" />}
+                                            {user.role === 'client' ? <FiUser className="w-4 h-4 shrink-0" /> :
+                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4 shrink-0" /> :
+                                            <MdAdminPanelSettings className="w-4 h-4 shrink-0" />}
                                             {user.role}
                                         </div>
                                     </td>
