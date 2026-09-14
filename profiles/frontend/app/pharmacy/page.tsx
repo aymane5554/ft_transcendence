@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import PhPopUp, { type PharmacyFormValues } from "../components/PhPopUp";
 import {
   Building2,
   CalendarDays,
@@ -15,28 +16,122 @@ import {
   UserRound,
 } from "lucide-react";
 
-const pharmacyProfile = {
-  name: "Green Cross Pharmacy",
-  latitude: 33.5731,
-  longitude: -7.5898,
-  phone: "+212 522 00 00 00",
-  city: "Casablanca",
-  region: "Casablanca-Settat",
-  created_at: "2022-06-15T00:00:00.000Z",
+export type PharmacyApiResponse = {
+  name: string;
+  latitude: number | string | null;
+  longitude: number | string | null;
+  phone: string;
+  city: string | null;
+  region: string | null;
+  created_at: string | null;
   users: {
-    first_name: "David",
-    last_name: "Henderson",
-  },
+    first_name: string;
+    last_name: string;
+  } | null;
 };
+
+export type PharmacyProfile = {
+  name: string;
+  latitude: number;
+  longitude: number;
+  phone: string;
+  city: string;
+  region: string;
+  createdAt: string;
+  ownerFirstName: string;
+  ownerLastName: string;
+};
+
+export type PharmacyUpdatePayload = {
+  name: string;
+  phone_number: string;
+  city: string;
+  region: string;
+  latitude: number;
+  longitude: number;
+};
+
+export function mapPharmacyResponse(
+  pharmacy: PharmacyApiResponse,
+): PharmacyProfile {
+  return {
+    name: pharmacy.name,
+    latitude: Number(pharmacy.latitude),
+    longitude: Number(pharmacy.longitude),
+    phone: pharmacy.phone,
+    city: pharmacy.city ?? "",
+    region: pharmacy.region ?? "",
+    createdAt: pharmacy.created_at ?? "",
+    ownerFirstName: pharmacy.users?.first_name ?? "",
+    ownerLastName: pharmacy.users?.last_name ?? "",
+  };
+}
+
+export function toPharmacyUpdatePayload(
+  values: PharmacyFormValues,
+): PharmacyUpdatePayload {
+  return {
+    name: values.name.trim(),
+    phone_number: values.phone.trim(),
+    city: values.city.trim(),
+    region: values.region.trim(),
+    latitude: Number(values.latitude),
+    longitude: Number(values.longitude),
+  };
+}
 
 export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const ownerName = `${pharmacyProfile.users.first_name} ${pharmacyProfile.users.last_name}`;
-  const memberSince = new Date(pharmacyProfile.created_at).toLocaleDateString(
-    "en-US",
-    { month: "long", year: "numeric" },
-  );
+  const [profile, setProfile] = useState<PharmacyProfile | null>(null);
+  useEffect(() => {
+    async function fetchPharmacy() {
+      try {
+        const res = await fetch("http://localhost:4000/profile/pharmacy");
+        if (!res.ok) {
+          throw new Error("failed to fetch data");
+        }
+        const data = await res.json();
+        setProfile(mapPharmacyResponse(data));
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchPharmacy();
+  }, []);
+  if (!profile) {
+    return (
+      <section className="flex min-h-screen items-center justify-center">
+        <p className="text-sm text-(--text-caption)">Loading pharmacy...</p>
+      </section>
+    );
+  }
 
+  const ownerName = `${profile.ownerFirstName} ${profile.ownerLastName}`.trim();
+  const memberSince = profile.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      })
+    : "Unknown";
+
+  const handleSaveProfile = (values: PharmacyFormValues) => {
+    const updatePayload = toPharmacyUpdatePayload(values);
+
+    setProfile((currentProfile) =>
+      currentProfile
+        ? {
+            ...currentProfile,
+            name: updatePayload.name,
+            phone: updatePayload.phone_number,
+            city: updatePayload.city,
+            region: updatePayload.region,
+            latitude: updatePayload.latitude,
+            longitude: updatePayload.longitude,
+          }
+        : currentProfile,
+    );
+    setIsEditOpen(false);
+  };
   return (
     <section className="flex min-h-screen flex-col">
       <div className="custom-bottom-border h-15 w-full shrink-0" />
@@ -49,7 +144,7 @@ export default function PharmacyPage() {
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
               <h1 className="text-2xl font-semibold sm:text-3xl">
-                {pharmacyProfile.name}
+                {profile.name}
               </h1>
               <p className="text-sm text-(--text-caption)">
                 Member since {memberSince} • Pharmacy Profile
@@ -85,7 +180,7 @@ export default function PharmacyPage() {
               <InfoRow
                 icon={<Phone size={18} />}
                 label="Phone Number"
-                value={pharmacyProfile.phone}
+                value={profile.phone}
               />
               <InfoRow
                 icon={<UserRound size={18} />}
@@ -95,17 +190,17 @@ export default function PharmacyPage() {
               <InfoRow
                 icon={<MapPin size={18} />}
                 label="City"
-                value={pharmacyProfile.city}
+                value={profile.city}
               />
               <InfoRow
                 icon={<Navigation size={18} />}
                 label="Region"
-                value={pharmacyProfile.region}
+                value={profile.region}
               />
               <InfoRow
                 icon={<MapPin size={18} />}
                 label="Coordinates"
-                value={`${pharmacyProfile.latitude}, ${pharmacyProfile.longitude}`}
+                value={`${profile.latitude}, ${profile.longitude}`}
               />
               <InfoRow
                 icon={<CalendarDays size={18} />}
@@ -122,15 +217,15 @@ export default function PharmacyPage() {
             />
             <div className="mt-5 overflow-hidden rounded-lg border border-(--borders)">
               <iframe
-                title={`Map showing ${pharmacyProfile.name}`}
-                src={`https://www.google.com/maps?q=${pharmacyProfile.latitude},${pharmacyProfile.longitude}&z=15&output=embed`}
+                title={`Map showing ${profile.name}`}
+                src={`https://www.google.com/maps?q=${profile.latitude},${profile.longitude}&z=15&output=embed`}
                 className="h-72 w-full border-0 sm:h-80"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
             <p className="mt-3 text-sm text-(--text-caption)">
-              {pharmacyProfile.city}, {pharmacyProfile.region}
+              {profile.city}, {profile.region}
             </p>
           </div>
 
@@ -147,23 +242,26 @@ export default function PharmacyPage() {
         </div>
       </div>
 
-      {isEditOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-semibold">Edit Profile</h2>
-            <p className="mt-2 text-sm text-(--text-caption)">
-              Pharmacy profile editing will be available soon.
-            </p>
-            <button
-              className="mt-6 h-10 rounded-lg bg-(--primary) px-5 text-sm font-medium text-white"
-              onClick={() => setIsEditOpen(false)}
-              type="button"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+      <PhPopUp
+        key={
+          isEditOpen
+            ? `${profile.name}-${profile.phone}-${profile.city}-${profile.region}-${profile.latitude}-${profile.longitude}`
+            : "closed"
+        }
+        open={isEditOpen}
+        initialValues={{
+          name: profile.name,
+          phone: profile.phone,
+          city: profile.city,
+          region: profile.region,
+          latitude: String(profile.latitude),
+          longitude: String(profile.longitude),
+          ownerFirstName: profile.ownerFirstName,
+          ownerLastName: profile.ownerLastName,
+        }}
+        onClose={() => setIsEditOpen(false)}
+        onSave={handleSaveProfile}
+      />
     </section>
   );
 }
