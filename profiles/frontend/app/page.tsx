@@ -112,6 +112,24 @@ export default function ProfilePage() {
     });
     setIsEditOpen(false);
   };
+  async function handleChangePassword(password: string) {
+    try {
+      const res = await fetch(
+        "http://localhost:4000/profile/user/change_password",
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ new_password: password }),
+        },
+      );
+      if (!res.ok) {
+      }
+      const data = await res.json();
+      console.log(data);
+    } catch (err) {}
+  }
   if (!profile) {
     return <ProfileSkeleton />;
   }
@@ -199,6 +217,7 @@ export default function ProfilePage() {
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onEditProfile={() => setIsEditOpen(true)}
+        onChangePassword={handleChangePassword}
       />
     </section>
   );
