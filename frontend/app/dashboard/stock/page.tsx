@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import DashTile from "../ui/DashTitle";
 import Template from "../ui/Template";
-import { jakarta, inter } from "../../fonts";
+import { poppins, inter } from "../../fonts";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
@@ -169,7 +169,7 @@ export default function Listing_products() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className={`${jakarta.className} border-b border-gray-200`}>
+                                <tr className={`${poppins.className} border-b border-gray-200`}>
                                     <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider pl-2 min-w-21">Product Name</th>
                                     <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Category</th>
                                     <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Status</th>
@@ -194,7 +194,7 @@ export default function Listing_products() {
                                                         <HiOutlineArchiveBox size={20} />
                                                     </div>
                                                     <div>
-                                                        <p className={`${jakarta.className} text-sm font-medium`}>{p.name}</p>
+                                                        <p className={`${poppins.className} text-sm font-medium`}>{p.name}</p>
                                                         <p className={`${inter.className} text-xs text-gray-500`}>{p.form}</p>
                                                     </div>
                                                 </div>
@@ -203,7 +203,7 @@ export default function Listing_products() {
                                                 <span className={`${inter.className} text-sm text-gray-500`}>{p.category}</span>
                                             </td>
                                             <td className="py-5">
-                                                <span className={`${jakarta.className} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${status.color}`}>
+                                                <span className={`${poppins.className} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${status.color}`}>
                                                     <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`}></span>
                                                     {status.label}
                                                 </span>

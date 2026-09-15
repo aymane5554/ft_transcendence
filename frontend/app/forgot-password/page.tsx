@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
-import { jakarta, inter } from '../fonts'
+import { poppins, inter } from '../fonts'
 
 export default function ForgotPassword() {
     
@@ -83,7 +83,7 @@ export default function ForgotPassword() {
                 <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                     <div className="flex flex-col gap-4 w-full">
                         <div className="text-center">
-                            <h1 className={`text-3xl font-bold text-green-700 ${jakarta.className}`}>Enter your email address</h1>
+                            <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Enter your email address</h1>
                         </div>
                         <div className="flex flex-col gap-1.5 w-full">
                             {/* Email */}
@@ -125,7 +125,7 @@ export default function ForgotPassword() {
                         <FiMail className="w-8 h-8 text-green-700" />
                     </div>
 
-                    <h1 className={`text-3xl font-bold text-green-700 ${jakarta.className}`}>Check your inbox</h1>
+                    <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Check your inbox</h1>
                     <p className="text-sm font-bold text-gray-500">
                         If an account exists for that email, a password reset link has been sent. Please check your spam folder if you don't see it within a few minutes.
                     </p>

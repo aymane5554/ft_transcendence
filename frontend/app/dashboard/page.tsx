@@ -4,7 +4,7 @@ import Template from "./ui/Template";
 import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle } from "react-icons/hi2";
 import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
-import { jakarta, inter } from "../fonts";
+import { poppins, inter } from "../fonts";
 import { useEffect, useState } from "react";
 import { set_toast } from "@/lib/toast";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
@@ -88,29 +88,29 @@ export default function Home() {
 
                     <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
                     onClick={() => { router.push("/dashboard/messages"); }}>
-                        <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
+                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>
                         </div>
                         <div>
-                            <p className={`${jakarta.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{unreadMessages}</p>
+                            <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{unreadMessages}</p>
                             <p className={`${inter.className} text-sm text-gray-500 mt-1`}>Unread priority messages</p>
                         </div>
                     </div>
 
                     <div className="bg-white lg:hidden border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                         onClick={() => { router.push("/dashboard/stock"); }}>
-                        <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
+                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Stock Status</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineArchiveBox size={20} /></span>
                         </div>
                         <div className="flex gap-8">
                             <div>
-                                <p className={`${jakarta.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{inStockCount}</p>
+                                <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{inStockCount}</p>
                                 <p className={`${inter.className} text-sm text-gray-500 mt-1`}>In Stock</p>
                             </div>
                             <div>
-                                <p className={`${jakarta.className} text-3xl 2xl:text-4xl font-semibold text-red-700`}>{outOfStockCount}</p>
+                                <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-red-700`}>{outOfStockCount}</p>
                                 <p className={`${inter.className} text-sm text-gray-500 mt-1`}>Out of Stock</p>
                             </div>
                         </div>
@@ -118,16 +118,16 @@ export default function Home() {
 
                     <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                      onClick={() => { router.push("/dashboard/schedule"); }}>
-                        <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
+                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Today Guard Duty</h1>
                             <span className="text-primary bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
                         </div>
                         <div>
                             <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full mb-2">
                                 <span className={`w-2.5 h-2.5 rounded-full ${isOnGuardToday ? 'bg-primary' : 'bg-gray-300'}`}></span>
-                                <span className={`${jakarta.className} text-xs font-semibold text-primary`}>{isOnGuardToday ? 'Active Shift' : 'No Shift'}</span>
+                                <span className={`${poppins.className} text-xs font-semibold text-primary`}>{isOnGuardToday ? 'Active Shift' : 'No Shift'}</span>
                             </div>
-                            <p className={`${jakarta.className} text-2xl 2xl:text-3xl font-semibold mt-1`}>{isOnGuardToday ? 'Yes' : 'No'}</p>
+                            <p className={`${poppins.className} text-2xl 2xl:text-3xl font-semibold mt-1`}>{isOnGuardToday ? 'Yes' : 'No'}</p>
                             <p className={`${inter.className} text-sm text-gray-500 mt-1`}>Self-declared duty</p>
                         </div>
                     </div>
@@ -136,7 +136,7 @@ export default function Home() {
                 <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
-                        <div className={`${jakarta.className} flex items-center justify-between mb-6`}>
+                        <div className={`${poppins.className} flex items-center justify-between mb-6`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">My Stock Snapshot</h1>
                             <button className="text-primary font-semibold text-sm hover:underline cursor-pointer" onClick={() => {
                                 router.push("/dashboard/stock")
@@ -145,14 +145,14 @@ export default function Home() {
                         <div className="flex-1 relative">
                             <div className="w-full h-full min-h-37.5 bg-gray-100 rounded-2xl flex items-center justify-center border border-gray-200">
                                 <div className="text-center">
-                                    <p className={`${jakarta.className} text-3xl 2xl:text-4xl font-semibold`}>{totalManaged}</p>
+                                    <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold`}>{totalManaged}</p>
                                     <p className={`${inter.className} text-gray-500`}>Total Products Managed</p>
                                 </div>
                             </div>
                             <div className="absolute bottom-4 right-4 bg-red-100 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3 shadow-sm border border-red-200">
                                 <AiOutlineWarning size={20} />
                                 <div>
-                                    <p className={`${jakarta.className} text-sm font-bold`}>{outOfStockCount} Products</p>
+                                    <p className={`${poppins.className} text-sm font-bold`}>{outOfStockCount} Products</p>
                                     <p className={`${inter.className} text-xs`}>Currently out-of-stock</p>
                                 </div>
                             </div>
@@ -163,7 +163,7 @@ export default function Home() {
                 <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
-                        <div className={`${jakarta.className} flex items-center justify-between mb-4`}>
+                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">Inbox Preview</h1>
                             <span className={`${inter.className} text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full`}>Recent</span>
                         </div>
@@ -174,7 +174,7 @@ export default function Home() {
                                         {c.initials}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <div className={`${jakarta.className} flex justify-between items-center`}>
+                                        <div className={`${poppins.className} flex justify-between items-center`}>
                                             <h2 className="text-sm font-semibold">{c.name}</h2>
                                             <span className="text-xs text-gray-500">{c.time}</span>
                                         </div>
@@ -194,14 +194,14 @@ export default function Home() {
 
                     <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
                         <div>
-                            <div className={`${jakarta.className} flex items-center gap-3 mb-4`}>
+                            <div className={`${poppins.className} flex items-center gap-3 mb-4`}>
                                 <HiOutlineUserCircle className="text-primary" size={22} />
                                 <h1 className="text-lg 2xl:text-xl font-bold">Profile Status</h1>
                             </div>
                             <div className="mb-2">
                                 <div className="flex justify-between mb-2">
                                     <span className={`${inter.className} text-xs text-gray-500`}>Completion</span>
-                                    <span className={`${jakarta.className} text-xs font-bold text-primary`}>{profileCompletion}%</span>
+                                    <span className={`${poppins.className} text-xs font-bold text-primary`}>{profileCompletion}%</span>
                                 </div>
                                 <div className="w-full bg-gray-200 rounded-full h-2">
                                     <div className="bg-primary h-2 rounded-full" style={{ width: `${profileCompletion}%` }}></div>

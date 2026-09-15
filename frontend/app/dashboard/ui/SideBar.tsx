@@ -2,7 +2,7 @@
 import NavLink from './nav_comps/nav_link';
 import Logo from './nav_comps/Logo';
 import { motion } from 'framer-motion';
-import { jakarta } from '../../fonts';
+import { poppins } from '../../fonts';
 import { LogOut } from 'lucide-react';
 import { nls } from './nav_comps/nls';
 import { useRouter } from 'next/navigation';
@@ -14,7 +14,7 @@ export default function SideBar()
     const router = useRouter();
 
     return (
-        <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${jakarta.className}`}>
+        <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-80 md:flex-col ${poppins.className}`}>
             <Logo />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
                 {nls.map(l => (

@@ -7,7 +7,7 @@ import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-i
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
 import { Logo } from '../../components/Logo'
-import { jakarta, inter } from '../fonts'
+import { poppins, inter } from '../fonts'
 
 
 export default function Login() {
@@ -91,7 +91,7 @@ export default function Login() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
                 <Logo width={70} height={70}/>
                 <div className="text-center">
-                    <h1 className={`text-3xl text-green-700 font-bold text-gray-900 ${jakarta.className}`}>Welcome Back</h1>
+                    <h1 className={`text-3xl text-green-700 font-bold text-gray-900 ${poppins.className}`}>Welcome Back</h1>
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">

@@ -1,7 +1,7 @@
 'use client';
 import { set_toast } from '@/lib/toast';
 import { useState, useRef, useEffect } from 'react';
-import { jakarta, inter } from '@/app/fonts';
+import { poppins, inter } from '@/app/fonts';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HiOutlineCloudArrowUp,
@@ -109,7 +109,7 @@ export default function Exportimportstock({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-          <h2 className={`text-lg font-semibold ${jakarta.className}`}>Export / Import Stock</h2>
+          <h2 className={`text-lg font-semibold ${poppins.className}`}>Export / Import Stock</h2>
           <button onClick={resetAndClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">
             ×
           </button>
@@ -119,7 +119,7 @@ export default function Exportimportstock({
           <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
             <button
               onClick={() => setMode('export')}
-              className={`${jakarta.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 mode === 'export' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
               }`}
             >
@@ -127,7 +127,7 @@ export default function Exportimportstock({
             </button>
             <button
               onClick={() => setMode('import')}
-              className={`${jakarta.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 mode === 'import' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
               }`}
             >
@@ -220,7 +220,7 @@ export default function Exportimportstock({
                 {file ? (
                   <>
                     <HiOutlineDocumentText className="text-primary" size={28} />
-                    <p className={`${jakarta.className} text-sm font-semibold`}>{file.name}</p>
+                    <p className={`${poppins.className} text-sm font-semibold`}>{file.name}</p>
                     <p className={`${inter.className} text-xs text-gray-500`}>
                       {(file.size / 1024).toFixed(1)} KB — click or drop to replace
                     </p>
@@ -228,7 +228,7 @@ export default function Exportimportstock({
                 ) : (
                   <>
                     <HiOutlineCloudArrowUp className="text-gray-400" size={28} />
-                    <p className={`${jakarta.className} text-sm font-semibold text-gray-600`}>
+                    <p className={`${poppins.className} text-sm font-semibold text-gray-600`}>
                       Click to upload or drag and drop
                     </p>
                     <p className={`${inter.className} text-xs text-gray-400`}>.csv or .xlsx files</p>
@@ -242,14 +242,14 @@ export default function Exportimportstock({
         <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50">
           <button
             onClick={resetAndClose}
-            className={`${jakarta.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting || (mode === 'import' && !file)}
-            className={`${jakarta.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting ? 'Please wait…' : mode === 'export' ? 'Export' : 'Import'}
           </button>
