@@ -14,6 +14,7 @@ export default function Home() {
     const [closestCount, setClosestCount] = useState(0);
     const [logged, setLogged] = useState(false);
     const [role, setRole] = useState(null);
+    const [pharmacyRequest, setPharmacyRequest] = useState(null);
 
     const [showPharmacyForm, setShowPharmacyForm] = useState(false);
 
@@ -58,27 +59,31 @@ export default function Home() {
                 setPharmacyCount(data.pharmacyCount)
                 setClosestCount(0)
                 setRole(data.userRole)
+                setPharmacyRequest(data.PharmacyRequest)
             })
             .catch((error) => {
                 console.error("Failed to fecth home stats", error)
             })
             return;
         }
-        const [lat, lon] = location
-        fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`, {
-            credentials: "include"
-        }).then((response) => response.json())
-        .then((data) =>{
-            setPharmacyCount(data.pharmacyCount)
-            setClosest(data.closest)
-            setClosestCount(data.nearbyCount)
-            setRole(data.userRole)
-        })
-        .catch((error) => {
-            console.error("Failed to fecth home stats", error)
-        })
+        else
+        {
+            const [lat, lon] = location
+            fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`, {
+                credentials: "include"
+            }).then((response) => response.json())
+            .then((data) =>{
+                setPharmacyCount(data.pharmacyCount)
+                setClosest(data.closest)
+                setClosestCount(data.nearbyCount)
+                setRole(data.userRole)
+                setPharmacyRequest(data.PharmacyRequest)
+            })
+            .catch((error) => {
+                console.error("Failed to fecth home stats", error)
+            })
+        }
     }, [location]);
-
 
   return (
     <div className="min-h-screen">
@@ -106,11 +111,24 @@ export default function Home() {
                     <button className="rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800">
                     Find nearby care
                     </button>
-                    {role === 'pharmacy' &&
+                    {role === 'pharmacy' && (
+                        pharmacyRequest === 'pending' ? (
+                            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-6 py-4 text-base font-semibold text-amber-800 shadow-sm">
+                                Your request is awaiting confirmation
+                            </div>
+                        ) :
+                        pharmacyRequest === 'accepted' ?
+                        (
+                            <div className="rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800">
+                                Manage your pharmacy
+                            </div>
+                        ) :
+                        (
                             <button onClick={() => {setShowPharmacyForm(true)}} className="bg-mist-200 rounded-2xl bg-emerald-700 px-7 py-4 text-base font-semibold  shadow-lg shadow-emerald-200 transition ">
                                 List my pharmacy
-                            </button> 
-                    }
+                            </button>
+                        )
+                    )}
                 </div>
 
                 <div className="mt-10 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2">

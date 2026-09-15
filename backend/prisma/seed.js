@@ -13,6 +13,7 @@ const pharmacies = [
         phone: "0522200001",
         city: "Casablanca",
         region: "Casablanca-Settat",
+        status: 'accepted',
         latitude: new Prisma.Decimal("33.573100"),
         longitude: new Prisma.Decimal("-7.589800"),
         views: 120,
@@ -64,6 +65,7 @@ const pharmacies = [
         city: "Casablanca",
         region: "Casablanca-Settat",
         latitude: new Prisma.Decimal("33.595000"),
+        status: 'accepted',
         longitude: new Prisma.Decimal("-7.615000"),
         views: 85,
 
@@ -115,6 +117,7 @@ const pharmacies = [
         region: "Rabat-Salé-Kénitra",
         latitude: new Prisma.Decimal("33.971600"),
         longitude: new Prisma.Decimal("-6.849800"),
+        status: 'accepted',
         views: 210,
 
         pharmacy_standard_hours: {
@@ -163,6 +166,7 @@ const pharmacies = [
         phone: "0524400002",
         city: "Marrakech",
         region: "Marrakech-Safi",
+        status: 'accepted',
         latitude: new Prisma.Decimal("31.629500"),
         longitude: new Prisma.Decimal("-7.981100"),
         views: 64,
@@ -212,6 +216,7 @@ const pharmacies = [
         name: "Pharmacie Al Wifaq",
         phone: "0524500001",
         city: "Beni Mellal",
+        status: 'accepted',
         region: "Béni Mellal-Khénifra",
         latitude: new Prisma.Decimal("32.337300"),
         longitude: new Prisma.Decimal("-6.349800"),
@@ -276,6 +281,14 @@ const users = [
         password: hashPassword("Client123!"),
         role: "client",
     },
+    {
+        first_name: "Test",
+        last_name: "pharmacy2",
+        phone: "0622222232",
+        email: "pharmacy2@test.com",
+        password: hashPassword("Pharmacy123!"),
+        role: "pharmacy",
+    }
 ];
 
 async function seedUsers() {

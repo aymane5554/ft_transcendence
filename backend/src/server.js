@@ -2,10 +2,10 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { prisma } from "../lib/prisma.js";
+import { Prisma } from "../generated/prisma/index.js";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import fs from "fs";
-import { use } from "react";
 
 
 const app = express();
@@ -41,8 +41,6 @@ function authMiddleware(req, res, next)
         const payload = jwt.verify(token, publicKey, {
             algorithms: ["RS256"]
         });
-
-        console.log("PAYLOAD:", payload);
 
         req.user = payload;
 
@@ -82,8 +80,10 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
         const phone = String(rawData.phone ?? "").trim();
         const city = String(rawData.city ?? "").trim();
         const region = String(rawData.region ?? "").trim();
-        const latitude = Number(rawData.latitude);
-        const longitude = Number(rawData.longitude);
+        const latitudeInput = rawData.latitude;
+        const longitudeInput = rawData.longitude;
+        const latitude = Number(latitudeInput);
+        const longitude = Number(longitudeInput);
 
         const errors = {};
          if (!name) 
@@ -95,13 +95,13 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
         if (!city)
             errors.city = "City is required"
         if (!region)
-            errors.region = "City is required"
-        if (!latitude)
-            errors.latitude = "Latitude is required"
+            errors.region = "Region is required"
+        if (latitudeInput === undefined || latitudeInput === null || latitudeInput === "")
+            errors.latitude = "Latitude is required";
         else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
             errors.latitude = "Latitude need to be between -90 and 90";
-        if (!longitude)
-            errors.longitude = "Logtitude is required";
+        if (longitudeInput === undefined || longitudeInput === null || longitudeInput === "")
+            errors.longitude = "Longitude is required";
         else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) 
             errors.longitude = "Longitude must be between -180 and 180.";
         if (Object.keys(errors).length > 0)
@@ -134,8 +134,8 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
                     phone,
                     city,
                     region,
-                    latitude: new Prisma.Decimal(latitude),
-                    longitude: new Prisma.Decimal(longitude),
+                    latitude: new Prisma.Decimal(latitude.toFixed(6)),
+                    longitude: new Prisma.Decimal(longitude.toFixed(6)),
                     user_id: userId
                 }
             }
@@ -168,6 +168,13 @@ app.get("/api/home", authMiddleware, async(req, res) =>
 
         const userRole = req.user.role;
         const userId = req.user.user_id;
+
+        const pharmacyRequest = userRole === "pharmacy"
+            ? await prisma.pharmacies.findUnique({
+                where: { user_id: userId 
+                }
+            })
+            : null;
     
         const lat = Number(req.query.lat);
         const lon = Number(req.query.lon);
@@ -225,6 +232,7 @@ app.get("/api/home", authMiddleware, async(req, res) =>
             userId,
             userRole,
             pharmacyCount,
+            PharmacyRequest: pharmacyRequest?.status ,
             closest: closest[0] ?? null,
             nearbyCount: Number(nearbyCount[0]?.count ?? 0)
         })

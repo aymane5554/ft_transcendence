@@ -23,6 +23,8 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
+
 CREATE TABLE pharmacies (
     ph_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     inpe VARCHAR UNIQUE,
@@ -30,12 +32,13 @@ CREATE TABLE pharmacies (
     patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
-    user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(user_id) UNIQUE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
     region VARCHAR,
     city VARCHAR,
     views INTEGER DEFAULT 0 NOT NULL,
+    status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

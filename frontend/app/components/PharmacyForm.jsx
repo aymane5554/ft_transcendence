@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
+import { useState } from "react";
+import { toast } from "react-toastify";
 
 const emptyPharmacyForm = {
     name: "",
@@ -45,7 +45,7 @@ export default function PharmacyForm({setShowPharmacyForm})
         if (!city)
             errors.city = "City is required"
         if (!region)
-            errors.region = "City is required"
+            errors.region = "Region is required"
         if (!latitude)
             errors.latitude = "Latitude is required"
         else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
@@ -97,6 +97,20 @@ export default function PharmacyForm({setShowPharmacyForm})
                 }
                 return;
             }
+
+            toast.success("Pharmacy request created successfully", {
+                position: "top-right",
+                autoClose: 3000,
+                hideProgressBar: true,
+                closeOnClick: true,
+                pauseOnHover: true,
+                style: {
+                    background: "#10b981",
+                    color: "#fff",
+                    fontWeight: 700,
+                },
+            });
+
             setShowPharmacyForm(false)
             resetPharmacyForm();
 

@@ -162,7 +162,7 @@ export default function Login() {
                 <div className="flex flex-row">
                     <p className='text-gray-600 text-sm font-inter'>
                         Don't have an account?{' '}
-                        <Link href="/register" className="text-green-700 font-bold cursor-pointer hover:underline">
+                        <Link href="/Signup" className="text-green-700 font-bold cursor-pointer hover:underline">
                             Register
                         </Link>
                     </p>
