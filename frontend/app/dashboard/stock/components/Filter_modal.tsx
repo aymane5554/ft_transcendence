@@ -4,28 +4,44 @@ import { useState, useRef } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
 import DropDown from '../../ui/dropdown';
+import { filters } from '../page';
 
 const sortOpt = ['Name', 'Manefacturer', 'Category', 'Price']
 
 export default function Filtermodal({
   filtermodal,
   setFiltermodal,
+  filterparam,
+  setFilterparam
 }: {
   filtermodal: boolean;
   setFiltermodal: (v: boolean) => void;
+  filterparam: filters;
+  setFilterparam: (v: filters) => void;
 }) {
 
     const [submitting, setSubmitting] = useState(false);
     const [selopt, setSelopt] = useState('Name')
     const [stock_status, setStock_status] = useState<string>('All');
     const [sortorder, setSortoder] = useState<string>('ascending');
-    const [unverified , setUnverified ] = useState<boolean>(false);
+    const [unverified , setUnverified ] = useState<boolean>(true);
     
 
     function resetAndClose() {
         setFiltermodal(false);
      }
 
+     const handleSubmit = () => {
+      // @ts-ignore
+        setFilterparam(prev => ({
+            ...prev,
+            sortby: selopt,
+            sortorder,
+            ...(stock_status !== 'All' && { instock: stock_status === 'in stock' }),
+            unverfied: unverified
+        }));
+        setFiltermodal(false);
+    };
 
   if (!filtermodal) return null;
 
@@ -102,8 +118,8 @@ export default function Filtermodal({
               </div>
               <div className='flex justify-between px-1'>
                 <label className={`text-sm ${poppins.className} font-semibold`}>Show Unverified Products</label>
-                <button onClick={() => setUnverified(prev => !prev)} className={`${!unverified ? 'bg-primary' : 'bg-gray-200'} h-7 w-12 shrink-0 relative rounded-full transition-colors duration-150`}>
-                  <span className={`absolute rounded-full bg-white w-5 h-5 top-1 transition duration-150 ease-linear left-1 ${!unverified ? 'translate-x-5' : 'translate-x-0'}`}></span>{/*how much transition = width − span width − (2 × left-1) */}
+                <button onClick={() => setUnverified(prev => !prev)} className={`${unverified ? 'bg-primary' : 'bg-gray-200'} h-7 w-12 shrink-0 relative rounded-full transition-colors duration-150`}>
+                  <span className={`absolute rounded-full bg-white w-5 h-5 top-1 transition duration-150 ease-linear left-1 ${unverified ? 'translate-x-5' : 'translate-x-0'}`}></span>{/*how much transition = width − span width − (2 × left-1) */}
                 </button>
               </div>
             </div>
@@ -116,7 +132,7 @@ export default function Filtermodal({
             Cancel
           </button>
           <button
-            // onClick={handleSubmit}
+            onClick={handleSubmit}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting ? 'Please wait…' : "Apply"}

@@ -13,8 +13,6 @@ export class ListedProductsController {
         return this.ListedProductsService.GetListedProducts(id);
     }
 
-    
-    
     //TODO add auth middlewire
     @Get('Table_Product')
     async Table_Product(@Query() query: table_product_query__dto, @currentUser('ph_id') id: string)

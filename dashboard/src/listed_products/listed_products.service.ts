@@ -53,6 +53,10 @@ export class ListedProductsService {
                                 mode: "insensitive"
                             }
                         }
+                    }),
+                    in_stock: query.instock ?? undefined,
+                    ...(query.unverfied === false && {
+                        products: { verified: true }
                     })
                  },
                 take: query.limit,
@@ -73,7 +77,7 @@ export class ListedProductsService {
                     quantity: true,
                 },
                 orderBy: { products: {
-                    name: 'asc'
+                    query.sortby: query.sortorder ?? 'asc'
                 }}
             }),
 

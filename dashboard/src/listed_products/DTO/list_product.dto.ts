@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsInt , Min, Max, IsUUID } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsInt , Min, Max, IsUUID, isString, IsBoolean, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class list_product_dto {
@@ -29,6 +29,22 @@ export class table_product_query__dto
     @IsOptional()
     @IsString()
     q?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    instock?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    unverfied?: boolean;
+
+    @IsOptional()
+    @IsIn(['name', 'manefacturer', 'category', 'price'])
+    sortby?: 'name'| 'manefacturer'| 'category'| 'price' = 'name';
+
+    @IsOptional()
+    @IsIn(['asc', 'desc'])
+    sortorder?: 'asc' | 'desc' = 'asc';
 }
 
 // export class table_product_query_param

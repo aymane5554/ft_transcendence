@@ -25,6 +25,13 @@ interface ListedProduct {
     verified: boolean;
 }
 
+export interface filters{
+    sortby: 'Name' | 'Manefacturer'| 'Category'| 'Price';
+    sortorder: 'Ascending' | 'Descending';
+    unverfied: boolean;
+    instock?: boolean;
+}
+
 function getStatus(quantity: number) {
     if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-tertiary', color: 'text-tertiary' };
     if (quantity <= LOW_STOCK_THRESHOLD) return { label: 'Low Stock', dot: 'bg-yellow-600', color: 'text-yellow-600' };
@@ -40,6 +47,7 @@ export default function Listing_products() {
     const [page, setPage] = useState(1);
     const [totalpages, setTotalpages] = useState(1);
     const [update, setUpdate] = useState(false);
+    const [filterparam, setFilterparam] = useState<filters>({ sortby: "Name", sortorder: "Ascending", unverfied: true})
 
     const fetchTbale = async () => {
         try{
@@ -55,7 +63,7 @@ export default function Listing_products() {
 
             setProducts(data.data);
             setTotalpages(data.totalpages ? data.totalpages : 1);
-
+            console.log(filterparam);
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -65,7 +73,7 @@ export default function Listing_products() {
 
     useEffect(() => {
         fetchTbale()
-    }, [page, update, apmodal, search]);
+    }, [page, update, apmodal, search, filterparam]);
 
     const updateQuantity = async (id: string, value: number) => {
         try{
@@ -109,7 +117,6 @@ export default function Listing_products() {
             setUpdate(prev => !prev);
             if (page >= totalpages)
                 setPage(prev => prev - 1 ? prev - 1: prev);
-                
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -125,7 +132,7 @@ export default function Listing_products() {
     return (
         <div className="flex-1 min-h-screen">
             <Template>
-                <Filtermodal filtermodal={filtermodal} setFiltermodal={setFiltermodal}/>
+                <Filtermodal filtermodal={filtermodal} setFiltermodal={setFiltermodal} filterparam={filterparam} setFilterparam={setFilterparam}/>
                 <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
                 <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
@@ -165,8 +172,8 @@ export default function Listing_products() {
                     </button>
                 </div>
 
-                <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
+                <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
+                    <div className="overflow-x-auto lg:overflow-hidden">
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className={`${poppins.className} border-b border-gray-200`}>
