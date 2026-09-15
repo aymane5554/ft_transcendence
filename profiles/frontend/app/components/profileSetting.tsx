@@ -11,11 +11,13 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { set_toast } from "./toast";
 
 type ProfileSettingProps = {
   open: boolean;
   onClose: () => void;
   onEditProfile: () => void;
+  initialTwoFactorEnabled: boolean;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
   onChangePassword?: (password: string) => Promise<boolean>;
@@ -25,11 +27,14 @@ export default function ProfileSetting({
   open,
   onClose,
   onEditProfile,
+  initialTwoFactorEnabled,
   onSignOut,
   onDeleteAccount,
   onChangePassword,
 }: ProfileSettingProps) {
-  const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false);
+  const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(
+    initialTwoFactorEnabled,
+  );
   const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
@@ -37,7 +42,35 @@ export default function ProfileSetting({
   const [confirmedPassword, setConfirmedPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
+  useEffect(() => {
+    setIsTwoFactorEnabled(initialTwoFactorEnabled);
+  }, [initialTwoFactorEnabled]);
+  const handleTwoFa = async () => {
+    try {
+      const res = await fetch("http://localhost:4000/profile/user/2fa", {
+        method: "PATCH",
+      });
+      const data = await res.json();
 
+      if (!res.ok) {
+        set_toast(
+          data.message ?? "Unable to update two-factor authentication.",
+          0,
+        );
+        return;
+      }
+
+      setIsTwoFactorEnabled(Boolean(data.enable_2fa));
+      set_toast(
+        data.enable_2fa
+          ? "Two-factor authentication enabled."
+          : "Two-factor authentication disabled.",
+        1,
+      );
+    } catch {
+      set_toast("Unable to connect to the server.", 0);
+    }
+  };
   useEffect(() => {
     if (!open) return;
 
@@ -154,7 +187,7 @@ export default function ProfileSetting({
               type="button"
               role="switch"
               aria-checked={isTwoFactorEnabled}
-              onClick={() => setIsTwoFactorEnabled((enabled) => !enabled)}
+              onClick={() => handleTwoFa()}
               className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"}`}
               aria-label="Toggle two-factor authentication"
             >
