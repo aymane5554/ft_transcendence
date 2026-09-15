@@ -112,3 +112,54 @@ CREATE TABLE blacklisted_tokens(
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
+
+
+
+
+WITH new_user AS (
+    INSERT INTO users (first_name, last_name, phone, email, role, password)
+    VALUES (
+        'John', 'Doe', '0612345678',
+        'Hidetaka_Miyazaki@gmail.com',
+        'pharmacy',
+        '$2b$10$6Se6krp1yxkxv57.sq0ZxOBQbJMjbQ0oSwe1Ys4/p79sSfnCuRdgG'
+    )
+    RETURNING user_id
+),
+new_pharmacy AS (
+    INSERT INTO pharmacies (inpe, rc, patente, name, phone, user_id, longitude, latitude, region, city)
+    SELECT
+        'INPE-00123',
+        'RC-45678',
+        'PAT-2026-001',
+        'Pharmacie Al Amal',
+        '0523456789',
+        user_id,
+        -6.911200,
+        32.298600,
+        'Beni Mellal-Khenifra',
+        'Khouribga'
+    FROM new_user
+    RETURNING ph_id
+),
+new_hours AS (
+    INSERT INTO pharmacy_standard_hours (ph_id, day_of_week, morning_open, morning_close, evening_open, evening_close)
+    SELECT ph_id, d.day_of_week, '08:30', '12:30', '14:30', '19:00'
+    FROM new_pharmacy
+    CROSS JOIN (VALUES (0), (1), (2), (3), (4)) AS d(day_of_week)
+    RETURNING id
+),
+new_guards AS (
+    INSERT INTO pharmacy_guards (ph_id, guard_date, type)
+    SELECT ph_id, g.guard_date, g.type::guard_type
+    FROM new_pharmacy
+    CROSS JOIN (VALUES
+        (CURRENT_DATE + 3,  'JOUR'),
+        (CURRENT_DATE + 10, 'NUIT'),
+        (CURRENT_DATE + 17, '24_HEURES')
+    ) AS g(guard_date, type)
+    RETURNING id
+)
+SELECT
+    (SELECT user_id FROM new_user)     AS user_id,
+    (SELECT ph_id  FROM new_pharmacy)  AS ph_id;

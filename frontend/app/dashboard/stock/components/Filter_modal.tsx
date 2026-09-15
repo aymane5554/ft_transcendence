@@ -2,8 +2,8 @@
 import { set_toast } from '@/lib/toast';
 import { useState, useRef } from 'react';
 import { jakarta, inter } from '@/app/fonts';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HiCheck, HiChevronDown } from 'react-icons/hi2';
+import { motion } from 'framer-motion';
+import DropDown from '../../ui/dropdown';
 
 const sortOpt = ['Name', 'Manefacturer', 'Category', 'Price']
 
@@ -16,12 +16,10 @@ export default function Filtermodal({
 }) {
 
     const [submitting, setSubmitting] = useState(false);
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [opt, setOpt] = useState<string>('Name');
+    const [selopt, setSelopt] = useState('Name')
     const [stock_status, setStock_status] = useState<string>('All');
     const [sortorder, setSortoder] = useState<string>('ascending');
     const [unverified , setUnverified ] = useState<boolean>(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
     
 
     function resetAndClose() {
@@ -71,51 +69,7 @@ export default function Filtermodal({
                     Descending
                   </button>
                 </div>
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setDropdownOpen((o) => !o)}
-                    className={`${inter.className} w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors ${
-                      dropdownOpen ? 'ring-2 ring-primary/30 border-primary' : ''
-                    }`}
-                  >
-                    <span>{opt}</span>
-                    <HiChevronDown
-                      size={18}
-                      className={`text-gray-400 transition-transform duration-200 ${
-                        dropdownOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                <AnimatePresence> {/*handles exit animations (react removing component problem)*/}
-                  {dropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
-                    >
-                      {sortOpt.map((sopt) => (
-                        <button
-                          key={sopt}
-                          type="button"
-                          onClick={() => {
-                            setOpt(sopt);
-                            setDropdownOpen(false);
-                          }}
-                          className={`${inter.className} w-full flex items-center justify-between px-4 py-2.5 text-sm text-left hover:bg-gray-50 transition-colors cursor-pointer ${
-                            sopt === opt ? 'text-primary font-semibold' : 'text-gray-700'
-                          }`}
-                        >
-                          {sopt}
-                          {sopt === opt && <HiCheck size={16} />}
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                <DropDown option={sortOpt} selected={selopt} setSelected={setSelopt}/>
           </div>
 
           <div className='flex-1 px-6 flex flex-col gap-4'>
