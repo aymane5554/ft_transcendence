@@ -127,11 +127,15 @@ export default function ProfilePage() {
       );
       const data = await res.json();
       if (!res.ok) {
-        set_toast(data.message, 0);
-        return;
+        set_toast(data.message ?? data.error ?? "Password update failed.", 0);
+        return false;
       }
-      console.log(data);
-    } catch (err) {}
+      set_toast(data.message ?? "Password changed successfully.", 1);
+      return true;
+    } catch {
+      set_toast("Unable to connect to the server.", 0);
+      return false;
+    }
   }
   if (!profile) {
     return <ProfileSkeleton />;
