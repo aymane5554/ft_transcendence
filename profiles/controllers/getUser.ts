@@ -16,12 +16,12 @@ export default async function getUser(req: AuthRequest, res: Response) {
       },
     });
     if (!user) {
-      res.json({ error: "unauthorized" }).status(401);
+      res.status(401).json({ message: "unauthorized" });
       return;
     }
     res.status(200).json(user);
   } catch (err) {
-    res.status(500).json("server error");
+    res.status(500).json({ message: "server error" });
     return;
   }
 }

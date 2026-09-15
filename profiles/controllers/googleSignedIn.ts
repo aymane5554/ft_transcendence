@@ -10,25 +10,21 @@ export default async function checkForGoogle(req: AuthRequest, res: Response) {
       select: { password: true },
     });
     if (!user) {
-      return res.json({ error: "user not found" }).status(404);
+      return res.status(404).json({ error: "user not found" });
     }
     if (!user.password) {
-      return res
-        .json({
-          googleAuth: true,
-          message: "user is registered with google",
-        })
-        .status(200);
+      return res.status(200).json({
+        googleAuth: true,
+        message: "user is registered with google",
+      });
     } else {
-      return res
-        .json({
-          googleAuth: false,
-          message: "user is not registered with google",
-        })
-        .status(200);
+      return res.status(200).json({
+        googleAuth: false,
+        message: "user is not registered with google",
+      });
     }
   } catch (error) {
     console.log(error);
-    res.json({ error: "server error" }).status(500);
+    res.status(500).json({ error: "server error" });
   }
 }

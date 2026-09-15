@@ -17,19 +17,17 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
   const { new_password } = req.body;
   const result = passwordSchema.safeParse(new_password);
   if (!result.success) {
-    return res.json({ error: result.error.issues }).status(400);
+    return res.status(400).json({ message: result.error.issues[0].message });
   }
   try {
     const user = await prisma.users.findUnique({ where: { user_id: id } });
     if (!user) {
-      return res.status(404).json({ error: "user doesnt exist" });
+      return res.status(404).json({ message: "user doesnt exist" });
     }
     if (!user.password) {
-      return res
-        .json({
-          error: "you signed in with google you cant change your password",
-        })
-        .status(403);
+      return res.status(403).json({
+        error: "you signed in with google you cant change your password",
+      });
     }
     const hashedPassword = await bcrypt.hash(new_password, 10);
     const updatedUser = await prisma.users.update({
@@ -38,9 +36,9 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
         password: hashedPassword,
       },
     });
-    res.json({ message: "password changed!" }).status(201);
+    res.status(201).json({ message: "password changed!" });
   } catch (error) {
     console.log(error);
-    res.json({ error: "server error" }).status(500);
+    res.status(500).json({ message: "server error" });
   }
 }

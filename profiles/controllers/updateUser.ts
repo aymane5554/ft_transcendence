@@ -26,11 +26,11 @@ export default async function updateUser(req: AuthRequest, res: Response) {
       },
     });
     if (!updated) {
-      res.status(401).json({ error: "pharmacy not found" });
+      res.status(401).json({ message: "pharmacy not found" });
     }
-    res.json({ message: "user profile updated succefuly" }).status(200);
+    res.status(200).json({ message: "user profile updated succefuly" });
   } catch (err) {
-    console.log(err)
-    res.json({error: "server error"}).status(500)
+    console.log(err);
+    res.status(500).json({ message: "server error" });
   }
 }

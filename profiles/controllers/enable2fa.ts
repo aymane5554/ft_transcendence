@@ -12,22 +12,20 @@ export default async function enable2fa(req: AuthRequest, res: Response) {
       },
     });
     if (!user) {
-      return res.json({ error: "user not found" }).status(404);
+      return res.status(404).json({ message: "user not found" });
     }
     const toggled = await prisma.users.update({
       where: { user_id: id },
       data: { enable_2fa: !user.enable_2fa },
     });
     if (!toggled) {
-      return res.json({ error: "2fa error" }).status(401);
+      return res.status(401).json({ message: "2fa error" });
     }
-    res
-      .json({
-        enable_2fa: toggled.enable_2fa,
-      })
-      .status(200);
+    res.status(200).json({
+      enable_2fa: toggled.enable_2fa,
+    });
   } catch (err) {
     console.log(err);
-    res.json({ error: "server error" }).status(500);
+    res.status(500).json({ message: "server error" });
   }
 }

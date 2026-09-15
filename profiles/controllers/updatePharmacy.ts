@@ -18,7 +18,7 @@ export default async function updatePharmacy(
   });
   const result = updatedPharma.parse(req.body);
   if (!result) {
-    return res.status(401).json({ error: "invalid data" });
+    return res.status(401).json({ message: "invalid data" });
   }
   const { name, phone_number, city, region, latitude, longitude } = result;
   try {
@@ -34,10 +34,10 @@ export default async function updatePharmacy(
       },
     });
     if (!updated) {
-      return res.status(404).json({ error: "cannot update profile" });
+      return res.status(404).json({ message: "cannot update profile" });
     }
   } catch (error) {
     console.log(error);
-    res.json({ error: "server error" }).status(500);
+    res.status(500).json({ message: "server error" });
   }
 }

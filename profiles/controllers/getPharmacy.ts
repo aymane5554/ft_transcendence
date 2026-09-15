@@ -24,12 +24,12 @@ export default async function getPharmacy(req: EnhancedRequest, res: Response) {
       },
     });
     if (!pharmacy) {
-      return res.json({ message: "pharmacy not found" }).status(404);
+      return res.status(404).json({ message: "pharmacy not found" });
     }
     res.status(200).json(pharmacy);
   } catch (err) {
     console.log(err);
-    res.status(500).json("server error");
+    res.status(500).json({ message: "server error" });
     return;
   }
 }
