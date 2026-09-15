@@ -52,6 +52,7 @@ function formatMemberSince(createdAt: string) {
 
 interface User extends ProfileFormValues {
   createdAt?: string;
+  enableTwoFactor: boolean;
 }
 
 export default function ProfilePage() {
@@ -73,6 +74,7 @@ export default function ProfilePage() {
           email: user.email,
           phone: user.phone,
           createdAt: user.created_at,
+          enableTwoFactor: Boolean(user.enable_2fa),
         }));
       } catch (error) {
         console.log(error);
@@ -110,6 +112,7 @@ export default function ProfilePage() {
       lastName: nextProfile.lastName,
       email: nextProfile.email,
       phone: nextProfile.phone,
+      enableTwoFactor: profile?.enableTwoFactor ?? false,
     });
     setIsEditOpen(false);
   };
@@ -224,6 +227,7 @@ export default function ProfilePage() {
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onEditProfile={() => setIsEditOpen(true)}
+        initialTwoFactorEnabled={profile.enableTwoFactor}
         onChangePassword={handleChangePassword}
       />
     </section>
