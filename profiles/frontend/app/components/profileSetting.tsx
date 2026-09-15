@@ -18,7 +18,7 @@ type ProfileSettingProps = {
   onEditProfile: () => void;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
-  onChangePassword?: (password: string) => void;
+  onChangePassword?: (password: string) => Promise<boolean>;
 };
 
 export default function ProfileSetting({
@@ -65,7 +65,7 @@ export default function ProfileSetting({
     onClose();
   };
 
-  const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPasswordError("");
     setPasswordMessage("");
@@ -75,8 +75,15 @@ export default function ProfileSetting({
       return;
     }
 
-    if (!/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-      setPasswordError("Use at least one uppercase letter and one number.");
+    if (
+      !/[A-Z]/.test(newPassword) ||
+      !/[a-z]/.test(newPassword) ||
+      !/[0-9]/.test(newPassword) ||
+      !/[^A-Za-z0-9\s]/.test(newPassword)
+    ) {
+      setPasswordError(
+        "Use uppercase, lowercase, a number, and a special character.",
+      );
       return;
     }
 
@@ -85,14 +92,14 @@ export default function ProfileSetting({
       return;
     }
 
-    onChangePassword?.(newPassword);
-    setPasswordMessage(
-      onChangePassword
-        ? "Your password has been changed."
-        : "Password change is ready to connect to the server.",
-    );
-    setNewPassword("");
-    setConfirmedPassword("");
+    if (onChangePassword) {
+      const wasSaved = await onChangePassword(newPassword);
+      if (!wasSaved) return;
+
+      setPasswordMessage("Your password has been changed.");
+      setNewPassword("");
+      setConfirmedPassword("");
+    }
   };
 
   const closePasswordForm = () => {
