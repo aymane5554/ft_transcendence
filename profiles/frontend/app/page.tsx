@@ -14,6 +14,7 @@ import {
 import PopUp, { type ProfileFormValues } from "./components/PopUp";
 import ProfileSetting from "./components/profileSetting";
 import ProfileSkeleton from "./components/ProfileSkeleton";
+import { set_toast } from "./components/toast";
 
 function splitName(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -124,9 +125,11 @@ export default function ProfilePage() {
           body: JSON.stringify({ new_password: password }),
         },
       );
-      if (!res.ok) {
-      }
       const data = await res.json();
+      if (!res.ok) {
+        set_toast(data.message, 0);
+        return;
+      }
       console.log(data);
     } catch (err) {}
   }
