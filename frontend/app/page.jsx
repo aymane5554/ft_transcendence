@@ -15,7 +15,6 @@ export default function Home() {
     const [logged, setLogged] = useState(false);
     const [role, setRole] = useState(null);
 
-
     const [showPharmacyForm, setShowPharmacyForm] = useState(false);
 
     useGeoLocation(setLocation);

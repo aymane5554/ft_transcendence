@@ -5,6 +5,7 @@ import { prisma } from "../lib/prisma.js";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import fs from "fs";
+import { use } from "react";
 
 
 const app = express();
@@ -57,12 +58,117 @@ function authMiddleware(req, res, next)
     }
 }
 
+app.post("/api/pharmacies", authMiddleware, async(req, res) =>
+{
+    try{
+        const userRole = req.user.role
+        if (userRole !== 'pharmacy')
+        {
+            return res.status(403).json(
+                {
+                    message : "only pharmacies can list pharmacies"
+                }  )
+        }
+        const userId = req.user.user_id;
+        if (!userId)
+        {
+            return res.status(401).json(
+                {
+                    message: "missing user information"
+                })
+        }
+        const rawData = req.body ?? {};
+        const name = String(rawData.name ?? "").trim();
+        const phone = String(rawData.phone ?? "").trim();
+        const city = String(rawData.city ?? "").trim();
+        const region = String(rawData.region ?? "").trim();
+        const latitude = Number(rawData.latitude);
+        const longitude = Number(rawData.longitude);
+
+        const errors = {};
+         if (!name) 
+            errors.name = "Pharmacy name is required";
+        if (!phone)
+            errors.phone = "Phone number is required";
+        else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) 
+            errors.phone = "invalid phone number"
+        if (!city)
+            errors.city = "City is required"
+        if (!region)
+            errors.region = "City is required"
+        if (!latitude)
+            errors.latitude = "Latitude is required"
+        else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
+            errors.latitude = "Latitude need to be between -90 and 90";
+        if (!longitude)
+            errors.longitude = "Logtitude is required";
+        else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) 
+            errors.longitude = "Longitude must be between -180 and 180.";
+        if (Object.keys(errors).length > 0)
+        {
+            return res.status(400).json(
+                {
+                    message: "Validation failed.",
+                    errors
+                });
+        }
+        const existingPharmacy = await prisma.pharmacies.findUnique(
+            {
+                where: {user_id: userId}
+            }
+        )
+        if (existingPharmacy)
+        {
+            return res.status(409).json(
+                {
+                    message: "You already have a pharmacy pending or accepted"
+                }
+            )
+        }
+
+        const pharmacy = await prisma.pharmacies.create(
+            {
+                data : 
+                {
+                    name,
+                    phone,
+                    city,
+                    region,
+                    latitude: new Prisma.Decimal(latitude),
+                    longitude: new Prisma.Decimal(longitude),
+                    user_id: userId
+                }
+            }
+        )
+
+        return res.status(201).json({
+            message: "pharmacy listed successfully awaiting confirmation",
+            pharmacy
+        })
+    }
+    catch (error)
+    {
+        if (error?.code === "P2002")
+        {
+            return res.status(409).json(
+                {
+                    message: "A pharmacy already exist with these values exist"
+                }
+            )
+        }
+        return res.status(500).json({
+                    message: "Failed to create pharmacy."
+                });
+            }
+})
+
 app.get("/api/home", authMiddleware, async(req, res) =>
      {
     try{
 
         const userRole = req.user.role;
-
+        const userId = req.user.user_id;
+    
         const lat = Number(req.query.lat);
         const lon = Number(req.query.lon);
         const hasLocation = Number.isFinite(lat) && Number.isFinite(lon);
@@ -116,6 +222,7 @@ app.get("/api/home", authMiddleware, async(req, res) =>
             ) <= 10;` : Promise.resolve([])
         ])
         return res.json({
+            userId,
             userRole,
             pharmacyCount,
             closest: closest[0] ?? null,

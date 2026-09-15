@@ -33,8 +33,8 @@ export default function PharmacyForm({setShowPharmacyForm})
         const phone = pharmacyForm.phone.trim();
         const city = pharmacyForm.city.trim();
         const region = pharmacyForm.region.trim();
-        const latitude = Number(pharmacyForm.latitude);
-        const longitude = Number(pharmacyForm.longitude);
+        const latitude = Number(pharmacyForm.latitude.trim());
+        const longitude = Number(pharmacyForm.longitude.trim());
 
         if (!name) 
             errors.name = "Pharmacy name is required";
@@ -46,16 +46,67 @@ export default function PharmacyForm({setShowPharmacyForm})
             errors.city = "City is required"
         if (!region)
             errors.region = "City is required"
-
+        if (!latitude)
+            errors.latitude = "Latitude is required"
+        else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
+            errors.latitude = "Latitude need to be between -90 and 90";
+        if (!longitude)
+            errors.longitude = "Logtitude is required";
+        else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) 
+            errors.longitude = "Longitude must be between -180 and 180."; 
         return (errors);
     }
 
-    function handlePharmacySubmit(event)
+    async function handlePharmacySubmit(event)
     {
         event.preventDefault();
         const validationErrors = validatePharmacyErrors()
 
         setPharmacyErrors(validationErrors);
+        if (Object.keys(validationErrors).length > 0)
+            return;
+
+        setIsSubmittingPharmacy(true);
+        setPharmacySubmitError("");
+        try{
+            const response = await fetch("http://localhost:3002/api/pharmacies", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    name: pharmacyForm.name.trim(),
+                    phone: pharmacyForm.phone.trim(),
+                    city: pharmacyForm.city.trim(),
+                    region: pharmacyForm.region.trim(),
+                    latitude: Number(pharmacyForm.latitude),
+                    longitude: Number(pharmacyForm.longitude),
+                }),
+            });
+            const data = await response.json();
+            if (!response.ok)
+            {
+                if (data.errors && Object.keys(data.errors).length > 0)
+                {
+                    setPharmacyErrors(data.errors)
+                }
+                else
+                {
+                    setPharmacySubmitError(data.message || "Unable to list pharmacy")
+                }
+                return;
+            }
+            setShowPharmacyForm(false)
+            resetPharmacyForm();
+
+        }
+        catch (error) {
+            console.error("Failed to list pharmacy:", error);
+            setPharmacySubmitError("Something went wrong while submitting your pharmacy.");
+        } finally {
+            setIsSubmittingPharmacy(false);
+        }
     }
 
     function handlePharmacyFormChange(event)
