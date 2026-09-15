@@ -4,6 +4,11 @@ import prisma from "../prisma.ts";
 
 export default async function getUser(req: AuthRequest, res: Response) {
   const id = req.user?.id;
+
+  if (!id) {
+    res.status(401).json({ message: "unauthorized" });
+    return;
+  }
   try {
     const user = await prisma.users.findUnique({
       where: { user_id: id },
@@ -13,6 +18,7 @@ export default async function getUser(req: AuthRequest, res: Response) {
         email: true,
         phone: true,
         created_at: true,
+        enable_2fa: true,
       },
     });
     if (!user) {
