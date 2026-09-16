@@ -23,7 +23,7 @@ interface Users {
     last_name: string,
     email: string,
     phone: string,
-    role: 'admin' | 'client' | 'pharmacy',
+    role: 'superadmin' | 'admin' | 'client' | 'pharmacy',
     created_at: Date
 }
 
@@ -34,7 +34,7 @@ export default function UsersDashboard() {
     const [users, setUsers] = useState<Users[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
-    const [role, setRole] = useState<string>('')
+    const [role, setRole] = useState<'superadmin' | 'admin' | 'client' | 'pharmacy' | ''>('')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
@@ -163,7 +163,7 @@ export default function UsersDashboard() {
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setFilterOpen(false)}}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full" onClick={(e) => {e.stopPropagation()}}>
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
                             <button
@@ -176,16 +176,20 @@ export default function UsersDashboard() {
                         <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
-                                <div className="flex gap-2">
-                                    <button 
+                                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+                                    <button
                                         onClick={() => setOrederby('asc')}
-                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors cursor-pointer ${orderby === 'asc' ? 'bg-green-700 text-white' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                        orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        }`}
                                     >
                                         Ascending
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => setOrederby('desc')}
-                                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors cursor-pointer ${orderby === 'desc' ? 'bg-green-700 text-white' : 'bg-white text-gray-600 border-gray-300 hover:bg-green-100'}`}
+                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                        orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        }`}
                                     >
                                         Descending
                                     </button>
@@ -197,10 +201,11 @@ export default function UsersDashboard() {
                                     options={[
                                         { value: "", label: "All Roles" },
                                         { value: "admin", label: "Admins" },
+                                        { value: "superadmin", label: "Superadmins" },
                                         { value: "client", label: "Clients" },
                                         { value: "pharmacy", label: "Pharmacies" },
                                     ]}
-                                    value={{ value: role, label: role === "admin" ? "Admins" : role === "client" ? "Clients" : role === "pharmacy" ? "Pharmacies" : "All Roles" }}
+                                    value={{ value: role, label: role === "superadmin" ? "Superadmins" : role === "admin" ? "Admins" : role === "client" ? "Clients" : role === "pharmacy" ? "Pharmacies" : "All Roles" }}
                                     onChange={(selectedOption) => {selectedOption? setRole(selectedOption.value) : setRole('')}}                                        
                                     unstyled
                                     classNames={{
@@ -241,19 +246,18 @@ export default function UsersDashboard() {
                                     setEndDate("")
                                     setOrederby("desc")
                                 }}
-                                className="flex items-center gap-2 px-5 py-2 text-l font-bold bg-gray-100 hover:bg-gray-200 border-2 rounded-lg transition-colors cursor-pointer"
+                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
                             >
-                                Reset Filters
+                                Reset filters
                             </button>
-                            <button 
+                            <button
                                 onClick={() => {
-                                    setPage(1)
                                     fetchUsers()
                                     setFilterOpen(false)
                                 }}
-                                className="flex items-center gap-2 px-5 py-2 text-l text-green-700 font-bold bg-gray-100 hover:bg-green-100 border-2 border-green-700 rounded-lg transition-colors cursor-pointer"
+                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
-                                Apply Filters
+                                Apply filters
                             </button>
                         </div>
                     </div>
@@ -284,7 +288,10 @@ export default function UsersDashboard() {
                                 Cancel
                             </button>
                             <button
-                                onClick={async () => { await deleteUser(userDelete); setUserDelete(null) }}
+                                onClick={async () => {
+                                    deleteUser(userDelete)
+                                    setUserDelete(null)
+                                }}
                                 disabled={deleteLoading}
                                 className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
@@ -328,8 +335,9 @@ export default function UsersDashboard() {
                                     <td className="px-6 py-4">
                                         <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
                                             user.role === 'client' ? 'text-black' :
-                                            user.role === 'pharmacy' ? 'text-green-600' :
-                                            'text-blue-600'
+                                            user.role === 'pharmacy' ? 'text-green-700' :
+                                            user.role === 'admin' ? 'text-red-700' :
+                                            'text-blue-700'
                                         }`}>
                                             {user.role === 'client' ? <FiUser className="w-4 h-4 shrink-0" /> :
                                             user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4 shrink-0" /> :

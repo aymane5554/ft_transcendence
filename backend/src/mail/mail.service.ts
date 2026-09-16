@@ -18,7 +18,7 @@ export class MailService {
         await this.mailer.sendMail({
             from: 'Pharminfo <contact@transcendence.com>',
             to: recipient,
-            subject: 'Resetting password request',
+            subject: 'Two Factor Authenticate Code',
             html: `
                 <html>
                 <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151;">
@@ -102,6 +102,7 @@ export class MailService {
         })
     }
     async sendRejectEmail(recipient: string, message: string | undefined) {
+        const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
             from: 'Pharminfo <contact@transcendence.com>',
             to: recipient,
@@ -122,8 +123,8 @@ export class MailService {
                             </tr>
 
                             <tr>
-                            <td style="padding-bottom: 28px; font-size: 14px; line-height: 1.6; color: #374151; text-align: center;">
-                                ${message}
+                            <td style="padding-bottom: 28px; font-size: 14px; line-height: 1.6; color: #374151; text-align: center; word-break: break-word; overflow-wrap: break-word;">
+                                ${formattedMessage}
                             </td>
                             </tr>
 

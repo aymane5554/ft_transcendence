@@ -24,9 +24,9 @@ export class AdminController {
 		return await this.adminService.send2faCodeService(request)
 	}
 
-	@Post('/verify-2fa')
+	@Get('/verify-2fa')
 	@UseGuards(JWT2faGuard)
-	async verify2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+	async verify2fa(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
 		return await this.adminService.verify2faCodeService(dto, request, response)
 	}
 
@@ -44,7 +44,8 @@ export class AdminController {
     async getPharamacies(@Query() dto: getPharmaciesParamsDto) {
         return await this.adminService.getPharamaciesService(dto)
     }
-    
+
+    //needs to be removed when finished
     @Post('/pharmacies')
     @HttpCode(201)
     async register(@Body() dto: CreatePharmacyDto) {
@@ -52,7 +53,7 @@ export class AdminController {
     }
 
     @Patch('/accept-reject-pharmacy')
-    async acceptRejectPharmacy(@Query() dto: acceptRejectPharmacyDto) {
+    async acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
         return await this.adminService.acceptRejectPharmacyService(dto)
     }
 
@@ -62,7 +63,7 @@ export class AdminController {
     }
 
     @Patch('/add-admin')
-    async addAdmin(@Param('id') user_id: string) {
+    async addAdmin(@Query() user_id: string) {
         return await this.adminService.addAdminService(user_id)
     }
 

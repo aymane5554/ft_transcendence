@@ -16,12 +16,16 @@ export default function twofaPage() {
 	useEffect(() => {
 		async function sendCode() {
 			try {
-				const firstResponse = await fetch('http://localhost:4000/admin/verify-token', { credentials: 'include' })
-				if (firstResponse.ok)
-					return router.push('/home')
-				const secondResponse = await fetch('http://localhost:4000/admin/send-2fa-code', { credentials: 'include' })
-				if (!secondResponse.ok)
-					return router.push('/login')
+				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+				if (firstResponse.ok) {
+					router.push('/home')
+					return
+				}
+				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/send-2fa-code`, { credentials: 'include' })
+				if (!secondResponse.ok) {
+					router.push('/login')
+					return
+				}
 			} catch (error) {
 				console.log(error)
 			}
@@ -31,11 +35,10 @@ export default function twofaPage() {
 
 	async function onCompleteHandle() {
 		try {
-			const response = await fetch('http://localhost:4000/admin/verify-2fa', {
-				method: 'POST',
+			const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/verify-2fa?code=${code}`, {
+				method: 'GET',
 				headers: {'content-type': 'application/json'},
-				credentials: 'include',
-				body: JSON.stringify({ code })
+				credentials: 'include'
 			})
 			const data = await response.json()
 			if (!response.ok)

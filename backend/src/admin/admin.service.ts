@@ -22,9 +22,8 @@ export class AdminService {
             const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('email or password incorrect')
-            if (user.role !== 'admin')
+            if (user.role !== 'admin' && user.role !== 'superadmin')
                 throw new UnauthorizedException('email or password incorrect')
-            console.log(dto.password)
             const payload = {
                 user_id: user.user_id,
                 access_token_version: user.access_token_version
@@ -59,7 +58,7 @@ export class AdminService {
                 data: { code_2fa: code.toString() }
             })
             if (!updatedUser || !updatedUser.code_2fa)
-                throw 'error'
+                throw ''
             await this.mailer.send2faCodeEmail(user.email, updatedUser.code_2fa)
             return { message: 'verification code was sent successfully' }
         } catch (error) {
@@ -84,10 +83,7 @@ export class AdminService {
                     expires_at: new Date(requestUser.exp * 1000)
                 }
             })
-            await this.prisma.users.update({
-                where: { user_id: requestUser.user_id },
-                data: {code_2fa: null}
-            })
+            await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
             const new_payload = {
                 user_id : user.user_id,
                 role: user.role,
@@ -131,9 +127,8 @@ export class AdminService {
                 const startDate: Date = new Date(dto.startDate)
                 const endDate: Date = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
-                if (endDate < startDate) {
-                    throw new BadRequestException('the end date cant before or the same as the start date')
-                }
+                if (endDate < startDate)
+                    throw new BadRequestException('the end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate)
@@ -159,10 +154,7 @@ export class AdminService {
                 })
             ])
             const totalPages = Math.ceil(totalUsers / limit)
-            return {
-                users,
-                metadata: { totalPages }
-            }
+            return { users, metadata: { totalPages } }
         } catch(error) {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
@@ -190,7 +182,7 @@ export class AdminService {
         try {
             let currentPage: number = Number(dto.page)
             const limit: number = 10
-            const whereFilters: any = { region: dto.region, city: dto.city }
+            const whereFilters: any = { status: dto.status, region: dto.region, city: dto.city }
             if (dto.search) {
                 const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
                 if (searchContainsNumbers)
@@ -211,9 +203,8 @@ export class AdminService {
                 const startDate: Date = new Date(dto.startDate)
                 const endDate: Date = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
-                if (endDate < startDate) {
-                    throw new BadRequestException('the end date cant before or the same as the start date')
-                }
+                if (endDate < startDate)
+                    throw new BadRequestException('the end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate)
@@ -229,6 +220,8 @@ export class AdminService {
                         city: true,
                         region: true,
                         phone: true,
+                        longitude: true,
+                        latitude: true,
                         views: true,
                         status: true,
                         created_at: true,
@@ -241,10 +234,7 @@ export class AdminService {
                 })
             ])
             const totalPages = Math.ceil(totalPharmacies / limit)
-            return {
-                pharmacies,
-                metadata: { totalPages }
-            }
+            return { pharmacies, metadata: { totalPages } }
         } catch(error) {
             console.log('[GET PHARMACIES ERROR]:', error)
             if (error instanceof HttpException)
@@ -319,7 +309,6 @@ export class AdminService {
         });
         return pharmacy;
     } catch (error) {
-        // unique constraint violation (inpe, rc, or user_id already taken)
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         const field = (error.meta?.target as string[])?.join(', ');
         throw new ConflictException(`${field} already in use`);

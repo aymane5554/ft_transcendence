@@ -22,7 +22,7 @@ export class JWT2faGuard implements CanActivate {
 			request['user'] = await this.jwt.verifyAsync(token_2fa, { publicKey: public_key, algorithms: ['RS256'] })
 			return true
 		} catch (error) {
-			console.log('[ONBROADING GUARD ERROR]: ', error)
+			console.log('[2FA GUARD ERROR]: ', error)
 			if (error instanceof Error) {
 				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
 					throw new UnauthorizedException('invalid or expired session, try to login again')

@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsEmpty, IsNumber, IsUUID } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID } from 'class-validator'
 import { role, status } from '@prisma/client'
 
 export class getUsersParamsDto {
@@ -94,12 +94,12 @@ export class deletePharmacyDto {
 }
 
 export class acceptRejectPharmacyDto {
-	@IsEnum(status, { message: 'status must accepted or rejected' })
-	@IsEmpty({ message: 'status must not be empty' })
+	@IsNotEmpty({ message: 'status must not be empty' })
+	@IsEnum(status, { message: 'status must accepted, rejected or pending' })
 	status!: status
 
+	@IsNotEmpty({ message: 'ph_id must not be empty' })
 	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
-	@IsEmpty({ message: 'ph_id must not be empty' })
 	ph_id!: string
 
     @IsString({ message: 'email must be a string' })

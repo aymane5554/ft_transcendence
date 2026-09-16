@@ -17,9 +17,8 @@ import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icons/fi";
 import { IoMdPhotos } from "react-icons/io";
-import { IoCart } from "react-icons/io5";
-import { div } from "framer-motion/client";
 import { IoSend } from "react-icons/io5";
+import { moroccoRegions } from "@/tools/regions"
 
 interface Users {
     first_name: string,
@@ -34,6 +33,8 @@ interface Pharmacies {
     region: string,
     phone: string,
     views: number,
+    longitude: string,
+    latitude: string,
     status: 'pending' | 'accepted' | 'rejected',
     created_at: Date,
     users: Users
@@ -50,17 +51,19 @@ export default function PharmaciesDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
     const [rejectOpen, setRejectOpen] = useState<boolean>(false)
+    const [pictureOpen, setPictureOpen] = useState<boolean>(false)
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
     const [status, setStatus] = useState<'pending' | 'accepted' | 'rejected' | ''>('')
     const [city, setCity] = useState<string>('')
     const [region, setRegion] = useState<string>('')
-    const [page, setPage] = useState<number>(1)
-    const [totalPages, setTotalPages] = useState<number>(1)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
+    const [page, setPage] = useState<number>(1)
+    const [totalPages, setTotalPages] = useState<number>(1)
     const [rejectMessage, setRejectMessage] = useState<string>('')
+    const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
 
     useEffect(() => {
         fetchPharmacies()
@@ -78,18 +81,22 @@ export default function PharmaciesDashboard() {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ status: 'accepted', ph_id: pharmacy?.ph_id, email: pharmacy?.users.email, message })
+                body: JSON.stringify({ status: 'rejected', ph_id: pharmacy?.ph_id, email: pharmacy?.users.email, message })
             })
             const data = await response.json()
             if (!response.ok) {
                 setToast(data.message, 0)
                 return
             }
+            setToast(data.message, 1)
             await fetchPharmacies()
+            setRejectOpen(false)
+            setPharmacyOpen(null)
         } catch(error) {
             console.log(error)
         } finally {
             setSendMessageLoading(false)
+            setRejectMessage('')
         }
     }
 
@@ -107,7 +114,9 @@ export default function PharmaciesDashboard() {
                 setToast(data.message, 0)
                 return
             }
+            setToast(data.message, 1)
             await fetchPharmacies()
+            setPharmacyOpen(null)
         } catch(error) {
             console.log(error)
         } finally {
@@ -155,6 +164,7 @@ export default function PharmaciesDashboard() {
                 params.append('startDate', startDate)
             if (endDate)
                 params.append('endDate', endDate)
+            console.log(params.toString())
             const response = await fetch(`http://localhost:4500/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
@@ -229,6 +239,107 @@ export default function PharmaciesDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
+            {filterOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setFilterOpen(false)}}>
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}>
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Pharmacies</h2>
+                            <button
+                                onClick={() => setFilterOpen(false)}
+                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
+                                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+                                    <button
+                                        onClick={() => setOrederby('asc')}
+                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                        orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        }`}
+                                    >
+                                        Ascending
+                                    </button>
+                                    <button
+                                        onClick={() => setOrederby('desc')}
+                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                        orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        }`}
+                                    >
+                                        Descending
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
+                                <Select
+                                    options={[
+                                        { value: "", label: "All Status" },
+                                        { value: "pending", label: "Pending" },
+                                        { value: "accepted", label: "Accepted" },
+                                        { value: "rejected", label: "Rejected" }
+                                    ]}
+                                    value={{ value: status, label: status === "accepted" ? "Accepted" : status === "pending" ? "Pending" : status === "rejected" ? "Rejected" : "All Status" }}
+                                    onChange={(selectedOption) => {selectedOption? setStatus(selectedOption.value) : setStatus('')}}                                        
+                                    unstyled
+                                    classNames={{
+                                        control: (state) => `flex bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg overflow-hidden w-full",
+                                        option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
+                                <DatePicker 
+                                    selected={ startDate ? new Date(startDate) : null }
+                                    onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
+                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    wrapperClassName="w-full"
+                                    placeholderText="Select start date..."
+                                    dateFormat="yyyy-MM-dd"
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
+                                <DatePicker 
+                                    selected={ endDate ? new Date(endDate) : null }
+                                    onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
+                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                    wrapperClassName="w-full"
+                                    placeholderText="Select end date..."
+                                    dateFormat="yyyy-MM-dd"
+                                />
+                            </div>
+                        </div>
+                        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                            <button 
+                                onClick={() => {
+                                    setStatus("")
+                                    setStartDate("")
+                                    setEndDate("")
+                                    setOrederby("desc")
+                                }}
+                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Reset filters
+                            </button>
+                            <button
+                                onClick={() => {
+                                    fetchPharmacies()
+                                    setFilterOpen(false)
+                                }}
+                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Apply filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {pharmacyOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setPharmacyOpen(null)}}>
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}>
@@ -306,14 +417,40 @@ export default function PharmaciesDashboard() {
                                         </p>
                                     </div>
                                 </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">longtitude</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">
+                                                {pharmacyOpen.longitude}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">latitude</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">
+                                                {pharmacyOpen.latitude}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="grid grid-cols-1">
+                            <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Photos</p>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pharmacy Photo</p>
                                     <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
                                         <IoMdPhotos className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                        </p>
+                                        <div className="flex flex-1 justify-center">
+                                            <img
+                                                src="https://w.wallhaven.cc/full/8x/wallhaven-8x818y.jpg"
+                                                alt="Pharmacy"
+                                                onClick={() => { setPictureOpen(true) }}
+                                                className="w-16 h-16 object-cover rounded-lg cursor-pointer"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -324,7 +461,7 @@ export default function PharmaciesDashboard() {
                                     <>
                                         <button
                                             onClick={() => { setRejectOpen(true) }}
-                                            className="flex items-center gap-2 px-5 py-2 text-l text-red-700 font-bold bg-gray-100 hover:bg-red-100 border-2 border-red-700 rounded-lg transition-colors cursor-pointer"
+                                            className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                                         >
                                             Reject
                                             <FaX className="w-4 h-4"/> 
@@ -332,7 +469,7 @@ export default function PharmaciesDashboard() {
                                         <button
                                             onClick={() => acceptPharmacy(pharmacyOpen)}
                                             disabled={acceptLoading}
-                                            className="flex items-center gap-2 px-5 py-2 text-l text-green-700 font-bold bg-gray-100 hover:bg-green-100 border-2 border-green-700 rounded-lg transition-colors cursor-pointer"
+                                            className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                                         >
                                             Accept
                                             {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
@@ -354,13 +491,29 @@ export default function PharmaciesDashboard() {
                     </div>
                 </div>
             )}
+            {pictureOpen && (
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => { setPictureOpen(false) }}>
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
+                        <div className="flex flex-1 justify-center">
+                            <img
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDMyTP9Sn6zLhDCV4mAS8bs1qwgt-t3W5sojq63l_46y9cOIql3P6SSU56&s=10"
+                                alt="Pharmacy"
+                                className="w-full h-full object-cover rounded-lg cursor-pointer"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
             {rejectOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => { setRejectOpen(false); setRejectMessage('') }}>
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
                             <button
-                                onClick={() => { setRejectOpen(false); setRejectMessage('') }}
+                                onClick={() => {
+                                    setRejectOpen(false)
+                                    setRejectMessage('')
+                                }}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
                                 <FaX className="w-4 h-4" />
@@ -380,7 +533,7 @@ export default function PharmaciesDashboard() {
                             <button
                                 disabled={!rejectMessage.trim() ? true : false}
                                 onClick={() => { rejectPharmacy(rejectMessage, pharmacyOpen) }}
-                                className="flex items-center gap-2 px-5 py-2 text-l text-green-700 font-bold bg-gray-100 hover:bg-green-100 border-2 border-green-700 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Send
                                 {!sendMessageLoading ? <IoSend className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
@@ -414,7 +567,10 @@ export default function PharmaciesDashboard() {
                                 Cancel
                             </button>
                             <button
-                                onClick={() => { deletePharmacy(pharmacyDelete); setPharmacyDelete(null) }}
+                                onClick={() => {
+                                    deletePharmacy(pharmacyDelete)
+                                    setPharmacyDelete(null)
+                                }}
                                 disabled={deleteLoading}
                                 className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                             >
