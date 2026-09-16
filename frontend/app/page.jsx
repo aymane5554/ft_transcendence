@@ -1,7 +1,6 @@
 "use client";
 import NavBar from "./components/Navbar";
 import { useEffect, useState } from "react";
-import useGeoLocation from "./hooks/useGeoLocation.js"
 import NearbyPharmacy from "./components/NearbyPharmacy.jsx"
 import PharmacyForm from "./components/PharmacyForm.jsx"
 
@@ -67,11 +66,30 @@ export default function Home() {
                 setPharmacyRequest(null)
             }
         }
+        async function pharmacies_backend()
+        {
+            try{
+                const response = await fetch(`http://localhost:3002/api/home/pharmacy-count`)
+                if (!response.ok)
+                {
+                    setPharmacyCount(0)
+                    return ;
+                }
+                const data = await response.json();
+                setPharmacyCount(data.pharmacyCount)
+            }
+            catch(error)
+            {
+                setPharmacyCount(0)
+            }
+        }
+        pharmacies_backend();
         if (logged)
             connect_backend();
         }
     , []);
 
+    
   return (
     <div className="min-h-screen">
         <NavBar logged={logged} onLogout={handleLogout}/>

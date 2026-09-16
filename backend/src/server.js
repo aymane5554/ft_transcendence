@@ -163,6 +163,28 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
 })
 
 
+app.get("/api/home/pharmacy-count", async(req, res) =>{
+    try{
+        const pharmacyCount = await prisma.pharmacies.count({
+            where: {
+                status: 'accepted'
+            }
+        });
+        return res.json({
+            pharmacyCount
+        })
+    }
+    catch(error)
+    {
+        console.log(error);
+        return res.status(500).json(
+            {
+                error: 'Failed to fetch home pharmacy-count'
+            }
+        )
+    }
+})
+
 app.get("/api/home-location", async (req, res) =>{
     try
     {
@@ -239,11 +261,6 @@ app.get("/api/home", authMiddleware, async(req, res) =>
         const userRole = req.user.role;
         const userId = req.user.user_id;
 
-        const pharmacyCount = prisma.pharmacies.count({
-            where: {
-                status: 'accepted'
-            }
-        });
         const pharmacyRequest = userRole === "pharmacy"
             ? await prisma.pharmacies.findUnique({
                 where: { user_id: userId 
@@ -252,7 +269,6 @@ app.get("/api/home", authMiddleware, async(req, res) =>
             : null;
         return res.json({
             userRole,
-            pharmacyCount,
             pharmacyRequest: pharmacyRequest?.status 
         })
     } catch(error)
