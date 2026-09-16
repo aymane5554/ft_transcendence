@@ -9,16 +9,13 @@ import PharmacyForm from "./components/PharmacyForm.jsx"
 export default function Home() {
 
     const [pharmacyCount, setPharmacyCount] = useState(0);
-    const [location, setLocation] = useState(null);
-    const [closest, setClosest] = useState(null);
-    const [closestCount, setClosestCount] = useState(0);
+    
     const [logged, setLogged] = useState(false);
     const [role, setRole] = useState(null);
     const [pharmacyRequest, setPharmacyRequest] = useState(null);
 
     const [showPharmacyForm, setShowPharmacyForm] = useState(false);
 
-    useGeoLocation(setLocation);
 
     async function handleLogout() {
         try {
@@ -36,11 +33,12 @@ export default function Home() {
     useEffect(() =>{
         async function verify_token()
         {
-            try{
-                const response = await fetch('http://localhost:4000/auth/verify-token', {credentials: 'include'})
-                setLogged(response.ok)
-            } catch(error)
-            {
+            try {
+                const response = await fetch('http://localhost:4000/auth/verify-token', {
+                    credentials: 'include'
+                });
+                setLogged(response.ok);
+            } catch (error) {
                 console.error("Failed to verify token:", error)
                 setLogged(false);
             }
@@ -49,41 +47,30 @@ export default function Home() {
     }, [])
 
     useEffect(() =>{
-
-       
-        if (!Array.isArray(location)) {
-             fetch(`http://localhost:3002/api/home`, {
-                credentials: "include"
-            }).then((response) => response.json())
-            .then((data) =>{
-                setPharmacyCount(data.pharmacyCount)
-                setClosestCount(0)
-                setRole(data.userRole)
-                setPharmacyRequest(data.PharmacyRequest)
-            })
-            .catch((error) => {
-                console.error("Failed to fecth home stats", error)
-            })
-            return;
-        }
-        else
+        async function connect_backend()
         {
-            const [lat, lon] = location
-            fetch(`http://localhost:3002/api/home?lat=${lat}&lon=${lon}`, {
-                credentials: "include"
-            }).then((response) => response.json())
-            .then((data) =>{
-                setPharmacyCount(data.pharmacyCount)
-                setClosest(data.closest)
-                setClosestCount(data.nearbyCount)
-                setRole(data.userRole)
-                setPharmacyRequest(data.PharmacyRequest)
-            })
-            .catch((error) => {
-                console.error("Failed to fecth home stats", error)
-            })
+            try {
+                const response = await fetch(`http://localhost:3002/api/home`, {credentials: "include"})
+                if (!response.ok)
+                {
+                    setLogged(false)
+                    setRole(null)
+                    setPharmacyRequest(null)
+                    return;
+                }
+                const data = await response.json()
+                setRole(data.userRole);
+                setPharmacyRequest(data.pharmacyRequest)
+            } catch (error) {
+                setLogged(false)
+                setRole(null)
+                setPharmacyRequest(null)
+            }
         }
-    }, [location]);
+        if (logged)
+            connect_backend();
+        }
+    , []);
 
   return (
     <div className="min-h-screen">
@@ -144,7 +131,7 @@ export default function Home() {
                 </div>
             </div>
 
-            <NearbyPharmacy closest={closest} closestCount={closestCount}/>
+            <NearbyPharmacy/>
         </section>
 
         <section className="mt-8 grid gap-6 md:grid-cols-2">

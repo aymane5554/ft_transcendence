@@ -162,26 +162,15 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
             }
 })
 
-app.get("/api/home", authMiddleware, async(req, res) =>
-     {
-    try{
 
-        const userRole = req.user.role;
-        const userId = req.user.user_id;
-
-        const pharmacyRequest = userRole === "pharmacy"
-            ? await prisma.pharmacies.findUnique({
-                where: { user_id: userId 
-                }
-            })
-            : null;
-    
+app.get("/api/home-location", async (req, res) =>{
+    try
+    {
         const lat = Number(req.query.lat);
         const lon = Number(req.query.lon);
         const hasLocation = Number.isFinite(lat) && Number.isFinite(lon);
-    
-        const [pharmacyCount, closest, nearbyCount] = await Promise.all([
-            prisma.pharmacies.count(),
+
+        const [closest, nearbyCount] = await Promise.all([
             hasLocation ? prisma.$queryRaw`
             SELECT
                 ph_id,
@@ -228,13 +217,43 @@ app.get("/api/home", authMiddleware, async(req, res) =>
                 )
             ) <= 10;` : Promise.resolve([])
         ])
-        return res.json({
-            userId,
-            userRole,
-            pharmacyCount,
-            PharmacyRequest: pharmacyRequest?.status ,
+    
+        return (res.json({
             closest: closest[0] ?? null,
             nearbyCount: Number(nearbyCount[0]?.count ?? 0)
+        }))
+    }
+    catch(error)
+    {
+        console.error("Failed to fetch home data:", error)
+        return res.status(500).json({
+            error: "Failed to fetch home data"
+        });
+    }
+})
+
+app.get("/api/home", authMiddleware, async(req, res) =>
+     {
+    try{
+
+        const userRole = req.user.role;
+        const userId = req.user.user_id;
+
+        const pharmacyCount = prisma.pharmacies.count({
+            where: {
+                status: 'accepted'
+            }
+        });
+        const pharmacyRequest = userRole === "pharmacy"
+            ? await prisma.pharmacies.findUnique({
+                where: { user_id: userId 
+                }
+            })
+            : null;
+        return res.json({
+            userRole,
+            pharmacyCount,
+            pharmacyRequest: pharmacyRequest?.status 
         })
     } catch(error)
     {
