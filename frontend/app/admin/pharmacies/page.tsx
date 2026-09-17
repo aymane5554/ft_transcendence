@@ -55,6 +55,7 @@ export default function PharmaciesDashboard() {
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
+    const [sortby, setSortby] = useState<'name' | 'owner' | 'city' | 'region' | ''>('')
     const [status, setStatus] = useState<'pending' | 'accepted' | 'rejected' | ''>('')
     const [city, setCity] = useState<string>('')
     const [region, setRegion] = useState<string>('')
@@ -63,7 +64,8 @@ export default function PharmaciesDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [rejectMessage, setRejectMessage] = useState<string>('')
-    const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
+    const [regions, setRegions] = useState<string[]>(['', ...Array.from(moroccoRegions.keys())])
+    const [cities, setCities] = useState<string[]>([])
 
     useEffect(() => {
         fetchPharmacies()
@@ -77,7 +79,7 @@ export default function PharmaciesDashboard() {
     async function rejectPharmacy(message: string, pharmacy: Pharmacies | null) {
         try {
             setSendMessageLoading(true)
-            const response = await fetch('http://localhost:4500/admin/accept-reject-pharmacy', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/accept-reject-pharmacy`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -103,7 +105,7 @@ export default function PharmaciesDashboard() {
     async function acceptPharmacy(pharmacy: Pharmacies) {
         try {
             setAcceptLoading(true)
-            const response = await fetch('http://localhost:4500/admin/accept-reject-pharmacy', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/accept-reject-pharmacy`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -129,7 +131,7 @@ export default function PharmaciesDashboard() {
             setDeleteLoading(true)
             const params = new URLSearchParams()
             params.append('id', pharmacy.ph_id)
-            const response = await fetch(`http://localhost:4500/admin/delete-pharmacy?${params.toString()}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/delete-pharmacy?${params.toString()}`, {
                 method: 'DELETE',
                 credentials: 'include'
             })
@@ -165,7 +167,7 @@ export default function PharmaciesDashboard() {
             if (endDate)
                 params.append('endDate', endDate)
             console.log(params.toString())
-            const response = await fetch(`http://localhost:4500/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
                 setToast(data.message, 0)
@@ -274,7 +276,7 @@ export default function PharmaciesDashboard() {
                                 </div>
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Status</label>
                                 <Select
                                     options={[
                                         { value: "", label: "All Status" },
@@ -282,18 +284,62 @@ export default function PharmaciesDashboard() {
                                         { value: "accepted", label: "Accepted" },
                                         { value: "rejected", label: "Rejected" }
                                     ]}
-                                    value={{ value: status, label: status === "accepted" ? "Accepted" : status === "pending" ? "Pending" : status === "rejected" ? "Rejected" : "All Status" }}
+                                    value={{
+                                        value: status,
+                                        label:
+                                            status === "accepted" ? "Accepted" :
+                                            status === "pending" ? "Pending" :
+                                            status === "rejected" ? "Rejected" :
+                                            "All Status"
+                                    }}
                                     onChange={(selectedOption) => {selectedOption? setStatus(selectedOption.value) : setStatus('')}}                                        
                                     unstyled
+                                    menuPosition="fixed"
                                     classNames={{
-                                        control: (state) => `flex bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
-                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg overflow-hidden w-full",
-                                        option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
+                                        control: (state) => `flex w-full bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg shadow-xl",
+                                        option: (state) => `cursor-pointer px-4 py-2 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white hover:bg-gray-50'}`,
                                     }}
                                 />
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Region</label>
+                                <Select
+                                    options={regions.map((value) => ( {value, label: value ? value : 'All Regions'} ))}
+                                    value={{ value: region, label: !region ? 'All Regions' : region }}
+                                    onChange={
+                                        (selectedOption) => {
+                                            const newRegion = selectedOption ? selectedOption.value : ''
+                                            setRegion(newRegion)
+                                            setCities(moroccoRegions.get(newRegion) ? ['', ...moroccoRegions.get(newRegion)!] : [])
+                                        }
+                                    }
+                                    unstyled
+                                    menuPosition="fixed"
+                                    classNames={{
+                                        control: (state) => `flex w-full bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg shadow-xl",
+                                        option: (state) => `cursor-pointer px-4 py-2 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white hover:bg-gray-50'}`,
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>city (region needs to be selected)</label>
+                                <Select
+                                    options={cities.map((value) => ( { value, label: value ? value : 'All Cities' } ))}
+                                    value={{ value: city, label: !region ? '-' : !city ? 'All Cities' : city }}
+                                    onChange={(selectedOption) => {selectedOption? setCity(selectedOption.value) : setStatus('')}}                                        
+                                    unstyled
+                                    menuPosition="fixed"
+                                    classNames={{
+                                        control: (state) => `flex w-full bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
+                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg shadow-xl",
+                                        option: (state) => `cursor-pointer px-4 py-2 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white hover:bg-gray-50'}`,
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Created After</label>
                                 <DatePicker 
                                     selected={ startDate ? new Date(startDate) : null }
                                     onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
@@ -304,7 +350,7 @@ export default function PharmaciesDashboard() {
                                 />
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
+                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Created Before</label>
                                 <DatePicker 
                                     selected={ endDate ? new Date(endDate) : null }
                                     onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }

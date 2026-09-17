@@ -25,9 +25,9 @@ export class AdminController {
 	}
 
 	@Get('/verify-2fa')
-	@UseGuards(JWT2faGuard)
+    @UseGuards(JWT2faGuard)
 	async verify2fa(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
-		return await this.adminService.verify2faCodeService(dto, request, response)
+        return await this.adminService.verify2faCodeService(dto, request, response)
 	}
 
     @Get('/users')

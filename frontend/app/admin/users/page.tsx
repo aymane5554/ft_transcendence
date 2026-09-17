@@ -56,7 +56,7 @@ export default function UsersDashboard() {
         try {
             const params = new URLSearchParams()
             params.append('id', user.user_id)
-            const response = await fetch(`http://localhost:4500/admin/delete-user?${params.toString()}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/delete-user?${params.toString()}`, {
                 method: 'DELETE',
                 credentials: 'include'
             })
@@ -87,7 +87,7 @@ export default function UsersDashboard() {
                 params.append('startDate', startDate)
             if (endDate)
                 params.append('endDate', endDate)
-            const response = await fetch(`http://localhost:4500/admin/users?${params.toString()}`, { credentials: 'include' })
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
                 setToast(data.message, 0)
