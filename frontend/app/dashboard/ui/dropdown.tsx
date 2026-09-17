@@ -34,7 +34,7 @@ export default function DropDown({option, selected, setSelected} : { option: str
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden py-1"
+                className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto max-h-50 py-1"
                 >
                 {option.map((opt) => (
                     <button
@@ -45,7 +45,7 @@ export default function DropDown({option, selected, setSelected} : { option: str
                         setDropdownOpen(false);
                     }}
                     className={`${inter.className} w-full flex items-center justify-between px-4 py-2.5 text-sm text-left hover:bg-gray-50 transition-colors cursor-pointer ${
-                        opt=== selected ? 'text-primary font-semibold' : 'text-gray-700'
+                        opt === selected ? 'text-primary font-semibold' : 'text-gray-700'
                     }`}
                     >
                     {opt}

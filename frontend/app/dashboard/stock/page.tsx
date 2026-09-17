@@ -26,7 +26,7 @@ interface ListedProduct {
 }
 
 export interface filters{
-    sortby: 'Name' | 'Manefacturer'| 'Category'| 'Price';
+    sortby: 'Name' | 'Manufacturer'| 'Category'| 'Price';
     sortorder: 'Ascending' | 'Descending';
     unverfied: boolean;
     instock?: boolean;
@@ -49,11 +49,22 @@ export default function Listing_products() {
     const [update, setUpdate] = useState(false);
     const [filterparam, setFilterparam] = useState<filters>({ sortby: "Name", sortorder: "Ascending", unverfied: true})
 
+    {/*TODO; fix the pages bug after filtring && and reset filters*/}
     const fetchTbale = async () => {
         try{
-            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?limit=5&page=${page}&q=${search}`, { credentials: 'include'});
+            const params = new URLSearchParams();
+            const limit = 5;
 
+            params.set('limit', limit.toString());
+            params.set('page', page.toString());
+            if (search) params.set('q', search);
+            if (filterparam.sortby) params.set('sortby', filterparam.sortby == 'Price' ? 'ppm_price' : filterparam.sortby.toLowerCase());
+            if (filterparam.sortorder) params.set('sortorder', (filterparam.sortorder == 'Ascending') ? 'asc' : 'desc');
+            if (!filterparam.unverfied) params.set('unverfied', 'false');
+            if (filterparam.instock !== undefined) params.set('instock', filterparam.instock ? 'true' : 'false');
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?${params.toString()}`, { credentials: 'include'});
             const data = await response.json();
+            console.log(params.toString())
             if (!response.ok)
             {
                 const err_message = data.error.message || "Somthing Went Wrong"
@@ -63,7 +74,7 @@ export default function Listing_products() {
 
             setProducts(data.data);
             setTotalpages(data.totalpages ? data.totalpages : 1);
-            console.log(filterparam);
+            console.log(page + " | total: " +  totalpages);
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);

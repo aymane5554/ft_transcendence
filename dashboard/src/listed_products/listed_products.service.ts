@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
+import { bindCallback } from 'rxjs';
 
 @Injectable()
 export class ListedProductsService {
@@ -25,7 +26,8 @@ export class ListedProductsService {
             data: {
                 ph_id: id,
                 pr_id: lproduct.product_id,
-                quantity: lproduct.quantity
+                quantity: lproduct.quantity,
+                in_stock: lproduct.quantity > 0 ? true : false
             }
         });
 
@@ -42,6 +44,10 @@ export class ListedProductsService {
     {
 
         const search = query.q || "";
+        const sortby = query.sortby ?? 'name';
+        const sortorder = query.sortorder ?? 'asc'
+        const instock = query.instock ?? undefined;
+        const unverfied = query.unverfied ?? true;
         const [data, totalItems] = await this.prisma.$transaction([
             this.prisma.listed_products.findMany({
                 where: { ph_id: id,
@@ -54,8 +60,8 @@ export class ListedProductsService {
                             }
                         }
                     }),
-                    in_stock: query.instock ?? undefined,
-                    ...(query.unverfied === false && {
+                    in_stock: instock,
+                    ...(unverfied === false && {
                         products: { verified: true }
                     })
                  },
@@ -77,12 +83,26 @@ export class ListedProductsService {
                     quantity: true,
                 },
                 orderBy: { products: {
-                    query.sortby: query.sortorder ?? 'asc'
+                    [sortby]: sortorder
                 }}
             }),
 
            this.prisma.listed_products.count({
-                where: { ph_id:  id} 
+                where: { ph_id: id,
+                    ...(search && {
+                        products:
+                        {
+                            name:{
+                                contains: search,
+                                mode: "insensitive"
+                            }
+                        }
+                    }),
+                    in_stock: instock,
+                    ...(unverfied === false && {
+                        products: { verified: true }
+                    })
+                 }
             })
         ])
 
@@ -133,6 +153,7 @@ export class ListedProductsService {
             where: { id: id },
             data: {
                 quantity: body.quantity,
+                in_stock: body.quantity > 0 ? true : false
             }
         })
 

@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import DropDown from '../../ui/dropdown';
 import { filters } from '../page';
 
-const sortOpt = ['Name', 'Manefacturer', 'Category', 'Price']
+const sortOpt = ['Name', 'Manufacturer', 'Category', 'Price'];
 
 export default function Filtermodal({
   filtermodal,
@@ -20,11 +20,11 @@ export default function Filtermodal({
   setFilterparam: (v: filters) => void;
 }) {
 
-    const [submitting, setSubmitting] = useState(false);
-    const [selopt, setSelopt] = useState('Name')
+    const [selopt, setSelopt] = useState<'Name' | 'Manufacturer'| 'Category'| 'Price'>('Name')
     const [stock_status, setStock_status] = useState<string>('All');
-    const [sortorder, setSortoder] = useState<string>('ascending');
+    const [sortorder, setSortoder] = useState<'Ascending' | 'Descending'>('Ascending');
     const [unverified , setUnverified ] = useState<boolean>(true);
+    // const [prevfilters, setPrevfilters] = useState<filters>({sortby: selopt, sortorder: sortorder, unverfied: unverified, instock: stock_status === 'All' ? undefined : stock_status === 'in Stock'});
     
 
     function resetAndClose() {
@@ -36,8 +36,8 @@ export default function Filtermodal({
         setFilterparam(prev => ({
             ...prev,
             sortby: selopt,
-            sortorder,
-            ...(stock_status !== 'All' && { instock: stock_status === 'in stock' }),
+            sortorder: sortorder,
+            instock: stock_status === 'All' ? undefined : stock_status === 'in Stock',
             unverfied: unverified
         }));
         setFiltermodal(false);
@@ -69,17 +69,17 @@ export default function Filtermodal({
                 <h3 className={`text-lg font-semibold ${poppins.className} `}>Sort By</h3>
                 <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
                   <button
-                    onClick={() => setSortoder('ascending')}
+                    onClick={() => setSortoder('Ascending')}
                     className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                      sortorder === 'ascending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                      sortorder === 'Ascending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
                     }`}
                   >
                     Ascending
                   </button>
                   <button
-                    onClick={() => setSortoder('descending')}
+                    onClick={() => setSortoder('Descending')}
                     className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                      sortorder === 'descending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                      sortorder === 'Descending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
                     }`}
                   >
                     Descending
@@ -135,7 +135,7 @@ export default function Filtermodal({
             onClick={handleSubmit}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            {submitting ? 'Please wait…' : "Apply"}
+            Apply
           </button>
       </div>
       </motion.div>

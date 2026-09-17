@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty, IsOptional, IsInt , Min, Max, IsUUID, isString, IsBoolean, IsIn } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsString, IsNotEmpty, IsOptional, IsInt , Min, Max, IsBoolean, IsIn } from 'class-validator';
+import { Type, Transform } from 'class-transformer';
 
 export class list_product_dto {
     @IsString()
@@ -31,16 +31,26 @@ export class table_product_query__dto
     q?: string;
 
     @IsOptional()
+    @Transform( ({value}) => {
+        if (value == 'true') return true;
+        if (value == 'false') return false;
+        else return value;
+    })
     @IsBoolean()
     instock?: boolean;
 
     @IsOptional()
+    @Transform( ({value}) => {
+        if (value == 'true') return true;
+        if (value == 'false') return false;
+        else return value;
+    })
     @IsBoolean()
     unverfied?: boolean;
 
     @IsOptional()
-    @IsIn(['name', 'manefacturer', 'category', 'price'])
-    sortby?: 'name'| 'manefacturer'| 'category'| 'price' = 'name';
+    @IsIn(['name', 'manufacturer', 'category', 'ppm_price'])
+    sortby?: 'name'| 'manufacturer'| 'category'| 'ppm_price';
 
     @IsOptional()
     @IsIn(['asc', 'desc'])
