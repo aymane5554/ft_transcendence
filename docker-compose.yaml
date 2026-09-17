@@ -1,0 +1,35 @@
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: search_frontend
+    
+    restart: unless-stopped
+
+    networks:
+      -trans
+    
+    ports:
+      -"3000:3000"
+    
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    
+    command: sh -c "npm ci && npm run dev"
+
+    depends_on:
+      - backend
+  
+  backend:
+    build:
+      context: ./backend
+    
+    container_name: backend_trans
+    restart: unless-stopped
+
+    networks:
+      - trans
