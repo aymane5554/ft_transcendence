@@ -9,7 +9,9 @@
   "author": "khalidoukoujane",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.2.1"
+    "@prisma/client": "^5.0.0",
+    "express": "^5.2.1",
+    "prisma": "^5.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
