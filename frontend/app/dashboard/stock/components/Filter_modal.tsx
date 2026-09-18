@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
 import DropDown from '../../ui/dropdown';
@@ -18,7 +18,7 @@ export default function Filtermodal({
   filtermodal: boolean;
   setFiltermodal: (v: boolean) => void;
   filterparam: filters;
-  setFilterparam: (v: filters) => void;
+  setFilterparam: Dispatch<SetStateAction<filters>>;
 }) {
 
     const [selopt, setSelopt] = useState<string>('Name')
@@ -27,20 +27,26 @@ export default function Filtermodal({
     const [unverified , setUnverified ] = useState<boolean>(true);
     // const [prevfilters, setPrevfilters] = useState<filters>({sortby: selopt, sortorder: sortorder, unverfied: unverified, instock: stock_status === 'All' ? undefined : stock_status === 'in Stock'});
     
+    function resetfilters()
+    {
+      setSelopt('Name');
+      setStock_status('All');
+      setSortoder('Ascending');
+      setUnverified(true);
+    }
 
     function resetAndClose() {
+        resetfilters();
         setFiltermodal(false);
      }
 
      const handleSubmit = () => {
-      // @ts-ignore
-        setFilterparam(prev => ({
-            ...prev,
+        setFilterparam({
             sortby: selopt,
             sortorder: sortorder,
             instock: stock_status === 'All' ? undefined : stock_status === 'in Stock',
             unverfied: unverified
-        }));
+        });
         setFiltermodal(false);
     };
 
@@ -114,6 +120,12 @@ export default function Filtermodal({
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
           >
             Cancel
+          </button>
+          <button
+            onClick={resetfilters}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
+          >
+            Reset
           </button>
           <button
             onClick={handleSubmit}

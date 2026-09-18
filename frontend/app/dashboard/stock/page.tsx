@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 import { MdOutlineImportExport } from "react-icons/md";
 import  Exportimportstock from "./components/import_export"
 import Filtermodal from "./components/Filter_modal";
+import ConfirmationModal from "../ui/Deleteconfirmemodal";
 
 
 const LOW_STOCK_THRESHOLD = 10;
@@ -26,8 +27,8 @@ interface ListedProduct {
 }
 
 export interface filters{
-    sortby: 'Name' | 'Manufacturer'| 'Category'| 'Price';
-    sortorder: 'Ascending' | 'Descending';
+    sortby: string;
+    sortorder: string;
     unverfied: boolean;
     instock?: boolean;
 }
@@ -48,8 +49,9 @@ export default function Listing_products() {
     const [totalpages, setTotalpages] = useState(1);
     const [update, setUpdate] = useState(false);
     const [filterparam, setFilterparam] = useState<filters>({ sortby: "Name", sortorder: "Ascending", unverfied: true})
+    const [confirmmodal, setConfirmmodal] = useState<boolean>(false);
+    const [deleteid, setDeleteid] = useState<string>('');
 
-    {/*TODO; fix the pages bug after filtring && and reset filters*/}
     const fetchTbale = async () => {
         try{
             const params = new URLSearchParams();
@@ -64,7 +66,6 @@ export default function Listing_products() {
             if (filterparam.instock !== undefined) params.set('instock', filterparam.instock ? 'true' : 'false');
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?${params.toString()}`, { credentials: 'include'});
             const data = await response.json();
-            console.log(params.toString())
             if (!response.ok)
             {
                 const err_message = data.error.message || "Somthing Went Wrong"
@@ -74,7 +75,7 @@ export default function Listing_products() {
 
             setProducts(data.data);
             setTotalpages(data.totalpages ? data.totalpages : 1);
-            console.log(page + " | total: " +  totalpages);
+            setPage(prev => prev > data.totalpages ? (data.totalpages ? data.totalpages : 1) : prev); //page become 0 when search doesn't return a product
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -117,22 +118,20 @@ export default function Listing_products() {
     const removeProduct = async (id: string) => {
         try{
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/${id}`, {method: 'DELETE', credentials: 'include'});
-
             if (!response.ok)
             {
                 const json = await response.json();
                 set_toast(json.error.message, 0);
                 return ;
             }
-            // set_toast('The Product Got Unlisted Succesufly', 1);
             setUpdate(prev => !prev);
             if (page >= totalpages)
                 setPage(prev => prev - 1 ? prev - 1: prev);
+            // set_toast('The Product Got Unlisted Succesufly', 1);
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
             console.log(err.message);
-            return ;
         }
     };
 
@@ -147,6 +146,7 @@ export default function Listing_products() {
                 <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
                 <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
+                <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid}/>
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 2xl:px-16 min-[3840px]:px-32 mb-6">
                     <div className="flex items-center gap-4 w-full md:w-auto flex-1">
@@ -246,7 +246,7 @@ export default function Listing_products() {
                                             </td>
                                             <td className="py-5 text-right pr-2">
                                                 <button
-                                                    onClick={() => removeProduct(p.id)}
+                                                    onClick={() => { setDeleteid(p.id); setConfirmmodal(true) }}
                                                     className="text-gray-400 hover:text-red-600 transition-colors opacity-100 p-2 rounded-full hover:bg-red-50 cursor-pointer"
                                                 >
                                                     <HiOutlineTrash size={18} />

@@ -305,7 +305,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       
       onCreated(created);
     } catch {
-      set_toast('Failed to add product. Try again.', 0);
+      set_toast('Failed to add product.Please try again.', 0);
     } finally {
       setSubmitting(false);
     }
@@ -377,7 +377,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
               type="text"
               value={form.manufacturer}
               onChange={(e) => update('manufacturer', e.target.value)}
-              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm (${(error && !form.manufacturer) ? 'border-red-500' : 'border-gray-300'}`}
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.manufacturer) ? 'border-red-500' : 'border-gray-300'}`}
             />
           </div>
           <div>
