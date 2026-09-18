@@ -5,7 +5,7 @@ CREATE TABLE temporary_users (
     email VARCHAR UNIQUE NOT NULL
 );
 
-CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin', 'superadmin');
 
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -32,7 +32,7 @@ CREATE TABLE pharmacies (
     patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
-    user_id UUID REFERENCES users(user_id) UNIQUE,
+    user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
     region VARCHAR,
