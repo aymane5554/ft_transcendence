@@ -1,12 +1,13 @@
 'use client';
-import { set_toast } from '@/lib/toast';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
 import DropDown from '../../ui/dropdown';
 import { filters } from '../page';
+import Segmentedcontrol from '../../ui/Segmentedcontrol'
 
 const sortOpt = ['Name', 'Manufacturer', 'Category', 'Price'];
+const sortorderopt = ['Ascending' , 'Descending'];
 
 export default function Filtermodal({
   filtermodal,
@@ -20,9 +21,9 @@ export default function Filtermodal({
   setFilterparam: (v: filters) => void;
 }) {
 
-    const [selopt, setSelopt] = useState<'Name' | 'Manufacturer'| 'Category'| 'Price'>('Name')
+    const [selopt, setSelopt] = useState<string>('Name')
     const [stock_status, setStock_status] = useState<string>('All');
-    const [sortorder, setSortoder] = useState<'Ascending' | 'Descending'>('Ascending');
+    const [sortorder, setSortoder] = useState<string>('Ascending');
     const [unverified , setUnverified ] = useState<boolean>(true);
     // const [prevfilters, setPrevfilters] = useState<filters>({sortby: selopt, sortorder: sortorder, unverfied: unverified, instock: stock_status === 'All' ? undefined : stock_status === 'in Stock'});
     
@@ -67,24 +68,7 @@ export default function Filtermodal({
         <div className='flex flex-col py-8 gap-3 lg:flex-row'>
           <div className='flex-1 px-6 flex flex-col gap-4'>
                 <h3 className={`text-lg font-semibold ${poppins.className} `}>Sort By</h3>
-                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
-                  <button
-                    onClick={() => setSortoder('Ascending')}
-                    className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                      sortorder === 'Ascending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                    }`}
-                  >
-                    Ascending
-                  </button>
-                  <button
-                    onClick={() => setSortoder('Descending')}
-                    className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                      sortorder === 'Descending' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                    }`}
-                  >
-                    Descending
-                  </button>
-                </div>
+                <Segmentedcontrol options={sortorderopt} selected={sortorder} setSelected={setSortoder} />
                 <DropDown option={sortOpt} selected={selopt} setSelected={setSelopt}/>
           </div>
 
