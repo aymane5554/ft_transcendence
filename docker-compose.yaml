@@ -18,6 +18,9 @@ services:
     networks:
       - trans
 
+    environment:
+      DATABASE_URL: postgresql://oessoufi:oessoufi@search_db:5432/trans
+
     ports:
       - "3000:3000"
 

@@ -5,16 +5,6 @@ import Results from "./products/Results";
 import { prisma } from '@/lib/prisma.js';
 
 
-const medicaments = [
-  { id: 1, name: "Paracetamol", price: 25 },
-  { id: 2, name: "Ibuprofen", price: 30 },
-  { id: 3, name: "Amoxicillin", price: 45 },
-  { id: 4, name: "Aspirin", price: 20 },
-  { id: 5, name: "Cetirizine", price: 35 },
-  { id: 6, name: "Omeprazole", price: 40 },
-  { id: 7, name: "Metformin", price: 50 },
-  { id: 8, name: "Azithromycin", price: 60 },
-];
 
 
 export default async function Products({ searchParams }) {
@@ -31,34 +21,45 @@ export default async function Products({ searchParams }) {
     const medicamentsPerPage = 3;
     const start = (page - 1) * medicamentsPerPage;
 
-    
-    const results = medicaments.filter((medicament) =>
-        medicament.name.toLowerCase().includes(search.toLowerCase())
-    )
+    const where = {
+        name: { contains: search, mode: "insensitive"},
+    }
 
-    const totalPages = Math.ceil(results.length / medicamentsPerPage);
+    const totalMedicaments = await prisma.products.count({where})
+
+    const totalPages = Math.ceil(totalMedicaments/ medicamentsPerPage);
     
-        if (results.length > 0 && (page < 1 || page > totalPages)) {
+        if (totalMedicaments > 0 && (page < 1 || page > totalPages)) {
         redirect(`?q=${encodeURIComponent(search)}&page=1`);
     }
-    const displayMedicaments = results.slice(start, start + medicamentsPerPage);
+    const displayMedicaments = await prisma.products.findMany({
+        where,
+        skip: (page - 1) * medicamentsPerPage,
+        take: medicamentsPerPage,
+        orderBy: {pr_id: "asc"},
+    });
 
+    const serializableMedicaments = displayMedicaments.map((medicament) => ({
+    ...medicament,
+    ppm_price: medicament.ppm_price?.toNumber(),
+    base_remboursement: medicament.base_remboursement?.toNumber(),
+}));
 
     return (
         <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
-            {results.length === 0 && (
+            {totalMedicaments === 0 && (
                 <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
                     No medicaments found for "{search}"
                 </div>
             )}
 
-            {results.length > 0 && (
+            {totalMedicaments > 0 && (
                 <>
-                    <Results search={search} displayMedicaments={displayMedicaments}/>
+                    <Results search={search} displayMedicaments={serializableMedicaments}/>
 
                     <Pagination
                         medicamentsPerPage={medicamentsPerPage}
-                        totalMedicaments={results.length}
+                        totalMedicaments={totalMedicaments}
                         currentPage={page}
                         searchParams={params}
                     />
