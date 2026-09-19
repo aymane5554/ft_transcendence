@@ -24,7 +24,7 @@ export const moroccoRegions = new Map<string, string[]>([
     "Errachidia", "Ouarzazate", "Zagora", "Tinghir", "Midelt"
   ]],
   ["Souss-Massa", [
-    "Agadir", "Taroudant", "Tiznit", "Inezgane", "Aït Melloul"
+    "Agadir", "Taroudant", "Tiznit", "Inezgane", "Aït Melloul", "Oulad Teïma"
   ]],
   ["Guelmim-Oued Noun", [
     "Guelmim", "Tan-Tan", "Sidi Ifni", "Assa"

@@ -1,5 +1,5 @@
 'use client'
-import DashTile from "./ui/DashTitle";
+import DashTile from "../../components/DashTitle";
 import Template from "./ui/Template";
 
 export default function Home() {

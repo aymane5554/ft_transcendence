@@ -1,11 +1,11 @@
 'use client'
 
-import DashTile from "../ui/DashTitle"
+import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
-import { FaCircleNotch, FaTrash } from "react-icons/fa"
-import Select from 'react-select'
+import { FaCircleNotch } from "react-icons/fa"
+import { TbTrash } from "react-icons/tb";
 import '../globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
@@ -16,6 +16,8 @@ import { MdAdminPanelSettings } from "react-icons/md"
 import { setToast } from "@/tools/toast"
 import { FaX } from "react-icons/fa6";
 import { TablePageSkeleton } from "@/components/skeletons";
+import DropDown from "@/components/Dropdown";
+import { motion, AnimatePresence } from "framer-motion";
 
 
 interface Users {
@@ -35,7 +37,7 @@ export default function UsersDashboard() {
     const [users, setUsers] = useState<Users[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
-    const [role, setRole] = useState<'superadmin' | 'admin' | 'client' | 'pharmacy' | ''>('')
+    const [role, setRole] = useState<string>('All roles')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
@@ -57,7 +59,7 @@ export default function UsersDashboard() {
         try {
             const params = new URLSearchParams()
             params.append('id', user.user_id)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/delete-user?${params.toString()}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-user?${params.toString()}`, {
                 method: 'DELETE',
                 credentials: 'include'
             })
@@ -80,7 +82,7 @@ export default function UsersDashboard() {
             const params = new URLSearchParams()
             params.append('page', page.toString())
             params.append('orderby', orderby)
-            if (role)
+            if (role !== 'All roles')
                 params.append('role', role)
             if (search?.trim())
                 params.append('search', search.trim())
@@ -88,7 +90,7 @@ export default function UsersDashboard() {
                 params.append('startDate', startDate)
             if (endDate)
                 params.append('endDate', endDate)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
                 setToast(data.message, 0)
@@ -111,147 +113,159 @@ export default function UsersDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setFilterOpen(false)}}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}>
-                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
-                            <button
-                                onClick={() => setFilterOpen(false)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
-                                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
-                                    <button
-                                        onClick={() => setOrederby('asc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Ascending
-                                    </button>
-                                    <button
-                                        onClick={() => setOrederby('desc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Descending
-                                    </button>
+            <AnimatePresence>
+                {filterOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                        onClick={() => { setFilterOpen(false) }}
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                            onClick={(e) => { e.stopPropagation() }}
+                        >
+                            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
+                                <button
+                                    onClick={() => setFilterOpen(false)}
+                                    className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                                >
+                                    x
+                                </button>
+                            </div>
+                            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
+                                    <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+                                        <button
+                                            onClick={() => setOrederby('asc')}
+                                            className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                            orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Ascending
+                                        </button>
+                                        <button
+                                            onClick={() => setOrederby('desc')}
+                                            className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                            orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Descending
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
+                                    <DropDown option={['All roles', 'superadmin', 'admin', 'pharmacy', 'client']} selected={role} setSelected={setRole} />
+                                </div>
+                                <div>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
+                                    <DatePicker 
+                                        selected={ startDate ? new Date(startDate) : null }
+                                        onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
+                                        className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                        wrapperClassName="w-full"
+                                        placeholderText="Select start date..."
+                                        dateFormat="yyyy-MM-dd"
+                                    />
+                                </div>
+                                <div>
+                                    <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
+                                    <DatePicker 
+                                        selected={ endDate ? new Date(endDate) : null }
+                                        onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
+                                        className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
+                                        wrapperClassName="w-full"
+                                        placeholderText="Select end date..."
+                                        dateFormat="yyyy-MM-dd"
+                                    />
                                 </div>
                             </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
-                                <Select
-                                    options={[
-                                        { value: "", label: "All Roles" },
-                                        { value: "admin", label: "Admins" },
-                                        { value: "superadmin", label: "Superadmins" },
-                                        { value: "client", label: "Clients" },
-                                        { value: "pharmacy", label: "Pharmacies" },
-                                    ]}
-                                    value={{ value: role, label: role === "superadmin" ? "Superadmins" : role === "admin" ? "Admins" : role === "client" ? "Clients" : role === "pharmacy" ? "Pharmacies" : "All Roles" }}
-                                    onChange={(selectedOption) => {selectedOption? setRole(selectedOption.value) : setRole('')}}                                        
-                                    unstyled
-                                    classNames={{
-                                        control: (state) => `flex bg-white border-2 ${state.isFocused ? 'border-green-500 ring-1' : 'border-gray-300'} rounded-lg p-3 text-sm cursor-pointer`,
-                                        menu: () => "bg-white border-2 border-gray-200 rounded-lg overflow-hidden w-full",
-                                        option: (state) => `cursor-pointer px-4 text-sm ${state.isFocused ? 'bg-green-700 text-white' : 'text-gray-700 bg-white'}`,
+                            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                                <button 
+                                    onClick={() => {
+                                        setRole("All roles")
+                                        setStartDate("")
+                                        setEndDate("")
+                                        setOrederby("desc")
                                     }}
-                                />
+                                    className="px-5 py-2 font-bold text-l bg-gray-50 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+                                >
+                                    Reset filters
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        fetchUsers()
+                                        setFilterOpen(false)
+                                    }}
+                                    className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                >
+                                    Apply filters
+                                </button>
                             </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
-                                <DatePicker 
-                                    selected={ startDate ? new Date(startDate) : null }
-                                    onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select start date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            <AnimatePresence>
+                {userDelete && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                        onClick={() => {setUserDelete(null)}}
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                            className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+                            onClick={(e) => {e.stopPropagation()}}
+                        >
+                            <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
+                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
+                                <button
+                                    onClick={() => setUserDelete(null)}
+                                    className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                                >
+                                    x
+                                </button>
                             </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
-                                <DatePicker 
-                                    selected={ endDate ? new Date(endDate) : null }
-                                    onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select end date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
+                            <div className="p-6">
+                                <p className="text-sm text-gray-600">
+                                    Are you sure you want to delete this user? This action cannot be undone.
+                                </p>
                             </div>
-                        </div>
-                        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                            <button 
-                                onClick={() => {
-                                    setRole("")
-                                    setStartDate("")
-                                    setEndDate("")
-                                    setOrederby("desc")
-                                }}
-                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Reset filters
-                            </button>
-                            <button
-                                onClick={() => {
-                                    fetchUsers()
-                                    setFilterOpen(false)
-                                }}
-                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Apply filters
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            {userDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setUserDelete(null)}}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
-                            <button
-                                onClick={() => setUserDelete(null)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6">
-                            <p className="text-sm text-gray-600">
-                                Are you sure you want to delete this user? This action cannot be undone.
-                            </p>
-                        </div>
-                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                            <button
-                                onClick={() => setUserDelete(null)}
-                                className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={async () => {
-                                    deleteUser(userDelete)
-                                    setUserDelete(null)
-                                }}
-                                disabled={deleteLoading}
-                                className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                {!deleteLoading ? <FaTrash className="w-3 h-3"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                            <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                                <button
+                                    onClick={() => setUserDelete(null)}
+                                    className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={async () => {
+                                        deleteUser(userDelete)
+                                        setUserDelete(null)
+                                    }}
+                                    disabled={deleteLoading}
+                                    className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                                >
+                                    {!deleteLoading ? <TbTrash className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                    Delete
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
             <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
@@ -297,8 +311,8 @@ export default function UsersDashboard() {
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ () => setUserDelete(user) } className="cursor-pointer text-red-700" >
-                                            <FaTrash className="w-5 h-5"/>
+                                        <button onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } } className="cursor-pointer text-gray-500" >
+                                            <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
                                 </tr>

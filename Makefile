@@ -1,5 +1,5 @@
 up:
-	docker compose up -d --build
+	docker compose up --build
 	
 front:
 	cd frontend && npm run dev

@@ -1,6 +1,6 @@
 import { Plus_Jakarta_Sans } from 'next/font/google';
-import SearchBar from './nav_comps/searchBar';
-import { poppins } from './fonts';
+import SearchBar from '../app/admin/ui/nav_comps/searchBar';
+import { poppins } from '../app/admin/ui/fonts';
 
 export default function DashTile({ title, desc }: { title: string; desc: string })
 {
