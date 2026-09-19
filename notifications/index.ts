@@ -1,7 +1,7 @@
 import express from "express";
-import { type Request, type Response } from "express";
+import prodRouter from "./routes/productsRoute.ts";
+import cors from "cors";
 const app = express();
-
-app.get("/", (req: Request, res: Response) => {});
-
+app.use(cors());
+app.use("/products", prodRouter);
 app.listen(":5000");
