@@ -160,17 +160,6 @@ export default function Results({search, displayMedicaments})
                             />
                             <label className="text-base sm:text-lg" htmlFor="stock"> In Stock Now</label><br />
                         </div>
-                        <div className="flex items-center gap-4">
-                            <input
-                                className="size-5"
-                                type="checkbox"
-                                id="delivery"
-                                name="delivery"
-                                checked={searchParams.get("delivery") === "true"}
-                                onChange={(e) => handleToggle("delivery", e.target.checked)}
-                            />
-                            <label className="text-base sm:text-lg" htmlFor="delivery">Delivery available</label><br />
-                        </div>
                     </div>
                     <hr />
                     <div className="pt-2">
@@ -194,14 +183,6 @@ export default function Results({search, displayMedicaments})
                         >
                             <span className="material-symbols-outlined">check</span>
                             In stock
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleAvailabilityToggle("delivery")}
-                            className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("delivery") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
-                        >
-                            <span className="material-symbols-outlined">local_shipping</span>
-                            Delivery
                         </button>
                         <button type="button" className="whitespace-nowrap rounded-full bg-mist-200 px-5 py-2 text-base font-medium text-gray-700 shadow-sm ring-1 ring-mist-300 inline-flex gap-2 items-center">
                             <span className="material-symbols-outlined">

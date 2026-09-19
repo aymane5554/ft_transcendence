@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "prestart": "prisma generate",
     "start": "node src/server.js",
     "db:seed": "prisma db seed",
     "db:setup": "prisma db seed"

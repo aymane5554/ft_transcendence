@@ -1,6 +1,9 @@
+
 import Pagination from "./products/Pagination";
 import { redirect } from "next/navigation";
 import Results from "./products/Results";
+import { prisma } from '@/lib/prisma.js';
+
 
 const medicaments = [
   { id: 1, name: "Paracetamol", price: 25 },
@@ -16,8 +19,13 @@ const medicaments = [
 
 export default async function Products({ searchParams }) {
 
+
+
     const params = await searchParams;
     const search = params.q || "";
+
+
+    const stock = params.stock === true;
 
     const page = Number(params.page) || 1;
     const medicamentsPerPage = 3;
