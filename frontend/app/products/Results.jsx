@@ -217,7 +217,7 @@ export default function Results({search, displayMedicaments})
                     {
                         displayMedicaments.map((medicament) =>{
                             return (
-                            <div key={medicament.id} className="flex flex-col gap-5 rounded-xl border border-mist-300 p-6 lg:flex-row lg:p-10">
+                            <div key={medicament.pr_id} className="flex flex-col gap-5 rounded-xl border border-mist-300 p-6 lg:flex-row lg:p-10">
                                 <img src="/pic.jpg" alt="" className="h-40 w-full rounded-lg object-cover lg:w-40 lg:flex-none" />
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -257,7 +257,7 @@ export default function Results({search, displayMedicaments})
                                                 </div>
                                             </div>
                                         </div>
-                                        <h1 className="text-green-900 font-bold text-2xl lg:pt-1">{medicament.price} Dhs</h1>
+                                        <h1 className="text-green-900 font-bold text-2xl lg:pt-1">{medicament.ppm_price} Dhs</h1>
                                     </div>
                                     <hr className="text-mist-400 my-4" />
                                     <div className="flex flex-col gap-4 mt-8 sm:flex-row sm:items-center sm:justify-between" >

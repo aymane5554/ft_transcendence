@@ -39,6 +39,7 @@ export default async function Products({ searchParams }) {
         orderBy: {pr_id: "asc"},
     });
 
+    console.log(displayMedicaments)
     const serializableMedicaments = displayMedicaments.map((medicament) => ({
     ...medicament,
     ppm_price: medicament.ppm_price?.toNumber(),
