@@ -3,7 +3,6 @@ import NavLink from './nav_link';
 import { LogOut } from 'lucide-react';
 import Logo from './Logo';
 import { motion } from 'framer-motion';
-import { jakarta } from '../fonts';
 import { nls } from './SideBarLinks';
 import { poppins } from '../fonts';
 import { setToast } from '@/tools/toast';

@@ -204,13 +204,15 @@ export default function PharmaciesDashboard() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => {setFilterOpen(false)}}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                        onClick={() => {setFilterOpen(false)}}
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" onClick={(e) => {e.stopPropagation()}}
+                            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                            onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                                 <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Pharmacies</h2>
@@ -552,7 +554,8 @@ export default function PharmaciesDashboard() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm" onClick={() => setPharmacyDelete(null)}>
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                        onClick={() => setPharmacyDelete(null)}>
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -608,7 +611,7 @@ export default function PharmaciesDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-4xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
                     <table className="w-full table-fixed min-w-200 text-center border-collapse">
                         <thead className="border-b border-gray-200">

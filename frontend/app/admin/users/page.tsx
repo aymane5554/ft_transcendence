@@ -14,7 +14,6 @@ import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
 import { setToast } from "@/tools/toast"
-import { FaX } from "react-icons/fa6";
 import { TablePageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
@@ -277,7 +276,7 @@ export default function UsersDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-4xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
                     <table className="w-full table-fixed min-w-200 text-center border-collapse">
                         <thead className="border-b border-gray-200">

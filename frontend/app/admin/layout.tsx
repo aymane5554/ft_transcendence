@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-      <div className="min-h-screen h-screen flex flex-col md:flex-row overflow-x-hidden">
+      <div className="min-h-screen h-screen flex flex-col md:flex-row overflow-x-hidden w-full">
         <SideBar />
         <MobileTopBar />
         <div className="flex-1 pb-24 md:pb-0 overflow-y-auto">
