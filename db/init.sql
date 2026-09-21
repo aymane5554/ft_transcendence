@@ -1,13 +1,29 @@
+CREATE TABLE temporary_users (
+    user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    first_name VARCHAR NOT NULL,
+    last_name VARCHAR NOT NULL,
+    email VARCHAR UNIQUE NOT NULL
+);
+
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin', 'superadmin');
+
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
-    phone VARCHAR UNIQUE NOT NULL,
+    phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
-    role VARCHAR DEFAULT 'client',
-    password VARCHAR NOT NULL,
+    role Role DEFAULT 'client' NOT NULL,
+    enable_2fa BOOLEAN DEFAULT false,
+    code_2fa VARCHAR,
+    password VARCHAR,
+    reset_token VARCHAR UNIQUE,
+    reset_token_expire_time TIMESTAMPTZ,
+    access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
 
 CREATE TABLE pharmacies (
     ph_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -16,21 +32,24 @@ CREATE TABLE pharmacies (
     patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
-    user_id UUID REFERENCES users(user_id) UNIQUE,
+    user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
     region VARCHAR,
     city VARCHAR,
     views INTEGER DEFAULT 0 NOT NULL,
+    status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
-    open_time TIME NOT NULL,
-    close_time TIME NOT NULL,
+    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 4),
+    morning_open TIME,
+    morning_close TIME,
+    evening_open TIME,
+    evening_close TIME,
     UNIQUE(ph_id, day_of_week)
 );
 
@@ -63,9 +82,10 @@ CREATE TABLE products (
 CREATE TABLE listed_products(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    pr_id UUID REFERENCES products(pr_id),
+    pr_id UUID REFERENCES products(pr_id) ON DELETE CASCADE,
     in_stock BOOLEAN DEFAULT FALSE,
-    quantity INT DEFAULT 0,
+    quantity INT DEFAULT 0 NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (ph_id, pr_id)
 );
 
@@ -88,3 +108,11 @@ CREATE TABLE messages(
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE blacklisted_tokens(
+    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    token VARCHAR NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);

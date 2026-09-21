@@ -8,6 +8,9 @@ import { addMessage, ChatDB, getConvPrevMessages } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
 import { DashRing } from "./upload_ui";
 
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+
 export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef }:{ 
     socketRef: React.RefObject<WebSocket | null>;
     conversation: ConversationClass;
@@ -82,7 +85,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     lastMessageId = "&last_message_id=" + cachedMessages[0].id;
                 else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
                     lastMessageId = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
-                const response = await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessageId}`, {
+                const response = await fetch(API_BASE + `/previous_messages/${conversation.id}?limit=${limit}${lastMessageId}`, {
                     method: "GET",
                     credentials: "include",
                 });
@@ -157,7 +160,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 lastMessage = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
             }
             console.log("fetching from backend");
-            fetch(process.env.NEXT_PUBLIC_BACKEND_URL + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
+            fetch(API_BASE + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
                 method: "GET",
                 credentials: "include",
             })

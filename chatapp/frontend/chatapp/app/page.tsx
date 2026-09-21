@@ -9,6 +9,10 @@ import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage } from "./lib/libcache";
 
+
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
@@ -31,9 +35,11 @@ export default function Home() {
       try {
         dbRef.current = await db_init();
         await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews);
-        setIsLoading(false);
       } catch (error) {
         console.error("Failed to initialize database and load messages:", error);
+        await fetchPendingMessages(null, setMessages, messagessRef, setNews);
+      } finally {
+        setIsLoading(false);
       }
     }
     init();
@@ -60,7 +66,7 @@ export default function Home() {
   
   useEffect(() => {
     if (socketRef.current) return;
-    const socket = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws`);
+    const socket = new WebSocket(`${WS_BASE}/ws`);
     socketRef.current = socket;
 
     socket.addEventListener('open', () => {
@@ -94,7 +100,7 @@ export default function Home() {
         {
           async function conversationData()
           {
-            const conv_data = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversation/${data.conv_id}`, {
+            const conv_data = await fetch(`${API_BASE}/conversation/${data.conv_id}`, {
               credentials: 'include',
             });
             const conv_json = await conv_data.json();

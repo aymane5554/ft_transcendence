@@ -9,6 +9,7 @@ from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
+from pathlib import Path
 from dotenv import load_dotenv
 import uuid
 import jwt
@@ -18,11 +19,16 @@ import enum
 load_dotenv(dotenv_path="../../.env")
 LOCALHOST = getenv("LOCALHOST") == "true"
 if LOCALHOST:
-    DATABASE_URL = getenv("DATABASE_URL_LOCAL")
+    DATABASE_URL = getenv("DATABASE_CHATAPP_URL_LOCAL")
 else:
-    DATABASE_URL = getenv("DATABASE_URL")
-PRIVATE_KEY = getenv("PRIVATE_KEY")
-PUBLIC_KEY = getenv("PUBLIC_KEY")
+    DATABASE_URL = getenv("DATABASE_CHATAPP_URL")
+
+if LOCALHOST:
+    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_LOCAL")).read_text() if getenv("PRIVATE_KEY_LOCAL") else None
+    PUBLIC_KEY = Path(getenv("PUBLIC_KEY_LOCAL")).read_text() if getenv("PUBLIC_KEY_LOCAL") else None
+else:
+    PRIVATE_KEY = Path(getenv("PRIVATE_KEY")).read_text() if getenv("PRIVATE_KEY") else None
+    PUBLIC_KEY = Path(getenv("PUBLIC_KEY")).read_text() if getenv("PUBLIC_KEY") else None
 ALGORITHM = getenv("ALGORITHM")
 
 engine = create_async_engine(

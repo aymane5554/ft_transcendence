@@ -4,7 +4,7 @@ import decimal
 import enum
 import uuid
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKeyConstraint, Integer, Numeric, PrimaryKeyConstraint, String, Text, Time, UniqueConstraint, Uuid, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKeyConstraint, Index, Integer, Numeric, PrimaryKeyConstraint, String, Text, Time, UniqueConstraint, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
@@ -15,6 +15,32 @@ class GuardType(str, enum.Enum):
     JOUR = 'JOUR'
     NUIT = 'NUIT'
     _24_HEURES = '24_HEURES'
+
+
+class Role(str, enum.Enum):
+    CLIENT = 'client'
+    PHARMACY = 'pharmacy'
+    ADMIN = 'admin'
+    SUPERADMIN = 'superadmin'
+
+
+class Status(str, enum.Enum):
+    PENDING = 'pending'
+    ACCEPTED = 'accepted'
+    REJECTED = 'rejected'
+
+
+class BlacklistedTokens(Base):
+    __tablename__ = 'blacklisted_tokens'
+    __table_args__ = (
+        PrimaryKeyConstraint('token_id', name='blacklisted_tokens_pkey'),
+        UniqueConstraint('token', name='blacklisted_tokens_token_key'),
+        Index('indexed_blacklisted_tokens', 'token')
+    )
+
+    token_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    token: Mapped[str] = mapped_column(String, nullable=False)
+    expires_at: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
 
 class Products(Base):
@@ -41,12 +67,25 @@ class Products(Base):
     listed_products: Mapped[list['ListedProducts']] = relationship('ListedProducts', back_populates='pr')
 
 
+class TemporaryUsers(Base):
+    __tablename__ = 'temporary_users'
+    __table_args__ = (
+        PrimaryKeyConstraint('user_id', name='temporary_users_pkey'),
+        UniqueConstraint('email', name='temporary_users_email_key')
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    first_name: Mapped[str] = mapped_column(String, nullable=False)
+    last_name: Mapped[str] = mapped_column(String, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False)
+
+
 class Users(Base):
     __tablename__ = 'users'
     __table_args__ = (
         PrimaryKeyConstraint('user_id', name='users_pkey'),
         UniqueConstraint('email', name='users_email_key'),
-        UniqueConstraint('phone', name='users_phone_key')
+        UniqueConstraint('reset_token', name='users_reset_token_key')
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
@@ -54,8 +93,13 @@ class Users(Base):
     last_name: Mapped[str] = mapped_column(String, nullable=False)
     phone: Mapped[str] = mapped_column(String, nullable=False)
     email: Mapped[str] = mapped_column(String, nullable=False)
-    password: Mapped[str] = mapped_column(String, nullable=False)
-    role: Mapped[Optional[str]] = mapped_column(String, server_default=text("'client'::character varying"))
+    role: Mapped[Role] = mapped_column(Enum(Role, values_callable=lambda cls: [member.value for member in cls], name='role'), nullable=False, server_default=text("'client'::role"))
+    enable_2fa: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
+    code_2fa: Mapped[Optional[str]] = mapped_column(String)
+    password: Mapped[Optional[str]] = mapped_column(String)
+    reset_token: Mapped[Optional[str]] = mapped_column(String)
+    reset_token_expire_time: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+    access_token_version: Mapped[Optional[int]] = mapped_column(Integer, server_default=text('0'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     conversations_ph: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.ph_id]', back_populates='ph')
@@ -87,7 +131,7 @@ class Conversations(Base):
 class Pharmacies(Base):
     __tablename__ = 'pharmacies'
     __table_args__ = (
-        ForeignKeyConstraint(['user_id'], ['users.user_id'], name='pharmacies_user_id_fkey'),
+        ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='pharmacies_user_id_fkey'),
         PrimaryKeyConstraint('ph_id', name='pharmacies_pkey'),
         UniqueConstraint('inpe', name='pharmacies_inpe_key'),
         UniqueConstraint('rc', name='pharmacies_rc_key'),
@@ -98,6 +142,7 @@ class Pharmacies(Base):
     name: Mapped[str] = mapped_column(String, nullable=False)
     phone: Mapped[str] = mapped_column(String, nullable=False)
     views: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
+    status: Mapped[Status] = mapped_column(Enum(Status, values_callable=lambda cls: [member.value for member in cls], name='status'), nullable=False, server_default=text("'pending'::status"))
     inpe: Mapped[Optional[str]] = mapped_column(String)
     rc: Mapped[Optional[str]] = mapped_column(String)
     patente: Mapped[Optional[str]] = mapped_column(String)
@@ -118,16 +163,17 @@ class ListedProducts(Base):
     __tablename__ = 'listed_products'
     __table_args__ = (
         ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], name='listed_products_ph_id_fkey'),
-        ForeignKeyConstraint(['pr_id'], ['products.pr_id'], name='listed_products_pr_id_fkey'),
+        ForeignKeyConstraint(['pr_id'], ['products.pr_id'], ondelete='CASCADE', name='listed_products_pr_id_fkey'),
         PrimaryKeyConstraint('id', name='listed_products_pkey'),
         UniqueConstraint('ph_id', 'pr_id', name='listed_products_ph_id_pr_id_key')
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
     ph_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     pr_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     in_stock: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
-    quantity: Mapped[Optional[int]] = mapped_column(Integer, server_default=text('0'))
+    updated_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     ph: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', back_populates='listed_products')
     pr: Mapped[Optional['Products']] = relationship('Products', back_populates='listed_products')
@@ -176,7 +222,7 @@ class PharmacyGuards(Base):
 class PharmacyStandardHours(Base):
     __tablename__ = 'pharmacy_standard_hours'
     __table_args__ = (
-        CheckConstraint('day_of_week >= 0 AND day_of_week <= 6', name='pharmacy_standard_hours_day_of_week_check'),
+        CheckConstraint('day_of_week >= 0 AND day_of_week <= 4', name='pharmacy_standard_hours_day_of_week_check'),
         ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], name='pharmacy_standard_hours_ph_id_fkey'),
         PrimaryKeyConstraint('id', name='pharmacy_standard_hours_pkey'),
         UniqueConstraint('ph_id', 'day_of_week', name='pharmacy_standard_hours_ph_id_day_of_week_key')
@@ -184,8 +230,10 @@ class PharmacyStandardHours(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
     day_of_week: Mapped[int] = mapped_column(Integer, nullable=False)
-    open_time: Mapped[datetime.time] = mapped_column(Time, nullable=False)
-    close_time: Mapped[datetime.time] = mapped_column(Time, nullable=False)
     ph_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    morning_open: Mapped[Optional[datetime.time]] = mapped_column(Time)
+    morning_close: Mapped[Optional[datetime.time]] = mapped_column(Time)
+    evening_open: Mapped[Optional[datetime.time]] = mapped_column(Time)
+    evening_close: Mapped[Optional[datetime.time]] = mapped_column(Time)
 
     ph: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', back_populates='pharmacy_standard_hours')

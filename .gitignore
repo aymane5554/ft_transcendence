@@ -3,3 +3,4 @@ private.pem
 public.pem
 chatapp/frontend/chatapp/node_modules
 __pycache__
+.venv

@@ -16,8 +16,8 @@ if LOCALHOST:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL_LOCAL")
 else:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL")
-PRIVATE_KEY = os.getenv("PRIVATE_KEY")
-PUBLIC_KEY = os.getenv("PUBLIC_KEY")
+PRIVATE_KEY = Path(os.getenv("PRIVATE_KEY")).read_text() if os.getenv("PRIVATE_KEY") else None
+PUBLIC_KEY = Path(os.getenv("PUBLIC_KEY")).read_text() if os.getenv("PUBLIC_KEY") else None
 ALGORITHM = os.getenv("ALGORITHM")
 
 MAX_SIZE = 16 * 1024 * 1024   # 16 MB
@@ -35,11 +35,6 @@ engine = create_async_engine(
     DATABASE_URL,
 
     # Connection pool settings — know these for interviews
-    pool_size=10,          # max persistent connections
-    max_overflow=20,       # extra connections above pool_size under load
-    pool_timeout=30,       # seconds to wait for a connection before error
-    pool_recycle=1800,     # recycle connections every 30min (prevents stale)
-    pool_pre_ping=True,    # test connection before use (detects dead conns)
 
     echo=False,            # set True in dev to log all SQL — never in prod
 )

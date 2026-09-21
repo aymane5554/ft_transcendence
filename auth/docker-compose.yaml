@@ -1,0 +1,51 @@
+volumes:
+  db:
+
+networks:
+  trans:
+    driver: bridge
+
+services:
+  db:
+    image: postgres:15
+    container_name: db_trans
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  pstgreadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+  auth:
+    build:
+      context: ./backend/
+    image: auth:ft_trans
+    container_name: auth
+    restart: 'always'
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    volumes:
+        - ./keys:/usr/src/keys:ro

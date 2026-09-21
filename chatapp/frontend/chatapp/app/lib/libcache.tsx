@@ -1,5 +1,8 @@
-import { openDB, DBSchema, IDBPDatabase } from "idb";
+import { deleteDB, openDB, DBSchema, IDBPDatabase } from "idb";
 import { Message } from "@/app/ui/conversation";
+
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
 
 export interface ChatDB extends DBSchema {
   messages: {
@@ -13,34 +16,59 @@ export interface ChatDB extends DBSchema {
 }
 
 export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
-  return await openDB<ChatDB>('ft_transcendence', 1, {
-    upgrade(db) {
-      const store = db.createObjectStore('messages', { keyPath: 'id' });
-      store.createIndex('byTimestamp', 'timestamp');
-      store.createIndex('byConversation', ['conv_id', 'timestamp']);
+  const openChatDb = () => openDB<ChatDB>('ft_transcendence', 2, {
+    upgrade(db, _oldVersion, _newVersion, transaction) {
+      const store = db.objectStoreNames.contains('messages')
+        ? transaction.objectStore('messages')
+        : db.createObjectStore('messages', { keyPath: 'id' });
+      if (!store.indexNames.contains('byTimestamp')) {
+        store.createIndex('byTimestamp', 'timestamp');
+      }
+      if (!store.indexNames.contains('byConversation')) {
+        store.createIndex('byConversation', ['conv_id', 'timestamp']);
+      }
     },
   });
-};
 
-export const getConvPrevMessages = async (conv_id: string, last_message_id: string | undefined, limit: number, db: IDBPDatabase<ChatDB>) => {
-  const lastMessage = last_message_id ? await db.get('messages', last_message_id) : null;
-  const range = lastMessage ? IDBKeyRange.bound(
-    [conv_id, -Infinity],
-    [conv_id, lastMessage.timestamp]
-  ) : IDBKeyRange.lowerBound([conv_id, -Infinity]);
-
-  const messages = await db.getAllFromIndex('messages', 'byConversation', range);
-  for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].id === last_message_id) {
-      messages.splice(i, 1);
-      break;
-    }
+  try {
+    return await openChatDb();
+  } catch (error) {
+    console.warn('Chat cache is unavailable; recreating it:', error);
+    await deleteDB('ft_transcendence');
+    return await openChatDb();
   }
-  return messages.slice(-limit);
 };
 
-export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB>) => {
-  await db.put('messages', message);
+export const getConvPrevMessages = async (conv_id: string, last_message_id: string | undefined, limit: number, db: IDBPDatabase<ChatDB> | null) => {
+  if (!db) return [];
+  try {
+    const lastMessage = last_message_id ? await db.get('messages', last_message_id) : null;
+    const range = lastMessage ? IDBKeyRange.bound(
+      [conv_id, -Infinity],
+      [conv_id, lastMessage.timestamp]
+    ) : IDBKeyRange.lowerBound([conv_id, -Infinity]);
+
+    const messages = await db.getAllFromIndex('messages', 'byConversation', range);
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].id === last_message_id) {
+        messages.splice(i, 1);
+        break;
+      }
+    }
+    return messages.slice(-limit);
+  } catch (error) {
+    console.warn('Unable to read the chat cache:', error);
+    return [];
+  }
+};
+
+export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB> | null) => {
+  if (!db) return;
+  try {
+    await db.put('messages', message);
+  } catch (error) {
+    console.warn('Unable to write to the chat cache:', error);
+  }
 };
 
 export const getAllMessages = async (db: IDBPDatabase<ChatDB>) => {
@@ -60,7 +88,7 @@ export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) 
 };
 
 export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
-    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/pending`;
+    const url = `${API_BASE}/pending`;
     const data = await fetch(url, {
         credentials: 'include',
     });

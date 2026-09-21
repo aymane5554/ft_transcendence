@@ -3,6 +3,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
 
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+
 export default function MobileSidebar({ conversation, setConversation, status, setStatus, conversations, setConversations, news}: 
   { 
     conversation: ConversationClass | null;
@@ -20,7 +23,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
     async function fetchConversations() {
       try {
         setIsLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/conversations`, {
+        const response = await fetch(`${API_BASE}/conversations`, {
           credentials: 'include',
         });
         const data = await response.json();

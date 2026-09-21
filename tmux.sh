@@ -13,7 +13,7 @@ if [ $? != 0 ]; then
 
   
   tmux new-window -t "$SESSION_NAME":1 -n "backend" -c "$BACKEND_DIR"
-  tmux send-keys -t "$SESSION_NAME":1 "uvicorn --port 8080 --host 0.0.0.0 chat:app --reload" C-m
+  tmux send-keys -t "$SESSION_NAME":1 "source .venv/bin/activate && uvicorn --port 8080 --host 0.0.0.0 chat:app --reload" C-m
   
   tmux new-window -t "$SESSION_NAME":2 -n "frontend" -c "$FRONTEND_DIR"
   tmux send-keys -t "$SESSION_NAME":2 "npm run dev" C-m
