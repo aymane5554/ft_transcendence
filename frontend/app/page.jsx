@@ -15,23 +15,21 @@ export default async function Products({ searchParams }) {
     const search = params.q || "";
 
 
-    const stock = params.stock === true;
 
     const page = Number(params.page) || 1;
-    const medicamentsPerPage = 3;
-    const start = (page - 1) * medicamentsPerPage;
-
-    const where = {
-        name: { contains: search, mode: "insensitive"},
-    }
-
-    const totalMedicaments = await prisma.products.count({where})
-
-    const totalPages = Math.ceil(totalMedicaments/ medicamentsPerPage);
     
-        if (totalMedicaments > 0 && (page < 1 || page > totalPages)) {
+    if (page < 1 || page > totalPage) 
         redirect(`?q=${encodeURIComponent(search)}&page=1`);
-    }
+
+    const query = new URLSearchParams({
+        curr_page : String(page),
+        search: search,
+        in_stock: params.stock || "",
+        filter: params.Sort || ""
+    })
+
+    const response = await fetch(`http://localhost:3003/products?${query.toString()}`)
+
     const displayMedicaments = await prisma.products.findMany({
         where,
         skip: (page - 1) * medicamentsPerPage,
@@ -39,12 +37,6 @@ export default async function Products({ searchParams }) {
         orderBy: {pr_id: "asc"},
     });
 
-    console.log(displayMedicaments)
-    const serializableMedicaments = displayMedicaments.map((medicament) => ({
-    ...medicament,
-    ppm_price: medicament.ppm_price?.toNumber(),
-    base_remboursement: medicament.base_remboursement?.toNumber(),
-}));
 
     return (
         <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
