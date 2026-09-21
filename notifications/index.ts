@@ -4,4 +4,5 @@ import cors from "cors";
 const app = express();
 app.use(cors());
 app.use("/products", prodRouter);
-app.listen(":5000");
+app.listen(":5050");
+console.log("server is running...");
