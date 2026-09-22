@@ -31,33 +31,33 @@ services:
 
     command: sh -c "npm ci && npm run dev"
 
-    # depends_on:
-    #   - backend
+    depends_on:
+      - backend
 
 
-  # backend:
-  #   build:
-  #     context: ./backend
+  backend:
+    build:
+      context: ./backend
 
-  #   container_name: backend_search
+    container_name: backend_search
 
-  #   restart: unless-stopped
+    restart: unless-stopped
 
-  #   networks:
-  #     - trans
+    networks:
+      - trans
 
-  #   ports:
-  #     - "3003:3003"
+    ports:
+      - "3003:3003"
 
-  #   env_file:
-  #     - ./.env
+    env_file:
+      - ./.env
 
-  #   depends_on:
-  #     search-db:
-  #       condition: service_healthy
+    depends_on:
+      search-db:
+        condition: service_healthy
 
-  #   volumes:
-  #     - ./keys:/app/keys:ro
+    volumes:
+      - ./keys:/app/keys:ro
 
 
   search-db:
