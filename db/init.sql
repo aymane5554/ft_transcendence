@@ -117,7 +117,7 @@ CREATE TABLE blacklisted_tokens(
 CREATE TABLE product_watchers (
     id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    pr_id   UUID NOT NULL REFERENCES products(pr_id) ON DELETE CASCADE,
+    lpr_id   UUID NOT NULL REFERENCES listed_products(id) ON DELETE CASCADE,
     UNIQUE (user_id, pr_id)
 );
 
@@ -125,7 +125,7 @@ CREATE TABLE notifications (
     id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     message    TEXT NOT NULL,
-    pr_id      UUID REFERENCES products(pr_id) ON DELETE CASCADE,
+    lpr_id      UUID REFERENCES listed_products(id) ON DELETE CASCADE,
     is_read    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
