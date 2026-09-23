@@ -6,9 +6,14 @@ export class OpenPharmaciesController {
 
     constructor(private readonly OpenPharmaciesService: OpenPharmaciesService){}
 
-    @Get(":city")
+    @Get("/city/:city")
     async getopenpharmaciesbycity(@Param('city') city: string)
     {
         return this.OpenPharmaciesService.getpharmaciesbycity(city);
+    }
+    @Get("/region/:region")
+    async getopenpharmaciesbyregion(@Param('region') region: string)
+    {
+        return this.OpenPharmaciesService.getpharmaciesbyregion(region);
     }
 }

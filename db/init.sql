@@ -114,4 +114,11 @@ CREATE TABLE blacklisted_tokens(
     expires_at TIMESTAMPTZ NOT NULL
 );
 
+CREATE TABLE PublicApi_clients(
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    full_name VARCHAR NOT NULL,
+    token VARCHAR NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
