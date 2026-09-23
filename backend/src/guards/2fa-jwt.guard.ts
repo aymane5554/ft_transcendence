@@ -9,7 +9,7 @@ import * as path from 'path';
 export class JWT2faGuard implements CanActivate {
 	constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
 
-	async canActivate(context: ExecutionContext): Promise<boolean> {
+	async canActivate(context: ExecutionContext) {
 		try {
 			const request = context.switchToHttp().getRequest()
 			const token_2fa: string | null = request.cookies.token_2fa;

@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto } from '../dto/admin.dto'
 import { pharmacies, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -275,16 +275,85 @@ export class AdminService {
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
-
-    async addAdminService(user_id: string) {
+    
+    async addAdminService(dto: addAdminDto) {
         try {
-            const users: users | null = await this.prisma.users.findUnique({ where: { user_id } })
-            if (!users)
-                throw new NotFoundException('user not found')
-            await this.prisma.users.update({ where: { user_id }, data: { role: 'admin' } })
-            return { message: 'changed role successfully' }
+            const encrypted_password: string = await bcrypt.hash(dto.password, 10)
+            await this.prisma.users.create({
+                data: {
+                    first_name: dto.first_name,
+                    last_name: dto.last_name,
+                    email: dto.email,
+                    phone: dto.phone_number,
+                    role: dto.role,
+                    password: encrypted_password,
+                    access_token_version: 1
+                }
+            })
+            return { message: 'Admin created successfully' }
         } catch(error) {
             console.log(error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code == 'P2002')
+                    throw new ConflictException('email already in use')
+            }
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async updateAdminEmailService(dto: updateAdminEmailDto, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            if (!admin.password)
+                throw new UnauthorizedException('password incorrect')
+            const passwordCheck: boolean = await bcrypt.compare(dto.password, admin.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('password incorrect')
+            await this.prisma.users.update({
+                where: { user_id: requestUser.user_id },
+                data: { email: dto.email }
+            })
+            return { message: 'email updated successfully' }
+        } catch(error) {
+            console.log('[UPDATE ADMIN EMAIL ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async updateAdminPasswordService(dto: updateAdminPasswordDto, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            if (!admin.password)
+                throw new UnauthorizedException('password incorrect')
+            const passwordCheck: boolean = await bcrypt.compare(dto.password, admin.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('password incorrect')
+            await this.prisma.users.update({
+                where: { user_id: requestUser.user_id },
+                data: { password: dto.new_password }
+            })
+            return { message: 'password changed successfully' }
+        } catch(error) {
+            console.log('[UPDATE ADMIN password ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+    
+    async deleteAdminService(id: string) {
+        try {
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            await this.prisma.users.delete({ where: { user_id: admin.user_id } })
+            return { message: 'User deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE USER ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')

@@ -1,8 +1,9 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deletePharmacyDto, deleteUserDto } from '../dto/admin.dto'
-import { JWTGuard } from '../guards/jwt.guard'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto } from '../dto/admin.dto'
+import { AdminJWTGuard } from '../guards/admin.jwt.guard'
+import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 
 @Controller('admin')
@@ -10,65 +11,80 @@ export class AdminController {
     constructor( private adminService: AdminService ) {}
 
     @Get('/verify-token')
-    @UseGuards(JWTGuard)
-    async verifyToken() { return { message: 'token is valid' } }
+    @UseGuards(AdminJWTGuard)
+    verifyToken() { return { message: 'token is valid' } }
 
     @Post('/login')
-    async loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
-        return await this.adminService.loginAdminService(dto, response)
+    loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
+        return this.adminService.loginAdminService(dto, response)
     }
 
 	@Get('/send-2fa-code')
 	@UseGuards(JWT2faGuard)
-	async send2faCode(@Req() request: Request) {
-		return await this.adminService.send2faCodeService(request)
+	send2faCode(@Req() request: Request) {
+		return this.adminService.send2faCodeService(request)
 	}
 
 	@Get('/verify-2fa')
     @UseGuards(JWT2faGuard)
-	async verify2fa(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
-        return await this.adminService.verify2faCodeService(dto, request, response)
+	verify2fa(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+        return this.adminService.verify2faCodeService(dto, request, response)
 	}
 
     @Get('/users')
-    async getUsers(@Query() dto: getUsersParamsDto) {
-        return await this.adminService.getUsersService(dto)
+    getUsers(@Query() dto: getUsersParamsDto) {
+        return this.adminService.getUsersService(dto)
     }
 
     @Delete('/delete-user')
-    async deleteUsers(@Query() dto: deleteUserDto) {
-        return await this.adminService.deleteUserService(dto.id)
+    deleteUsers(@Query() dto: deleteIdDto) {
+        return this.adminService.deleteUserService(dto.id)
     }
 
     @Get('/pharmacies')
-    async getPharamacies(@Query() dto: getPharmaciesParamsDto) {
-        return await this.adminService.getPharamaciesService(dto)
+    getPharamacies(@Query() dto: getPharmaciesParamsDto) {
+        return this.adminService.getPharamaciesService(dto)
     }
 
     //needs to be removed when finished
     @Post('/pharmacies')
     @HttpCode(201)
-    async register(@Body() dto: CreatePharmacyDto) {
+    register(@Body() dto: CreatePharmacyDto) {
         return this.adminService.registerPharmacy(dto);
     }
 
     @Patch('/accept-reject-pharmacy')
-    async acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
-        return await this.adminService.acceptRejectPharmacyService(dto)
+    acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
+        return this.adminService.acceptRejectPharmacyService(dto)
     }
 
     @Delete('/delete-pharmacy')
-    async deletePharmacy(@Query() dto: deletePharmacyDto) {
-        return await this.adminService.deletePharmacyService(dto.id)
+    deletePharmacy(@Query() dto: deleteIdDto) {
+        return this.adminService.deletePharmacyService(dto.id)
     }
 
-    @Patch('/add-admin')
-    async addAdmin(@Query() user_id: string) {
-        return await this.adminService.addAdminService(user_id)
+    @Post('/add-admin')
+    addAdmin(@Body() dto: addAdminDto) {
+        return this.adminService.addAdminService(dto)
+    }
+
+    @Delete('/delete-admin')
+    deleteAdmin(@Query() dto: deleteIdDto) {
+        return this.adminService.deleteAdminService(dto.id)
+    }
+
+    @Patch('/update-admin-email')
+    updateAdminEmail(@Body() dto: updateAdminEmailDto, @Req() request: Request) {
+        return this.adminService.updateAdminEmailService(dto, request)
+    }
+
+    @Patch('/update-admin-password')
+    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @Req() request: Request) {
+        return this.adminService.updateAdminPasswordService(dto, request)
     }
 
     @Get('/logout')
-    async logoutAdmin(@Req() request:Request, @Res() response: Response) {
+    logoutAdmin(@Req() request:Request, @Res() response: Response) {
         return this.adminService.logoutAdminService(request, response)
     }
 }

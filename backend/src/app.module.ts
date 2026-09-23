@@ -4,10 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AdminModule } from './admin/admin.module';
 
 @Module({
-  imports: [AdminModule, ScheduleModule.forRoot(), ConfigModule.forRoot({
-    envFilePath: '../.env',
-    isGlobal: true
-  })],
+  imports: [AdminModule, ScheduleModule.forRoot()],
   controllers: [],
   providers: [],
 })

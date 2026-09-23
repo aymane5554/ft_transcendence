@@ -23,7 +23,6 @@ import { TablePageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
 
-
 interface Users {
     first_name: string,
     last_name: string,
@@ -569,7 +568,7 @@ export default function PharmaciesDashboard() {
                                     onClick={() => setPharmacyDelete(null)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                                 >
-                                    <FaX className="w-4 h-4" />
+                                    x
                                 </button>
                             </div>
                             <div className="p-6">

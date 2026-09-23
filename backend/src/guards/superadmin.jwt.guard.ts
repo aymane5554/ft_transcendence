@@ -6,10 +6,10 @@ import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
 
 @Injectable()
-export class JWTGuard implements CanActivate {
+export class SuperadminJWTGuard implements CanActivate {
     constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
 
-    async canActivate(context: ExecutionContext): Promise<boolean> {
+    async canActivate(context: ExecutionContext) {
         try {
             const request = context.switchToHttp().getRequest()
             const accessToken: string | null = request.cookies.access_token;
@@ -20,6 +20,7 @@ export class JWTGuard implements CanActivate {
                 throw new UnauthorizedException('invalid or expired session')
             const publicKey: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
             const payload = await this.jwt.verifyAsync(accessToken, { publicKey: publicKey, algorithms: ['RS256'] })
+            request['user'] = payload
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: payload.user_id } })
             if (!user) {
                 await this.prisma.blacklisted_tokens.create({     
@@ -30,7 +31,7 @@ export class JWTGuard implements CanActivate {
                 })
                 throw new UnauthorizedException('invalid or expired session')
             }
-            if (user.role !== 'admin' && user.role !== 'superadmin')
+            if (user.role !== 'superadmin')
                 throw new ForbiddenException('you are unauthorized for this page')
             return true
         } catch (error) {
