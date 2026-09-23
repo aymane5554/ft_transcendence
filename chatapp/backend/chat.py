@@ -53,7 +53,7 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 async def login_required(request: Request):
-    token = request.cookies.get("token")
+    token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Token cookie missing")
     try:    
@@ -69,7 +69,7 @@ async def login_required(request: Request):
     return {"user_id": user_id, "role": role}
 
 async def login_required_websocket(websocket: WebSocket):
-    token = websocket.cookies.get("token")
+    token = websocket.cookies.get("access_token")
     if not token:
         raise WebSocketException(code=1008, reason="Token cookie missing")
     try:
@@ -464,60 +464,28 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     phone=client.phone,
                     status="online" if str(client.user_id) in connections else "offline"
                 ))
-    print(f"Returning {len(ret)} conversations for user {user_id}")
     return ret
 
-class loginRequest(BaseModel):
-    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-    password: str = Field(..., min_length=6, max_length=100)
+class UserResponse(BaseModel):
+    user_id: str
+    first_name: str
+    last_name: str
+    email: str
+    phone: str
+    role: str
 
-@app.post("/auth/token")
-async def login(user: loginRequest, db: AsyncSession = Depends(get_db)):
-    statement = select(Users).where(Users.email == user.email).where(Users.password == user.password)
-    result = await db.execute(statement)
-    user_obj = result.scalar_one_or_none()
-    if not user_obj:
-        return JSONResponse({"error": "Invalid email or password"}, status_code=401)
-    jwt_payload = {
-        "user_id": str(user_obj.user_id),
-        "role": user_obj.role
-    }
-    token = jwt.encode(jwt_payload, PRIVATE_KEY, algorithm=ALGORITHM)
-    response = JSONResponse({"user_id": str(user_obj.user_id), "role": user_obj.role, "firstname": user_obj.first_name, "lastname": user_obj.last_name})
-    response.set_cookie("token", token)
-    return response
-
-class registerRequest(BaseModel):
-    first_name: str = Field(..., min_length=1, max_length=50)
-    last_name: str = Field(..., min_length=1, max_length=50)
-    phone: str = Field(..., min_length=10, max_length=15)
-    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-    password: str = Field(..., min_length=6, max_length=100)
-    role: str = Field(..., in_=["client", "pharmacy"])
-
-@app.post("/auth/register")
-async def register(user: registerRequest, db: AsyncSession = Depends(get_db)):
-    statement = select(Users).where((Users.email == user.email) | (Users.phone == user.phone))
-    result = await db.execute(statement)
-    existing_user = result.scalar_one_or_none()
-    if existing_user:
-        return JSONResponse({"error": "Email or phone already exists"}, status_code=400)
-
-    new_user = Users(
+@app.get("/user")
+async def get_user(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_statement = select(Users).where(Users.user_id == user["user_id"])
+    result = await db.execute(user_statement)
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return UserResponse(
+        user_id=str(user.user_id),
         first_name=user.first_name,
         last_name=user.last_name,
-        phone=user.phone,
         email=user.email,
-        password=user.password,
+        phone=user.phone,
         role=user.role
     )
-    db.add(new_user)
-    await db.flush()
-    await db.refresh(new_user)
-
-    if user.role == "pharmacy":
-        new_pharmacy = Pharmacies(user_id=new_user.user_id, inpe=str(uuid.uuid4().hex), rc=str(uuid.uuid4().hex), name="Pharmacie Centrale", phone="+212600000000")
-        db.add(new_pharmacy)
-        await db.flush()
-        await db.refresh(new_pharmacy)
-    return JSONResponse({"user_id": str(new_user.user_id), "role": new_user.role})

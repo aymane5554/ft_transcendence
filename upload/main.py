@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy import select, or_
 from pydantic import BaseModel
 from typing import Optional
+from os import getenv
 
 load_dotenv(dotenv_path="../.env")
 LOCALHOST = os.getenv("UPLOAD_LOCAL") == "true"
@@ -16,8 +17,14 @@ if LOCALHOST:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL_LOCAL")
 else:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL")
-PRIVATE_KEY = Path(os.getenv("PRIVATE_KEY")).read_text() if os.getenv("PRIVATE_KEY") else None
-PUBLIC_KEY = Path(os.getenv("PUBLIC_KEY")).read_text() if os.getenv("PUBLIC_KEY") else None
+
+if LOCALHOST:
+    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_LOCAL_UPLOAD")).read_text() if getenv("PRIVATE_KEY_LOCAL_UPLOAD") else None
+    PUBLIC_KEY = Path(getenv("PUBLIC_KEY_LOCAL_UPLOAD")).read_text() if getenv("PUBLIC_KEY_LOCAL_UPLOAD") else None
+else:
+    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_UPLOAD")).read_text() if os.getenv("PRIVATE_KEY_UPLOAD") else None
+    PUBLIC_KEY = Path(getenv("PUBLIC_KEY_UPLOAD")).read_text() if getenv("PUBLIC_KEY_UPLOAD") else None
+
 ALGORITHM = os.getenv("ALGORITHM")
 
 MAX_SIZE = 16 * 1024 * 1024   # 16 MB
@@ -113,7 +120,7 @@ async def save_file_locally(file: UploadFile, contents: bytes, directory: Path, 
     return safe_name
 
 async def login_required(request: Request):
-    token = request.cookies.get("token")
+    token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Token cookie missing")
     try:    

@@ -66,19 +66,6 @@ services:
     volumes:
       - ./keys:/usr/src/keys:ro
 
-  chatapp-frontend:
-    build: ./chatapp/frontend
-    container_name: chatapp-frontend
-    restart: always
-    env_file:
-      - .env
-    ports:
-      - "3000:3000"
-    depends_on:
-      - chatapp
-    # networks:
-    #   - trans
-
   auth:
     build:
       context: ./auth/backend

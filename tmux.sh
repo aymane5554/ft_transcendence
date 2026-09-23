@@ -3,13 +3,13 @@
 SESSION_NAME="ft_transcendence"
 TARGET_DIR="$PWD"
 BACKEND_DIR="$TARGET_DIR/chatapp/backend"
-FRONTEND_DIR="$TARGET_DIR/chatapp/frontend/chatapp"
+FRONTEND_DIR="$TARGET_DIR/auth/frontend/"
 
 tmux has-session -t "$SESSION_NAME" 2>/dev/null
 
 if [ $? != 0 ]; then
   tmux new-session -d -s "$SESSION_NAME" -n "main" -c "$TARGET_DIR"
-    tmux send-keys -t "$SESSION_NAME":0 "docker compose up -d db upload" C-m
+    tmux send-keys -t "$SESSION_NAME":0 "docker compose up -d db upload auth" C-m
 
   
   tmux new-window -t "$SESSION_NAME":1 -n "backend" -c "$BACKEND_DIR"

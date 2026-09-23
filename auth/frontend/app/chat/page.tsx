@@ -4,7 +4,7 @@ import Sidebar, { ConversationClass } from "./ui/sidebar";
 import MobileSidebar from "./ui/msidebar";
 import MobileConversation from "./ui/mconversation";
 import Conversation from "./ui/conversation";
-import './globals.css';
+import './chat.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage } from "./lib/libcache";
@@ -32,6 +32,21 @@ export default function Home() {
     dbInitRef.current = true;
 
     async function init() {
+      const res = await fetch(`${API_BASE}/user`, {
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        console.error("Failed to fetch user data:", res.statusText);
+        setIsLoading(false);
+        return;
+      }
+      const userData = await res.json();
+      localStorage.setItem('user_id', userData.user_id);
+      localStorage.setItem('role', userData.role);
+      localStorage.setItem('first_name', userData.first_name);
+      localStorage.setItem('last_name', userData.last_name);
+      localStorage.setItem('email', userData.email);
+      localStorage.setItem('phone', userData.phone);
       try {
         dbRef.current = await db_init();
         await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews);

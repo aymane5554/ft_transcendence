@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "dotenv -f ../../.env run -- next dev --port 3000",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "dotenv -f ../../.env -- next start -p 3000",
     "lint": "eslint"
   },
   "dependencies": {
@@ -19,7 +19,7 @@
     "input-otp": "^1.5.0",
     "lucide-react": "^1.23.0",
     "motion": "^12.42.2",
-    "next": "16.2.11",
+    "next": "^16.3.5",
     "next-themes": "^0.4.6",
     "react": "19.2.4",
     "react-aria-components": "^1.21.0",
@@ -38,8 +38,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv-cli": "^8.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
+    "idb": "^8.0.3",
     "postcss": "^8.5.16",
     "tailwindcss": "^4",
     "typescript": "^5"
