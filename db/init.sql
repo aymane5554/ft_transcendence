@@ -120,7 +120,7 @@ CREATE TABLE product_watchers (
     id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     lpr_id   UUID NOT NULL REFERENCES listed_products(id) ON DELETE CASCADE,
-    UNIQUE (user_id, pr_id)
+    UNIQUE (user_id, lpr_id)
 );
 
 CREATE TABLE notifications (
