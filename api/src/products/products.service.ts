@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Products_query_dto } from './DTO/products.dto'
+import { products_dto, Products_query_dto } from './DTO/products.dto'
 
 @Injectable()
 export class ProductsService {
@@ -26,5 +26,17 @@ export class ProductsService {
         });
 
         return data;
+    }
+
+    async addProduct(body: products_dto)
+    {
+        const insert = await this.prisma.products.create({
+            data: body
+        })
+
+        return {
+            success: true,
+            data: insert
+        }
     }
 }
