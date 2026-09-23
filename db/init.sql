@@ -13,6 +13,8 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
+    city VARCHAR NOT NULL,
+    region VARCHAR NOT NULL,
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
