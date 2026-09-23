@@ -20,6 +20,10 @@ CREATE TABLE users (
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
     access_token_version INTEGER DEFAULT 0,
+
+    city VARCHAR,
+    region VARCHAR,
+
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

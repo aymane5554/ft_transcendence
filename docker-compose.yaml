@@ -7,32 +7,32 @@ volumes:
 
 services:
 
-  frontend:
-    build:
-      context: ./frontend
+  # frontend:
+  #   build:
+  #     context: ./frontend
 
-    container_name: search_frontend
+  #   container_name: search_frontend
 
-    restart: unless-stopped
+  #   restart: unless-stopped
 
-    networks:
-      - trans
+  #   networks:
+  #     - trans
 
-    environment:
-      DATABASE_URL: postgresql://oessoufi:oessoufi@search_db:5432/trans
+  #   environment:
+  #     DATABASE_URL: postgresql://oessoufi:oessoufi@search_db:5432/trans
 
-    ports:
-      - "3000:3000"
+  #   ports:
+  #     - "3000:3000"
 
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
+  #   volumes:
+  #     - ./frontend:/app
+  #     - /app/node_modules
+  #     - /app/.next
 
-    command: sh -c "npm ci && npm run dev"
+  #   command: sh -c "npm ci && npm run dev"
 
-    depends_on:
-      - backend
+  #   depends_on:
+  #     - backend
 
 
   backend:

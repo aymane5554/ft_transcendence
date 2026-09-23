@@ -135,6 +135,8 @@ model users {
   reset_token                                String?         @unique @db.VarChar
   reset_token_expire_time                    DateTime?       @db.Timestamptz(6)
   access_token_version                       Int?            @default(0)
+  city                                       String?         @db.VarChar
+  region                                     String?         @db.VarChar
   created_at                                 DateTime?       @default(now()) @db.Timestamptz(6)
   conversations_conversations_ph_idTousers   conversations[] @relation("conversations_ph_idTousers")
   conversations_conversations_user_idTousers conversations[] @relation("conversations_user_idTousers")

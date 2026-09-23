@@ -67,8 +67,6 @@ export default function Results({search, displayMedicaments})
         handleToggle(name, !isActive);
     }
 
-    
-    console.log(displayMedicaments)
     return (
         <>
             <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">

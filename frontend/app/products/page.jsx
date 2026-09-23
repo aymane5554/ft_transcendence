@@ -2,7 +2,6 @@
 import Pagination from "./Pagination";
 import { redirect } from "next/navigation";
 import Results from "./Results";
-
 const medicamentsPerPage = 3;
 
 export default async function Products({ searchParams }) {
@@ -24,14 +23,13 @@ export default async function Products({ searchParams }) {
     try {
         
         const response = await fetch(
-            `http://backend:3003/products?${query.toString()}`
+            `http://localhost:3003/products?${query.toString()}`
         );
         
         if (response.ok) {
             data = await response.json();
         }
     } catch {
-        console.log("hello")
         data = { results: [], totalPages: 0 };
     }
 

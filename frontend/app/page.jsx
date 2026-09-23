@@ -24,7 +24,7 @@ export default async function Products({ searchParams }) {
     try {
         
         const response = await fetch(
-            `http://backend:3003/products?${query.toString()}`
+            `http://localhost:3003/products?${query.toString()}`
         );
         
         if (response.ok) {
