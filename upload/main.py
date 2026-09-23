@@ -33,6 +33,8 @@ ALLOWED_TYPES = {
     "image/jpeg":  [".jpg", ".jpeg"],
     "image/png":   [".png"],
     "image/webp":  [".webp"],
+    "image/gif":   [".gif"],
+    "application/pdf": [".pdf"],
     "audio/mpeg": [".mp3"],
     "audio/wav":  [".wav"],
     "audio/flac": [".flac"],
@@ -174,6 +176,37 @@ class FileResposeModel(BaseModel):
     file_type: str
     media_type: str
 
+@app.post("/upload-pharmacy-picture", response_model=FileResposeModel)
+async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+    user_id = user.get("user_id")
+    role = user.get("role")
+    if role != "pharmacy":
+        raise HTTPException(status_code=403, detail="Only pharmacies can upload pharmacy pictures")
+    profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "pharmacy")
+    result = await db.execute(profile_statement)
+    existing_profile = result.scalar_one_or_none()
+    if existing_profile:
+        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
+        if existing_file_path.exists():
+            existing_file_path.unlink()
+        await db.delete(existing_profile)
+    contents = await validate_upload(file)
+    filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
+    file_obj = Files(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="pharmacy",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
+    db.add(file_obj)
+    return FileResposeModel(
+        sender_id=user_id,
+        file_name=filename,
+        file_size=len(contents),
+        file_type="pharmacy",
+        media_type=magic.from_buffer(contents[:512], mime=True)
+    )
 
 @app.post("/upload-profile-picture", response_model=FileResposeModel)
 async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):

@@ -4,7 +4,7 @@ CREATE TABLE files (
     receiver_id TEXT,
     file_name TEXT NOT NULL,
     file_size INTEGER NOT NULL,
-    file_type TEXT NOT NULL, -- profile, product or message
+    file_type TEXT NOT NULL, -- profile, product, message or pharmacy
     media_type TEXT NOT NULL, -- image, video, audio or document
     created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
 );

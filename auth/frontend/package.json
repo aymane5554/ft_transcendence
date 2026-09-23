@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "dotenv -f ../../.env run -- next dev --port 3000",
+    "dev": "dotenv -e ../../.env -- next dev --port 3000",
     "build": "next build",
-    "start": "dotenv -f ../../.env -- next start -p 3000",
+    "start": "dotenv -e ../../.env -- next start -p 3000",
     "lint": "eslint"
   },
   "dependencies": {
