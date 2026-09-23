@@ -9,7 +9,7 @@ import * as path from 'path';
 export class JWTGuard implements CanActivate {
     constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
 
-    async canActivate(context: ExecutionContext): Promise<boolean> {
+    async canActivate(context: ExecutionContext) {
 		try {
 			const request = context.switchToHttp().getRequest()
 			const access_token: string | null = request.cookies.access_token

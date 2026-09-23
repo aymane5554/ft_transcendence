@@ -3,7 +3,6 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common"
 import { Cron, CronExpression } from '@nestjs/schedule'
 
 @Injectable()
-
 export class TokenCleanService {
     constructor( private prisma:PrismaService ) {}
 

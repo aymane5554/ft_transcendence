@@ -1,5 +1,5 @@
 import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from '../dto/auth.dto'
+import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
@@ -15,7 +15,7 @@ import * as path from 'path';
 export class AuthService {
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService ) {}
 
-    async register_users_service(dto: register_dto) {
+    async registerUsersService(dto: registerDto) {
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             const user: users = await this.prisma.users.create({ data: {
@@ -38,7 +38,7 @@ export class AuthService {
         }
     }
 
-    async login_users_service(dto: login_dto, response: Response) {
+    async loginUsersService(dto: loginDto, response: Response) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
@@ -78,7 +78,7 @@ export class AuthService {
         }
     }
 
-    async forget_password_service(dto: forgot_password_dto) {
+    async forgetPasswordService(dto: forgotPasswordDto) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user)
@@ -97,7 +97,7 @@ export class AuthService {
         }
     }
 
-    async reset_password_token_service(token: string) {
+    async resetPasswordTokenService(token: string) {
         if (!token)
             throw new UnauthorizedException('invalid or expired session')
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
@@ -105,7 +105,7 @@ export class AuthService {
             throw new UnauthorizedException('invalid or expired session')
     }
 
-    async reset_password_service(dto: reset_password_dto) {
+    async resetPasswordService(dto: resetPasswordDto) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
             if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
@@ -128,11 +128,10 @@ export class AuthService {
         }
     }
 
-    async google_auth_redirect_service(request: any, response: Response) {
+    async googleAuthCallbackService(request: any, response: Response) {
         try {
             const google_user: any = request.user
             const user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
-            // google user doesnt exist
             if (!user) {
                 try {
                     const temporary_user: temporary_users = await this.prisma.temporary_users.create({
@@ -188,7 +187,7 @@ export class AuthService {
         }
     }
 
-    async update_google_user_service(dto: update_google_user_dto, request: any, response: Response) {
+    async updateGoogleUserService(dto: updateGoogleUserDto, request: any, response: Response) {
         const onbroading_token: string | null = request.cookies.onbroading_token
         if (!onbroading_token)
             throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
@@ -239,7 +238,7 @@ export class AuthService {
         }
     }
 
-    async logout_user_service(request: Request, response: Response) {
+    async logoutUserService(request: Request, response: Response) {
         try {
             const access_token: string | null = request.cookies.access_token
             if (access_token) {
@@ -261,7 +260,7 @@ export class AuthService {
         }
     }
 
-    async send_2fa_code_service(request: Request) {
+    async send2faCodeService(request: Request) {
         try {
             const request_user: any = request.user
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
@@ -284,7 +283,7 @@ export class AuthService {
         }
     }
 
-    async verify_2fa_code_service(dto: code_2fa_dto, request: Request, response: Response) {
+    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
         try {
             const token_2fa = request.cookies.token_2fa
             const request_user: any = request.user

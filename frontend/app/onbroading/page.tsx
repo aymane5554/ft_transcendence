@@ -66,7 +66,7 @@ export default function Onbroaring() {
     if (tokenstate === 'invalid')
         return (
             <div className={`flex justify-center items-center w-full min-h-screen bg-gray-100 p-4 ${inter.className}`}>
-                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-140 shadow-sm'>
+                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className={`text-xl font-bold text-gray-900 ${poppins.className}`}>Onbroading token is expired or invalid</h1>
                     <p className="text-sm text-gray-600">Onbroading token is either expired or no longer valid. Try registering using google again</p>
@@ -82,7 +82,7 @@ export default function Onbroaring() {
 
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-120'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-160'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Please fill the form</h1>

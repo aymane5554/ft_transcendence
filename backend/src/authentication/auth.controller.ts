@@ -1,80 +1,79 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
-import { login_dto, register_dto, forgot_password_dto, reset_password_dto, update_google_user_dto, code_2fa_dto } from '../dto/auth.dto'
+import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { AuthService } from './auth.service'
 import { JWTGuard } from '../guards/jwt.guard'
 import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
-import { GoogleOAuthGuard } from '../guards/google-oauth.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('auth')
 export class AuthController {
-	constructor( private auth_service: AuthService ) {}
+	constructor( private authService: AuthService ) {}
 
 	@Get('/verify-token')
 	@UseGuards(JWTGuard)
-	async verify_token() { return { message: 'token valid' } }
+	verifyToken() { return { message: 'token valid' } }
 
 	@Get('/verify-onbroading-token')
 	@UseGuards(OnbroadingJWTGuard)
-	async onbroading_page() { return { message: 'token valid' } }
+	vrifyOnbroadingToken() { return { message: 'token valid' } }
 
 	@Get('/verify-reset-password-token')
-	async reset_password_token(@Query('token') token: string) {
-		return await this.auth_service.reset_password_token_service(token)
+	resetPasswordToken(@Query('token') token: string) {
+		return this.authService.resetPasswordTokenService(token)
 	}
 
 	@Post('/login')
-	async login_user(@Body() dto: login_dto, @Res() response: Response){
-		return await this.auth_service.login_users_service(dto, response)
+	loginUser(@Body() dto: loginDto, @Res() response: Response){
+		return this.authService.loginUsersService(dto, response)
 	}
 
 	@Post('/register')
 	@HttpCode(201)
-	async register_user(@Body() dto:register_dto) {
-		return await this.auth_service.register_users_service(dto)
+	registerUser(@Body() dto:registerDto) {
+		return this.authService.registerUsersService(dto)
 	}
 
 	@Post('/forgot-password')
-	async forget_password(@Body() dto:forgot_password_dto) {
-		return await this.auth_service.forget_password_service(dto)
+	forgetPassword(@Body() dto:forgotPasswordDto) {
+		return this.authService.forgetPasswordService(dto)
 	}
 
 	@Patch('/onbroading')
-	async update_google_user(@Body() dto: update_google_user_dto, @Req() request: Request, @Res() response: Response) {
-		return await this.auth_service.update_google_user_service(dto, request, response)
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @Req() request: Request, @Res() response: Response) {
+		return this.authService.updateGoogleUserService(dto, request, response)
 	}
 
 	@Patch('/reset-password')
-	async reset_password(@Body() dto:reset_password_dto) {
-		return await this.auth_service.reset_password_service(dto)
+	resetPassword(@Body() dto:resetPasswordDto) {
+		return this.authService.resetPasswordService(dto)
 	}
 
 	@Get('/google')
-	@UseGuards(GoogleOAuthGuard)
-	async google_auth() {}
+	// @UseGuards(AuthGuard('google'))
+	googleAuth() {}
 
 	@Get('/google/callback')
-	@UseGuards(GoogleOAuthGuard)
-	async google_auth_redirect(@Req() request: Request, @Res() response: Response) {
-		return await this.auth_service.google_auth_redirect_service(request, response)
+	@UseGuards(AuthGuard('google'))
+	googleAuthCallback(@Req() request: Request, @Res() response: Response) {
+		return this.authService.googleAuthCallbackService(request, response)
 	}
 
 	@Get('/logout')
-	async logout_user(@Req() request: Request, @Res() response: Response) {
-		return await this.auth_service.logout_user_service(request, response)
+	logoutUser(@Req() request: Request, @Res() response: Response) {
+		return this.authService.logoutUserService(request, response)
 	}
 
 	@Get('/send-2fa-code')
 	@UseGuards(JWT2faGuard)
-	async send_2fa_code(@Req() request: Request) {
-		return await this.auth_service.send_2fa_code_service(request)
+	send2faCode(@Req() request: Request) {
+		return this.authService.send2faCodeService(request)
 	}
 
 	@Post('/verify-2fa')
 	@UseGuards(JWT2faGuard)
-	async verify_2fa(@Body() dto: code_2fa_dto, @Req() request: Request, @Res() response: Response) {
-		return await this.auth_service.verify_2fa_code_service(dto, request, response)
+	verify2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+		return this.authService.verify2faCodeService(dto, request, response)
 	}
-
 }

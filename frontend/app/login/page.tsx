@@ -64,7 +64,7 @@ export default function Login() {
 
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
                 <Logo width={70} height={70}/>
                 <div className="text-center">
                     <h1 className={`text-3xl text-green-700 font-bold text-gray-900 ${poppins.className}`}>Welcome Back</h1>

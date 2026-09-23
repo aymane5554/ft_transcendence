@@ -1,7 +1,7 @@
 import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn } from 'class-validator';
 import { role } from '@prisma/client'
 
-export class register_dto {
+export class registerDto {
     @IsString({ message: 'first name must be a string' })
     @IsNotEmpty({ message: 'first name not provided' })
     @MaxLength(20, { message: 'first name must not be more that 20 chracters' })
@@ -31,6 +31,14 @@ export class register_dto {
     @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
     role!: role
 
+    @IsString({ message: 'region must be a string' })
+    @IsNotEmpty({ message: 'region not provided' })
+    region!: string
+    
+    @IsString({ message: 'city must be a string' })
+    @IsNotEmpty({ message: 'city not provided' })
+    city!: string
+
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
     @MinLength(8, { message: 'password must be at least 8 chracters' })
@@ -39,7 +47,7 @@ export class register_dto {
     password!: string
 }
 
-export class login_dto {
+export class loginDto {
     @IsString({ message: 'email must be a string' })
     @IsNotEmpty({ message: 'email not provided' })
     @IsEmail({}, { message: 'email is invalid' })
@@ -50,14 +58,14 @@ export class login_dto {
     password !: string
 }
 
-export class forgot_password_dto {
+export class forgotPasswordDto {
     @IsString({ message: 'email must be a string' })
     @IsNotEmpty({ message: 'email not provided' })
     @IsEmail({}, { message: 'email is invalid' })
     email !: string
 }
 
-export class reset_password_dto {
+export class resetPasswordDto {
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
     @MinLength(8, { message: 'password must be at least 8 chracters' })
@@ -67,7 +75,7 @@ export class reset_password_dto {
     token!: string
 }
 
-export class update_google_user_dto {
+export class updateGoogleUserDto {
     @IsString({ message: 'phone number must be a string' })
     @IsNotEmpty({ message: 'phone number not provided' })
     @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
@@ -81,7 +89,7 @@ export class update_google_user_dto {
     role!: role
 }
 
-export class code_2fa_dto {
+export class code2faDto {
     @IsString({ message: 'code must be a string' })
     @IsNotEmpty({ message: 'code not provided' })
     @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })

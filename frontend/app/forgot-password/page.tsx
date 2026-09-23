@@ -56,7 +56,7 @@ export default function ForgotPassword() {
     return (
         !sent ? (
             <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
                     <div className="flex flex-col gap-4 w-full">
                         <div className="text-center">
                             <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Enter your email address</h1>
@@ -96,7 +96,7 @@ export default function ForgotPassword() {
             </div>
         ) : (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140 text-center'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160 text-center'>
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
                         <FiMail className="w-8 h-8 text-green-700" />
                     </div>
