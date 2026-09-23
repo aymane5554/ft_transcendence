@@ -15,9 +15,9 @@ export default async function SubscribeUser(req: AuthRequest, res: Response) {
   try {
     await prisma.product_watchers.upsert({
       where: {
-        user_id_pr_id: { user_id: id, pr_id: prId },
+        user_id_lpr_id: { user_id: id, lpr_id: prId },
       },
-      create: { user_id: id, pr_id: prId },
+      create: { user_id: id, lpr_id: prId },
       update: {},
     });
     res.status(201).json({ watching: true });

@@ -17,7 +17,7 @@ export default async function SubscribtionState(
   }
   try {
     const state = await prisma.product_watchers.findUnique({
-      where: { user_id_pr_id: { user_id: id, pr_id: prId } },
+      where: { user_id_lpr_id: { user_id: id, lpr_id: prId } },
     });
     res.status(201).json({ watching: !!state });
   } catch {

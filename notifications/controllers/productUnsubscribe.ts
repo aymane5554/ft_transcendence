@@ -14,7 +14,7 @@ export default async function UnsubscribeUser(req: AuthRequest, res: Response) {
   }
   try {
     await prisma.product_watchers.deleteMany({
-      where: { user_id: id, pr_id: prId },
+      where: { user_id: id, lpr_id: prId },
     });
     res.status(200).json({ watching: false });
   } catch {
