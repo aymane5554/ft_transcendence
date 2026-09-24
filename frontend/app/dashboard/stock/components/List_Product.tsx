@@ -274,11 +274,19 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       e.preventDefault();
       setError(false);
 
-      if (!form.name.trim() || !form.ppm_price || !form.form || !form.category || !form.manufacturer) {
+      if (!form.name.trim() || !form.ppm_price || !form.form.trim() || !form.category.trim() || !form.manufacturer.trim()) {
         setError(true);
         set_toast("please fill the required Fields", 0);
         return;
     }
+    if ((form.is_reimbursable && !form.base_remboursement))
+    {
+        setError(true);
+        set_toast("please fill the required Fields", 0);
+        return;
+    }
+
+
 
     setSubmitting(true);
     try {
@@ -319,81 +327,128 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         </p>
 
         <div>
-          <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.name) ? 'text-red-500' : 'text-gray-600'}`}>Name *</label>
+          <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.name) ? 'text-red-500' : 'text-gray-600'}`} title='Medicament name'>Name *</label>
           <input
             type="text"
             value={form.name}
             onChange={(e) => update('name', e.target.value)}
             className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.name) ? 'border-red-500' : 'border-gray-300'}`}
+            placeholder='Dolipran'
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.form) ? 'text-red-500' : 'text-gray-600'}`}>Form *</label>
+            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.form) ? 'text-red-500' : 'text-gray-600'}`} title='Medicament Form'>Form *</label>
             <input
               type="text"
               value={form.form}
               onChange={(e) => update('form', e.target.value)}
               className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.form) ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder='POUDRE POUR SOLUTION BUVABLE'
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">Dosage</label>
+            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide" title='Medicament dosage in mg'>Dosage</label>
             <input
               type="text"
               value={form.dosage}
-              onChange={(e) => update('dosage', e.target.value)}
+              onChange={(e) =>  update('dosage', e.target.value)}
+              onBlur={(e) => {
+                  const value = e.target.value.trim();
+                  if (!value) return;
+                  if (!value.match(/^[0-9]+ [a-zA-Z]+$/))
+                  {
+                    update('dosage', '')
+                    set_toast('Invalid dosege format', 0);
+                  }
+              }}
               className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              placeholder='300 MG'
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.category) ? 'text-red-500' : 'text-gray-600'}`}>Category *</label>
+          <div title='Medicament Category'>
+            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.category) ? 'text-red-500' : 'text-gray-600'}`} >Category *</label>
             <input
               type="text"
               value={form.category}
               onChange={(e) => update('category', e.target.value)}
               className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.category) ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder='PARACETAMOL'
             />
           </div>
-          <div>
-            <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">base remboursement</label>
+          <div title='base remboursement percentage'>
+            <label className={`text-xs font-medium text-gray-600 uppercase tracking-wide ${(error && form.is_reimbursable && !form.base_remboursement) ? 'text-red-500' : 'text-gray-600'}`} >base remboursement</label>
             <input
-              type="number"
-              step="0.01"
-              min={0}
-              value={form.base_remboursement}
+              type="text" 
+              inputMode="numeric"  
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('ppm_price', e.target.value)}}
               disabled={!form.is_reimbursable}
-              onChange={(e) => update('base_remboursement', e.target.value)}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:opacity-50 "
+              value={form.base_remboursement}
+              className={`mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:opacity-50 ${(error && form.is_reimbursable && !form.base_remboursement)? 'border-red-500' : 'border-gray-300'}`}
+              placeholder='12.85'
             />
           </div>
-          <div>
-            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.manufacturer) ? 'text-red-500' : 'text-gray-600'}`}>Manufacturer *</label>
+          <div title='The manufactrurer of the Medicament'>
+            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.manufacturer) ? 'text-red-500' : 'text-gray-600'}`} >Manufacturer *</label>
             <input
               type="text"
               value={form.manufacturer}
               onChange={(e) => update('manufacturer', e.target.value)}
               className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.manufacturer) ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder='Opella'
             />
           </div>
-          <div>
-            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.ppm_price) ? 'text-red-500' : 'text-gray-600'}`}>Price (PPM) *</label>
+          <div title='Marketing Authorization (Autorisation de Mise sur le Marché)'>
+            <label className={`text-xs font-medium uppercase tracking-wide  'text-gray-600'}`} >Amm Number</label>
             <input
-              type="number"
-              step="0.01"
-              min={0}
+              type="text" 
+              inputMode="numeric" 
+              maxLength={13} 
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('amm_number', e.target.value)}}
+              value={form.amm_number}
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm 'border-gray-300'}`}
+              placeholder='6118000040279'
+            />
+          </div>
+          <div title='Legal classification (Classification réglementaire)'>
+            <label className={`text-xs font-medium uppercase tracking-wide  'text-gray-600'}`} >Tableau</label>
+            <input
+              type="text"
+              value={form.tableau}
+              onChange={(e) => update('tableau', e.target.value)}
+              onBlur={(e) => {
+                const value = e.target.value.trim();
+
+                if (!value) return;
+
+                if (!value.match(/[ABC]{1}$/))
+                {
+                  update('tableau', '');
+                  set_toast('Invaid Tableau value (A, B, C)', 0);
+                }
+              }}
+              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm 'border-gray-300'}`}
+              placeholder='A'
+            />
+          </div>
+          <div title='Medicament price'>
+            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.ppm_price) ? 'text-red-500' : 'text-gray-600'}`} >Price (PPM) *</label>
+            <input
+              type="text" 
+              inputMode="numeric"  
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('ppm_price', e.target.value)}}
               value={form.ppm_price}
-              onChange={(e) => update('ppm_price', e.target.value)}
               className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.ppm_price) ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder='12.85'
             />
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm" title='this is the Medicament reimursable (if you checked it you have to enter base remboursement perentage)'>
           <input
             type="checkbox"
             checked={form.is_reimbursable}

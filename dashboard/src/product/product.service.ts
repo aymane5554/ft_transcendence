@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { products_dto } from './DTO/product.dto';
 
@@ -33,6 +33,8 @@ export class ProductService {
 
     async add_product(body: products_dto)
     {
+        if (body.is_reimbursable && !body?.base_remboursement)
+            throw new BadRequestException('Please provide the base rembourement');
         const insert = await this.prisma.products.create({
             data: body
         })
