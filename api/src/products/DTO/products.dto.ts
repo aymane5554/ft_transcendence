@@ -28,6 +28,9 @@ export class products_dto
 
     @IsOptional()
     @IsString()
+    @Matches(/^[0-9]+ [a-zA-Z]+$/, {
+        message: 'please enter a valid dosage value'
+    })
     dosage?: string;
 
     @IsNotEmpty()
@@ -45,7 +48,7 @@ export class products_dto
 
     @IsOptional()
     @IsBoolean()
-    is_reimbursable?: boolean;
+    is_reimbursable?: boolean = false;
 
     @IsOptional()
     @IsNumber()
