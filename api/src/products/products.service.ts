@@ -30,6 +30,8 @@ export class ProductsService {
 
     async addProduct(body: products_dto)
     {
+         if (body.is_reimbursable && !body?.base_remboursement)
+            throw new BadRequestException('Please provide the base rembourement');
         const insert = await this.prisma.products.create({
             data: body
         })
