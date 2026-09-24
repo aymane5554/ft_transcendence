@@ -9,8 +9,8 @@ export class Message {
   constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false) {}
 }
 
-class Uploads {
-  constructor(public id: string, public progress: number) {}
+export class Uploads {
+  constructor(public id: string, public progress: number, public files: FileList) {}
 }
 
 export default function Conversation({ isLoading, socketRef, conversation, messages, setMessages, status, setNews, dbRef , messagessRef }: { isLoading: boolean; socketRef: React.RefObject<WebSocket | null>;
@@ -46,7 +46,7 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
       try {
         const data = await new Promise<Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}>>((resolve, reject) => {
           const request = new XMLHttpRequest();
-          setUploads([...uploads, new Uploads(uploadId, 0)]);
+          setUploads([...uploads, new Uploads(uploadId, 0, files)]);
           request.open('POST', `${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-messages`);
           request.withCredentials = true;
           request.upload.addEventListener('progress', (event) => {
@@ -157,22 +157,7 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
       {isLoading ? (
         <ConvLoading />
       ) : (
-        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef} />
-      )}
-      {uploads.length > 0 && (
-        <div className="flex flex-col items-center justify-center gap-2 border-t border-[#cacaca] bg-white p-3">
-          <span className="text-sm text-slate-700">Uploading files...</span>
-          <div className="flex w-full flex-col gap-2">
-            {uploads.map((upload) => (
-              <div key={upload.id} className="flex w-full flex-col gap-1">
-                <div className="flex w-full items-center justify-between">
-                  <span className="text-sm text-slate-700">File</span>
-                  <span className="text-sm text-slate-700">{upload.progress}%</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef} uploads={uploads} />
       )}
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">

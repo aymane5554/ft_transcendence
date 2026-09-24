@@ -7,11 +7,12 @@ import  MessageComponent  from "./message";
 import { addMessage, ChatDB, getConvPrevMessages } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
 import { DashRing } from "./upload_ui";
+import { Uploads } from "./conversation";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
 
-export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef }:{ 
+export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef, uploads }:{ 
     socketRef: React.RefObject<WebSocket | null>;
     conversation: ConversationClass;
     messages: Map<string, Message[]>;
@@ -20,6 +21,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>;
     dbRef: React.RefObject<any | null>;
     messagessRef: React.RefObject<Map<string, Message[]>>;
+    uploads : Uploads[];
 }) {
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef<boolean>(false);
@@ -203,6 +205,31 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation}/>
             );
         })}
+        {uploads.length > 0 && (
+          <div className="flex w-full flex-col px-12 gap-2">
+            {uploads.map((upload) => (
+              <div key={upload.id} className="flex self-end w-[80%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm">
+                    <div className="flex flex-col gap-2 w-full">
+                        {Array.from(upload.files).map((file, index) => (
+                            <div key={index} className="text-xs text-slate-500">
+                                {file.type.startsWith("image/") ? (
+                                    <Image src={URL.createObjectURL(file)} alt={file.name} width={50} height={50} className="w-full flex-1 shrink-0" />
+                                ) : (
+                                    <span>{file.name}</span>
+                                )}
+                            </div>
+                        ))}
+                        <div className="relative h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+                            <div
+                                className="h-full rounded-full bg-[#0E6245] transition-[width] duration-300"
+                                style={{ width: `${Math.min(100, Math.max(0, upload.progress))}%` }}
+                            />
+                        </div>
+                    </div>
+              </div>
+            ))}
+          </div>
+        )}
         </div>
     )
 }
