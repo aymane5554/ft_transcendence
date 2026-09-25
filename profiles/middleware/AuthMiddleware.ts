@@ -38,11 +38,7 @@ export default async function AuthMiddleware(
     if (!tokenPayload.exp) {
       return res.status(401).json({ message: "Invalid token" });
     }
-    //still need to add the token to the blacklist table
     if (!user) {
-      const insert = await prisma.blacklisted_tokens.create({
-        data: { token: token, expires_at: new Date(tokenPayload.exp * 1000) },
-      });
       res.json({ message: "user do not exist" });
       return;
     }

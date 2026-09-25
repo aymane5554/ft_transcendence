@@ -17,6 +17,8 @@ export default async function getUser(req: AuthRequest, res: Response) {
         last_name: true,
         email: true,
         phone: true,
+        city: true,
+        region: true,
         created_at: true,
         enable_2fa: true,
       },
