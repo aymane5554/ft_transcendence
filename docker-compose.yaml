@@ -1,6 +1,5 @@
 volumes:
   db:
-  indexdb:
   uploads:
 
 networks:
@@ -20,7 +19,6 @@ services:
       - "8000:9000"
     volumes:
       - uploads:/app/uploads
-      - indexdb:/app/db
       - ./keys:/usr/src/keys:ro
 
   db:
@@ -36,7 +34,7 @@ services:
     volumes:
       - db:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - ./db/conversation.sql:/app/conversation.sql
+      - ./db/upload_init.sql:/docker-entrypoint-initdb.d/02-upload_init.sql:ro
 
   pstgreadmin:
     image: dpage/pgadmin4

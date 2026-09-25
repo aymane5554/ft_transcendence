@@ -43,8 +43,8 @@ export default function Home() {
       const userData = await res.json();
       localStorage.setItem('user_id', userData.user_id);
       localStorage.setItem('role', userData.role);
-      localStorage.setItem('first_name', userData.first_name);
-      localStorage.setItem('last_name', userData.last_name);
+      localStorage.setItem('user_firstname', userData.first_name);
+      localStorage.setItem('user_lastname', userData.last_name);
       localStorage.setItem('email', userData.email);
       localStorage.setItem('phone', userData.phone);
       try {

@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from models import Files
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import select, or_
+from sqlalchemy import func
 from pydantic import BaseModel
 from typing import Optional
 from os import getenv
@@ -28,6 +29,7 @@ else:
 ALGORITHM = os.getenv("ALGORITHM")
 
 MAX_SIZE = 16 * 1024 * 1024   # 16 MB
+STORAGE_MAX_SIZE = 30 * 1024 * 1024  # 100 MB
 
 ALLOWED_TYPES = {
     "image/jpeg":  [".jpg", ".jpeg"],
@@ -65,7 +67,7 @@ async def get_db():
             await session.rollback()
             raise
 
-async def validate_upload(file: UploadFile) -> bytes:
+async def validate_upload(file: UploadFile, user: dict, db: AsyncSession) -> bytes:
     if file.size and file.size > MAX_SIZE:
         raise HTTPException(413, detail="File too large")
     
@@ -82,6 +84,14 @@ async def validate_upload(file: UploadFile) -> bytes:
         raise HTTPException(415, detail="Extension does not match file type")
 
     await file.seek(0)
+    user_storage_size = select(func.sum(Files.file_size)).where(Files.sender_id == user.get("user_id"))
+    db_result = await db.execute(user_storage_size)
+    user_storage_size = db_result.scalar_one_or_none() or 0
+    print(f"User {user.get('user_id')} current storage size: {(user_storage_size + file.size)  / (1024 * 1024) } megabytes")
+    if user_storage_size and user_storage_size + file.size > STORAGE_MAX_SIZE:
+        await file.close()
+        os.remove(file.filename) if file.filename and os.path.exists(file.filename) else None
+        raise HTTPException(413, detail="User storage limit exceeded")
     return contents
 
 app = FastAPI()
@@ -190,7 +200,7 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
         if existing_file_path.exists():
             existing_file_path.unlink()
         await db.delete(existing_profile)
-    contents = await validate_upload(file)
+    contents = await validate_upload(file, user, db)
     filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
     file_obj = Files(
         sender_id=user_id,
@@ -221,7 +231,7 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
         if existing_file_path.exists():
             existing_file_path.unlink()
         await db.delete(existing_profile)
-    contents = await validate_upload(file)
+    contents = await validate_upload(file, user, db)
     filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
     ret.append(filename)
     file_obj = Files(
@@ -246,7 +256,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
     role = user.get("role")
     ret = []
     for file in files:
-        contents = await validate_upload(file)
+        contents = await validate_upload(file, user, db)
         filename = await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, user)
         ret.append(FileResposeModel(
             sender_id=user_id,
@@ -275,7 +285,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         raise HTTPException(status_code=403, detail="Only pharmacies can upload products")
     ret = []
     for file in files:
-        contents = await validate_upload(file)
+        contents = await validate_upload(file, user, db)
         filename = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, user)
         ret.append(FileResposeModel(
             sender_id=user_id,

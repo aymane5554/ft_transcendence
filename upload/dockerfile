@@ -6,11 +6,8 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN apt update && apt install -y sqlite3 libmagic1
+RUN apt update && apt install -y libmagic1
 
-COPY init.sql .
-
-RUN mkdir -p /app/db && sqlite3 /app/db/index.db < /app/init.sql
 
 COPY . .
 
