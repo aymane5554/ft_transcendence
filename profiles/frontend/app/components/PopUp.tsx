@@ -8,6 +8,8 @@ export type ProfileFormValues = {
   lastName: string;
   email: string;
   phone: string;
+  city: string;
+  region: string;
 };
 
 type PopUpProps = {
@@ -19,7 +21,7 @@ type PopUpProps = {
 
 const inputBase =
   "w-full rounded-xl border border-[var(--borders)] bg-white px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2 focus:ring-emerald-100";
-const namePattern = /^\p{L}+$/u;
+const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const phonePattern = /^\+?[0-9\s().-]+$/;
 
 export default function PopUp({
@@ -67,6 +69,18 @@ export default function PopUp({
       nextErrors.lastName = "Last name is required.";
     } else if (!namePattern.test(values.lastName.trim())) {
       nextErrors.lastName = "Last name must contain letters only.";
+    }
+
+    if (!values.city.trim()) {
+      nextErrors.city = "city is required.";
+    } else if (!namePattern.test(values.city.trim())) {
+      nextErrors.city = "city must contain letters only.";
+    }
+
+    if (!values.region.trim()) {
+      nextErrors.region = "region is required.";
+    } else if (!namePattern.test(values.region.trim())) {
+      nextErrors.region = "region must contain letters only.";
     }
 
     if (!values.phone.trim()) {
@@ -147,6 +161,26 @@ export default function PopUp({
                   placeholder="Last name"
                 />
                 {errors.lastName && <FieldError message={errors.lastName} />}
+              </Field>
+              <Field label="City">
+                <input
+                  className={`${inputBase} ${errors.city ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+
+                  value={values.city}
+                  onChange={(event) => updateField("city", event.target.value)}
+                  placeholder="city"
+                />
+                {errors.city && <FieldError message={errors.city} />}
+              </Field>
+              <Field label="Region">
+                <input
+                  className={`${inputBase} ${errors.region ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+
+                  value={values.region}
+                  onChange={(event) => updateField("region", event.target.value)}
+                  placeholder="region"
+                />
+                {errors.region && <FieldError message={errors.region} />}
               </Field>
             </div>
             <Field label="Phone Number">
