@@ -112,6 +112,14 @@ CREATE TABLE messages(
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE blacklisted_tokens(
+    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    token VARCHAR NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
+
 CREATE TABLE product_watchers (
     id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
