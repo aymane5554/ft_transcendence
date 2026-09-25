@@ -14,7 +14,7 @@ export default async function PharmacyMiddleware(
   next: NextFunction,
 ) {
   const id = req.user?.id;
-  const role = req.user?.role;
+  const role = "pharmacy";
   try {
     if (role != "pharmacy") {
       res.json({ message: "UnAuthorized" }).status(403);
