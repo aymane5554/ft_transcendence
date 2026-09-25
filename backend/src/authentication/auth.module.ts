@@ -5,9 +5,8 @@ import { AuthService } from './auth.service';
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
+import { RedisService } from '../redis/redis.service'
 import { GoogleStrategy } from '../strategy/google.strategy'
-import { TokenCleanService } from '../cron/token.clean.service';
-import { UserCleanService } from '../cron/user.clean.service';
 import * as path from 'path';
 
 @Module({
@@ -19,6 +18,6 @@ import * as path from 'path';
 		})
 	],
 	controllers: [AuthController],
-	providers: [AuthService, PrismaService, MailService, GoogleStrategy, TokenCleanService, UserCleanService]
+	providers: [AuthService, PrismaService, MailService, GoogleStrategy, RedisService]
 })
 export class AuthModule {}

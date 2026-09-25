@@ -83,6 +83,14 @@ export class updateGoogleUserDto {
     @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
     phone_number!: string
 
+    @IsString({ message: 'region must be a string' })
+    @IsNotEmpty({ message: 'region not provided' })
+    region!: string
+    
+    @IsString({ message: 'city must be a string' })
+    @IsNotEmpty({ message: 'city not provided' })
+    city!: string
+
     @IsString({ message: 'role must be a string' })
     @IsNotEmpty({message: 'role is not selected'})
     @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })

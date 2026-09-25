@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start -p 3000",
+    "dev": "dotenv run -f ../.env -- next dev -p 3000",
+    "build": "dotenv run -f ../.env -- next build",
+    "start": "dotenv run -f ../.env -- next start -p 3000",
     "lint": "eslint"
   },
   "dependencies": {
@@ -15,6 +15,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "dotenv": "^18.0.3",
     "framer-motion": "^12.42.2",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.23.0",

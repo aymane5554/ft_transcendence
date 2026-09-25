@@ -5,15 +5,30 @@ import { useEffect, useState } from 'react'
 import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiAlertCircle } from "react-icons/fi"
 import { poppins, inter } from '../fonts'
 import { set_toast } from '../../utils/toast'
+import { moroccoRegions } from "@/tools/regions"
+import DropDown from "@/components/Dropdown"
+import { FaStaffSnake } from "react-icons/fa6";
 
 export default function Onbroaring() {
     
+    const router = useRouter()
     const [phone_number, setphonenumber] = useState<string>('')
     const [role, setrole] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
     const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
-    
-    const router = useRouter()
+    const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
+    const [region, setRegion] = useState<string>(regions[0])
+    const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
+    const [city, setCity] = useState<string>(cities[0])
+
+    useEffect(() => {
+        setCities(moroccoRegions.get(region)!)
+    }, [region])
+
+    useEffect(() => {
+        setCity(cities[0])
+    }, [cities])
+
 
     useEffect(()=> {
         async function verify_token() {
@@ -39,7 +54,7 @@ export default function Onbroaring() {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ phone_number, role })
+                body: JSON.stringify({ phone_number, role, region, city })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -99,31 +114,37 @@ export default function Onbroaring() {
                                 onChange={(e) => {setphonenumber(e.target.value)}}
                             />
                         </div>
+                        <div className="flex gap-3 w-full">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
+                                <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
+                                <DropDown option={cities} selected={city} setSelected={setCity} />
+                            </div>
+                        </div>
                         {/* Role */}
                         <p className="text-sm font-bold text-gray-500">Create account as:</p>
-                        <div className="grid grid-cols-2 gap-3 w-full">
+                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
                             <button
                                 type="button"
                                 onClick={() => setrole('client')}
-                                className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
-                                    role === 'client'
-                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
-                                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'client' ? 'bg-white text-green-700 shadow-sm text-primary' : 'text-gray-500'
                                 }`}
                             >
                                 <FiUser className="w-4 h-4" />
-                                Client
+                                client
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setrole('pharmacy')}
-                                className={`flex items-center justify-center gap-2 p-3 rounded-md border font-bold text-sm transition-all cursor-pointer ${
-                                    role === 'pharmacy'
-                                        ? 'border-green-700 bg-green-50 text-green-700 shadow-sm ring-1 ring-green-700'
-                                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'pharmacy' ? 'bg-white text-green-700 shadow-sm text-primary' : 'text-gray-500'
                                 }`}
                             >
-                                <FiPlusCircle className="w-4 h-4" />
+                                <FaStaffSnake className="w-4 h-4" />
                                 pharmacy
                             </button>
                         </div>

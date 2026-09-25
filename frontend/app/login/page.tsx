@@ -67,7 +67,7 @@ export default function Login() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
                 <Logo width={70} height={70}/>
                 <div className="text-center">
-                    <h1 className={`text-3xl text-green-700 font-bold text-gray-900 ${poppins.className}`}>Welcome Back</h1>
+                    <h1 className={`text-3xl text-green-700 font-bold ${poppins.className}`}>Welcome Back</h1>
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
@@ -134,7 +134,7 @@ export default function Login() {
                         <div className="flex-grow border-t border-gray-300"></div>
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
-                            onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
+                            onClick={() => { window.location.href = `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/google` }}>
                         <FcGoogle className="w-5 h-5" />
                         Login with Google
                     </button>

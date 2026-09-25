@@ -16,8 +16,6 @@ export default function Register() {
 
     const router = useRouter()
 
-
-
     const [first_name, setfirstname] = useState<string>('')
     const [last_name, setlastname] = useState<string>('')
     const [phone_number, setphonenumber] = useState<string>('')

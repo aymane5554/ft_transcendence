@@ -4,10 +4,15 @@ import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
 import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class OnbroadingJWTGuard implements CanActivate {
-	constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
+	private public_key: string
+
+    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {
+		this.public_key = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
+	}
 
 	async canActivate(context: ExecutionContext) {
 		try {
@@ -15,11 +20,10 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const onbroading_token: string | null = request.cookies.onbroading_token;
 			if (!onbroading_token)
 				throw new UnauthorizedException('invalid or expired session')
-			const blacklisted_token: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: {token: onbroading_token} })
-			if (blacklisted_token)
+			await this.jwt.verifyAsync(onbroading_token, { publicKey: this.public_key, algorithms: ['RS256'] })
+			const result = await this.redis.exists(`blacklist:${onbroading_token}`)
+			if (result === 1)
 				throw new UnauthorizedException('invalid or expired session')
-			const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-			await this.jwt.verifyAsync(onbroading_token, { publicKey: public_key, algorithms: ['RS256'] })
 			return true
 		} catch (error) {
 			console.log('[ONBROADING GUARD ERROR]: ', error)

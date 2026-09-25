@@ -34,14 +34,16 @@ model conversations {
 }
 
 model listed_products {
-  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id      String?     @db.Uuid
-  pr_id      String?     @db.Uuid
-  in_stock   Boolean?    @default(false)
-  quantity   Int         @default(0)
-  updated_at DateTime?   @default(now()) @db.Timestamptz(6)
-  pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-  products   products?   @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ph_id            String?            @db.Uuid
+  pr_id            String?            @db.Uuid
+  in_stock         Boolean?           @default(false)
+  quantity         Int                @default(0)
+  updated_at       DateTime?          @default(now()) @db.Timestamptz(6)
+  pharmacies       pharmacies?        @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  products         products?          @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  notifications    notifications[]
+  product_watchers product_watchers[]
 
   @@unique([ph_id, pr_id])
 }
@@ -76,7 +78,7 @@ model pharmacies {
   status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
-  users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   pharmacy_guards         pharmacy_guards[]
   pharmacy_standard_hours pharmacy_standard_hours[]
 }
@@ -123,30 +125,58 @@ model products {
 }
 
 model users {
-  user_id                                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  first_name                                 String          @db.VarChar
-  last_name                                  String          @db.VarChar
-  phone                                      String          @db.VarChar
-  email                                      String          @unique @db.VarChar
-  role                                       role            @default(client)
-  enable_2fa                                 Boolean?        @default(false)
-  code_2fa                                   String?         @db.VarChar
-  password                                   String?         @db.VarChar
-  reset_token                                String?         @unique @db.VarChar
-  reset_token_expire_time                    DateTime?       @db.Timestamptz(6)
-  access_token_version                       Int?            @default(0)
-  created_at                                 DateTime?       @default(now()) @db.Timestamptz(6)
-  conversations_conversations_ph_idTousers   conversations[] @relation("conversations_ph_idTousers")
-  conversations_conversations_user_idTousers conversations[] @relation("conversations_user_idTousers")
-  messages_messages_receiver_idTousers       messages[]      @relation("messages_receiver_idTousers")
-  messages_messages_sender_idTousers         messages[]      @relation("messages_sender_idTousers")
+  user_id                                    String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  first_name                                 String             @db.VarChar
+  last_name                                  String             @db.VarChar
+  phone                                      String             @db.VarChar
+  email                                      String             @unique @db.VarChar
+  city                                       String             @db.VarChar
+  region                                     String             @db.VarChar
+  role                                       role               @default(client)
+  enable_2fa                                 Boolean?           @default(false)
+  code_2fa                                   String?            @db.VarChar
+  active                                     Boolean?           @default(true)
+  delete_at                                  DateTime?          @db.Timestamptz(6)
+  password                                   String?            @db.VarChar
+  reset_token                                String?            @unique @db.VarChar
+  reset_token_expire_time                    DateTime?          @db.Timestamptz(6)
+  access_token_version                       Int?               @default(0)
+  created_at                                 DateTime?          @default(now()) @db.Timestamptz(6)
+  conversations_conversations_ph_idTousers   conversations[]    @relation("conversations_ph_idTousers")
+  conversations_conversations_user_idTousers conversations[]    @relation("conversations_user_idTousers")
+  messages_messages_receiver_idTousers       messages[]         @relation("messages_receiver_idTousers")
+  messages_messages_sender_idTousers         messages[]         @relation("messages_sender_idTousers")
+  notifications                              notifications[]
   pharmacies                                 pharmacies?
+  product_watchers                           product_watchers[]
+}
+
+model notifications {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String           @db.Uuid
+  message         String
+  lpr_id          String?          @db.Uuid
+  is_read         Boolean          @default(false)
+  created_at      DateTime         @default(now()) @db.Timestamptz(6)
+  listed_products listed_products? @relation(fields: [lpr_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users           users            @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model product_watchers {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String          @db.Uuid
+  lpr_id          String          @db.Uuid
+  listed_products listed_products @relation(fields: [lpr_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users           users           @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, lpr_id])
 }
 
 enum role {
   client
   pharmacy
   admin
+  superadmin
 }
 
 enum guard_type {

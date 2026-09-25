@@ -4,10 +4,15 @@ import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
 import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class JWTGuard implements CanActivate {
-    constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
+	private public_key: string
+
+    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {
+		this.public_key = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
+	}
 
     async canActivate(context: ExecutionContext) {
 		try {
@@ -15,24 +20,19 @@ export class JWTGuard implements CanActivate {
 			const access_token: string | null = request.cookies.access_token
 			if (!access_token)
 				throw new UnauthorizedException('invalid or expired session')
-			const blacklisted_token: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: {token: access_token} })
-			if (blacklisted_token)
+			const payload = await this.jwt.verifyAsync(access_token, { publicKey: this.public_key, algorithms: ['RS256'] })
+			request['user'] = payload
+			const result = await this.redis.exists(`blacklist:${access_token}`)
+			if (result === 1)
 				throw new UnauthorizedException('invalid or expired session')
-			const public_key: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-			const payload = await this.jwt.verifyAsync(access_token, { publicKey: public_key, algorithms: ['RS256'] })
 			const user: users | null = await this.prisma.users.findUnique({ where: {user_id: payload.user_id} })
 			if (!user) {
-				await this.prisma.blacklisted_tokens.create({
-					data: {
-						token: access_token,
-						expires_at: new Date(payload.exp * 1000) 
-					}
-				})
+				await this.redis.set(`blacklist:${access_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
 				throw new UnauthorizedException('invalid or expired session')
 			}
+
 			if (user.access_token_version !== payload.access_token_version)
 				throw new UnauthorizedException('invalid or expired session')
-			request['user'] = payload
 			return true
 		} catch (error) {
 			console.log('[JWT GUARD ERROR]: ', error)

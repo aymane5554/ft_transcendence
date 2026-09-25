@@ -10,10 +10,11 @@ import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto';
 import * as path from 'path';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class AuthService {
-    constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService ) {}
+    constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
 
     async registerUsersService(dto: registerDto) {
         try {
@@ -23,6 +24,8 @@ export class AuthService {
                 last_name: dto.last_name,
                 email: dto.email,
                 phone: dto.phone_number,
+                region: dto.region,
+                city: dto.city,
                 role: dto.role,
                 password: encrypted_password,
                 access_token_version: 1
@@ -42,6 +45,8 @@ export class AuthService {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
+                throw new UnauthorizedException('email or password incorrect')
+            if (!user.active)
                 throw new UnauthorizedException('email or password incorrect')
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
@@ -207,18 +212,15 @@ export class AuthService {
                     first_name: temporary_user.first_name,
                     last_name: temporary_user.last_name,
                     email: temporary_user.email,
+                    region: dto.region,
+                    city: dto.city,
                     phone: dto.phone_number,
                     role: dto.role,
                     access_token_version: 1
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.prisma.blacklisted_tokens.create({     
-                data: {
-                    token: onbroading_token,
-                    expires_at: new Date(payload.exp * 1000)
-                }
-            })
+            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
@@ -244,14 +246,8 @@ export class AuthService {
             if (access_token) {
                 response.clearCookie('access_token')
                 const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp) {
-                    await this.prisma.blacklisted_tokens.create({     
-                        data: {
-                            token: access_token,
-                            expires_at: new Date(decoded_payload.exp * 1000) 
-                        }
-                    })
-                }
+                if (decoded_payload && decoded_payload.exp)
+                    await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
@@ -292,12 +288,7 @@ export class AuthService {
                 throw new UnauthorizedException('invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: token_2fa,
-                    expires_at: new Date(request_user.exp * 1000)
-                }
-            })
+            await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
             await this.prisma.users.update({
                 where: { user_id: request_user.user_id },
                 data: {code_2fa: null}

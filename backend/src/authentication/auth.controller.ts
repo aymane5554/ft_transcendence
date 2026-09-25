@@ -51,7 +51,7 @@ export class AuthController {
 	}
 
 	@Get('/google')
-	// @UseGuards(AuthGuard('google'))
+	@UseGuards(AuthGuard('google'))
 	googleAuth() {}
 
 	@Get('/google/callback')
