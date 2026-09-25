@@ -127,3 +127,54 @@ CREATE TABLE notifications (
     is_read    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+WITH new_user AS (
+    INSERT INTO users (
+        first_name,
+        last_name,
+        phone,
+        email,
+        city,
+        region,
+        role,
+        password
+    )
+    VALUES (
+        'Amine',
+        'El Fassi',
+        '+212523123456',
+        'pharmacie.alchifa@example.com',
+        'Khouribga',
+        'Béni Mellal-Khénifra',
+        'pharmacy',
+        '$2b$10$/9gT3XUvkCQRNIh4RElcourjJabZB0s0gQyTnbVgatdp6//3lEbP.'
+    )
+    RETURNING user_id
+)
+
+INSERT INTO pharmacies (
+    inpe,
+    rc,
+    patente,
+    name,
+    phone,
+    user_id,
+    longitude,
+    latitude,
+    region,
+    city,
+    status
+)
+SELECT
+    'INPE-0001234',
+    'RC-56789',
+    'PAT-4321',
+    'Pharmacie Al Chifa',
+    '+212523987654',
+    user_id,
+    -6.9063,
+    32.8811,
+    'Béni Mellal-Khénifra',
+    'Khouribga',
+    'accepted'
+FROM new_user;
