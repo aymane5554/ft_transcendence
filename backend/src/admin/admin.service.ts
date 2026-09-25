@@ -8,11 +8,11 @@ import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
-
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class AdminService {
-    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService ) {}
+    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
 
     async loginAdminService(dto: loginDto, response: Response) {
         try {
@@ -77,12 +77,7 @@ export class AdminService {
                 throw new UnauthorizedException('invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: token2fa,
-                    expires_at: new Date(requestUser.exp * 1000)
-                }
-            })
+            await this.redis.set(`blacklist:${token2fa}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
             await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
             const new_payload = {
                 user_id : user.user_id,
@@ -168,7 +163,13 @@ export class AdminService {
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
             if (!user)
                 throw new NotFoundException('user not found')
-            await this.prisma.users.delete({ where: { user_id: user.user_id } })
+            await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: {
+                    active: false,
+                    delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
+                }
+            })
             return { message: 'User deleted successfully' }
         } catch(error) {
             console.log('[DELETE USER ERROR]:', error)
@@ -276,6 +277,30 @@ export class AdminService {
         }
     }
     
+    async getAdminsService() {
+        try {
+            const admins = await this.prisma.users.findMany({
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    email: true,
+                    phone: true,
+                    role: true
+                },
+                where: {
+                    role: {
+                        in: ['superadmin', 'admin']
+                    }
+                }
+            })
+            return { admins }
+        } catch(error) {
+            console.log('[GET ADMINS ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
     async addAdminService(dto: addAdminDto) {
         try {
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
@@ -285,6 +310,8 @@ export class AdminService {
                     last_name: dto.last_name,
                     email: dto.email,
                     phone: dto.phone_number,
+                    region: dto.region,
+                    city: dto.city,
                     role: dto.role,
                     password: encrypted_password,
                     access_token_version: 1
@@ -292,7 +319,7 @@ export class AdminService {
             })
             return { message: 'Admin created successfully' }
         } catch(error) {
-            console.log(error)
+            console.log('[ADD ADMINS ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code == 'P2002')
                     throw new ConflictException('email already in use')
@@ -309,7 +336,7 @@ export class AdminService {
                 throw new NotFoundException('user not found')
             if (!admin.password)
                 throw new UnauthorizedException('password incorrect')
-            const passwordCheck: boolean = await bcrypt.compare(dto.password, admin.password)
+            const passwordCheck: boolean = await bcrypt.compare(dto.emailPassword, admin.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('password incorrect')
             await this.prisma.users.update({
@@ -331,12 +358,12 @@ export class AdminService {
                 throw new NotFoundException('user not found')
             if (!admin.password)
                 throw new UnauthorizedException('password incorrect')
-            const passwordCheck: boolean = await bcrypt.compare(dto.password, admin.password)
+            const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword, admin.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('password incorrect')
             await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
-                data: { password: dto.new_password }
+                data: { password: dto.newPassword }
             })
             return { message: 'password changed successfully' }
         } catch(error) {
@@ -392,14 +419,8 @@ export class AdminService {
             if (access_token) {
                 response.clearCookie('access_token')
                 const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp) {
-                    await this.prisma.blacklisted_tokens.create({     
-                        data: {
-                            token: access_token,
-                            expires_at: new Date(decoded_payload.exp * 1000) 
-                        }
-                    })
-                }
+                if (decoded_payload && decoded_payload.exp)
+                    await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {

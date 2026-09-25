@@ -63,6 +63,9 @@ export class AdminController {
         return this.adminService.deletePharmacyService(dto.id)
     }
 
+    @Get('/admins')
+    getAdmins() { return this.adminService.getAdminsService() }
+
     @Post('/add-admin')
     addAdmin(@Body() dto: addAdminDto) {
         return this.adminService.addAdminService(dto)

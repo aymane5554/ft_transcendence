@@ -4,10 +4,15 @@ import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
 import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class AdminJWTGuard implements CanActivate {
-    constructor ( private jwt: JwtService, private prisma:PrismaService ) {}
+	private public_key: string
+
+    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {
+		this.public_key = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
+	}
 
     async canActivate(context: ExecutionContext) {
         try {
@@ -15,24 +20,18 @@ export class AdminJWTGuard implements CanActivate {
             const accessToken: string | null = request.cookies.access_token;
             if (!accessToken)
                 throw new UnauthorizedException('invalid or expired session')
-            const blacklistedToken: blacklisted_tokens | null = await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } })
-            if (blacklistedToken)
-                throw new UnauthorizedException('invalid or expired session')
-            const publicKey: string = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-            const payload = await this.jwt.verifyAsync(accessToken, { publicKey: publicKey, algorithms: ['RS256'] })
+            const payload = await this.jwt.verifyAsync(accessToken, { publicKey: this.public_key, algorithms: ['RS256'] })
+            if (payload.role !== 'admin' && payload.role !== 'superadmin')
+                throw new ForbiddenException('you are unauthorized for this page')
             request['user'] = payload
+			const result = await this.redis.exists(`blacklist:${accessToken}`)
+			if (result === 1)
+				throw new UnauthorizedException('invalid or expired session')
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: payload.user_id } })
             if (!user) {
-                await this.prisma.blacklisted_tokens.create({     
-                    data: {
-                        token: accessToken,
-                        expires_at: new Date(payload.exp * 1000)
-                    }
-                })
+                await this.redis.set(`blacklist:${accessToken}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
                 throw new UnauthorizedException('invalid or expired session')
             }
-            if (user.role !== 'admin' && user.role !== 'superadmin')
-                throw new ForbiddenException('you are unauthorized for this page')
             return true
         } catch (error) {
             console.log('[JWT GUARD ERROR]: ', error)

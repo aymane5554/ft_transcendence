@@ -177,7 +177,15 @@ export class addAdminDto {
     @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
     @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
     phone_number!: string
-    
+
+    @IsString({ message: 'region must be a string' })
+    @IsNotEmpty({ message: 'region not provided' })
+    region!: string
+
+    @IsString({ message: 'city must be a string' })
+    @IsNotEmpty({ message: 'city not provided' })
+    city!: string
+
     @IsString({ message: 'role must be a string' })
     @IsNotEmpty({message: 'role is not selected'})
     @IsIn(['admin', 'superadmin'], { message: 'role should be client or pharmacie only' })
@@ -202,7 +210,7 @@ export class updateAdminEmailDto {
     @MinLength(8, { message: 'password must be at least 8 chracters' })
     @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
     // .* needs to be understanded
-    password!: string
+    emailPassword!: string
 }
 
 export class updateAdminPasswordDto {
@@ -211,12 +219,12 @@ export class updateAdminPasswordDto {
     @MinLength(8, { message: 'password must be at least 8 chracters' })
     @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
     // .* needs to be understanded
-    password!: string
+    currentPassword!: string
 
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
     @MinLength(8, { message: 'password must be at least 8 chracters' })
     @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
     // .* needs to be understanded
-    new_password!: string
+    newPassword!: string
 }

@@ -5,6 +5,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { JwtModule } from '@nestjs/jwt';
 import { MailService } from '../mail/mail.service';
 import { readFileSync } from 'fs'
+import { UserCleanService } from '../cron/user.clean.service';
+import { RedisService } from '../redis/redis.service'
 import * as path from 'path';
 
 @Module({
@@ -15,7 +17,7 @@ import * as path from 'path';
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		})
 	],
-  providers: [AdminService, PrismaService, MailService],
+  providers: [AdminService, PrismaService, MailService, UserCleanService, RedisService],
   controllers: [AdminController]
 })
 export class AdminModule {}
