@@ -116,6 +116,8 @@ UPLOAD_DIR_CONVERSATIONS = Path("uploads/messages")
 UPLOAD_DIR_CONVERSATIONS.mkdir(exist_ok=True, parents=True)
 UPLOAD_DIR_PRODUCTS = Path("uploads/products")
 UPLOAD_DIR_PRODUCTS.mkdir(exist_ok=True, parents=True)
+UPLOAD_DIR_PHARMACY = Path("uploads/pharmacy")
+UPLOAD_DIR_PHARMACY.mkdir(exist_ok=True, parents=True)
 
 async def save_file_locally(file: UploadFile, contents: bytes, directory: Path, user: dict) -> str:
     ext = Path(file.filename or "file").suffix.lower()
@@ -147,36 +149,6 @@ async def login_required(request: Request):
         raise HTTPException(status_code=401, detail="Invalid token")
     return {"user_id": user_id, "role": role}
 
-# dummy endpoint for testing purposes
-# @app.post("/upload-test")
-# async def upload_profile_picture(file: UploadFile, db : AsyncSession = Depends(get_db)):
-#     user = {
-#         "user_id": "example_user_id",
-#         "role": "client"
-#     }
-#     user_id = user.get("user_id")
-#     role = user.get("role")
-#     ret = []
-#     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
-#     result = await db.execute(profile_statement)
-#     existing_profile = result.scalar_one_or_none()
-#     if existing_profile:
-#         existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
-#         if existing_file_path.exists():
-#             existing_file_path.unlink()
-#         await db.delete(existing_profile)
-#     contents = await validate_upload(file)
-#     filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
-#     ret.append(filename)
-#     file_obj = Files(
-#         sender_id=user_id,
-#         file_name=filename,
-#         file_size=len(contents),
-#         file_type="profile",
-#         media_type=magic.from_buffer(contents[:512], mime=True)
-#     )
-#     db.add(file_obj)
-#     return {"filenames": ret}
 
 class FileResposeModel(BaseModel):
     sender_id: str
@@ -196,12 +168,12 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     result = await db.execute(profile_statement)
     existing_profile = result.scalar_one_or_none()
     if existing_profile:
-        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
+        existing_file_path = Path(UPLOAD_DIR_PHARMACY) / existing_profile.file_name
         if existing_file_path.exists():
             existing_file_path.unlink()
         await db.delete(existing_profile)
     contents = await validate_upload(file, user, db)
-    filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
+    filename = await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, user)
     file_obj = Files(
         sender_id=user_id,
         file_name=filename,
@@ -316,21 +288,3 @@ async def get_file(filename: str, user: dict = Depends(login_required), db : Asy
     if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
     return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=filename, headers={"Content-Disposition": "inline"})
-
-# @app.get("/test")
-# async def test():
-#     content = """
-#     <html>
-#         <head>
-#             <title>Upload Service</title>
-#         </head>
-#         <body>
-#             <h1>Upload Service is running</h1>
-#             <form action="/upload-test" method="post" enctype="multipart/form-data">
-#                 <input type="text" name="user_id" placeholder="User ID">
-#                 <input type="file" name="file">
-#                 <input type="submit" value="Upload Profile Picture">
-#             </form>
-#         </body> 
-#     </html>"""
-#     return HTMLResponse(content=content, status_code=200)

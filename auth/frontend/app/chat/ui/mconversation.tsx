@@ -5,6 +5,8 @@ import {Message} from "./conversation";
 import {sendMessage} from "../lib/libconv";
 import MessagesBlock from "./messages_block";
 import ConvLoading from "./conv_loading";
+import { ACCEPTED_FILE_TYPES, isAllowedFile } from "../lib/file-validation";
+import { set_toast } from "../../../utils/toast";
 
 class Uploads {
   constructor(public id: string, public progress: number, public files: FileList) {}
@@ -45,6 +47,12 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
     const input = e.currentTarget;
     const files = input.files;
     if (files && files.length > 0) {
+      const invalidFile = Array.from(files).find((file) => !isAllowedFile(file));
+      if (invalidFile) {
+        set_toast(`Unsupported file type: ${invalidFile.name}`, 0);
+        input.value = '';
+        return;
+      }
       const formData = new FormData();
       for (let i = 0; i < files.length; i++) {
         formData.append('files', files[i]);
@@ -167,7 +175,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
           </form>
         </div>
         <form id="sendfile">
-          <input type="file" id="file-input" name="files" className="hidden" onChange={(e) => handleFileChange(e)} multiple disabled={isLoading} />
+          <input type="file" id="file-input" name="files" className="hidden" accept={ACCEPTED_FILE_TYPES} onChange={(e) => handleFileChange(e)} multiple disabled={isLoading} />
           <label htmlFor={isLoading ? undefined : 'file-input'} className={`inline-flex items-center justify-center rounded-md p-2 transition ${isLoading ? 'pointer-events-none opacity-60' : 'cursor-pointer hover:bg-slate-100'}`}>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
