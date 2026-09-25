@@ -195,6 +195,7 @@ class Messages(Base):
     receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     sender_role: Mapped[Optional[str]] = mapped_column(String)
     msg_type: Mapped[Optional[str]] = mapped_column(String, server_default=text("'chat'::character varying"))
+    title: Mapped[Optional[str]] = mapped_column(String)
     is_read: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 

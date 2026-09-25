@@ -27,7 +27,7 @@ export function MessageContent({ message }: { message: Message }) {
     {
         return (
             <a className="text-blue-500 hover:underline" href={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`} download target="_blank" rel="noopener noreferrer">
-                ${message.content}
+                {message.title ?? "Download File"}
             </a>
         );
     }

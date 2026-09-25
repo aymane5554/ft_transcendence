@@ -122,6 +122,7 @@ class Type(str, enum.Enum):
 class Message(BaseModel):
     type : Type
     content : str
+    title : str | None = None
     receiver_id : str
     sender_id : str
     conv_id : str
@@ -156,6 +157,7 @@ async def store_message(db: AsyncSession,validated_data: Message, user: dict) ->
     new_message = Messages(
         msg_type=validated_data.type,
         msg=validated_data.content,
+        title=validated_data.title,
         sender_id=validated_data.sender_id,
         receiver_id=validated_data.receiver_id,
         conv_id=conversation.conv_id,
@@ -265,6 +267,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "id": str(new_mesage.ms_id),
                 "type": new_mesage.msg_type,
                 "content": new_mesage.msg,
+                "title": new_mesage.title,
                 "sender_id": str(new_mesage.sender_id),
                 "receiver_id": str(new_mesage.receiver_id),
                 "conv_id": str(new_mesage.conv_id),
@@ -275,6 +278,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "id": str(new_mesage.ms_id),
                     "type": new_mesage.msg_type,
                     "content": new_mesage.msg,
+                    "title": new_mesage.title,
                     "sender_id": str(new_mesage.sender_id),
                     "receiver_id": str(new_mesage.receiver_id),
                     "conv_id": str(new_mesage.conv_id),
@@ -298,6 +302,7 @@ class MessageResponse(BaseModel):
     receiver_id: str
     conv_id: str
     timestamp: str
+    title: str | None = None
     is_read: bool = False
 
 @app.get("/pending")
@@ -312,6 +317,7 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
             id=str(row.ms_id),
             type=row.msg_type,
             content=row.msg,
+            title=row.title,
             sender_id=str(row.sender_id),
             receiver_id=str(user_id),
             conv_id=str(row.conv_id),
@@ -342,6 +348,7 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
             type=messages[row].msg_type,
             content=messages[row].msg,
             sender_id=str(messages[row].sender_id),
+            title=messages[row].title,
             receiver_id=str(messages[row].receiver_id),
             conv_id=str(messages[row].conv_id),
             timestamp=messages[row].created_at.strftime("%Y-%m-%d %H:%M:%S"),

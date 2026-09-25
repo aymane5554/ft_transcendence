@@ -61,7 +61,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
       formData.append('conv_id', conversation.id);
       const uploadId = crypto.randomUUID();
       try {
-        const data = await new Promise<Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string}>>((resolve, reject) => {
+        const data = await new Promise<Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string, title: string | null}>>((resolve, reject) => {
           const request = new XMLHttpRequest();
           setUploads((prevUploads) => [...prevUploads, new Uploads(uploadId, 0, files)]);
           request.open('POST', `${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-messages`);
@@ -93,6 +93,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
           socketRef.current?.send(JSON.stringify({
             type: filetype,
             content: data[i].file_name,
+            title: data[i].title ?? null,
             conv_id: conversation.id,
             sender_id: conversation.senderId,
             receiver_id: conversation.receiverId,

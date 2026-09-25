@@ -152,6 +152,7 @@ async def login_required(request: Request):
 class FileResposeModel(BaseModel):
     sender_id: str
     receiver_id: Optional[str] = None
+    title: Optional[str] = None
     file_name: str
     file_size: int
     file_type: str
@@ -183,6 +184,7 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     )
     db.add(file_obj)
     return FileResposeModel(
+        title=file.filename or "untitled",
         sender_id=user_id,
         file_name=filename,
         file_size=len(contents),
@@ -218,6 +220,7 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
     return FileResposeModel(
         sender_id=user_id,
         file_name=filename,
+        title=file.filename or "untitled",
         file_size=len(contents),
         file_type="profile",
         media_type=magic.from_buffer(contents[:512], mime=True)
@@ -243,6 +246,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
         file_obj = Files(
             sender_id=user_id,
             receiver_id=receiver_id,
+            title=file.filename or "untitled",
             file_name=filename,
             file_size=len(contents),
             file_type="message",
@@ -264,6 +268,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         ret.append(FileResposeModel(
             sender_id=user_id,
             file_name=filename,
+            title=file.filename or "untitled",
             file_size=len(contents),
             file_type="product",
             media_type=magic.from_buffer(contents[:512], mime=True)
