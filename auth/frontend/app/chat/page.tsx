@@ -90,7 +90,7 @@ export default function Home() {
 
     socket.addEventListener('message', (event) => {
       const data = JSON.parse(event.data);
-      if (data.type === 'chat' || data.type === 'image' || data.type === 'audio') {
+      if (data.type === 'chat' || data.type === 'image' || data.type === 'audio' || data.type === 'application') {
         let is_new = true;
         if (messagessRef.current.has(data.conv_id)) {
           is_new = false;

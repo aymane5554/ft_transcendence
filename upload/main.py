@@ -87,7 +87,6 @@ async def validate_upload(file: UploadFile, user: dict, db: AsyncSession) -> byt
     user_storage_size = select(func.sum(Files.file_size)).where(Files.sender_id == user.get("user_id"))
     db_result = await db.execute(user_storage_size)
     user_storage_size = db_result.scalar_one_or_none() or 0
-    print(f"User {user.get('user_id')} current storage size: {(user_storage_size + file.size)  / (1024 * 1024) } megabytes")
     if user_storage_size and user_storage_size + file.size > STORAGE_MAX_SIZE:
         await file.close()
         os.remove(file.filename) if file.filename and os.path.exists(file.filename) else None
@@ -176,6 +175,7 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     filename = await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, user)
     file_obj = Files(
         sender_id=user_id,
+        title=file.filename or "untitled",
         file_name=filename,
         file_size=len(contents),
         file_type="pharmacy",
@@ -208,6 +208,7 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
     ret.append(filename)
     file_obj = Files(
         sender_id=user_id,
+        title=file.filename or "untitled",
         file_name=filename,
         file_size=len(contents),
         file_type="profile",
@@ -231,6 +232,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
         contents = await validate_upload(file, user, db)
         filename = await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, user)
         ret.append(FileResposeModel(
+            title=file.filename or "untitled",
             sender_id=user_id,
             receiver_id=receiver_id,
             file_name=filename,
@@ -269,6 +271,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         file_obj = Files(
             sender_id=user_id,
             file_name=filename,
+            title=file.filename or "untitled",
             file_size=len(contents),
             file_type="product",
             media_type=magic.from_buffer(contents[:512], mime=True)
@@ -287,4 +290,7 @@ async def get_file(filename: str, user: dict = Depends(login_required), db : Asy
         raise HTTPException(status_code=404, detail="File not found")
     if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
-    return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=filename, headers={"Content-Disposition": "inline"})
+    mime_type_type = file.media_type.split('/')[0]
+    if mime_type_type not in ["image", "audio", "video"]:
+        return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=file.title)
+    return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=file.title, headers={"Content-Disposition": "inline"})

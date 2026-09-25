@@ -116,6 +116,7 @@ class Type(str, enum.Enum):
     text = "chat"
     image = "image"
     audio = "audio"
+    application = "application"
     read = "read"
 
 class Message(BaseModel):
@@ -326,7 +327,7 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
     if last_message_id:
         last_message = await db.get(Messages, last_message_id)
         if not last_message:
-            raise HTTPException(status_code=404, detail="Last message not found")
+            return []
         statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()

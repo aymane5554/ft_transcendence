@@ -19,8 +19,20 @@ export function MessageContent({ message }: { message: Message }) {
     {
         return (<audio controls src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`} />);
     }
-    else
+    else if (message.type === "chat")
     {
         return (<div className="whitespace-pre-wrap">{message.content}</div>);
+    }
+    else if (message.type === "application")
+    {
+        return (
+            <a className="text-blue-500 hover:underline" href={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`} download target="_blank" rel="noopener noreferrer">
+                ${message.content}
+            </a>
+        );
+    }
+    else
+    {
+        return (<div>Unsupported message type</div>);
     }
 }

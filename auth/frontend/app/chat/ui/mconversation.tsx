@@ -100,6 +100,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
         }
       } catch (error) {
         console.error('Error uploading files:', error);
+        set_toast(error instanceof Error ? error.message : 'Unable to upload files', 0);
       } finally {
         input.value = '';
         setUploads((prevUploads) => prevUploads.filter((upload) => upload.id !== uploadId));
