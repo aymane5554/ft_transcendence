@@ -5,7 +5,7 @@ CREATE TABLE temporary_users (
     email VARCHAR UNIQUE NOT NULL
 );
 
-CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin');
+CREATE TYPE Role AS ENUM ('client', 'pharmacy', 'admin', 'superadmin');
 
 CREATE TABLE users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -13,9 +13,13 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
+    city VARCHAR NOT NULL,
+    region VARCHAR NOT NULL,
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
+    active BOOLEAN DEFAULT true,
+    delete_at TIMESTAMPTZ,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
@@ -32,7 +36,7 @@ CREATE TABLE pharmacies (
     patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
-    user_id UUID REFERENCES users(user_id) UNIQUE,
+    user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
     longitude NUMERIC(9,6),
     latitude NUMERIC(9,6),
     region VARCHAR,
@@ -108,40 +112,18 @@ CREATE TABLE messages(
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE blacklisted_tokens(
-    token_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    token VARCHAR NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL
+CREATE TABLE product_watchers (
+    id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    lpr_id   UUID NOT NULL REFERENCES listed_products(id) ON DELETE CASCADE,
+    UNIQUE (user_id, lpr_id)
 );
 
-CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
-
-WITH new_user AS (
-    INSERT INTO users (first_name, last_name, phone, email, role, password)
-    VALUES (
-        'Amine',
-        'El Fassi',
-        '+212523123456',
-        'pharmacie.alchifa@example.com',
-        'pharmacy',
-        '$2b$10$/9gT3XUvkCQRNIh4RElcourjJabZB0s0gQyTnbVgatdp6//3lEbP.' -- the password is amin123
-    )
-    RETURNING user_id
-)
-INSERT INTO pharmacies (
-    inpe, rc, patente, name, phone, user_id,
-    longitude, latitude, region, city, status
-)
-SELECT
-    'INPE-0001234',
-    'RC-56789',
-    'PAT-4321',
-    'Pharmacie Al Chifa',
-    '+212523987654',
-    user_id,
-    -6.9063,
-    32.8811,
-    'Béni Mellal-Khénifra',
-    'Khouribga',
-    'accepted'
-FROM new_user;
+CREATE TABLE notifications (
+    id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    message    TEXT NOT NULL,
+    lpr_id      UUID REFERENCES listed_products(id) ON DELETE CASCADE,
+    is_read    BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
