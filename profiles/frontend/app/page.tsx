@@ -9,6 +9,7 @@ import {
   Phone,
   Settings,
   LogOut,
+  Navigation,
   ChevronRight,
 } from "lucide-react";
 import PopUp, { type ProfileFormValues } from "./components/PopUp";
@@ -75,6 +76,8 @@ export default function ProfilePage() {
           phone: user.phone,
           createdAt: user.created_at,
           enableTwoFactor: Boolean(user.enable_2fa),
+          city: user.city,
+          region: user.region,
         }));
       } catch (error) {
         console.log(error);
@@ -94,6 +97,8 @@ export default function ProfilePage() {
             first_name: nextProfile.firstName,
             last_name: nextProfile.lastName,
             phone: nextProfile.phone,
+            city: nextProfile.city,
+            region: nextProfile.region,
           }),
         });
         //need to add a toast for errors
@@ -113,6 +118,8 @@ export default function ProfilePage() {
       email: nextProfile.email,
       phone: nextProfile.phone,
       enableTwoFactor: profile?.enableTwoFactor ?? false,
+      city: nextProfile.city,
+      region: nextProfile.region,
     });
     setIsEditOpen(false);
   };
@@ -193,6 +200,11 @@ export default function ProfilePage() {
                 label="Phone Number"
                 value={profile.phone}
               />
+              <InfoRow
+                icon={<Navigation size={18} />}
+                label="City and region"
+                value={`${profile.city} ${profile.region}`}
+              />
             </div>
           </div>
           <div className="w-full lg:w-[40%] lg:h-full custom-border p-4 sm:p-6 flex flex-col">
@@ -218,6 +230,8 @@ export default function ProfilePage() {
             lastName: profile?.lastName,
             email: profile.email,
             phone: profile.phone,
+            city: profile.city,
+            region: profile.region,
           }}
           onClose={() => setIsEditOpen(false)}
           onSave={handleSaveProfile}
