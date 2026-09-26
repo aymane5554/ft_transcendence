@@ -135,3 +135,10 @@ CREATE TABLE notifications (
     is_read    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE PublicApi_clients(
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    full_name VARCHAR NOT NULL,
+    token VARCHAR NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
