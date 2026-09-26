@@ -2,6 +2,7 @@
 import Pagination from "./Pagination";
 import { redirect } from "next/navigation";
 import Results from "./Results";
+
 const medicamentsPerPage = 3;
 
 export default async function Products({ searchParams }) {
@@ -13,9 +14,16 @@ export default async function Products({ searchParams }) {
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
-        in_stock: params.stock || "",
         Sort: params.Sort || ""
     });
+
+    if (params.stock === "true") {
+        query.set("in_stock", "true");
+    }
+
+    if (params.verified === "true") {
+        query.set("verified", "true");
+    }
 
 
     let data = { results: [], totalPages: 0 };
@@ -30,6 +38,7 @@ export default async function Products({ searchParams }) {
             data = await response.json();
         }
     } catch {
+        console.log("hello")
         data = { results: [], totalPages: 0 };
     }
 

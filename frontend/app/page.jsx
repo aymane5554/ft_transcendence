@@ -14,9 +14,16 @@ export default async function Products({ searchParams }) {
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
-        in_stock: params.stock || "",
         Sort: params.Sort || ""
     });
+
+    if (params.stock === "true") {
+        query.set("in_stock", "true");
+    }
+
+    if (params.verified === "true") {
+        query.set("verified", "true");
+    }
 
 
     let data = { results: [], totalPages: 0 };

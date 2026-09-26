@@ -67,6 +67,7 @@ export default function Results({search, displayMedicaments})
         handleToggle(name, !isActive);
     }
 
+      console.log(displayMedicaments)
     return (
         <>
             <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">
@@ -129,6 +130,17 @@ export default function Results({search, displayMedicaments})
                             />
                             <label className="text-base sm:text-lg" htmlFor="stock"> In Stock Now</label><br />
                         </div>
+                        <div className="flex items-center gap-4">
+                            <input
+                                className="size-5"
+                                type="checkbox"
+                                id="verified"
+                                name="verified"
+                                checked={searchParams.get("verified") === "true"}
+                                onChange={(e) => handleToggle("verified", e.target.checked)}
+                            />
+                            <label className="text-base sm:text-lg" htmlFor="stock"> Verified</label><br />
+                        </div>
                     </div>
                     <hr />
                 </div>
@@ -146,11 +158,13 @@ export default function Results({search, displayMedicaments})
                             <span className="material-symbols-outlined">check</span>
                             In stock
                         </button>
-                        <button type="button" className="whitespace-nowrap rounded-full bg-mist-200 px-5 py-2 text-base font-medium text-gray-700 shadow-sm ring-1 ring-mist-300 inline-flex gap-2 items-center">
-                            <span className="material-symbols-outlined">
-                                near_me
-                            </span>
-                            Nearby
+                        <button
+                            type="button"
+                            onClick={() => handleAvailabilityToggle("verified")}
+                            className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("verified") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
+                        >
+                            <span className="material-symbols-outlined">verified</span>
+                            Verified
                         </button>
                     </div>
                     {
@@ -175,6 +189,7 @@ export default function Results({search, displayMedicaments})
                         </div>
                     }
                 </div>
+              
                 <div className="flex-1 min-w-0 md:pl-4 lg:pl-10">
                     {
                         displayMedicaments.map((medicament) =>{
@@ -184,7 +199,13 @@ export default function Results({search, displayMedicaments})
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                                         <div className="min-w-0">
-                                            <h3 className="text-3xl">{medicament.products.name}</h3>
+                                            <div className="flex gap-2 items-center">
+                                                <h3 className="text-3xl">{medicament.products.name}
+                                                </h3>
+                                                {medicament.products.verified && 
+                                                    <span className="material-symbols-outlined text-green-600">verified</span> }
+                                            </div>
+                                            
                                             <div className="flex flex-col gap-3 py-3 text-xl pb-4 xl:flex-row">
                                                 <div className="flex gap-2">
                                                 <svg
@@ -201,7 +222,9 @@ export default function Results({search, displayMedicaments})
                                                         d="M3 10.5V21h18V10.5M3 10.5 5.25 3h13.5L21 10.5M3 10.5c0 1.657 1.343 3 3 3s3-1.343 3-3c0 1.657 1.343 3 3 3s3-1.343 3-3c0 1.657 1.343 3 3 3s3-1.343 3-3M9 21v-6h6v6"
                                                     />
                                                 </svg>
-                                                <h3>{medicament.pharmacies.name}</h3>
+                                                <h3>{medicament.pharmacies.name}
+                                                    
+                                                </h3>
                                                 </div>
 
                                                 <div className="flex gap-2">
@@ -224,7 +247,15 @@ export default function Results({search, displayMedicaments})
                                     <hr className="text-mist-400 my-4" />
                                     <div className="flex flex-col gap-4 mt-8 sm:flex-row sm:items-center sm:justify-between" >
                                         <div className="flex flex-row gap-2">
-                                            <div className="px-4 py-2 bg-mist-200 text-l rounded-xl">In stock</div>
+                                            {
+                                                medicament.quantiy < 10 ?
+                                                <div className="px-4 py-2 bg-red-200 text-l rounded-xl">Low stock</div>
+                                                :
+                                                medicament.in_stock ?
+                                                <div className="px-4 py-2 bg-mist-200 text-l rounded-xl">In stock</div>
+                                                :
+                                                <div className="px-4 py-2 bg-red-700 text-white text-l rounded-xl">No stock</div>
+                                            }
                                         </div>
                                         <button className="bg-green-900 text-xl text-white px-8 py-2 rounded-xl cursor-pointer ">Reserve</button>
                                     </div>

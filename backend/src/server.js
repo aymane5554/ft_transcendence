@@ -43,9 +43,6 @@ function resolveLocation(ip) {
     }
 }
 
-
-app.get("/", (req, res) => res.send("Hello, world!"));
-
 app.get("/products", async (req, res) => {
     try {
         
@@ -62,8 +59,13 @@ app.get("/products", async (req, res) => {
 
         const rawData = req.query ?? {};
 
+        const verified = rawData.verified === "true" ? true : rawData.verified === "false" ? false : undefined;
+        const stock = rawData.in_stock === "true" ? true : rawData.in_stock === "false" ? false : undefined;
         const search = String(rawData.search ?? "").trim();
         const where = {
+            ...(stock !== undefined && {
+                in_stock: stock,
+            }),
             OR: [
                 {
                     products: {
@@ -71,6 +73,9 @@ app.get("/products", async (req, res) => {
                             contains: search,
                             mode: "insensitive",
                         },
+                        ...(verified !== undefined && {
+                            verified,
+                        }),
                     },
                 },
                 {
@@ -79,6 +84,9 @@ app.get("/products", async (req, res) => {
                             contains: search,
                             mode: "insensitive",
                         },
+                        ...(verified !== undefined && {
+                            verified,
+                        }),
                     },
                 },
         ],
@@ -127,6 +135,7 @@ app.get("/products", async (req, res) => {
                         pr_id: true,
                         name: true,
                         is_reimbursable: true,
+                        verified: true,
                         ppm_price: true
                     }
                 },
