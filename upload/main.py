@@ -296,6 +296,4 @@ async def get_file(filename: str, user: dict = Depends(login_required), db : Asy
     if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
     mime_type_type = file.media_type.split('/')[0]
-    if mime_type_type not in ["image", "audio", "video"]:
-        return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=file.title)
     return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=file.title, headers={"Content-Disposition": "inline"})
