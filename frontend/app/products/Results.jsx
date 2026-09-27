@@ -67,7 +67,6 @@ export default function Results({search, displayMedicaments})
         handleToggle(name, !isActive);
     }
 
-      console.log(displayMedicaments)
     return (
         <>
             <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">
@@ -82,7 +81,7 @@ export default function Results({search, displayMedicaments})
                 </div>
             </div>
             <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
-                <div className="hidden w-full max-w-sm shrink-0 rounded-2xl border border-mist-200 bg-gray-100 p-4 shadow-sm md:flex md:flex-col md:gap-5 md:p-5 lg:w-80 lg:p-6">
+                <div className="hidden max-w-sm shrink-0 rounded-2xl border border-mist-200 bg-gray-100 p-4 shadow-sm md:flex md:flex-col md:gap-5 md:p-5 lg:w-80 lg:p-6">
                     <h2 className="text-2xl font-bold">Filters</h2>
                     <hr />
                     <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Sort by</h2>

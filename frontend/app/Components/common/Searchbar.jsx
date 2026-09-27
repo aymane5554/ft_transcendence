@@ -1,7 +1,6 @@
 "use client";
 
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 const medicaments = [
@@ -44,22 +43,9 @@ export default function SearchBar({searchVal, setSearchVal, displayBar, setDispl
 
     return (
         <>
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                className="h-5 w-5 text-black shrink-0"
-                >
-                <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 1 6.04 6.04a7.5 7.5 0 0 1 10.61 10.61Z"
-                />
-            </svg>
+            <span className="material-symbols-outlined">search</span>
             <form onSubmit={triggerSearch}>
-                <input type="text" name="search" value={searchVal} onChange={display_results} placeholder="Search Pharmacies.." className="w-full px-1 py-2 outline-none"/>
+                <input type="text" name="search" value={searchVal} onChange={display_results} placeholder="Search Medicaments.." className="w-full px-1 py-2 outline-none"/>
             </form>
             <div className="bg-white absolute left-0 right-0 top-full max-h-64 overflow-y-auto border border-mist-300 shadow-lg">
                 {searchVal && results.map((medicament) => {

@@ -85,3 +85,24 @@ services:
     volumes:
       - search_db:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  auth:
+    build:
+      context: ../auth/backend/
+    image: auth:ft_trans
+    container_name: auth
+    networks:
+        - trans
+    env_file:
+        - ../auth/.env
+    environment:
+        DATABASE_URL: postgresql://oessoufi:oessoufi@search-db:5432/trans
+    ports:
+        - "4000:4000"
+    depends_on:
+        search-db:
+            condition: service_healthy
+    volumes:
+        - ./keys:/usr/src/keys:ro
+    restart:
+        always

@@ -4,49 +4,51 @@ import session from "express-session";
 import cors from "cors";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/index.js";
+import jwt from "jsonwebtoken";
+import cookieParser from "cookie-parser";
+import fs from "fs";
 
 const app = express()
 const PORT = 3003
 
-app.set("trust proxy", 1); //needed to receive from ip location directly
-
 app.use(cors({
-    origin: "http://localhost:3000"
+    origin: "http://localhost:3000",
+    credentials: true
 }));
 app.use(express.json())
-app.use(session({
-    secret: process.env.SESSION_SECRET || "ft-transcendence-secret",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: false,
-        maxAge: 30 * 60 * 1000,
-    },
-}));
+app.use(cookieParser());
 
-import geoip from "geoip-lite";
+function authMiddleware(req, res, next)
+{
+    try
+    {
+        const token = req.cookies.access_token;
+        if (!token)
+        {
+            req.user = null;
+            return next()
+        }
 
-function resolveLocation(ip) {
-    if (!ip || ip === "::1" || ip === "127.0.0.1" || ip.startsWith("::ffff:")) {
-        return { city: null, region: null };
+        const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
+
+        const payload = jwt.verify(token, publicKey, {algorithms: ["RS256"]});
+
+        req.user = payload;
+        next();
     }
-
-    try {
-        const cleanIp = ip.replace(/^::ffff:/, "");
-        const geo = geoip.lookup(cleanIp);
-        if (!geo) return { city: null, region: null };
-        return { city: geo.city || null, region: geo.region || null };
-    } catch {
-        return { city: null, region: null };
+    catch(error)
+    {
+        req.user = null;
+        next();
     }
 }
 
-app.get("/products", async (req, res) => {
+
+app.get("/products", authMiddleware, async (req, res) => {
     try {
         
-        const { city, region } = resolveLocation(req.ip);
+        const city = req.user ? req.user.city: null;
+        const region = req.user ? req.user.region : null;
 
         function filter(sort)
         {
@@ -102,7 +104,7 @@ app.get("/products", async (req, res) => {
         }
         
 
-        const medicamentsPerPage = 3;
+        const medicamentsPerPage = 5;
 
         let totalMedicaments = await prisma.listed_products.count({where})
         if (city && totalMedicaments === 0)

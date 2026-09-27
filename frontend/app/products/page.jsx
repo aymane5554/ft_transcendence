@@ -3,7 +3,7 @@ import Pagination from "./Pagination";
 import { redirect } from "next/navigation";
 import Results from "./Results";
 
-const medicamentsPerPage = 3;
+const medicamentsPerPage = 5;
 
 export default async function Products({ searchParams }) {
     const params = await searchParams;
