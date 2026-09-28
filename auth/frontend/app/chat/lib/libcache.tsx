@@ -71,6 +71,15 @@ export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB> | nu
   }
 };
 
+export const deleteMessage = async (messageId: string, db: IDBPDatabase<ChatDB> | null) => {
+  if (!db) return;
+  try {
+    await db.delete('messages', messageId);
+  } catch (error) {
+    console.warn('Unable to delete the chat message from cache:', error);
+  }
+};
+
 export const getAllMessages = async (db: IDBPDatabase<ChatDB>) => {
   return await db.getAllFromIndex('messages', 'byTimestamp');
 };
