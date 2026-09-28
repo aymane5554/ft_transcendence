@@ -4,6 +4,8 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
 
+import aiohttp
+
 from models import Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
@@ -367,7 +369,7 @@ class ConversationRequest(BaseModel):
     ph_id: str
 
 @app.delete("message/{ms_id}")
-async def delete_message(ms_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def delete_message(ms_id: str, request: Request, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
     statement = select(Messages).where(Messages.ms_id == ms_id)
     result = await db.execute(statement)
@@ -376,6 +378,11 @@ async def delete_message(ms_id: str, user: dict = Depends(login_required), db: A
         raise HTTPException(status_code=404, detail="Message not found")
     if str(message.sender_id) != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
+    if message.msg_type != Type.read and message.msg_type != Type.text:
+        async with aiohttp.ClientSession() as session:
+            async with session.delete(f"http://localhost:8000/file/{message.msg}", cookies={"access_token": request.cookies.get("access_token")}) as resp:
+                if resp.status != 200:
+                    raise HTTPException(status_code=resp.status, detail="Failed to delete media from media service")
     await db.delete(message)
     await db.commit()
     return {"detail": "Message deleted successfully"}
