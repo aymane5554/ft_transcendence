@@ -52,7 +52,7 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
       formData.append('conv_id', conversation.id);
       const uploadId = crypto.randomUUID();
       try {
-        const data = await new Promise<Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string, title: string | null}>>((resolve, reject) => {
+        const data = await new Promise<Array<{file_id: string, sender_id: string, receiver_id: string, file_size: number, file_type: string, media_type: string, title: string | null}>>((resolve, reject) => {
           const request = new XMLHttpRequest();
           setUploads([...uploads, new Uploads(uploadId, 0, files)]);
           request.open('POST', `${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-messages`);
@@ -99,10 +99,10 @@ export default function Conversation({ isLoading, socketRef, conversation, messa
         console.log('Files uploaded successfully:', data);
         for (let i = 0; i < data.length; i++) {
           const filetype = data[i].media_type.substring(0, data[i].media_type.indexOf('/'));
-          console.log('Sending message for file:', data[i].file_name, 'with type:', filetype);
+          console.log('Sending message for file:', data[i].file_id, 'with type:', filetype);
           socketRef.current?.send(JSON.stringify({
             type: filetype,
-            content: data[i].file_name,
+            content: data[i].file_id,
             title: data[i].title ?? null,
             conv_id: conversation.id,
             sender_id: conversation.senderId,

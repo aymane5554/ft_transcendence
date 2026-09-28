@@ -17,6 +17,13 @@ class GuardType(str, enum.Enum):
     _24_HEURES = '24_HEURES'
 
 
+class Messagetype(str, enum.Enum):
+    CHAT = 'chat'
+    IMAGE = 'image'
+    AUDIO = 'audio'
+    APPLICATION = 'application'
+
+
 class Role(str, enum.Enum):
     CLIENT = 'client'
     PHARMACY = 'pharmacy'
@@ -194,10 +201,10 @@ class Messages(Base):
     sender_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     sender_role: Mapped[Optional[str]] = mapped_column(String)
-    msg_type: Mapped[Optional[str]] = mapped_column(String, server_default=text("'chat'::character varying"))
-    title: Mapped[Optional[str]] = mapped_column(String)
+    msg_type: Mapped[Optional[Messagetype]] = mapped_column(Enum(Messagetype, values_callable=lambda cls: [member.value for member in cls], name='messagetype'), server_default=text("'chat'::messagetype"))
     is_read: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
+    title: Mapped[Optional[str]] = mapped_column(String)
 
     conv: Mapped[Optional['Conversations']] = relationship('Conversations', back_populates='messages')
     receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='messages_receiver')

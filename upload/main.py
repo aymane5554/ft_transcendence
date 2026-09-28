@@ -118,19 +118,14 @@ UPLOAD_DIR_PRODUCTS.mkdir(exist_ok=True, parents=True)
 UPLOAD_DIR_PHARMACY = Path("uploads/pharmacy")
 UPLOAD_DIR_PHARMACY.mkdir(exist_ok=True, parents=True)
 
-async def save_file_locally(file: UploadFile, contents: bytes, directory: Path, user: dict) -> str:
-    ext = Path(file.filename or "file").suffix.lower()
-    if directory == UPLOAD_DIR_PROFILES:
-        safe_name = f"{user.get('user_id')}{ext}"  # e.g. "a3f4b2...9e.jpg"
-    else:
-        safe_name = f"{uuid.uuid4().hex}{ext}"  # e.g. "a3f4b2...9e.jpg"
+async def save_file_locally(file: UploadFile, contents: bytes, directory: Path, ext: str, filename: str):
+    safe_name = f"{filename}{ext}"  # e.g. "a3f4b2...9e.jpg"
     dest = directory / safe_name
 
     if not dest.resolve().is_relative_to(directory.resolve()):
         raise HTTPException(400, detail="Invalid filename")
     async with aiofiles.open(dest, "wb") as f:
         await f.write(contents)
-    return safe_name
 
 async def login_required(request: Request):
     token = request.cookies.get("access_token")
@@ -150,10 +145,10 @@ async def login_required(request: Request):
 
 
 class FileResposeModel(BaseModel):
+    file_id: str
     sender_id: str
     receiver_id: Optional[str] = None
     title: Optional[str] = None
-    file_name: str
     file_size: int
     file_type: str
     media_type: str
@@ -173,20 +168,23 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
             existing_file_path.unlink()
         await db.delete(existing_profile)
     contents = await validate_upload(file, user, db)
-    filename = await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, user)
+    ext = Path(file.filename or "file").suffix.lower()
     file_obj = Files(
         sender_id=user_id,
+        extension=ext,
         title=file.filename or "untitled",
-        file_name=filename,
         file_size=len(contents),
         file_type="pharmacy",
         media_type=magic.from_buffer(contents[:512], mime=True)
     )
     db.add(file_obj)
+    await db.flush()
+    await db.refresh(file_obj)
+    await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, ext, str(file_obj.id))
     return FileResposeModel(
+        file_id=str(file_obj.id),
         title=file.filename or "untitled",
         sender_id=user_id,
-        file_name=filename,
         file_size=len(contents),
         file_type="pharmacy",
         media_type=magic.from_buffer(contents[:512], mime=True)
@@ -196,30 +194,31 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
 async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
-    ret = []
     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
     result = await db.execute(profile_statement)
     existing_profile = result.scalar_one_or_none()
     if existing_profile:
-        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.file_name
+        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.id
         if existing_file_path.exists():
             existing_file_path.unlink()
         await db.delete(existing_profile)
     contents = await validate_upload(file, user, db)
-    filename = await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, user)
-    ret.append(filename)
+    ext = Path(file.filename or "file").suffix.lower()
     file_obj = Files(
         sender_id=user_id,
+        extension=ext,
         title=file.filename or "untitled",
-        file_name=filename,
         file_size=len(contents),
         file_type="profile",
         media_type=magic.from_buffer(contents[:512], mime=True)
     )
     db.add(file_obj)
+    await db.flush()
+    await db.refresh(file_obj)
+    await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, ext, str(file_obj.id))
     return FileResposeModel(
+        file_id=str(file_obj.id),
         sender_id=user_id,
-        file_name=filename,
         title=file.filename or "untitled",
         file_size=len(contents),
         file_type="profile",
@@ -233,26 +232,29 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
     ret = []
     for file in files:
         contents = await validate_upload(file, user, db)
-        filename = await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, user)
-        ret.append(FileResposeModel(
-            title=file.filename or "untitled",
-            sender_id=user_id,
-            receiver_id=receiver_id,
-            file_name=filename,
-            file_size=len(contents),
-            file_type="message",
-            media_type=magic.from_buffer(contents[:512], mime=True)
-        ))
+        ext = Path(file.filename or "file").suffix.lower()
         file_obj = Files(
             sender_id=user_id,
             receiver_id=receiver_id,
+            extension=ext,
             title=file.filename or "untitled",
-            file_name=filename,
             file_size=len(contents),
             file_type="message",
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
+        await db.flush()
+        await db.refresh(file_obj)
+        await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, ext, str(file_obj.id))
+        ret.append(FileResposeModel(
+            file_id=str(file_obj.id),
+            title=file.filename or "untitled",
+            sender_id=user_id,
+            receiver_id=receiver_id,
+            file_size=len(contents),
+            file_type="message",
+            media_type=magic.from_buffer(contents[:512], mime=True)
+        ))
     return ret
 
 @app.post("/upload-products", response_model=list[FileResposeModel])
@@ -264,36 +266,42 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
     ret = []
     for file in files:
         contents = await validate_upload(file, user, db)
-        filename = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, user)
-        ret.append(FileResposeModel(
+        ext = Path(file.filename or "file").suffix.lower()
+        file_obj = Files(
             sender_id=user_id,
-            file_name=filename,
+            title=file.filename or "untitled",
+            file_size=len(contents),
+            file_type="product",
+            media_type=magic.from_buffer(contents[:512], mime=True),
+            extension=ext
+        )
+        db.add(file_obj)
+        await db.flush()
+        await db.refresh(file_obj)
+        ext = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, ext, str(file_obj.id))
+        ret.append(FileResposeModel(
+            file_id=str(file_obj.id),
+            sender_id=user_id,
             title=file.filename or "untitled",
             file_size=len(contents),
             file_type="product",
             media_type=magic.from_buffer(contents[:512], mime=True)
         ))
-        file_obj = Files(
-            sender_id=user_id,
-            file_name=filename,
-            title=file.filename or "untitled",
-            file_size=len(contents),
-            file_type="product",
-            media_type=magic.from_buffer(contents[:512], mime=True)
-        )
-        db.add(file_obj)
     return ret
 
-@app.get("/file/{filename}")
-async def get_file(filename: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+@app.get("/file/{id}")
+async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
-    stmt = select(Files).where(or_(Files.sender_id == user_id, Files.receiver_id == user_id), Files.file_name == filename)
+    stmt = select(Files).where(or_(Files.sender_id == user_id, Files.receiver_id == user_id), Files.id == uuid.UUID(id))
     result = await db.execute(stmt)
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
     if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
-    mime_type_type = file.media_type.split('/')[0]
-    return FileResponse(path=f"uploads/{file.file_type}s/{filename}", media_type=file.media_type, filename=file.title, headers={"Content-Disposition": "inline"})
+    ext = file.extension
+    full_path = Path(f"uploads/{file.file_type}s/{id}").with_suffix(ext)
+    if not full_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(path=full_path, media_type=file.media_type, filename=file.title, headers={"Content-Disposition": "inline"})

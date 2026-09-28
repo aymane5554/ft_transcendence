@@ -366,6 +366,20 @@ class ConversationRequest(BaseModel):
     user_id: str
     ph_id: str
 
+@app.delete("message/{ms_id}")
+async def delete_message(ms_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    user_id = user["user_id"]
+    statement = select(Messages).where(Messages.ms_id == ms_id)
+    result = await db.execute(statement)
+    message = result.scalar_one_or_none()
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if str(message.sender_id) != user_id:
+        raise HTTPException(status_code=403, detail="Access denied")
+    await db.delete(message)
+    await db.commit()
+    return {"detail": "Message deleted successfully"}
+
 @app.post("/conversation", response_model=OneConversationResponse)
 async def create_conversation(conversation: ConversationRequest, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]

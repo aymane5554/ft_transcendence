@@ -9,7 +9,7 @@ CREATE TABLE files (
     sender_id TEXT NOT NULL,
     receiver_id TEXT,
     title TEXT NOT NULL DEFAULT 'untitled',
-    file_name TEXT NOT NULL,
+    extension TEXT NOT NULL DEFAULT '',
     file_size INTEGER NOT NULL,
     file_type TEXT NOT NULL, -- profile, product, message or pharmacy
     media_type TEXT NOT NULL, -- mime_type of the file
