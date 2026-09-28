@@ -1,5 +1,5 @@
 import "dotenv/config"
-import express from "express";
+import express, { raw } from "express";
 import session from "express-session";
 import cors from "cors";
 import { prisma } from "../lib/prisma.js";
@@ -25,6 +25,7 @@ function authMiddleware(req, res, next)
         const token = req.cookies.access_token;
         if (!token)
         {
+          
             req.user = null;
             return next()
         }
@@ -32,7 +33,7 @@ function authMiddleware(req, res, next)
         const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
 
         const payload = jwt.verify(token, publicKey, {algorithms: ["RS256"]});
-
+        
         req.user = payload;
         next();
     }
@@ -46,10 +47,23 @@ function authMiddleware(req, res, next)
 
 app.get("/products", authMiddleware, async (req, res) => {
     try {
-        
-        const city = req.user ? req.user.city: null;
-        const region = req.user ? req.user.region : null;
+        let city = null;
+        let region = null;
+        let locationSearchEmpty = false;
 
+        if (req.user)
+        {
+            const user = await prisma.users.findUnique({
+                where: {
+                    user_id: req.user.user_id,
+                }
+            })
+            if (user)
+            {
+                city = user.city;
+                region = user.region;
+            }
+        }
         function filter(sort)
         {
             if (sort === 'Price asc')
@@ -61,8 +75,9 @@ app.get("/products", authMiddleware, async (req, res) => {
 
         const rawData = req.query ?? {};
 
-        const verified = rawData.verified === "true" ? true : rawData.verified === "false" ? false : undefined;
-        const stock = rawData.in_stock === "true" ? true : rawData.in_stock === "false" ? false : undefined;
+        const verified = rawData.verified === "true" ? true : undefined;
+        const stock = rawData.in_stock === "true" ? true : undefined;
+        const global = rawData.global === "true" ? true : false;
         const search = String(rawData.search ?? "").trim();
         const where = {
             ...(stock !== undefined && {
@@ -93,34 +108,36 @@ app.get("/products", authMiddleware, async (req, res) => {
                 },
         ],
         };
-        if (city)
-        {
-            where.pharmacy = {
-                city:{
-                    equals: city,
-                    mode: "insensitive",
-                },
-            }
-        }
         
 
         const medicamentsPerPage = 5;
 
         let totalMedicaments = await prisma.listed_products.count({where})
-        if (city && totalMedicaments === 0)
+        if (totalMedicaments > 0 && !global)
         {
-            if (region)
+            if (city)
             {
-                where.pharmacy = {
-                    region :{
-                        equals: region,
-                        mode: "insensitive"
-                    },
+                where.pharmacies = {
+                    OR: [
+                        {
+                            city: {
+                            equals: city,
+                            mode: "insensitive",
+                            },
+                        },
+                        {
+                            region : {
+                                equals: region,
+                                mode: "insensitive"
+                            },
+                        }
+                    ]
                 }
             }
             totalMedicaments = await prisma.listed_products.count({where})
+            if (totalMedicaments === 0)
+                locationSearchEmpty = true; 
         }
-
 
         const totalPages = Math.ceil(totalMedicaments / medicamentsPerPage)
 
@@ -155,9 +172,11 @@ app.get("/products", authMiddleware, async (req, res) => {
         return res.status(200).json({
             results,
             totalPages,
-            medicamentsPerPage
+            medicamentsPerPage,
+            locationSearchEmpty
         })
     } catch (error) {
+        console.log(error);
         return res.status(500).json(
             {
                 error: error

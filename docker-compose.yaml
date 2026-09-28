@@ -88,13 +88,13 @@ services:
 
   auth:
     build:
-      context: ../auth/backend/
+      context: ../trans_auth/backend/
     image: auth:ft_trans
     container_name: auth
     networks:
         - trans
     env_file:
-        - ../auth/.env
+        - ../trans_auth/.env
     environment:
         DATABASE_URL: postgresql://oessoufi:oessoufi@search-db:5432/trans
     ports:
