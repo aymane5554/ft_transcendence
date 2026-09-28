@@ -368,10 +368,10 @@ class ConversationRequest(BaseModel):
     user_id: str
     ph_id: str
 
-@app.delete("message/{ms_id}")
+@app.delete("/message/{ms_id}")
 async def delete_message(ms_id: str, request: Request, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.ms_id == ms_id)
+    statement = select(Messages).where(Messages.ms_id == uuid.UUID(ms_id))
     result = await db.execute(statement)
     message = result.scalar_one_or_none()
     if not message:

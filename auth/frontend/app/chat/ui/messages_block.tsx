@@ -202,7 +202,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         }
         {messages.get(conversation.id)?.map((message, index) => {
             return (
-                <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation}/>
+                <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation} dbRef={dbRef} setMessages={setMessages} />
             );
         })}
         {uploads.length > 0 && (

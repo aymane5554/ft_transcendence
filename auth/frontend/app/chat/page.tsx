@@ -7,7 +7,7 @@ import Conversation from "./ui/conversation";
 import './chat.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
-import {db_init, getAllMessages, fetchPendingMessages, addMessage, deleteMessage } from "./lib/libcache";
+import {db_init, getAllMessages, fetchPendingMessages, addMessage} from "./lib/libcache";
 
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';

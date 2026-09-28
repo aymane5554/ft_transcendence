@@ -71,7 +71,7 @@ export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB> | nu
   }
 };
 
-export const deleteMessage = async (messageId: string, db: IDBPDatabase<ChatDB> | null) => {
+export const deleteMessageCache = async (messageId: string, db: IDBPDatabase<ChatDB> | null) => {
   if (!db) return;
   try {
     await db.delete('messages', messageId);
