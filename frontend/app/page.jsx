@@ -1,6 +1,7 @@
 
 import Pagination from "./products/Pagination";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Results from "./products/Results";
 
 const medicamentsPerPage = 5;
@@ -10,6 +11,21 @@ export default async function Products({ searchParams }) {
 
     const search = params.q || "";
     const page = Number(params.page) || 1;
+
+    const cookieStore = await cookies();
+    let isLogged = false;
+    try
+    {
+        isLogged = (await fetch('http://localhost:4000/auth/verify-token', {
+            headers: {
+                cookie: cookieStore.toString(),
+            },
+            cache: 'no-store',})).ok
+    }
+    catch(err)
+    {
+        isLogged = false;
+    }
 
     const query = new URLSearchParams({
         curr_page: String(page),
@@ -25,15 +41,21 @@ export default async function Products({ searchParams }) {
         query.set("verified", "true");
     }
 
+    if (params.global === "true"){
+        query.set("global", "true");
+    }
 
     let data = { results: [], totalPages: 0 };
 
     try {
         
         const response = await fetch(
-            `http://localhost:3003/products?${query.toString()}`,
-            {credentials: "include"}
-        );
+            `http://localhost:3003/products?${query.toString()}`, {
+        headers: {
+            cookie: cookieStore.toString(),
+        },
+        cache: 'no-store',
+    })
         
         if (response.ok) {
             data = await response.json();
@@ -44,7 +66,9 @@ export default async function Products({ searchParams }) {
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages;
+    const locationEmpty = data.locationSearchEmpty;
 
+    console.log(locationEmpty)
 
     if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         redirect(`?q=${encodeURIComponent(search)}&page=1`);
@@ -52,27 +76,29 @@ export default async function Products({ searchParams }) {
 
     return (
         <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
-            {totalPages === 0 && (
+            {totalPages === 0 && !locationEmpty ? 
                 <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
                     No medicaments found for "{search}"
                 </div>
-            )}
+            :
+            <>
+                <Results
+                    search={search}
+                    displayMedicaments={displayMedicaments}
+                    isLogged={isLogged}
+                    locationEmpty={locationEmpty}
+                />
 
-            {totalPages > 0 && (
-                <>
-                    <Results
-                        search={search}
-                        displayMedicaments={displayMedicaments}
-                    />
+                <Pagination
+                    medicamentsPerPage={medicamentsPerPage}
+                    totalPages={totalPages}
+                    currentPage={page}
+                    searchParams={params}
+                />
+            </>
 
-                    <Pagination
-                        medicamentsPerPage={medicamentsPerPage}
-                        totalPages={totalPages}
-                        currentPage={page}
-                        searchParams={params}
-                    />
-                </>
-            )}
+        }
+
         </div>
     );
 }

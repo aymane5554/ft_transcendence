@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, useEffect } from "react";
 
-export default function Results({search, displayMedicaments})
+export default function Results({search, displayMedicaments, isLogged, locationEmpty})
 {   
     const sortOptions = [
         { label: "Price ascending", value: "Price asc", icon: "arrow_upward" },
@@ -66,12 +66,12 @@ export default function Results({search, displayMedicaments})
         const isActive = searchParams.get(name) === "true";
         handleToggle(name, !isActive);
     }
-
     return (
         <>
             <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">
                 <h1 className="text-3xl font-bold sm:text-4xl lg:text-5xl">Results for {search}</h1>
             </div>
+            { isLogged && 
             <div className="hidden md:flex content-center gap-2 px-2 py-4 text-gray-500 sm:px-4">
                 <span className="material-symbols-outlined">
                     location_on
@@ -80,6 +80,8 @@ export default function Results({search, displayMedicaments})
                     in Downton Medical District
                 </div>
             </div>
+            }
+            
             <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
                 <div className="hidden max-w-sm shrink-0 rounded-2xl border border-mist-200 bg-gray-100 p-4 shadow-sm md:flex md:flex-col md:gap-5 md:p-5 lg:w-80 lg:p-6">
                     <h2 className="text-2xl font-bold">Filters</h2>
@@ -140,6 +142,20 @@ export default function Results({search, displayMedicaments})
                             />
                             <label className="text-base sm:text-lg" htmlFor="stock"> Verified</label><br />
                         </div>
+                        {
+                            isLogged &&
+                            <div className="flex items-center gap-4">
+                                <input
+                                    className="size-5"
+                                    type="checkbox"
+                                    id="global"
+                                    name="global"
+                                    checked={searchParams.get("global") === "true"}
+                                    onChange={(e) => handleToggle("global", e.target.checked)}
+                                />
+                                <label className="text-base sm:text-lg" htmlFor="stock">Global Search</label><br />
+                            </div>
+                        }
                     </div>
                     <hr />
                 </div>
@@ -164,6 +180,14 @@ export default function Results({search, displayMedicaments})
                         >
                             <span className="material-symbols-outlined">verified</span>
                             Verified
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleAvailabilityToggle("global")}
+                            className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("global") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
+                        >
+                            <span className="material-symbols-outlined">globe</span>
+                            global search
                         </button>
                     </div>
                     {
@@ -191,6 +215,12 @@ export default function Results({search, displayMedicaments})
               
                 <div className="flex-1 min-w-0 md:pl-4 lg:pl-10">
                     {
+                        locationEmpty ?
+
+                        <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
+                            No medicaments found in your area enable global search
+                        </div>
+                        :
                         displayMedicaments.map((medicament) =>{
                             return (
                             <div key={medicament.id} className="flex flex-col gap-5 rounded-xl border border-mist-300 p-6 lg:flex-row lg:p-10">
