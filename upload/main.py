@@ -289,11 +289,25 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         ))
     return ret
 
+@app.delete("/file/{id}")
+async def delete_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+    user_id = user.get("user_id")
+    stmt = select(Files).where(Files.sender_id == user_id, Files.id == uuid.UUID(id))
+    result = await db.execute(stmt)
+    file = result.scalar_one_or_none()
+    if not file:
+        raise HTTPException(status_code=404, detail="File not found")
+    full_path = Path(f"uploads/{file.file_type}s/{id}").with_suffix(file.extension)
+    if full_path.exists():
+        full_path.unlink()
+    await db.delete(file)
+    return {"detail": "File deleted successfully"}
+
 @app.get("/file/{id}")
 async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
     role = user.get("role")
-    stmt = select(Files).where(or_(Files.sender_id == user_id, Files.receiver_id == user_id), Files.id == uuid.UUID(id))
+    stmt = select(Files).where(Files.id == uuid.UUID(id))
     result = await db.execute(stmt)
     file = result.scalar_one_or_none()
     if not file:

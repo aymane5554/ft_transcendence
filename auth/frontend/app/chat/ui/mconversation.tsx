@@ -61,15 +61,24 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
       formData.append('conv_id', conversation.id);
       const uploadId = crypto.randomUUID();
       try {
-        const data = await new Promise<Array<{sender_id: string, receiver_id: string, file_name: string, file_size: number, file_type: string, media_type: string, title: string | null}>>((resolve, reject) => {
+        const data = await new Promise<Array<{file_id: string, sender_id: string, receiver_id: string, file_size: number, file_type: string, media_type: string, title: string | null}>>((resolve, reject) => {
           const request = new XMLHttpRequest();
-          setUploads((prevUploads) => [...prevUploads, new Uploads(uploadId, 0, files)]);
+          setUploads([...uploads, new Uploads(uploadId, 0, files)]);
           request.open('POST', `${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-messages`);
           request.withCredentials = true;
           request.upload.addEventListener('progress', (event) => {
             if (event.lengthComputable) {
               const progress = Math.round((event.loaded / event.total) * 100);
-              setUploads((prevUploads) => prevUploads.map((upload) => upload.id === uploadId ? { ...upload, progress } : upload));
+              setUploads((prevUploads) => {
+                const newUploads = [...prevUploads];
+                for (let i = 0; i < newUploads.length; i++) {
+                  if (newUploads[i].id === uploadId) {
+                    newUploads[i].progress = progress;
+                    break;
+                  }
+                }
+                return newUploads;
+              });
             }
           });
           request.addEventListener('load', () => {
@@ -86,13 +95,23 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
           request.addEventListener('error', () => reject(new Error('Upload request failed')));
           request.send(formData);
         });
-        setUploads((prevUploads) => prevUploads.map((upload) => upload.id === uploadId ? { ...upload, progress: 100 } : upload));
+        setUploads((prevUploads) => {
+          const newUploads = [...prevUploads];
+          for (let i = 0; i < newUploads.length; i++) {
+            if (newUploads[i].id === uploadId) {
+              newUploads[i].progress = 100;
+              break;
+            }
+          }
+          return newUploads;
+        });
         console.log('Files uploaded successfully:', data);
         for (let i = 0; i < data.length; i++) {
           const filetype = data[i].media_type.substring(0, data[i].media_type.indexOf('/'));
+          console.log('Sending message for file:', data[i].file_id, 'with type:', filetype);
           socketRef.current?.send(JSON.stringify({
             type: filetype,
-            content: data[i].file_name,
+            content: data[i].file_id,
             title: data[i].title ?? null,
             conv_id: conversation.id,
             sender_id: conversation.senderId,
@@ -104,7 +123,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
         set_toast(error instanceof Error ? error.message : 'Unable to upload files', 0);
       } finally {
         input.value = '';
-        setUploads((prevUploads) => prevUploads.filter((upload) => upload.id !== uploadId));
+        setUploads((prevUploads) => prevUploads.filter(upload => upload.id !== uploadId));
       }
     }
   };
