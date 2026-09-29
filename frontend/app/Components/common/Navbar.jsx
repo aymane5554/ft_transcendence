@@ -4,26 +4,60 @@ import { useEffect, useRef, useState } from "react";
 import SearchBar from "./Searchbar";
 import Link from "next/link";
 
-export default function NavBar({logged, onLogout}) {
+export default function NavBar() {
 
     const [searchVal, setSearchVal] = useState("");
     const [displayBar, setDisplayBar] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-
+    const [logged, setLogged] = useState(false)
     const navRef = useRef(null);
+    const [results, setResults] = useState([]);
+
+
+    async function onLogout()
+    {
+        try
+        {
+            await fetch('http://localhost:4000/auth/verify-token', {
+                credentials: 'include'
+            })
+            setLogged(false);
+        }
+        catch(error)
+        {
+            setLogged(false);
+        }
+    }
     useEffect(() => {
+        async function  verifyToken()
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:4000/auth/verify-token`,
+                    {credentials: "include"}
+                )
+                setLogged(response.ok)
+            }
+            catch(error)
+            {
+                setLogged(false)
+            }
+        }
+
+
         function handleClickOutside(e) {
             if (navRef.current && !navRef.current.contains(e.target)) {
                 setSearchVal("");
                 setDisplayBar(false);
                 setMenuOpen(false);
                 setProfileMenuOpen(false);
+                setResults([])
             }
         }
 
         document.addEventListener("click", handleClickOutside);
-
+        verifyToken();
         return () => {
             document.removeEventListener("click", handleClickOutside);
         };
@@ -46,6 +80,8 @@ export default function NavBar({logged, onLogout}) {
                     setSearchVal={setSearchVal}
                     displayBar={displayBar}
                     setDisplayBar={setDisplayBar}
+                    results={results}
+                    setResults={setResults}
                 />
             </div>
 
@@ -126,6 +162,8 @@ export default function NavBar({logged, onLogout}) {
                         setSearchVal={setSearchVal}
                         displayBar={displayBar}
                         setDisplayBar={setDisplayBar}
+                        results={results}
+                        setResults={setResults}
                     />
                 </div>
             )}

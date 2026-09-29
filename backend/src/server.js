@@ -187,6 +187,39 @@ app.get("/products", authMiddleware, async (req, res) => {
 
 })
 
+app.get("/search", async (req, res) => {
+    try
+    {
+        const searchVal = req.query.q
+        
+        const results = await prisma.products.findMany(
+            {
+                where: {
+                    name: {
+                        contains: searchVal,
+                        mode: "insensitive",
+                    },
+                },
+                select: {
+                    pr_id: true,
+                    name: true,
+                    ppm_price: true,
+                    verified: true,
+                },
+                take: 5
+            }
+        )
+        return res.json(results);
+    }
+    catch(error)
+    {
+        return res.status(500).json({
+            error: error
+        });
+    }
+})
+
+
 app.listen(PORT, () =>{
     console.log(`listening in port : ${PORT}`)
 })
