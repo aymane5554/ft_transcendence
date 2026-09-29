@@ -79,6 +79,26 @@ export default function Exportimportstock({
     try {
       if (mode === 'export') {
         set_toast(`Exporting stock as .${fileType}`, 1);
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/export/${fileType}`, { credentials: 'include' })
+
+        if (!res.ok)
+        {
+          set_toast('export failed', 1);
+          return ;
+        }
+
+        const blob = await res.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `products.csv`;
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(url);
       } else {
         const formData = new FormData();
         formData.append('file', file as File);

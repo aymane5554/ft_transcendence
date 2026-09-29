@@ -69,3 +69,10 @@ export class UpdateListedProduct_dto
     @Min(0)
     quantity!: number;
 }
+
+export class exportdto
+{
+    @IsNotEmpty()
+    @IsString()
+    type!: 'csv' | 'xlsx';
+}

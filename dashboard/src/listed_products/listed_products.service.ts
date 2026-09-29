@@ -1,9 +1,13 @@
-import { Body, Query, NotFoundException } from '@nestjs/common';
+import { Body, Query, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
+import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import * as fs from 'fs';
+import * as csv from 'fast-csv';
+import { flatten } from 'flat';
+import type { Response } from 'express';
 
 export interface table_data
 {
@@ -179,5 +183,44 @@ export class ListedProductsService {
         })
 
         return {}
+    }
+
+    async exportfile(res: Response, type: string, id: string)
+    {
+        const rows = await this.prisma.listed_products.findMany({
+                where: { ph_id: id,},
+                select: {
+                    products: {
+                        select: {
+                            name: true,
+                            form: true,
+                            dosage: true,
+                            category: true,
+                            ppm_price: true,
+                            verified: true
+                        },
+                    },
+                    in_stock: true,
+                    quantity: true,
+                },
+                orderBy: { products: {
+                    name: 'asc'
+                }}
+        });
+
+        if (type == 'csv')
+        {
+            const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
+    
+            const buff = await csv.writeToBuffer(flattend_rows, { headers: true });
+    
+            res.set({
+                'Content-Type': 'text/csv; charset=utf-8',
+                'Content-Disposition': `attachment; filename="products.csv"`,
+            });
+            return new StreamableFile(buff);
+        }
+        else
+            throw new Error('not Found');
     }
 }

@@ -57,7 +57,7 @@ export class authGuard implements CanActivate
             context.switchToHttp().getRequest().user = payload;
 
             return true;
-        } catch(err : any)
+        } catch(err : unknown)
         {
             if (err instanceof TokenExpiredError)
             {
