@@ -4,7 +4,11 @@ import { Message } from "./conversation";
 import Image from "next/image";
 import { deleteMessage } from "../lib/libconv";
 
-export default function MessageComponent({message, index, messages, conversation, dbRef, setMessages}: {message: Message, index: number, messages: Map<string, Message[]>, conversation: ConversationClass, dbRef: any | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>})
+export default function MessageComponent({message, index, messages, conversation, dbRef, setMessages, socketRef}:
+    {message: Message, index: number, messages: Map<string, Message[]>,
+        conversation: ConversationClass, dbRef: any | null,
+        setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>,
+        socketRef: React.RefObject<WebSocket>})
 {
     const messageKey = `${message.id || 'unknown'}-${index}`;
     return (
@@ -39,7 +43,7 @@ export default function MessageComponent({message, index, messages, conversation
                         }
                         <MessageContent message={message} />
                     </div>
-                    <button onClick={() => deleteMessage(message.id, dbRef, setMessages)} type="button" aria-label="Delete message" title="Delete message" className="cursor-pointer m-1 felx self-center mb-2 shrink-0 rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600">
+                    <button onClick={() => deleteMessage(message.id, conversation, dbRef, setMessages, socketRef)} type="button" aria-label="Delete message" title="Delete message" className="cursor-pointer m-1 felx self-center mb-2 shrink-0 rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M5.5 5.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5M14.5 3a1 1 0 0 1-1 1H13v9.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 3 13.5V4h-.5a1 1 0 1 1 0-2h3.086A2 2 0 0 1 7.5 1h1a2 2 0 0 1 1.914 1H13.5a1 1 0 0 1 1 1M4 4v9.5A1.5 1.5 0 0 0 5.5 15h5a1.5 1.5 0 0 0 1.5-1.5V4zM6.5 2a1 1 0 0 0-1.414 0h4.828A1 1 0 0 0 8.5 2z"/>
                         </svg>

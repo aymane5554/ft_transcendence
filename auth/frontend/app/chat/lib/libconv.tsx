@@ -15,7 +15,7 @@ if (inputMessage.trim() && conversation) {
     setInputMessage('');
 }};
 
-export const deleteMessage = async (messageId: string, dbRef: any | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>) => {
+export const deleteMessage = async (messageId: string, conversation: ConversationClass, dbRef: any | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, socketRef: React.RefObject<WebSocket>) => {
     if (messageId) {
         const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/message/${messageId}`, {
             method: 'DELETE',
@@ -28,15 +28,17 @@ export const deleteMessage = async (messageId: string, dbRef: any | null, setMes
             await deleteMessageCache(messageId, dbRef.current);
             setMessages((prevMessages) => {
                 const updatedMessages = new Map(prevMessages);
-
-                updatedMessages.forEach((messages, conversationId) => {
-                    updatedMessages.set(
-                        conversationId,
-                        messages.filter((msg: Message) => msg.id !== messageId),
-                    );
-                });
+                updatedMessages.set(conversation.id, updatedMessages.get(conversation.id)?.filter((msg) => msg.id !== messageId) || []);
                 return updatedMessages;
             });
+            socketRef.current?.send(JSON.stringify({
+                type: 'delete_message',
+                content: messageId,
+                title: '',
+                receiver_id: conversation.receiverId,
+                sender_id: conversation.senderId,
+                conv_id: conversation.id,
+            }));
         }
     }
 };

@@ -7,7 +7,7 @@ import Conversation from "./ui/conversation";
 import './chat.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
-import {db_init, getAllMessages, fetchPendingMessages, addMessage} from "./lib/libcache";
+import {db_init, getAllMessages, fetchPendingMessages, addMessage, deleteMessageCache} from "./lib/libcache";
 
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
@@ -88,7 +88,7 @@ export default function Home() {
       console.log('Connected to WebSocket server');
     });
 
-    socket.addEventListener('message', (event) => {
+    socket.addEventListener('message', async (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'chat' || data.type === 'image' || data.type === 'audio' || data.type === 'application') {
         let is_new = true;
@@ -156,6 +156,14 @@ export default function Home() {
           const updatedMessages = new Map(prevMessages);
           const conversationMessages = updatedMessages.get(data.conv_id) || [];
           updatedMessages.set(data.conv_id, [...conversationMessages, newMessage]);
+          messagessRef.current = updatedMessages;
+          return updatedMessages;
+        });
+      } else if (data.type === 'delete_message') {
+        await deleteMessageCache(data.message_id, dbRef.current);
+        setMessages((prevMessages) => {
+          const updatedMessages = new Map(prevMessages);
+          updatedMessages.set(data.conv_id, updatedMessages.get(data.conv_id)?.filter((msg) => msg.id !== data.content) || []);
           messagessRef.current = updatedMessages;
           return updatedMessages;
         });

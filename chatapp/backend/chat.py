@@ -2,8 +2,8 @@ from pydantic import BaseModel, Field
 from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-import asyncio
 
+import asyncio
 import aiohttp
 
 from models import Messages, Users, Conversations, Pharmacies
@@ -120,6 +120,7 @@ class Type(str, enum.Enum):
     audio = "audio"
     application = "application"
     read = "read"
+    delete_message = "delete_message"
 
 class Message(BaseModel):
     type : Type
@@ -246,7 +247,22 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
                     await websocket.send_json({"type": "error", "content": "Failed to mark messages as read"})
                 continue
+            elif validated_data.type == Type.delete_message:
+                message_statement = select(Messages).where(Messages.ms_id == uuid.UUID(validated_data.content))
+                result = await db.execute(message_statement)
+                message = result.scalar_one_or_none()
+                if message:
+                    await websocket.send_json({"type": "error", "content": "message is not Deleted"})
+                print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
+                if validated_data.receiver_id in connections:
+                    await connections[validated_data.receiver_id].send_json({"type": "delete_message", "content": validated_data.content, "conv_id": str(validated_data.conv_id)})
+                # store something for the user that is not connected to delete the message when he connects
+                continue
             try:
+                validated_data.content = validated_data.content.strip()
+                if validated_data.content == "":
+                    await websocket.send_json({"type": "error", "content": "Message content cannot be empty"})
+                    continue
                 new_mesage = await store_message(db, validated_data, user)
             except Exception as e:
                 if role == "client":
