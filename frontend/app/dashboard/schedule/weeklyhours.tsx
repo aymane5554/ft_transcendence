@@ -64,11 +64,11 @@ export default function WeeklyHours() {
           set_toast(data.error.message, 0);
           return;
         }
-        if (data.data.length)
+        if (data.length)
         {
           const updated = [...initialHours];
 
-          for (const day of data.data)
+          for (const day of data)
           {
             const idx = updated.findIndex(e => e.day == day.day);
             if (idx !== -1)

@@ -1,15 +1,28 @@
-import { Body, Param, Query, NotFoundException } from '@nestjs/common';
+import { Body, Query, NotFoundException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
-import { bindCallback } from 'rxjs';
+import { Decimal } from '@prisma/client/runtime/library';
+
+export interface table_data
+{
+    name?: string | undefined;
+    form?: string | null | undefined;
+    dosage?: string | null | undefined;
+    category?: string | null | undefined;
+    ppm_price?: Decimal | undefined;
+    verified?: boolean | null | undefined;
+    quantity: number;
+    id: string;
+    in_stock: boolean | null;
+}
 
 @Injectable()
 export class ListedProductsService {
     constructor(private prisma: PrismaService) {}
     
-    async list_products(id: string, @Body() lproduct: list_product_dto): Promise<{ success: boolean; timestamp: string;  data: listed_products }>
+    async list_products(id: string, @Body() lproduct: list_product_dto): Promise<listed_products>
     {
         const product = await this.prisma.products.findUnique({
             where: { pr_id: lproduct.product_id }
@@ -31,16 +44,12 @@ export class ListedProductsService {
             }
         });
 
-        return {
-            success: true,
-            timestamp: new Date().toISOString(),
-            data: insert
-        };
-    }
+        return insert;
+    } 
 
 
 
-    async Table_Product(@Query() query: table_product_query__dto, id: string)
+    async Table_Product(@Query() query: table_product_query__dto, id: string) : Promise<{ totalpages: number, data: table_data[]}>
     {
 
         const search = query.q || "";
@@ -119,28 +128,22 @@ export class ListedProductsService {
         });
 
         return {
-            success: true,
-            timestamp: new Date().toISOString(),
             totalpages: totalPages,
             data: flatobj
         };
     }
 
-    async GetListedProducts(id: string): Promise<{ success: boolean; timestamp: string; data: listed_products[] }>
+    async GetListedProducts(id: string): Promise<listed_products[]>
     {
         const rows = await this.prisma.listed_products.findMany({
             where: { ph_id: id },
         });
 
-        return {
-            success: true,
-            timestamp: new Date().toISOString(),
-            data: rows
-        };
+        return rows;
     }
 
     //pharmacy id from token
-    async UpdateListedProduct(id: string, body: UpdateListedProduct_dto): Promise<{ success: boolean; timestamp: string; data: listed_products }>
+    async UpdateListedProduct(id: string, body: UpdateListedProduct_dto): Promise<listed_products>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
             where: { id: id }
@@ -157,14 +160,10 @@ export class ListedProductsService {
             }
         })
 
-        return {
-            success: true,
-            timestamp: new Date().toISOString(),
-            data: update
-        }
+        return update;
     }
 
-    async unlistProduct(id: string)
+    async unlistProduct(id: string) : Promise<{}>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
             where: { id: id}

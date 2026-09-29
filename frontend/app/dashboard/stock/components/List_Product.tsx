@@ -63,7 +63,7 @@ export default function AddStockModal({
           { credentials: 'include' }
         );
         const data = await res.json();
-        setResults(data.data);
+        setResults(data);
       } catch {
         setResults([]);
       } finally {
@@ -117,7 +117,14 @@ export default function AddStockModal({
           quantity: qty,
         }),
       });
-      if (!res.ok) throw new Error();
+
+      const json = await res.json();
+
+      if (!res.ok)
+      {
+          set_toast(json.message, 0);
+          return ;
+      }
       resetAndClose();
     } catch {
       set_toast('Failed to list product. Try again.', 0);
@@ -246,19 +253,28 @@ export default function AddStockModal({
   );
 }
 
+interface form
+{
+    name: string;
+    form: string;
+    dosage?: string;
+    manufacturer: string;
+    amm_number?: string;
+    ppm_price: string;
+    tableau?: string;
+    is_reimbursable: boolean;
+    base_remboursement?: string;
+    category: string;
+}
 
 function NewProductForm({initialName, onCreated, onBack, }: { initialName: string; onCreated: (p: Product) => void; onBack: () => void; })
 {
-    const [form, setForm] = useState({
+    const [form, setForm] = useState<form>({
         name: initialName,
         form: '',
-        dosage: '',
         manufacturer: '',
-        amm_number: '',
         ppm_price: '',
-        tableau: '',
         is_reimbursable: false,
-        base_remboursement: '',
         category: '',
     });
     const [submitting, setSubmitting] = useState(false);
@@ -286,6 +302,10 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         return;
     }
 
+    if (!form.dosage)
+    {
+      form.dosage = undefined;
+    }
 
 
     setSubmitting(true);
@@ -306,10 +326,11 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       const json = await res.json();
       if (!res.ok)
       {
-        throw new Error();
+        set_toast(json.message, 0);
+        return ;
       } 
 
-      const created: Product = json.data;
+      const created: Product = json;
       
       onCreated(created);
     } catch {

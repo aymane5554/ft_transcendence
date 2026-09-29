@@ -25,10 +25,7 @@ export class ProductService {
             take: 10
         })
 
-        return {
-            success: true,
-            data: results
-        }
+        return results;
     }
 
     async add_product(body: products_dto)
@@ -39,9 +36,6 @@ export class ProductService {
             data: body
         })
 
-        return {
-            success: true,
-            data: insert
-        }
+        return insert;
     }
 }

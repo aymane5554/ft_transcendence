@@ -16,7 +16,7 @@ export interface formated_pharmacy_standard_hours
 export class PharmaciesStandardHoursService {
     constructor(private prisma: PrismaService){ }
     
-    async getPharmacyWorkingHours(ph_id: string): Promise<{ success: boolean; data: formated_pharmacy_standard_hours[] }> 
+    async getPharmacyWorkingHours(ph_id: string): Promise<formated_pharmacy_standard_hours[]> 
     {
 
         function toMilitaryTime(date: Date | null): string | null {
@@ -45,13 +45,10 @@ export class PharmaciesStandardHoursService {
             evening_close: toMilitaryTime(hours.evening_close),
         }));
         
-        return {
-            success: true,
-            data: formatedData
-        }
+        return formatedData;
     }
 
-    async UpsertPharmacyWorkingHours(id: string, week: workingHoursWeek_dto) : Promise<{ success: boolean; data: pharmacy_standard_hours[] }>
+    async UpsertPharmacyWorkingHours(id: string, week: workingHoursWeek_dto) : Promise<pharmacy_standard_hours[]>
     {
         const formatTime = (time: string): Date => {
             return new Date(`1970-01-01T${time}:00.000Z`);
@@ -125,9 +122,6 @@ export class PharmaciesStandardHoursService {
             )
         )
 
-        return {
-            success: true,
-            data: result
-        }
+        return result;
     }
 }

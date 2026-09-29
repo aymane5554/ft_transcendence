@@ -1,18 +1,39 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { setTimeout } from "timers/promises";
+
+export interface conversations {
+    convId: string | null;
+    senderId: string | null;
+    name: string;
+    initials: string;
+    rawtime: Date | null;
+    preview: string;
+    unread: boolean;
+}
+export interface overview_data
+{
+    totalManaged: number;
+    inStockCount: number;
+    outOfStockCount: number;
+    unreadMessages: number;
+    conversations: conversations[];
+    isOnGuardToday: boolean;
+}
 
 @Injectable()
 export class OverviewService {
 
     constructor(private prisma: PrismaService) {}
 
-    private getTodayDateOnly() {
+    private getTodayDateOnly() : Date
+    {
         const now = new Date();
         return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     }
 
-    async dashboardoverview(id: string, user_id: string)
+
+
+    async dashboardoverview(id: string, user_id: string) : Promise<overview_data>
     {
         const listedProductcount = await this.prisma.listed_products.count({
             where: {ph_id: id}
@@ -52,7 +73,7 @@ export class OverviewService {
             }
         });
 
-        let conversations = messages.map( message => {
+        let conversations_array = messages.map( message => {
             const firstName = message.users_messages_sender_idTousers?.first_name ?? '';
             const lastName = message.users_messages_sender_idTousers?.last_name ?? '';
             const initials = `${firstName[0].toUpperCase()}${lastName[0].toUpperCase()}` || `??`;
@@ -71,15 +92,12 @@ export class OverviewService {
         //weekly hours, map, phone number, city, region
 
         return {
-            success: true,
-            data: {
-                totalManaged: listedProductcount,
-                inStockCount: listproduct_ins_count,
-                outOfStockCount: listproduct_ofs_count,
-                unreadMessages: unreadmessages,
-                conversations: conversations,
-                isOnGuardToday: guard_duty
-            }
+            totalManaged: listedProductcount,
+            inStockCount: listproduct_ins_count,
+            outOfStockCount: listproduct_ofs_count,
+            unreadMessages: unreadmessages,
+            conversations: conversations_array,
+            isOnGuardToday: guard_duty
         }
     }
 }

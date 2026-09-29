@@ -53,7 +53,7 @@ export default function GuardDutyDates() {
           return; 
         }
 
-        setShifts(json.data);
+        setShifts(json);
     }catch (err: any)
     {
       set_toast("Somthing Went Wrong", 0);

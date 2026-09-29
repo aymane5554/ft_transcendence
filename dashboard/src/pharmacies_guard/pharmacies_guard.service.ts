@@ -1,14 +1,23 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { insert_guardtdo } from './DTO/guard.dto';
-import { guard_type } from '@prisma/client';
+import { guard_type, pharmacy_guards } from '@prisma/client';
+
+
+export interface guards {
+    id: string;
+    guard_date: Date;
+    type: guard_type;
+}
 
 @Injectable()
 export class PharmaciesGuardService
 {
     constructor(private prisma: PrismaService) {}
 
-    async get_guards(id: string)
+
+
+    async get_guards(id: string) : Promise<guards[]>
     {
         const today = new Date();
         today.setUTCHours(0, 0, 0, 0);
@@ -22,13 +31,10 @@ export class PharmaciesGuardService
             }
         });
 
-        return {
-            success: true,
-            data: guards
-        }
+        return guards;
     }
 
-    async add_guards(id: string, body: insert_guardtdo)
+    async add_guards(id: string, body: insert_guardtdo) : Promise<{}>
     {
 
         const guard_date = new Date(body.guard_date);
@@ -56,22 +62,16 @@ export class PharmaciesGuardService
             }
         })
 
-        return {
-            success: true,
-            data: {}
-        }
+        return {};
     }
 
 
-    async delete_guard(id: string, guard_id: string)
+    async delete_guard(id: string, guard_id: string) : Promise<{}>
     {
         const deleted = await this.prisma.pharmacy_guards.delete({
             where: {ph_id: id, id: guard_id}
         })
 
-        return {
-            success: true,
-            data: {}
-        }
+        return  {}
     }
 }

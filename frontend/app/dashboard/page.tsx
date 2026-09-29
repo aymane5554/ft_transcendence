@@ -40,18 +40,18 @@ export default function Home() {
     const fetching_data = async () => {
         setLoading(true);
         try {
-            console.log('test');
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/overview`, {
                 credentials: 'include'
             });
+            
+            const json = await response.json();
 
             if (!response.ok) {
-                set_toast('failed to fetch data', 0);
+                set_toast(json.message, 0);
                 return;
             }
 
-            const json = await response.json();
-            setData(json.data);
+            setData(json);
         } catch (err: any) {
             set_toast('failed to fetch data', 0);
         } finally {

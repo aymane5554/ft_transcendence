@@ -2,7 +2,6 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from "@nestjs/commo
 import { Response } from "express";
 import { Prisma } from "@prisma/client";
 
-
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaExceptionfilter implements ExceptionFilter 
 {
@@ -18,13 +17,13 @@ export class PrismaExceptionfilter implements ExceptionFilter
             case 'P2002': {
                 status = HttpStatus.CONFLICT;
                 const target = (exception.meta?.target as string[])?.join(', ');
-                message = `A record with this ${target || 'value'} already exists.`;
+                message = ` this ${target || 'value'} already exists.`;
                 break;
             }
                 
             case 'P2025': {
                 status = HttpStatus.NOT_FOUND;
-                message = 'Record not found.';
+                message = 'Not Found.';
                 break;
             }
                 
@@ -48,9 +47,7 @@ export class PrismaExceptionfilter implements ExceptionFilter
             );
 
         Response.status(status).json({
-            statusCode: status,
             message,
-            error: exception.code,
             timestamp: new Date().toISOString(),
         });
     }

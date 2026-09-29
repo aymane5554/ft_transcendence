@@ -1,20 +1,9 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SideBar from './ui/SideBar';
 import MobileTopBar from "./ui/nav_comps/mobile_top_bar";
 import MobileBottomNav from "./ui/nav_comps/mobile_bottom_nav";
 import { verfyDashboard } from '../../lib/dal';
 import { redirect } from 'next/navigation';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 
 export default async function dashboardLayout({
