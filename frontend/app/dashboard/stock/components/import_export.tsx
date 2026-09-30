@@ -5,11 +5,12 @@ import { poppins, inter } from '@/app/fonts';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HiOutlineCloudArrowUp,
-  HiOutlineXMark,
   HiOutlineDocumentText,
   HiChevronDown,
+  HiArrowDown,
   HiCheck,
 } from 'react-icons/hi2';
+import { Download } from 'lucide-react';
 
 const fileTypeOptions = [
   { value: 'xlsx', label: 'Excel (.xlsx)' },
@@ -29,6 +30,8 @@ export default function Exportimportstock({
   const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [downloadurl, setDownloadurl] = useState<string>('')
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -50,6 +53,10 @@ export default function Exportimportstock({
     setFile(null);
     setDragActive(false);
     setDropdownOpen(false);
+    if (downloadurl)
+      URL.revokeObjectURL(downloadurl);
+    setDownloadurl('');
+    setReady(false);
   }
 
   function handleFileSelect(selected: File | null) {
@@ -85,31 +92,39 @@ export default function Exportimportstock({
         if (!res.ok)
         {
           set_toast('export failed', 1);
+          setSubmitting(false);
           return ;
         }
 
         const blob = await res.blob();
 
-        const url = URL.createObjectURL(blob);
-
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `products.csv`;
-        a.click();
-        a.remove();
-
-        URL.revokeObjectURL(url);
+        setDownloadurl(URL.createObjectURL(blob));
+        setReady(true);
+        
       } else {
         const formData = new FormData();
         formData.append('file', file as File);
         set_toast(`Importing ${file?.name}`, 1);
       }
-      resetAndClose();
+      // resetAndClose();
     } catch (err) {
-      set_toast('Something went wrong', 0);
+      set_toast('Something went wrong, please try again', 0);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function handleDownload(url: string)
+  {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `products.${fileType}`;
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+    setReady(false);
+    resetAndClose();
   }
 
   if (!iemodal) return null;
@@ -267,11 +282,11 @@ export default function Exportimportstock({
             Cancel
           </button>
           <button
-            onClick={handleSubmit}
+            onClick={() => {ready ? handleDownload(downloadurl) : handleSubmit()}}
             disabled={submitting || (mode === 'import' && !file)}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            {submitting ? 'Please wait…' : mode === 'export' ? 'Export' : 'Import'}
+            {submitting ? 'Please wait…' : mode === 'export' ? ready ? 'Download' : 'Export' : 'Import'}
           </button>
         </div>
       </motion.div>

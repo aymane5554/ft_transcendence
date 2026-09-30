@@ -55,7 +55,7 @@ export default function Listing_products() {
     const fetchTbale = async () => {
         try{
             const params = new URLSearchParams();
-            const limit = 5;
+            const limit = 10;
 
             params.set('limit', limit.toString());
             params.set('page', page.toString());

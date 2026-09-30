@@ -8,6 +8,7 @@ import * as fs from 'fs';
 import * as csv from 'fast-csv';
 import { flatten } from 'flat';
 import type { Response } from 'express';
+import * as excel from 'exceljs';
 
 export interface table_data
 {
@@ -207,11 +208,10 @@ export class ListedProductsService {
                     name: 'asc'
                 }}
         });
-
+        
+        const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
         if (type == 'csv')
         {
-            const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
-    
             const buff = await csv.writeToBuffer(flattend_rows, { headers: true });
     
             res.set({
@@ -221,6 +221,25 @@ export class ListedProductsService {
             return new StreamableFile(buff);
         }
         else
-            throw new Error('not Found');
+        {
+            const workbook = new excel.Workbook();
+            const sheet = workbook.addWorksheet('Listed Products');
+
+            const keys = [...new Set(flattend_rows.flatMap((row) => Object.keys(row)))];
+
+            sheet.columns = keys.map((key) => ({ header: key, key: key, width: 20 }));;
+
+            sheet.addRows(flattend_rows);
+
+            sheet.getRow(1).font = { bold: true};
+
+            const buff = await workbook.xlsx.writeBuffer();
+    
+            res.set({
+                'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition': `attachment; filename="products.xlsx"`,
+            });
+            return new StreamableFile(new Uint8Array(buff));
+        }
     }
 }
