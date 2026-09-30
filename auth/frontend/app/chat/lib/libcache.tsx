@@ -110,7 +110,11 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     if (pendingMessages && pendingMessages.length > 0) {
     const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; is_read: boolean }) => {
         const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read);
-        if (db && msg.is_read)
+        if (msg.type === 'delete_request') {
+          deleteMessageCache(msg.content, db);
+          return ret;
+        }
+        else if (db && msg.is_read)
         {
           addMessage(ret, db);
         } 
@@ -119,8 +123,10 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     setMessages((prevMessages) => {
         const updatedMessages = new Map(prevMessages);
         newMessages.forEach((msg: Message) => {
+          if (msg.type !== 'delete_request') {
             const conversationMessages = updatedMessages.get(msg.conv_id) || [];
             updatedMessages.set(msg.conv_id, [...conversationMessages, msg]);
+          }
         });
         messagesRef.current = updatedMessages;
         return updatedMessages;

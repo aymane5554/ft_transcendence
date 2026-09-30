@@ -133,7 +133,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 lastMessageId = undefined;
             else
             {
-                lastMessageId = messagessRef.current.get(conversation.id)![0].id;
+                lastMessageId = messagessRef.current.get(conversation.id)?.[0]?.id;
             }
             cachedMessages = await getConvPrevMessages(conversation.id, lastMessageId,limit, dbRef.current as IDBPDatabase<ChatDB>);
             limit -= cachedMessages.length;

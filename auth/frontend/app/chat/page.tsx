@@ -160,7 +160,7 @@ export default function Home() {
           return updatedMessages;
         });
       } else if (data.type === 'delete_message') {
-        await deleteMessageCache(data.message_id, dbRef.current);
+        await deleteMessageCache(data.content, dbRef.current);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
           updatedMessages.set(data.conv_id, updatedMessages.get(data.conv_id)?.filter((msg) => msg.id !== data.content) || []);

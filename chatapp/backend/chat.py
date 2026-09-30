@@ -256,7 +256,19 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
                 if validated_data.receiver_id in connections:
                     await connections[validated_data.receiver_id].send_json({"type": "delete_message", "content": validated_data.content, "conv_id": str(validated_data.conv_id)})
-                # store something for the user that is not connected to delete the message when he connects
+                else:
+                    delete_request = Messages(
+                        msg_type="delete_request",
+                        msg=validated_data.content,
+                        title=None,
+                        sender_id=validated_data.sender_id,
+                        receiver_id=validated_data.receiver_id,
+                        conv_id=validated_data.conv_id,
+                        sender_role=role,
+                        created_at=datetime.now(timezone.utc)
+                    )
+                    db.add(delete_request)
+                    await db.commit()
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -330,7 +342,11 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
+    del_list = []
+    print(f"Fetched {len(pending_messages)} pending messages for user {user_id}")
     for row in pending_messages:
+        if row.msg_type == "delete_request":
+            del_list.append(row)
         ret.append(MessageResponse(
             id=str(row.ms_id),
             type=row.msg_type,
@@ -342,6 +358,9 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
             timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
             is_read=row.is_read
         ))
+    for row in del_list:
+        await db.delete(row)
+    await db.commit()
     return ret
 
 @app.get("/previous_messages/{conv_id}")
@@ -360,6 +379,7 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
         result = await db.scalars(statement)
         messages = result.all()
     ret = []
+    print(f"Fetched {len(messages)} previous messages for conversation {conv_id} for user {user_id}")
     for row in range(len(messages) - 1, -1, -1):
         ret.append(MessageResponse(
             id=str( messages[row].ms_id),
