@@ -15,7 +15,6 @@ export default function SearchBar({results, setResults, searchVal, setSearchVal,
         setSearchVal(event.target.value);
     }
 
-    console.log(results);
     useEffect(() => {
         if (!searchVal.trim()) {
             setResults([]);

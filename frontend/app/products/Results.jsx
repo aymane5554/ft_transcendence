@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, useEffect } from "react";
 
-export default function Results({search, displayMedicaments, isLogged, locationEmpty})
+export default function Results({search, displayMedicaments, isLogged, locationEmpty, region})
 {   
     const sortOptions = [
         { label: "Price ascending", value: "Price asc", icon: "arrow_upward" },
@@ -68,8 +68,17 @@ export default function Results({search, displayMedicaments, isLogged, locationE
     }
     return (
         <>
-            <div className="hidden md:flex justify-between px-2 py-5 sm:px-4 lg:px-1">
-                <h1 className="text-3xl font-bold sm:text-4xl lg:text-5xl">Results for {search}</h1>
+            <div className="hidden md:flex justify-between">
+                <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
+                    {
+                        search.length > 0 ?
+                        <>
+                        Results for {search}
+                        </>
+                        :
+                        <>All results</>
+                    }
+                </h1>
             </div>
             { isLogged && 
             <div className="hidden md:flex content-center gap-2 px-2 py-4 text-gray-500 sm:px-4">
@@ -77,7 +86,7 @@ export default function Results({search, displayMedicaments, isLogged, locationE
                     location_on
                 </span>
                 <div className="text-base sm:text-xl">
-                    in Downton Medical District
+                    in {region}
                 </div>
             </div>
             }
@@ -142,22 +151,50 @@ export default function Results({search, displayMedicaments, isLogged, locationE
                             />
                             <label className="text-base sm:text-lg" htmlFor="stock"> Verified</label><br />
                         </div>
-                        {
-                            isLogged &&
-                            <div className="flex items-center gap-4">
-                                <input
-                                    className="size-5"
-                                    type="checkbox"
-                                    id="global"
-                                    name="global"
-                                    checked={searchParams.get("global") === "true"}
-                                    onChange={(e) => handleToggle("global", e.target.checked)}
-                                />
-                                <label className="text-base sm:text-lg" htmlFor="stock">Global Search</label><br />
-                            </div>
-                        }
                     </div>
                     <hr />
+                    {
+                        isLogged && 
+                        <>
+                            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Search by</h2>
+                            <div className="flex items-center gap-4">
+                                <input 
+                                    type="radio" 
+                                    className="size-5"
+                                    id="global"
+                                    name="location"
+                                    onChange={(e)=> handleFilter("location", "global", e.target.checked)}
+                                />
+                                <label className="text-base sm:text-lg" htmlFor="global">
+                                    global search
+                                </label>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <input 
+                                    type="radio" 
+                                    className="size-5"
+                                    id="region"
+                                    name="location"
+                                    onChange={(e)=> handleFilter("location", "region", e.target.checked)}
+                                />
+                                <label className="text-base sm:text-lg" htmlFor="region">
+                                    region
+                                </label>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <input 
+                                    type="radio" 
+                                    className="size-5"
+                                    id="city"
+                                    name="location"
+                                    onChange={(e)=> handleFilter("location", "city", e.target.checked)}
+                                />
+                                <label className="text-base sm:text-lg" htmlFor="city">
+                                    city
+                                </label>
+                            </div>
+                        </>
+                    }
                 </div>
                 <div ref={filterRef} className="relative mb-4 overflow-visible md:hidden">
                     <div className="flex gap-3 overflow-x-auto pb-2">
@@ -189,6 +226,7 @@ export default function Results({search, displayMedicaments, isLogged, locationE
                             <span className="material-symbols-outlined">globe</span>
                             global search
                         </button>
+
                     </div>
                     {
                         showFilterMobile && 

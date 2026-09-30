@@ -170,6 +170,8 @@ app.get("/products", authMiddleware, async (req, res) => {
             }
         })
         return res.status(200).json({
+            city,
+            region,
             results,
             totalPages,
             medicamentsPerPage,

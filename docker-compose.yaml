@@ -106,3 +106,20 @@ services:
         - ./keys:/usr/src/keys:ro
     restart:
         always
+
+  redis:
+    image: redis:8.8
+    container_name: redis
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - ../trans_auth/.env
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

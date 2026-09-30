@@ -38,7 +38,6 @@ export default async function Products({ searchParams }) {
             data = await response.json();
         }
     } catch {
-        console.log("hello")
         data = { results: [], totalPages: 0 };
     }
 

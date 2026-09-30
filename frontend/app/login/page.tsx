@@ -23,7 +23,6 @@ export default function Login() {
         async function verify_token() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
-                console.log(response)
                 if (response.ok) {
                     set_toast('You are already signed in', 0)
                     router.push('/')

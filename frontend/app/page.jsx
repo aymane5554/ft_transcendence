@@ -68,7 +68,6 @@ export default async function Products({ searchParams }) {
     const totalPages = data.totalPages;
     const locationEmpty = data.locationSearchEmpty;
 
-    console.log(locationEmpty)
 
     if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         redirect(`?q=${encodeURIComponent(search)}&page=1`);
@@ -83,6 +82,7 @@ export default async function Products({ searchParams }) {
             :
             <>
                 <Results
+                    region={data.region}
                     search={search}
                     displayMedicaments={displayMedicaments}
                     isLogged={isLogged}
