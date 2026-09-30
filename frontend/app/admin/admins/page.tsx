@@ -28,7 +28,7 @@ interface Admins {
     role: 'superadmin' | 'admin'
 }
 
-export default function AddAdminsDashboard() {
+export default function AdminsDashboard() {
 
     const [admins, setAdmins] = useState<Admins[]>([])
 
@@ -170,6 +170,7 @@ export default function AddAdminsDashboard() {
     async function addAdmin() {
         try {
             setAddAdminLoading(true)
+            console.log('FIRST NAME', firstName)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/add-admin`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -206,12 +207,12 @@ export default function AddAdminsDashboard() {
                                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                                className="bg-white rounded-4xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
                                 onClick={(e) => e.stopPropagation()}>
                                 <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
                                     <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Add Admin</h2>
                                     <button onClick={() => setAddAdminOpen(false)} className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer">
-                                        <FaX className="w-4 h-4" />
+                                        x
                                     </button>
                                 </div>
 
@@ -353,7 +354,7 @@ export default function AddAdminsDashboard() {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+                            className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -414,18 +415,12 @@ export default function AddAdminsDashboard() {
                                             <td className="px-6 py-3 text-left">
                                                 <p className="text-xs text-gray-500">{admin.phone}</p>
                                             </td>
-                                            <td className="flex items-center justify-center px-6 py-3 text-center">
+                                            <td className="px-6 py-3 text-center">
                                                 {
                                                     admin.role === 'superadmin' ?
-                                                    <>
-                                                        <MdAdminPanelSettings className="w-4 h-4 text-blue-500"/>
-                                                        <p className="text-xs text-blue-500">{admin.role}</p>
-                                                    </>
+                                                        <p className="text-xs font-bold text-blue-500">{admin.role}</p>
                                                     :
-                                                    <>
-                                                        <MdAdminPanelSettings className="w-4 h-4 text-red-500"/>
-                                                        <p className="text-xs text-red-500">{admin.role}</p>
-                                                    </>
+                                                        <p className="text-xs font-bold text-red-500">{admin.role}</p>
                                                 }
                                             </td>
                                             <td className="text-center px-2">

@@ -158,14 +158,14 @@ export class addAdminDto {
     @IsNotEmpty({ message: 'first name not provided' })
     @MaxLength(20, { message: 'first name must not be more that 20 chracters' })
     @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
-    first_name!: string
+    firstName!: string
 
     @IsString({ message: 'last name must be a string' })
     @IsNotEmpty({ message: 'last name not provided' })
     @MaxLength(20, { message: 'last name must not be more that 20 chracters' })
     @Matches(/^[a-zA-Z\s]+$/, { message: 'first name must only contain letters or space' })
-    last_name!: string
-    
+    lastName!: string
+
     @IsString({ message: 'email must be a string' })
     @IsNotEmpty({ message: 'email not provided' })
     @IsEmail({}, { message: 'email is invalid' })

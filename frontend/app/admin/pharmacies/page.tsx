@@ -318,7 +318,7 @@ export default function PharmaciesDashboard() {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                            className="bg-white rounded-4xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -483,7 +483,7 @@ export default function PharmaciesDashboard() {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                            className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="flex flex-1 justify-center">
@@ -510,7 +510,7 @@ export default function PharmaciesDashboard() {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
+                            className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                                 <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
                                 <button
@@ -559,7 +559,7 @@ export default function PharmaciesDashboard() {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+                            className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
