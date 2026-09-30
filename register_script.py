@@ -5,7 +5,7 @@ import time
 url = "http://localhost:4000/auth/register"
 roles = ["client", "pharmacy"]
 
-print(f"Starting to send 15 registration requests to {url}...\n")
+print(f"Starting to send 50 registration requests to {url}...\n")
 first_names = ["Taoufiq", "Imad", "Oussama", "Omar", "Youssef", "Amine", "Mehdi", "Karim", "Ali", "Fatima", "Sara", "Meryem", "Nadia", "Salma", "Yasmine"]
 last_names = ["Regragui", "El Arouji", "Alami", "Bennani", "Tazi", "Chraibi", "El Fassi", "Mansouri", "Idrissi", "Amrani"]
 

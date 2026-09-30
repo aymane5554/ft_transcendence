@@ -2,17 +2,12 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class OnbroadingJWTGuard implements CanActivate {
-	private public_key: string
-
-    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {
-		this.public_key = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-	}
+    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {}
 
 	async canActivate(context: ExecutionContext) {
 		try {
@@ -20,9 +15,19 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const onbroading_token: string | null = request.cookies.onbroading_token;
 			if (!onbroading_token)
 				throw new UnauthorizedException('invalid or expired session')
-			await this.jwt.verifyAsync(onbroading_token, { publicKey: this.public_key, algorithms: ['RS256'] })
-			const result = await this.redis.exists(`blacklist:${onbroading_token}`)
-			if (result === 1)
+			await this.jwt.verifyAsync(onbroading_token)
+			let isBlacklisted = false
+			try {
+				const result = await this.redis.exists(`blacklist:${onbroading_token}`)
+				if (result === 1)
+					isBlacklisted = true
+			} catch(redisError) {
+				console.log('[REDIS ERROR]:', redisError)
+				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: onbroading_token } })
+				if (blacklisted_token)
+					isBlacklisted = true
+			}
+			if (isBlacklisted)
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {

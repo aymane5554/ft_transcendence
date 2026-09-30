@@ -5,11 +5,9 @@ import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
 import { randomBytes } from 'crypto'
-import { readFileSync } from 'fs'
 import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto';
-import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
@@ -27,8 +25,7 @@ export class AuthService {
                 region: dto.region,
                 city: dto.city,
                 role: dto.role,
-                password: encrypted_password,
-                access_token_version: 1
+                password: encrypted_password
             } })
             return { user_id: user.user_id , message: 'user created successfully' }
         } catch(error) {
@@ -51,12 +48,8 @@ export class AuthService {
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
                 throw new UnauthorizedException('email or password incorrect')
-            // 2fa condition
             if (user.enable_2fa) {
-                const payload = {
-                    user_id: user.user_id,
-                    access_token_version: user.access_token_version
-                }
+                const payload = { user_id: user.user_id }
                 const token: string = await this.jwt.signAsync(payload)
                 response.cookie('token_2fa', token, {
                     httpOnly: true,
@@ -66,8 +59,7 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
-                role: user.role,
-                access_token_version: user.access_token_version
+                role: user.role
             }
             const token : string = await this.jwt.signAsync(payload)
             response.cookie('access_token', token, {
@@ -121,8 +113,7 @@ export class AuthService {
                 data: {
                     password: encrypted_password,
                     reset_token: null,
-                    reset_token_expire_time: null,
-                    access_token_version: { increment: 1 }
+                    reset_token_expire_time: null
                 }
             })
             return { message: 'password changed successfully' }
@@ -176,8 +167,7 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
-                role: user.role,
-                access_token_version: user.access_token_version
+                role: user.role
             }
             const access_token: string = await this.jwt.signAsync(payload)
             response.cookie('access_token', access_token, {
@@ -215,17 +205,21 @@ export class AuthService {
                     region: dto.region,
                     city: dto.city,
                     phone: dto.phone_number,
-                    role: dto.role,
-                    access_token_version: 1
+                    role: dto.role
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
             await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
+            await this.prisma.blacklisted_tokens.create({     
+                data: {
+                    token: onbroading_token,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            })
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
-                role: user.role,
-                access_token_version: user.access_token_version
+                role: user.role
             }
             const access_token: string = await this.jwt.signAsync(new_payload)
             response.cookie('access_token', access_token, {
@@ -246,8 +240,15 @@ export class AuthService {
             if (access_token) {
                 response.clearCookie('access_token')
                 const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp)
+                if (decoded_payload && decoded_payload.exp) {
                     await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
+                    await this.prisma.blacklisted_tokens.create({     
+                        data: {
+                            token: access_token,
+                            expires_at: new Date(decoded_payload.exp * 1000)
+                        }
+                    })
+                }
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
@@ -289,14 +290,19 @@ export class AuthService {
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
             await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
+            await this.prisma.blacklisted_tokens.create({     
+                data: {
+                    token: token_2fa,
+                    expires_at: new Date(request_user.exp * 1000)
+                }
+            })
             await this.prisma.users.update({
                 where: { user_id: request_user.user_id },
                 data: {code_2fa: null}
             })
             const new_payload = {
                 user_id : user.user_id,
-                role: user.role,
-                access_token_version: user.access_token_version
+                role: user.role
             }
             const token : string = await this.jwt.signAsync(new_payload)
             response.cookie('access_token', token, {

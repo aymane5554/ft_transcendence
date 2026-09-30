@@ -2,17 +2,12 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import { blacklisted_tokens, users } from '@prisma/client'
 import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class JWTGuard implements CanActivate {
-	private public_key: string
-
-    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {
-		this.public_key = readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8')
-	}
+    constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {}
 
     async canActivate(context: ExecutionContext) {
 		try {
@@ -20,18 +15,20 @@ export class JWTGuard implements CanActivate {
 			const access_token: string | null = request.cookies.access_token
 			if (!access_token)
 				throw new UnauthorizedException('invalid or expired session')
-			const payload = await this.jwt.verifyAsync(access_token, { publicKey: this.public_key, algorithms: ['RS256'] })
+			const payload = await this.jwt.verifyAsync(access_token)
 			request['user'] = payload
-			const result = await this.redis.exists(`blacklist:${access_token}`)
-			if (result === 1)
-				throw new UnauthorizedException('invalid or expired session')
-			const user: users | null = await this.prisma.users.findUnique({ where: {user_id: payload.user_id} })
-			if (!user) {
-				await this.redis.set(`blacklist:${access_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
-				throw new UnauthorizedException('invalid or expired session')
+			let isBlacklisted = false
+			try {
+				const result = await this.redis.exists(`blacklist:${access_token}`)
+				if (result === 1)
+					isBlacklisted = true
+			} catch(redisError) {
+				console.log('[REDIS ERROR]:', redisError)
+				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } })
+				if (blacklisted_token)
+					isBlacklisted = true
 			}
-
-			if (user.access_token_version !== payload.access_token_version)
+			if (isBlacklisted)
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {
