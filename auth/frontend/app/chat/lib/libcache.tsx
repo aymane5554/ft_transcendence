@@ -108,8 +108,8 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     const pendingMessages = await data.json();
     
     if (pendingMessages && pendingMessages.length > 0) {
-    const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; is_read: boolean }) => {
-        const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read);
+    const newMessages = pendingMessages.map((msg: { id: string; type: string; conv_id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; is_read: boolean; title: string }) => {
+        const ret =  new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read, msg.title);
         if (msg.type === 'delete_request') {
           deleteMessageCache(msg.content, db);
           return ret;

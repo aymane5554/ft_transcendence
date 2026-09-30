@@ -94,7 +94,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 if (response.ok) {
                     const data = await response.json();
                     const oldMessages = data.map((msg: any) => {
-                        const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                        const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read, msg.title);
                         addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                         return ret;
                     });
@@ -175,7 +175,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             })
             .then(data => {
                 const oldMessages = data.map((msg: any) => {
-                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp));
+                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read, msg.title);
                     addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                     return ret;
                 });
