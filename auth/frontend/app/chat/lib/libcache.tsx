@@ -92,12 +92,25 @@ export const getMessagesByConversation = async (conv_id: string, db: IDBPDatabas
   return await db.getAllFromIndex('messages', 'byConversation', range);
 };
 
+export const getNewestMessage = async (
+  db: IDBPDatabase<ChatDB> | null,
+): Promise<Message | undefined> => {
+  if (!db) return undefined;
+  const transaction = db.transaction('messages', 'readonly');
+  const cursor = await transaction.store
+    .index('byTimestamp')
+    .openCursor(null, 'prev');
+  return cursor?.value;
+};
+
 export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) => {
   await db.put('messages', message);
 };
 
 export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
-    const url = `${API_BASE}/pending`;
+    const lastmessage = await getNewestMessage(db);
+    const arg = lastmessage ? `?last_message_timestamp=${lastmessage.timestamp}` : '';
+    const url = `${API_BASE}/pending${arg}`;
     const data = await fetch(url, {
         credentials: 'include',
     });

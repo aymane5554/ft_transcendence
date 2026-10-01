@@ -252,21 +252,20 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 if message:
                     await websocket.send_json({"type": "error", "content": "message is not Deleted"})
                 print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
+                delete_request = Messages(
+                    msg_type="delete_request",
+                    msg=validated_data.content,
+                    title=None,
+                    sender_id=validated_data.sender_id,
+                    receiver_id=validated_data.receiver_id,
+                    conv_id=validated_data.conv_id,
+                    sender_role=role,
+                    created_at=datetime.now(timezone.utc)
+                )
+                db.add(delete_request)
+                await db.commit()
                 if validated_data.receiver_id in connections:
                     await connections[validated_data.receiver_id].send_json({"type": "delete_message", "content": validated_data.content, "conv_id": str(validated_data.conv_id)})
-                else:
-                    delete_request = Messages(
-                        msg_type="delete_request",
-                        msg=validated_data.content,
-                        title=None,
-                        sender_id=validated_data.sender_id,
-                        receiver_id=validated_data.receiver_id,
-                        conv_id=validated_data.conv_id,
-                        sender_role=role,
-                        created_at=datetime.now(timezone.utc)
-                    )
-                    db.add(delete_request)
-                    await db.commit()
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -288,7 +287,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         "receiver_id": validated_data.receiver_id,
                         "conv_id": validated_data.conv_id,
                         "ms_id": str(uuid.uuid4()),
-                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                        "timestamp": datetime.now().isoformat(timespec="milliseconds").replace("+00:00", "Z"),
                 })
                 continue
             await websocket.send_json({
@@ -299,7 +298,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "sender_id": str(new_mesage.sender_id),
                 "receiver_id": str(new_mesage.receiver_id),
                 "conv_id": str(new_mesage.conv_id),
-                "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
             })
             if validated_data.receiver_id in connections:
                 await connections[validated_data.receiver_id].send_json({
@@ -310,7 +309,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "sender_id": str(new_mesage.sender_id),
                     "receiver_id": str(new_mesage.receiver_id),
                     "conv_id": str(new_mesage.conv_id),
-                    "timestamp": new_mesage.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                    "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
                 })
                 await db.commit()
     except WebSocketDisconnect:
@@ -334,20 +333,20 @@ class MessageResponse(BaseModel):
     is_read: bool = False
 
 @app.get("/pending")
-async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) ->list[MessageResponse]:
+async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db), last_message_timestamp: str | None = None) ->list[MessageResponse]:
     user_id = user["user_id"]
-    statement = select(Messages).where(Messages.receiver_id == user_id).where(Messages.is_read == False).order_by(Messages.created_at.asc())
+    last_message = None
+    if last_message_timestamp:
+        last_message_timestamp = last_message_timestamp.replace("Z", "+00:00")
+        statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_id, Messages.receiver_id == user_id)).order_by(Messages.created_at.desc())
+    else:
+        statement = select(Messages).where(or_(Messages.sender_id == user_id, Messages.receiver_id == user_id)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
-    del_list = []
     print(f"Fetched {len(pending_messages)} pending messages for user {user_id}")
     for row in pending_messages:
-        if row.msg_type == "delete_request":
-            if str(row.sender_id) == user_id:
-                continue
-            del_list.append(row)
-        
+        print(f"Pending message: {row.ms_id} from {row.sender_id} to {row.receiver_id} in conversation {row.conv_id} at {row.created_at.isoformat(timespec='milliseconds').replace('+00:00', 'Z')}")
         ret.append(MessageResponse(
             id=str(row.ms_id),
             type=row.msg_type,
@@ -356,12 +355,9 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
             sender_id=str(row.sender_id),
             receiver_id=str(user_id),
             conv_id=str(row.conv_id),
-            timestamp=row.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            timestamp=row.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             is_read=row.is_read
         ))
-    for row in del_list:
-        await db.delete(row)
-    await db.commit()
     return ret
 
 @app.get("/previous_messages/{conv_id}")
@@ -382,7 +378,7 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
     ret = []
     print(f"Fetched {len(messages)} previous messages for conversation {conv_id} for user {user_id}")
     for row in range(len(messages) - 1, -1, -1):
-        if messages[row].msg_type == "delete_request" and str(messages[row].sender_id) == user_id:
+        if messages[row].msg_type == "delete_request":
             continue
         ret.append(MessageResponse(
             id=str( messages[row].ms_id),
@@ -392,7 +388,7 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
             title=messages[row].title,
             receiver_id=str(messages[row].receiver_id),
             conv_id=str(messages[row].conv_id),
-            timestamp=messages[row].created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            timestamp=messages[row].created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             is_read=messages[row].is_read
         ))
     return ret
