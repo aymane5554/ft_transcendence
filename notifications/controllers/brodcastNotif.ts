@@ -3,7 +3,7 @@ import { type Response } from "express";
 import prisma from "../prisma.ts";
 import { getIO } from "../socket.ts";
 
-export default async function BrodcastNotif(req: AuthRequest, res: Response) {
+export default async function BroadcastNotif(req: AuthRequest, res: Response) {
   const { prId, message } = req.body;
   const role = req.user?.role;
   if (!role) return res.status(401).json({ message: "Unauthorized" });
