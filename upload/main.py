@@ -8,7 +8,7 @@ from models import Files
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import select, or_
 from sqlalchemy import func
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from os import getenv
 
@@ -46,6 +46,12 @@ ALLOWED_TYPES_MESSAGES = {
     "audio/flac": [".flac"],
 }
 
+ALLOWED_DOCUMENTS = {
+    "application/vnd.ms-excel": [".xls"],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+    "application/vnd.ms-excel": [".csv"]
+}
+
 engine = create_async_engine(
     DATABASE_URL,
 
@@ -71,7 +77,7 @@ async def get_db():
             await session.rollback()
             raise
 
-async def validate_upload(file: UploadFile, user: dict, db: AsyncSession, type: str) -> bytes:
+async def validate_upload(file: UploadFile, user: dict, db: AsyncSession, type: str):
     if file.size and file.size > MAX_SIZE:
         raise HTTPException(413, detail="File too large")
     
@@ -85,7 +91,12 @@ async def validate_upload(file: UploadFile, user: dict, db: AsyncSession, type: 
         if actual_mime not in ALLOWED_TYPES_MESSAGES:
             raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
         if ext not in ALLOWED_TYPES_MESSAGES[actual_mime]:
-                    raise HTTPException(415, detail="Extension does not match file type")
+            raise HTTPException(415, detail="Extension does not match file type")
+    elif type == "document":
+        if actual_mime not in ALLOWED_DOCUMENTS:
+            raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
+        if ext not in ALLOWED_DOCUMENTS[actual_mime]:
+            raise HTTPException(415, detail="Extension does not match file type")
     else:
         if actual_mime not in ALLOWED_IMAGES:
             raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
@@ -99,7 +110,7 @@ async def validate_upload(file: UploadFile, user: dict, db: AsyncSession, type: 
     user_storage_size = db_result.scalar_one_or_none() or 0
     if user_storage_size and user_storage_size + file.size > STORAGE_MAX_SIZE:
         raise HTTPException(413, detail="User storage limit exceeded")
-    return contents
+    return (contents, ext, actual_mime)
 
 app = FastAPI()
 
@@ -161,6 +172,34 @@ class FileResposeModel(BaseModel):
     file_type: str
     media_type: str
 
+@app.post("/upload-pharmacy-document", response_model=FileResposeModel)
+async def upload_pharmacy_document(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+    user_id = user.get("user_id")
+    role = user.get("role")
+    if role != "pharmacy":
+        raise HTTPException(status_code=403, detail="Only pharmacies can upload pharmacy documents")
+    contents, ext, actual_mime = await validate_upload(file, user, db, "document")
+    file_obj = Files(
+        sender_id=user_id,
+        extension=ext,
+        title=file.filename or "untitled",
+        file_size=len(contents),
+        file_type="pharmacy",
+        media_type=actual_mime
+    )
+    db.add(file_obj)
+    await db.commit()
+    await db.refresh(file_obj)
+    await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, ext, str(file_obj.id))
+    return FileResposeModel(
+        file_id=str(file_obj.id),
+        title=file.filename or "untitled",
+        sender_id=user_id,
+        file_size=len(contents),
+        file_type="pharmacy",
+        media_type=actual_mime
+    )
+
 @app.post("/upload-pharmacy-picture", response_model=FileResposeModel)
 async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
@@ -170,15 +209,14 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "pharmacy")
     result = await db.execute(profile_statement)
     existing_profiles = result.scalars().all()
-    contents = await validate_upload(file, user, db, "pharmacy")
-    ext = Path(file.filename or "file").suffix.lower()
+    contents, ext, actual_mime = await validate_upload(file, user, db, "pharmacy")
     file_obj = Files(
         sender_id=user_id,
         extension=ext,
         title=file.filename or "untitled",
         file_size=len(contents),
         file_type="pharmacy",
-        media_type=magic.from_buffer(contents[:512], mime=True)
+        media_type=actual_mime
     )
     db.add(file_obj)
     await db.flush()
@@ -200,7 +238,7 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
         sender_id=user_id,
         file_size=len(contents),
         file_type="pharmacy",
-        media_type=magic.from_buffer(contents[:512], mime=True)
+        media_type=actual_mime
     )
 
 @app.post("/upload-profile-picture", response_model=FileResposeModel)
@@ -210,15 +248,14 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
     result = await db.execute(profile_statement)
     existing_profiles = result.scalars().all()
-    contents = await validate_upload(file, user, db, "profile")
-    ext = Path(file.filename or "file").suffix.lower()
+    contents, ext, actual_mime = await validate_upload(file, user, db, "profile")
     file_obj = Files(
         sender_id=user_id,
         extension=ext,
         title=file.filename or "untitled",
         file_size=len(contents),
         file_type="profile",
-        media_type=magic.from_buffer(contents[:512], mime=True)
+        media_type=actual_mime
     )
     db.add(file_obj)
     await db.flush()
@@ -239,7 +276,7 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
         title=file.filename or "untitled",
         file_size=len(contents),
         file_type="profile",
-        media_type=magic.from_buffer(contents[:512], mime=True)
+        media_type=actual_mime
     )
 
 @app.post("/upload-messages", response_model=list[FileResposeModel])
@@ -248,8 +285,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
     role = user.get("role")
     ret = []
     for file in files:
-        contents = await validate_upload(file, user, db, "message")
-        ext = Path(file.filename or "file").suffix.lower()
+        contents, ext, actual_mime = await validate_upload(file, user, db, "message")
         file_obj = Files(
             sender_id=user_id,
             receiver_id=receiver_id,
@@ -257,7 +293,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
             title=file.filename or "untitled",
             file_size=len(contents),
             file_type="message",
-            media_type=magic.from_buffer(contents[:512], mime=True)
+            media_type=actual_mime
         )
         db.add(file_obj)
         await db.commit()
@@ -270,7 +306,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
             receiver_id=receiver_id,
             file_size=len(contents),
             file_type="message",
-            media_type=magic.from_buffer(contents[:512], mime=True)
+            media_type=actual_mime
         ))
     return ret
 
@@ -282,27 +318,26 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         raise HTTPException(status_code=403, detail="Only pharmacies can upload products")
     ret = []
     for file in files:
-        contents = await validate_upload(file, user, db, "product")
-        ext = Path(file.filename or "file").suffix.lower()
+        contents, ext, actual_mime = await validate_upload(file, user, db, "product")
         file_obj = Files(
             sender_id=user_id,
             title=file.filename or "untitled",
             file_size=len(contents),
             file_type="product",
-            media_type=magic.from_buffer(contents[:512], mime=True),
+            media_type=actual_mime,
             extension=ext
         )
         db.add(file_obj)
         await db.commit()
         await db.refresh(file_obj)
-        ext = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, ext, str(file_obj.id))
+        await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, ext, str(file_obj.id))
         ret.append(FileResposeModel(
             file_id=str(file_obj.id),
             sender_id=user_id,
             title=file.filename or "untitled",
             file_size=len(contents),
             file_type="product",
-            media_type=magic.from_buffer(contents[:512], mime=True)
+            media_type=actual_mime
         ))
     return ret
 
@@ -321,7 +356,7 @@ async def delete_file(id: str, user: dict = Depends(login_required), db : AsyncS
     return {"detail": "File deleted successfully"}
 
 @app.get("/file/{id}")
-async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
+async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)) -> FileResponse:
     user_id = user.get("user_id")
     role = user.get("role")
     stmt = select(Files).where(Files.id == uuid.UUID(id))
