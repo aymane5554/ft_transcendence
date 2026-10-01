@@ -60,7 +60,7 @@ export default function Listing_products() {
             params.set('limit', limit.toString());
             params.set('page', page.toString());
             if (search) params.set('q', search);
-            if (filterparam.sortby) params.set('sortby', filterparam.sortby == 'Price' ? 'ppm_price' : filterparam.sortby.toLowerCase());
+            if (filterparam.sortby) params.set('sortby', filterparam.sortby === 'Price' ? 'ppm_price' : (filterparam.sortby === 'Update Time' ? 'updated_at' : filterparam.sortby.toLowerCase()));
             if (filterparam.sortorder) params.set('sortorder', (filterparam.sortorder == 'Ascending') ? 'asc' : 'desc');
             if (!filterparam.unverfied) params.set('unverfied', 'false');
             if (filterparam.instock !== undefined) params.set('instock', filterparam.instock ? 'true' : 'false');
@@ -102,12 +102,13 @@ export default function Listing_products() {
             {
                 const json = await response.json();
                 const err_message = json.error.message || "Somthing Went Wrong"
-                set_toast(json.error.message, 0);
+                set_toast(err_message, 0);
                 return ;
             }
 
-            // set_toast("Updated Succesfully", 1);
-            setUpdate(prev => !prev);
+            // set_toast("Updated Succesfully", 1);\
+            setProducts(prev => prev.map(p => (p.id === id) ? {...p, quantity: value} : p));
+            setTimeout(() => setUpdate(prev => !prev), 500);
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);

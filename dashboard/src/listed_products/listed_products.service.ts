@@ -96,7 +96,7 @@ export class ListedProductsService {
                     in_stock: true,
                     quantity: true,
                 },
-                orderBy: { products: {
+                orderBy: sortby === 'updated_at' ? { [sortby] : sortorder } : { products: {
                     [sortby]: sortorder
                 }}
             }),
@@ -161,7 +161,8 @@ export class ListedProductsService {
             where: { id: id },
             data: {
                 quantity: body.quantity,
-                in_stock: body.quantity > 0 ? true : false
+                in_stock: body.quantity > 0 ? true : false,
+                updated_at: new Date()
             }
         })
 
@@ -232,7 +233,7 @@ export class ListedProductsService {
 
             sheet.addRows(flattend_rows);
 
-            sheet.getRow(1).font = { bold: true};
+            sheet.getRow(1).font = { bold: true };
 
             const buff = await workbook.xlsx.writeBuffer();
     

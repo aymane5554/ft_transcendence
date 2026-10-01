@@ -49,8 +49,8 @@ export class table_product_query__dto
     unverfied?: boolean;
 
     @IsOptional()
-    @IsIn(['name', 'manufacturer', 'category', 'ppm_price'])
-    sortby?: 'name'| 'manufacturer'| 'category'| 'ppm_price';
+    @IsIn(['name', 'manufacturer', 'category', 'ppm_price', 'updated_at'])
+    sortby?: 'name'| 'manufacturer'| 'category'| 'ppm_price' | 'updated_at';
 
     @IsOptional()
     @IsIn(['asc', 'desc'])

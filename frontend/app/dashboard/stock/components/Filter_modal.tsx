@@ -6,8 +6,9 @@ import DropDown from '../../ui/dropdown';
 import { filters } from '../page';
 import Segmentedcontrol from '../../ui/Segmentedcontrol'
 
-const sortOpt = ['Name', 'Manufacturer', 'Category', 'Price'];
+const sortOpt = ['Name', 'Manufacturer', 'Category', 'Price', 'Update Time'];
 const sortorderopt = ['Ascending' , 'Descending'];
+const vopt = ['Verified' , 'Unverified'];
 
 export default function Filtermodal({
   filtermodal,
