@@ -210,6 +210,7 @@ export class ListedProductsService {
         });
         
         const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
+        
         if (type == 'csv')
         {
             const buff = await csv.writeToBuffer(flattend_rows, { headers: true });

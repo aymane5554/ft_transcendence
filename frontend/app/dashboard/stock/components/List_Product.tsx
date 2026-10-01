@@ -378,7 +378,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
               onBlur={(e) => {
                   const value = e.target.value.trim();
                   if (!value) return;
-                  if (!value.match(/^[0-9]+ [a-zA-Z]+$/))
+                  if (!value.match(/^[0-9]+ [a-zA-Z%]+$/))
                   {
                     update('dosage', '')
                     set_toast('Invalid dosege format', 0);
@@ -406,7 +406,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <input
               type="text" 
               inputMode="numeric"  
-              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('ppm_price', e.target.value)}}
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('base_remboursement', e.target.value)}}
               disabled={!form.is_reimbursable}
               value={form.base_remboursement}
               className={`mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:opacity-50 ${(error && form.is_reimbursable && !form.base_remboursement)? 'border-red-500' : 'border-gray-300'}`}
@@ -424,19 +424,19 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             />
           </div>
           <div title='Marketing Authorization (Autorisation de Mise sur le Marché)'>
-            <label className={`text-xs font-medium uppercase tracking-wide  'text-gray-600'}`} >Amm Number</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-gray-600" >Amm Number</label>
             <input
               type="text" 
               inputMode="numeric" 
               maxLength={13} 
-              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('amm_number', e.target.value)}}
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('amm_number', e.target.value)}}
               value={form.amm_number}
-              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm 'border-gray-300'}`}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
               placeholder='6118000040279'
             />
           </div>
           <div title='Legal classification (Classification réglementaire)'>
-            <label className={`text-xs font-medium uppercase tracking-wide  'text-gray-600'}`} >Tableau</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-gray-600" >Tableau</label>
             <input
               type="text"
               value={form.tableau}
@@ -452,16 +452,27 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
                   set_toast('Invaid Tableau value (A, B, C)', 0);
                 }
               }}
-              className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm 'border-gray-300'}`}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
               placeholder='A'
             />
           </div>
           <div title='Medicament price'>
-            <label className={`text-xs font-medium  uppercase tracking-wide ${(error && !form.ppm_price) ? 'text-red-500' : 'text-gray-600'}`} >Price (PPM) *</label>
+            <label className={`text-xs font-medium uppercase tracking-wide ${(error && !form.ppm_price) ? 'text-red-500' : 'text-gray-600'}`} >Price (PPM) *</label>
             <input
               type="text" 
               inputMode="numeric"  
-              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('ppm_price', e.target.value)}}
+              onChange={(e) => {update('ppm_price', e.target.value)}}
+              onBlur={(e) => {
+                  const value =  e.target.value;
+
+                  if (!value) return ;
+
+                  if (!value.match(/[0-9]+.?[0-9]+?$/))
+                  {
+                    update('ppm_price', '');
+                    set_toast('Please provide a valid price', 0);
+                  }
+              }}
               value={form.ppm_price}
               className={`mt-1 w-full border rounded-lg px-3 py-2 text-sm ${(error && !form.ppm_price) ? 'border-red-500' : 'border-gray-300'}`}
               placeholder='12.85'
