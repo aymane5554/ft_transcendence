@@ -28,9 +28,9 @@ export function initSocket(s: httpServer) {
     } catch {
       next(new Error("Unauthorized"));
     }
-    io?.on("connection", (socket) => {
-      socket.join(`user: ${socket.data.user_id}`);
-    });
+  });
+  io?.on("connection", (socket) => {
+    socket.join(`user: ${socket.data.user_id}`);
   });
   return io;
 }
