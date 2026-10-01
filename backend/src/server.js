@@ -19,6 +19,11 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 
+const publicKey = fs.readFileSync(
+            "./keys/public-key.pem",
+            "utf8"
+        );
+
 function authMiddleware(req, res, next)
 {
 
@@ -28,15 +33,11 @@ function authMiddleware(req, res, next)
 
         if (!token)
         {
-            return res.status(401).json({
-                message: "Not authenticated"
-            });
+            req.user = null;
+            return next();
         }
 
-        const publicKey = fs.readFileSync(
-            "./keys/public-key.pem",
-            "utf8"
-        );
+        
 
         const payload = jwt.verify(token, publicKey, {
             algorithms: ["RS256"]
@@ -44,19 +45,28 @@ function authMiddleware(req, res, next)
 
         req.user = payload;
 
-        next(); //finished with middleware process with next
+        next();
     }
     catch (error)
     {
-        console.error("JWT ERROR:", error);
-
-        return res.status(401).json({
-            message: "Invalid or expired token"
-        });
+        req.user = null;
+        next();
     }
 }
 
-app.post("/api/pharmacies", authMiddleware, async(req, res) =>
+function requireAuth(req, res, next)
+{
+    if (!req.user)
+    {
+        return res.status(401).json({
+            message: "Authentication required"
+        });
+    }
+
+    next();
+}
+
+app.post("/api/pharmacies", authMiddleware, requireAuth, async(req, res) =>
 {
     try{
         const userRole = req.user.role
@@ -162,121 +172,41 @@ app.post("/api/pharmacies", authMiddleware, async(req, res) =>
             }
 })
 
-
-app.get("/api/home/pharmacy-count", async(req, res) =>{
-    try{
-        const pharmacyCount = await prisma.pharmacies.count({
-            where: {
-                status: 'accepted'
-            }
-        });
-        return res.json({
-            pharmacyCount
-        })
-    }
-    catch(error)
-    {
-        console.log(error);
-        return res.status(500).json(
-            {
-                error: 'Failed to fetch home pharmacy-count'
-            }
-        )
-    }
-})
-
-app.get("/api/home-location", async (req, res) =>{
-    try
-    {
-        const lat = Number(req.query.lat);
-        const lon = Number(req.query.lon);
-        const hasLocation = Number.isFinite(lat) && Number.isFinite(lon);
-
-        const [closest, nearbyCount] = await Promise.all([
-            hasLocation ? prisma.$queryRaw`
-            SELECT
-                ph_id,
-                name,
-                region,
-                city,
-                views,
-    
-                2 * 6371 * ASIN(
-                    SQRT(
-                        POWER(
-                            SIN(
-                                RADIANS(latitude - ${lat}) / 2
-                            ),
-                            2
-                        )
-                        +
-                        COS(RADIANS(${lat}))
-                        * COS(RADIANS(latitude))
-                        * POWER(
-                            SIN(
-                                RADIANS(longitude - ${lon}) / 2
-                            ),
-                            2
-                        )
-                    )
-                ) AS distance
-    
-            FROM "pharmacies"
-            ORDER BY distance ASC
-            LIMIT 1;
-        ` : Promise.resolve([]),
-            hasLocation ? prisma.$queryRaw`
-        SELECT COUNT(*) AS count
-        FROM "pharmacies"
-        WHERE
-            2 * 6371 * ASIN(
-                SQRT(
-                    POWER(SIN(RADIANS(latitude - ${lat}) / 2), 2)
-                    +
-                    COS(RADIANS(${lat}))
-                    * COS(RADIANS(latitude))
-                    * POWER(SIN(RADIANS(longitude - ${lon}) / 2), 2)
-                )
-            ) <= 10;` : Promise.resolve([])
-        ])
-    
-        return (res.json({
-            closest: closest[0] ?? null,
-            nearbyCount: Number(nearbyCount[0]?.count ?? 0)
-        }))
-    }
-    catch(error)
-    {
-        console.error("Failed to fetch home data:", error)
-        return res.status(500).json({
-            error: "Failed to fetch home data"
-        });
-    }
-})
-
 app.get("/api/home", authMiddleware, async(req, res) =>
      {
-    try{
+        try{
+            let userRole = null;
+            let userId = null;
+            let pharmacyRequest = null
+            if (req.user)
+            {
+                userRole = req.user.role;
+                userId = req.user.user_id;
+    
+                pharmacyRequest = userRole === "pharmacy"
+                    ? await prisma.pharmacies.findUnique({
+                        where: { user_id: userId 
+                        }
+                    })
+                    : null;
 
-        const userRole = req.user.role;
-        const userId = req.user.user_id;
-
-        const pharmacyRequest = userRole === "pharmacy"
-            ? await prisma.pharmacies.findUnique({
-                where: { user_id: userId 
+            }
+             const pharmacyCount = await prisma.pharmacies.count({
+                where: {
+                    status: 'accepted'
                 }
+            });
+            return res.json({
+                userRole,
+                pharmacyRequest: pharmacyRequest?.status,
+                pharmacyCount
             })
-            : null;
-        return res.json({
-            userRole,
-            pharmacyRequest: pharmacyRequest?.status 
-        })
-    } catch(error)
-    {
-        console.error("Failed to fetch home data:", error);
-        return res.status(500).json({
-            error: "Failed to fetch home data"
-        });
+        } catch(error)
+        {
+            console.error("Failed to fetch home data:", error);
+            return res.status(500).json({
+                error: "Failed to fetch home data"
+            });
     }
 })
 

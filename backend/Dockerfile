@@ -1,4 +1,4 @@
-FROM node:22
+FROM node:24-alpine
 
 WORKDIR /app
 
@@ -8,7 +8,8 @@ RUN npm ci
 
 COPY . .
 
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate
 
 EXPOSE 3002
-        
-CMD ["sh", "-c", "npx prisma generate && npm run db:setup && npm start"]
+
+CMD ["sh", "-c", "npm start"]

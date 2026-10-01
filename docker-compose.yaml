@@ -4,29 +4,29 @@ networks:
 
 services:
 
-  frontend:
-    build:
-      context: ./frontend
+  # frontend:
+  #   build:
+  #     context: ./frontend
 
-    container_name: home_frontend
+  #   container_name: home_frontend
 
-    restart: unless-stopped
+  #   restart: unless-stopped
 
-    networks:
-      - trans
+  #   networks:
+  #     - trans
 
-    ports:
-      - "3000:3000"
+  #   ports:
+  #     - "3000:3000"
 
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
+  #   volumes:
+  #     - ./frontend:/app
+  #     - /app/node_modules
+  #     - /app/.next
 
-    command: sh -c "npm ci && npm run dev"
+  #   command: sh -c "npm ci && npm run dev"
 
-    depends_on:
-      - backend
+  #   depends_on:
+  #     - backend
 
   backend:
     build:
@@ -77,24 +77,41 @@ services:
       - trans
 
   auth:
-      build:
-        context: ../trans_auth/backend/
-      image: auth:ft_trans
-      container_name: auth
-      networks:
-          - trans
-      env_file:
-          - ../trans_auth/.env
-      environment:
-          DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
-      ports:
-          - "4000:4000"
-      depends_on:
-          home-db:
-              condition: service_healthy
-      volumes:
-          - ./keys:/usr/src/keys:ro
-      restart:
-          always
+    build:
+      context: ../trans_auth/backend/
+    image: auth:ft_trans
+    container_name: auth
+    networks:
+        - trans
+    env_file:
+        - ../trans_auth/.env
+    environment:
+        DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
+    ports:
+        - "4000:4000"
+    depends_on:
+        home-db:
+            condition: service_healthy
+    volumes:
+        - ./keys:/usr/src/keys:ro
+    restart:
+        always
+
+  redis:
+    image: redis:8.8
+    container_name: redis
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - ../trans_auth/.env
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 volumes:
   home_db:
