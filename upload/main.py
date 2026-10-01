@@ -260,7 +260,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
             media_type=magic.from_buffer(contents[:512], mime=True)
         )
         db.add(file_obj)
-        await db.flush()
+        await db.commit()
         await db.refresh(file_obj)
         await save_file_locally(file, contents, UPLOAD_DIR_CONVERSATIONS, ext, str(file_obj.id))
         ret.append(FileResposeModel(
@@ -293,7 +293,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
             extension=ext
         )
         db.add(file_obj)
-        await db.flush()
+        await db.commit()
         await db.refresh(file_obj)
         ext = await save_file_locally(file, contents, UPLOAD_DIR_PRODUCTS, ext, str(file_obj.id))
         ret.append(FileResposeModel(
