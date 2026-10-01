@@ -20,10 +20,8 @@ else:
     DATABASE_URL = os.getenv("UPLOAD_DB_URL")
 
 if LOCALHOST:
-    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_LOCAL_UPLOAD")).read_text() if getenv("PRIVATE_KEY_LOCAL_UPLOAD") else None
     PUBLIC_KEY = Path(getenv("PUBLIC_KEY_LOCAL_UPLOAD")).read_text() if getenv("PUBLIC_KEY_LOCAL_UPLOAD") else None
 else:
-    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_UPLOAD")).read_text() if os.getenv("PRIVATE_KEY_UPLOAD") else None
     PUBLIC_KEY = Path(getenv("PUBLIC_KEY_UPLOAD")).read_text() if getenv("PUBLIC_KEY_UPLOAD") else None
 
 ALGORITHM = os.getenv("ALGORITHM")
@@ -31,7 +29,13 @@ ALGORITHM = os.getenv("ALGORITHM")
 MAX_SIZE = 16 * 1024 * 1024   # 16 MB
 STORAGE_MAX_SIZE = 30 * 1024 * 1024  # 100 MB
 
-ALLOWED_TYPES = {
+ALLOWED_IMAGES = {
+    "image/jpeg":  [".jpg", ".jpeg"],
+    "image/png":   [".png"],
+    "image/webp":  [".webp"],
+}
+
+ALLOWED_TYPES_MESSAGES = {
     "image/jpeg":  [".jpg", ".jpeg"],
     "image/png":   [".png"],
     "image/webp":  [".webp"],
@@ -67,29 +71,33 @@ async def get_db():
             await session.rollback()
             raise
 
-async def validate_upload(file: UploadFile, user: dict, db: AsyncSession) -> bytes:
+async def validate_upload(file: UploadFile, user: dict, db: AsyncSession, type: str) -> bytes:
     if file.size and file.size > MAX_SIZE:
         raise HTTPException(413, detail="File too large")
     
     contents = await file.read()
     if len(contents) > MAX_SIZE:
         raise HTTPException(413, detail="File too large")
-    
-    actual_mime = magic.from_buffer(contents[:512], mime=True)
-    if actual_mime not in ALLOWED_TYPES:
-        raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
 
     ext = os.path.splitext(file.filename or "")[1].lower()
-    if ext not in ALLOWED_TYPES[actual_mime]:
-        raise HTTPException(415, detail="Extension does not match file type")
+    actual_mime = magic.from_buffer(contents[:512], mime=True)
+    if type == "message":
+        if actual_mime not in ALLOWED_TYPES_MESSAGES:
+            raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
+        if ext not in ALLOWED_TYPES_MESSAGES[actual_mime]:
+                    raise HTTPException(415, detail="Extension does not match file type")
+    else:
+        if actual_mime not in ALLOWED_IMAGES:
+            raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
+        if ext not in ALLOWED_IMAGES[actual_mime]:
+            raise HTTPException(415, detail="Extension does not match file type")
+
 
     await file.seek(0)
     user_storage_size = select(func.sum(Files.file_size)).where(Files.sender_id == user.get("user_id"))
     db_result = await db.execute(user_storage_size)
     user_storage_size = db_result.scalar_one_or_none() or 0
     if user_storage_size and user_storage_size + file.size > STORAGE_MAX_SIZE:
-        await file.close()
-        os.remove(file.filename) if file.filename and os.path.exists(file.filename) else None
         raise HTTPException(413, detail="User storage limit exceeded")
     return contents
 
@@ -109,11 +117,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-UPLOAD_DIR_PROFILES = Path("uploads/profiles")
+UPLOAD_DIR_PROFILES = Path("uploads/profile")
 UPLOAD_DIR_PROFILES.mkdir(exist_ok=True, parents=True)
-UPLOAD_DIR_CONVERSATIONS = Path("uploads/messages")
+UPLOAD_DIR_CONVERSATIONS = Path("uploads/message")
 UPLOAD_DIR_CONVERSATIONS.mkdir(exist_ok=True, parents=True)
-UPLOAD_DIR_PRODUCTS = Path("uploads/products")
+UPLOAD_DIR_PRODUCTS = Path("uploads/product")
 UPLOAD_DIR_PRODUCTS.mkdir(exist_ok=True, parents=True)
 UPLOAD_DIR_PHARMACY = Path("uploads/pharmacy")
 UPLOAD_DIR_PHARMACY.mkdir(exist_ok=True, parents=True)
@@ -161,13 +169,8 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
         raise HTTPException(status_code=403, detail="Only pharmacies can upload pharmacy pictures")
     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "pharmacy")
     result = await db.execute(profile_statement)
-    existing_profile = result.scalar_one_or_none()
-    if existing_profile:
-        existing_file_path = Path(UPLOAD_DIR_PHARMACY) / existing_profile.file_name
-        if existing_file_path.exists():
-            existing_file_path.unlink()
-        await db.delete(existing_profile)
-    contents = await validate_upload(file, user, db)
+    existing_profiles = result.scalars().all()
+    contents = await validate_upload(file, user, db, "pharmacy")
     ext = Path(file.filename or "file").suffix.lower()
     file_obj = Files(
         sender_id=user_id,
@@ -180,7 +183,17 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     db.add(file_obj)
     await db.flush()
     await db.refresh(file_obj)
-    await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, ext, str(file_obj.id))
+    try:
+        await save_file_locally(file, contents, UPLOAD_DIR_PHARMACY, ext, str(file_obj.id))
+        for existing_profile in existing_profiles:
+            await db.delete(existing_profile)
+        await db.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save file")
+    for existing_profile in existing_profiles:
+        existing_file_path = Path(UPLOAD_DIR_PHARMACY) / f"{existing_profile.id}{existing_profile.extension}"
+        if existing_file_path.exists():
+            existing_file_path.unlink(missing_ok=True)
     return FileResposeModel(
         file_id=str(file_obj.id),
         title=file.filename or "untitled",
@@ -196,13 +209,8 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
     role = user.get("role")
     profile_statement = select(Files).where(Files.sender_id == user_id, Files.file_type == "profile")
     result = await db.execute(profile_statement)
-    existing_profile = result.scalar_one_or_none()
-    if existing_profile:
-        existing_file_path = Path(UPLOAD_DIR_PROFILES) / existing_profile.id
-        if existing_file_path.exists():
-            existing_file_path.unlink()
-        await db.delete(existing_profile)
-    contents = await validate_upload(file, user, db)
+    existing_profiles = result.scalars().all()
+    contents = await validate_upload(file, user, db, "profile")
     ext = Path(file.filename or "file").suffix.lower()
     file_obj = Files(
         sender_id=user_id,
@@ -215,7 +223,16 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
     db.add(file_obj)
     await db.flush()
     await db.refresh(file_obj)
-    await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, ext, str(file_obj.id))
+    try:
+        await save_file_locally(file, contents, UPLOAD_DIR_PROFILES, ext, str(file_obj.id))
+        for existing_profile in existing_profiles:
+            await db.delete(existing_profile)
+        await db.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save file")
+    for existing_profile in existing_profiles:
+        existing_file_path = Path(UPLOAD_DIR_PROFILES) / f"{existing_profile.id}{existing_profile.extension}"
+        existing_file_path.unlink(missing_ok=True)
     return FileResposeModel(
         file_id=str(file_obj.id),
         sender_id=user_id,
@@ -231,7 +248,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(), us
     role = user.get("role")
     ret = []
     for file in files:
-        contents = await validate_upload(file, user, db)
+        contents = await validate_upload(file, user, db, "message")
         ext = Path(file.filename or "file").suffix.lower()
         file_obj = Files(
             sender_id=user_id,
@@ -265,7 +282,7 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
         raise HTTPException(status_code=403, detail="Only pharmacies can upload products")
     ret = []
     for file in files:
-        contents = await validate_upload(file, user, db)
+        contents = await validate_upload(file, user, db, "product")
         ext = Path(file.filename or "file").suffix.lower()
         file_obj = Files(
             sender_id=user_id,
@@ -297,7 +314,7 @@ async def delete_file(id: str, user: dict = Depends(login_required), db : AsyncS
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
-    full_path = Path(f"uploads/{file.file_type}s/{id}").with_suffix(file.extension)
+    full_path = Path(f"uploads/{file.file_type}/{id}").with_suffix(file.extension)
     if full_path.exists():
         full_path.unlink()
     await db.delete(file)
@@ -315,7 +332,7 @@ async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSess
     if file.file_type == "message" and file.sender_id != user_id and file.receiver_id != user_id:
         raise HTTPException(status_code=403, detail="Access denied")
     ext = file.extension
-    full_path = Path(f"uploads/{file.file_type}s/{id}").with_suffix(ext)
+    full_path = Path(f"uploads/{file.file_type}/{id}").with_suffix(ext)
     if not full_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(path=full_path, media_type=file.media_type, filename=file.title, headers={"Content-Disposition": "inline"})

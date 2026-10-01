@@ -26,10 +26,8 @@ else:
     DATABASE_URL = getenv("DATABASE_CHATAPP_URL")
 
 if LOCALHOST:
-    PRIVATE_KEY = Path(getenv("PRIVATE_KEY_LOCAL")).read_text() if getenv("PRIVATE_KEY_LOCAL") else None
     PUBLIC_KEY = Path(getenv("PUBLIC_KEY_LOCAL")).read_text() if getenv("PUBLIC_KEY_LOCAL") else None
 else:
-    PRIVATE_KEY = Path(getenv("PRIVATE_KEY")).read_text() if getenv("PRIVATE_KEY") else None
     PUBLIC_KEY = Path(getenv("PUBLIC_KEY")).read_text() if getenv("PUBLIC_KEY") else None
 ALGORITHM = getenv("ALGORITHM")
 
@@ -346,7 +344,10 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     print(f"Fetched {len(pending_messages)} pending messages for user {user_id}")
     for row in pending_messages:
         if row.msg_type == "delete_request":
+            if str(row.sender_id) == user_id:
+                continue
             del_list.append(row)
+        
         ret.append(MessageResponse(
             id=str(row.ms_id),
             type=row.msg_type,
@@ -381,6 +382,8 @@ async def get_previous_messages(conv_id: str, last_message_id: str | None = None
     ret = []
     print(f"Fetched {len(messages)} previous messages for conversation {conv_id} for user {user_id}")
     for row in range(len(messages) - 1, -1, -1):
+        if messages[row].msg_type == "delete_request" and str(messages[row].sender_id) == user_id:
+            continue
         ret.append(MessageResponse(
             id=str( messages[row].ms_id),
             type=messages[row].msg_type,
