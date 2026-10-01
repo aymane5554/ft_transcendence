@@ -10,5 +10,5 @@ COPY . .
 
 
 EXPOSE 3002
-
+        
 CMD ["sh", "-c", "npx prisma generate && npm run db:setup && npm start"]
