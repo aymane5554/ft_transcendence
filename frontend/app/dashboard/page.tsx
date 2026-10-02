@@ -71,7 +71,7 @@ export default function Home() {
     const profileCompletion = 52;
 
     const conversations = data?.conversations || [];
-    conversations?.forEach( conv => {
+    conversations?.forEach(conv => {
         conv.time = new Date(conv.rawtime).toDateString();
     });
 
@@ -117,7 +117,7 @@ export default function Home() {
                     </div>
 
                     <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                     onClick={() => { router.push("/dashboard/schedule"); }}>
+                     onClick={() => { router.push("/dashboard/guard"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Today Guard Duty</h1>
                             <span className="text-primary bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
