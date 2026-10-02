@@ -76,42 +76,42 @@ services:
     networks:
       - trans
 
-  auth:
-    build:
-      context: ../trans_auth/backend/
-    image: auth:ft_trans
-    container_name: auth
-    networks:
-        - trans
-    env_file:
-        - ../trans_auth/.env
-    environment:
-        DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
-    ports:
-        - "4000:4000"
-    depends_on:
-        home-db:
-            condition: service_healthy
-    volumes:
-        - ./keys:/usr/src/keys:ro
-    restart:
-        always
+  # auth:
+  #   build:
+  #     context: ../trans_auth/backend/
+  #   image: auth:ft_trans
+  #   container_name: auth
+  #   networks:
+  #       - trans
+  #   env_file:
+  #       - ../trans_auth/.env
+  #   environment:
+  #       DATABASE_URL: postgresql://oessoufi:oessoufi@home-db:5432/trans
+  #   ports:
+  #       - "4000:4000"
+  #   depends_on:
+  #       home-db:
+  #           condition: service_healthy
+  #   volumes:
+  #       - ./keys:/usr/src/keys:ro
+  #   restart:
+  #       always
 
-  redis:
-    image: redis:8.8
-    container_name: redis
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - ../trans_auth/.env
-    ports:
-      - "6380:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+  # redis:
+  #   image: redis:8.8
+  #   container_name: redis
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - ../trans_auth/.env
+  #   ports:
+  #     - "6380:6379"
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
 volumes:
   home_db:

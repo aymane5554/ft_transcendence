@@ -12,9 +12,21 @@ const emptyPharmacyForm = {
     longitude: "",
 };
 
-export default function PharmacyForm({setShowPharmacyForm})
+type pharmacyFormErrors = {
+    name?: string,
+    phone?: string,
+    city?: string,
+    region?: string,
+    latitude?: string,
+    longitude?: string
+}
+
+type PharmacyFormProps = {
+  setShowPharmacyForm: React.Dispatch<React.SetStateAction<boolean>>;
+};
+export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
 {
-    const [pharmacyErrors, setPharmacyErrors] = useState({});
+    const [pharmacyErrors, setPharmacyErrors] = useState<pharmacyFormErrors>({});
     const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
     const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
     const [isSubmittingPharmacy, setIsSubmittingPharmacy] = useState(false)
@@ -26,15 +38,18 @@ export default function PharmacyForm({setShowPharmacyForm})
         setPharmacySubmitError("");
     }
 
-    function validatePharmacyErrors()
+    function validatePharmacyErrors ()  : pharmacyFormErrors
     {
-        const errors = {};
-        const name = pharmacyForm.name.trim();
-        const phone = pharmacyForm.phone.trim();
-        const city = pharmacyForm.city.trim();
-        const region = pharmacyForm.region.trim();
-        const latitude = Number(pharmacyForm.latitude.trim());
-        const longitude = Number(pharmacyForm.longitude.trim());
+        const errors : pharmacyFormErrors = {};
+        const name = pharmacyForm.name?.trim() ||  "";
+        const phone = pharmacyForm.phone?.trim() || "";
+        const city = pharmacyForm.city?.trim() || "";
+        const region = pharmacyForm.region?.trim() || "";
+        const latitudeRaw = pharmacyForm.latitude?.trim() || "";
+        const longitudeRaw = pharmacyForm.longitude?.trim() || "";
+
+        const latitude = Number(latitudeRaw);
+        const longitude = Number(longitudeRaw);
 
         if (!name) 
             errors.name = "Pharmacy name is required";
@@ -57,7 +72,7 @@ export default function PharmacyForm({setShowPharmacyForm})
         return (errors);
     }
 
-    async function handlePharmacySubmit(event)
+    async function handlePharmacySubmit(event : React.SubmitEvent<HTMLFormElement>)
     {
         event.preventDefault();
         const validationErrors = validatePharmacyErrors()
@@ -123,7 +138,7 @@ export default function PharmacyForm({setShowPharmacyForm})
         }
     }
 
-    function handlePharmacyFormChange(event)
+    function handlePharmacyFormChange(event : React.ChangeEvent<HTMLInputElement>)
     {
         const {name, value} = event.target;
         setPharmacyForm((current => ({...current, [name]: value})));
@@ -151,7 +166,7 @@ export default function PharmacyForm({setShowPharmacyForm})
                         </button>
                     </div>
 
-                    <form onSubmit={handlePharmacySubmit} className="mt-6 space-y-5">
+                    <form onSubmit={handlePharmacySubmit } className="mt-6 space-y-5">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                                 <label className="mb-2 block text-sm font-medium text-slate-700">Pharmacy name</label>
