@@ -1,6 +1,6 @@
 'use client';
-import DashTile from "../ui/DashTitle";
-import Template from "../ui/Template";
+import DashTile from "../../../components/DashTitle";
+import Template from "../../../components/Template";
 import { set_toast } from "@/lib/toast";
 import { useEffect, useState } from "react";
 import { MdDelete } from "react-icons/md";

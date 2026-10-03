@@ -1,7 +1,7 @@
 'use client';
-import DashTile from "./ui/DashTitle";
-import Template from "./ui/Template";
-import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle, HiOutlineClock } from "react-icons/hi2";
+import DashTile from "../../components/DashTitle";
+import Template from "../../components/Template";
+import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineClock } from "react-icons/hi2";
 import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
 import { poppins, inter } from "../fonts";
@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { set_toast } from "@/lib/toast";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 import { useRouter } from "next/navigation";
-import { ScanEye } from "lucide-react";
 
 interface DashboardOverview
 {
@@ -73,12 +72,6 @@ export default function Home() {
             return { open: false, text: ''}
     };
 
-    useEffect(() => {
-        const id = setInterval(() => setNow(new Date()), 30000);
-        return () => clearInterval(id);
-    }, []);
-
-
 
     const fetching_data = async () => {
         setLoading(true);
@@ -104,6 +97,11 @@ export default function Home() {
 
     useEffect(() => {
         fetching_data();
+        if (data?.schedule)
+        {
+            const id = setInterval(() => setNow(new Date()), 30000);
+            return () => clearInterval(id);
+        }
     }, []);
 
     const unreadMessages = data?.unreadMessages;
@@ -121,7 +119,7 @@ export default function Home() {
     });
 
     return (
-        <div className="flex-1 min-h-screen flex flex-col ">
+        <div className="flex-1 min-h-screen flex flex-col">
             <Template>
                 <DashTile title="Dashboard Hub" desc="Overview of pharmacy performance and operations." />
 
@@ -129,10 +127,10 @@ export default function Home() {
                 <DashboardSkeleton />
             ) : (
             <>
-                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16">
+                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-15 min-[3840px]:gap-30">
 
                     <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
-                    onClick={() => { router.push("/dashboard/messages"); }}>
+                        onClick={() => { router.push("/dashboard/messages"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>
@@ -237,7 +235,8 @@ export default function Home() {
                         </button>
                     </div>
 
-                    <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow max-h-70"
+                        onClick={() => router.push('/dashboard/schedule')}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Opening Hours</h1>
                             <span className="text-primary bg-gray-100 p-2 rounded-full">
@@ -265,7 +264,7 @@ export default function Home() {
                             <p className={`${poppins.className} text-sm font-semibold`}>{todayschedule?.evening_open} – {todayschedule?.evening_close}</p>
                             </div>
                         </div>
-                        </div>
+                    </div>
                 </div>
             </>
         )}

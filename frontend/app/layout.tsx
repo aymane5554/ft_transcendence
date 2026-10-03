@@ -6,6 +6,7 @@ import "./globals.css"
 export const metadata: Metadata = {
   title: "PHARMINFO",
   description: "PHARMINFO",
+  icons: '@/public/logo.png'
 };
 
 export default function RootLayout({

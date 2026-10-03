@@ -1,4 +1,4 @@
-import { poppins } from '../../fonts'
+import { poppins } from '@/app/fonts'
 
 export default function Segmentedcontrol ({options, selected, setSelected} : { options: string[], selected: string, setSelected: (v: string) => void}) 
 {

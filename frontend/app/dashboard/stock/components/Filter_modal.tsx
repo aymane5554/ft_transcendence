@@ -2,9 +2,9 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
-import DropDown from '../../ui/dropdown';
+import DropDown from '../../../../components/dropdown';
 import { filters } from '../page';
-import Segmentedcontrol from '../../ui/Segmentedcontrol'
+import Segmentedcontrol from '../../../../components/Segmentedcontrol'
 
 const sortOpt = ['Name', 'Manufacturer', 'Category', 'Price', 'Update Time'];
 const sortorderopt = ['Ascending' , 'Descending'];

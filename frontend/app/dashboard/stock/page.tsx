@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState, useRef } from "react";
-import DashTile from "../ui/DashTitle";
-import Template from "../ui/Template";
+import { useEffect, useState } from "react";
+import DashTile from "../../../components/DashTitle";
+import Template from "../../../components/Template";
 import { poppins, inter } from "../../fonts";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
@@ -11,7 +11,7 @@ import { motion } from 'framer-motion';
 import { MdOutlineImportExport } from "react-icons/md";
 import  Exportimportstock from "./components/import_export"
 import Filtermodal from "./components/Filter_modal";
-import ConfirmationModal from "../ui/Deleteconfirmemodal";
+import ConfirmationModal from "../../../components/Deleteconfirmemodal";
 
 
 const LOW_STOCK_THRESHOLD = 10;

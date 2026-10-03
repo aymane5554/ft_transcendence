@@ -1,11 +1,12 @@
 'use client';
-import LogoIcon from '@/components/Logo';
-import { poppins } from '../../../fonts';
+import LogoIcon from '@/public/logo.png';
+import Image from 'next/image';
+import { poppins } from '../../app/fonts';
 
 export default function MobileTopBar() {
     return (
         <div className={`flex md:hidden items-center gap-1.5 bg-[#F3F4F5] px-4 py-2 sticky top-0 z-40 select-none ${poppins.className}`}>
-            <LogoIcon width={26} height={26} />
+            <Image src={LogoIcon} alt='logo' width={28} height={28} />
             <p className="text-primary font-bold text-base">PHARMINFO</p>
         </div>
     );

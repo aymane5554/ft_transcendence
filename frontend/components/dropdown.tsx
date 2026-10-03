@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiCheck, HiChevronDown } from 'react-icons/hi2';
 import { useState, useRef } from 'react';
-import { inter, poppins } from '../../fonts'
+import { inter, poppins } from '@/app/fonts'
 
 
 export default function DropDown({option, selected, setSelected} : { option: string[], selected: string, setSelected: (v: string) => void})

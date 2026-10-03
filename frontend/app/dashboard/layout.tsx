@@ -1,8 +1,8 @@
 import "./globals.css";
-import SideBar from './ui/SideBar';
-import MobileTopBar from "./ui/nav_comps/mobile_top_bar";
-import MobileBottomNav from "./ui/nav_comps/mobile_bottom_nav";
-import { verfyDashboard } from '../../lib/dal';
+import SideBar from '@/components/SideBar';
+import MobileTopBar from "@/components/nav_comps/mobile_top_bar";
+import MobileBottomNav from "@/components/nav_comps/mobile_bottom_nav";
+import { verfyDashboard } from '@/lib/dal';
 import { redirect } from 'next/navigation';
 
 

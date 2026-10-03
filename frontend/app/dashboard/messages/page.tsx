@@ -1,5 +1,5 @@
-import DashTile from "../ui/DashTitle";
-import Template from "../ui/Template";
+import DashTile from "../../../components/DashTitle";
+import Template from "../../../components/Template";
 
 export default function Listing_products() {
     return (
