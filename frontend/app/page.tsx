@@ -1,7 +1,6 @@
 
 "use client";
 
-import NavBar from "./components/Navbar";
 import PharmacyForm from "./components/PharmacyForm";
 import { useEffect, useState } from "react";
 
@@ -21,32 +20,6 @@ export default function Home() {
 
     const [showPharmacyForm, setShowPharmacyForm] =
         useState<boolean>(false);
-
-    async function handleLogout(): Promise<void> {
-        try {
-            await fetch("http://localhost:4000/auth/logout", {
-                credentials: "include",
-            });
-        } catch (error) {
-            console.error("Failed to log out:", error);
-        } finally {
-            setRole(null);
-        }
-    }
-
-    useEffect(() => {
-        async function verifyToken(): Promise<void> {
-            try {
-                await fetch("http://localhost:4000/auth/verify-token", {
-                    credentials: "include",
-                });
-            } catch (error) {
-                console.error("Failed to verify token:", error);
-            }
-        }
-
-        verifyToken();
-    }, []);
 
     useEffect(() => {
         async function connectBackend(): Promise<void> {
@@ -83,8 +56,6 @@ export default function Home() {
 
     return (
         <div className="min-h-screen">
-            <NavBar logged={false} onLogout={handleLogout} />
-
             <div className="mx-auto px-6 pb-16 lg:px-8">
                 <div className="pb-6 pt-6">
                     <h1 className="mt-6 text-5xl font-black text-slate-900">

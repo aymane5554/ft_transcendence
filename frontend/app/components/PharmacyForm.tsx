@@ -12,7 +12,7 @@ const emptyPharmacyForm = {
     longitude: "",
 };
 
-type pharmacyFormErrors = {
+type PharmacyFormErrors = {
     name?: string,
     phone?: string,
     city?: string,
@@ -26,7 +26,7 @@ type PharmacyFormProps = {
 };
 export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
 {
-    const [pharmacyErrors, setPharmacyErrors] = useState<pharmacyFormErrors>({});
+    const [pharmacyErrors, setPharmacyErrors] = useState<PharmacyFormErrors>({});
     const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
     const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
     const [isSubmittingPharmacy, setIsSubmittingPharmacy] = useState(false)
@@ -38,15 +38,15 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
         setPharmacySubmitError("");
     }
 
-    function validatePharmacyErrors ()  : pharmacyFormErrors
+    function validatePharmacyErrors ()  : PharmacyFormErrors
     {
-        const errors : pharmacyFormErrors = {};
-        const name = pharmacyForm.name?.trim() ||  "";
-        const phone = pharmacyForm.phone?.trim() || "";
-        const city = pharmacyForm.city?.trim() || "";
-        const region = pharmacyForm.region?.trim() || "";
-        const latitudeRaw = pharmacyForm.latitude?.trim() || "";
-        const longitudeRaw = pharmacyForm.longitude?.trim() || "";
+        const errors : PharmacyFormErrors = {};
+        const name = pharmacyForm.name.trim() ||  "";
+        const phone = pharmacyForm.phone.trim() || "";
+        const city = pharmacyForm.city.trim() || "";
+        const region = pharmacyForm.region.trim() || "";
+        const latitudeRaw = pharmacyForm.latitude.trim() || "";
+        const longitudeRaw = pharmacyForm.longitude.trim() || "";
 
         const latitude = Number(latitudeRaw);
         const longitude = Number(longitudeRaw);
@@ -61,11 +61,11 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
             errors.city = "City is required"
         if (!region)
             errors.region = "Region is required"
-        if (!latitude)
+        if (!latitudeRaw)
             errors.latitude = "Latitude is required"
         else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
             errors.latitude = "Latitude need to be between -90 and 90";
-        if (!longitude)
+        if (!longitudeRaw)
             errors.longitude = "Logtitude is required";
         else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) 
             errors.longitude = "Longitude must be between -180 and 180."; 
@@ -159,7 +159,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                                 setShowPharmacyForm(false);
                                 resetPharmacyForm();
                             }}
-                            className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                            className="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700"
                             aria-label="Close pharmacy form"
                         >
                             <span className="material-symbols-outlined !text-2xl">close</span>
@@ -169,76 +169,76 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                     <form onSubmit={handlePharmacySubmit } className="mt-6 space-y-5">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Pharmacy name</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="name">Pharmacy name</label>
                                 <input
                                     name="name"
                                     value={pharmacyForm.name}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
                                     placeholder="CareLink Pharmacy"
                                 />
                                 {pharmacyErrors.name && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.name}</p>}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Phone</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
                                 <input
                                     name="phone"
                                     value={pharmacyForm.phone}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
                                     placeholder="+212 5xx xxx xxx"
                                 />
                                 {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">City</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
                                 <input
                                     name="city"
                                     value={pharmacyForm.city}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
                                     placeholder="Casablanca"
                                 />
                                 {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="region">Region</label>
                                 <input
                                     name="region"
                                     value={pharmacyForm.region}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
                                     placeholder="Grand Casablanca"
                                 />
                                 {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Latitude</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="latitude">Latitude</label>
                                 <input
                                     type="number"
                                     step="any"
                                     name="latitude"
                                     value={pharmacyForm.latitude}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
                                     placeholder="33.5731"
                                 />
                                 {pharmacyErrors.latitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.latitude}</p>}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Longitude</label>
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="longitude">Longitude</label>
                                 <input
                                     type="number"
                                     step="any"
                                     name="longitude"
                                     value={pharmacyForm.longitude}
                                     onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
                                     placeholder="-7.5898"
                                 />
                                 {pharmacyErrors.longitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.longitude}</p>}
@@ -258,14 +258,14 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                                     setShowPharmacyForm(false);
                                     resetPharmacyForm();
                                 }}
-                                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmittingPharmacy}
-                                className="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-emerald-400"
+                                className="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-emerald-400"
                             >
                                 {isSubmittingPharmacy ? "Submitting..." : "Submit pharmacy"}
                             </button>
