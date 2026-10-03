@@ -147,7 +147,7 @@ export default function Listing_products() {
                 <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
                 <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
-                <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid}/>
+                <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid} message="Please confirm the deletion of the selected product"/>
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 min-[3840px]:px-32 mb-6">
                     <div className="flex items-center gap-4 w-full md:w-auto flex-1">

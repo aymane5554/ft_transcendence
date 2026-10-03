@@ -10,10 +10,11 @@ interface props
     func: (id: string) => void;
     id: string,
     setId: Dispatch<SetStateAction<string>>;
+    message: string;
 }
 
 export default function ConfirmationModal(
-    {confirmmodal, setConfirmmodal, func, id, setId} 
+    {confirmmodal, setConfirmmodal, func, id, setId, message} 
     : props)
 {
 
@@ -54,7 +55,7 @@ export default function ConfirmationModal(
         </div>
         <div className="flex flex-col items-center justify-center px-6 py-4 border-b border-gray-200">
             <h3 className={`text-lg font-semibold ${poppins.className}`}>Are You Sure ?</h3>
-            <p className={`text-gray-500 ${inter.className}`}>Please confirm the deletion of the selected product</p>
+            <p className={`text-gray-500 ${inter.className}`}>{message}</p>
         </div>
         <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50 rounded-b-3xl">
           <button

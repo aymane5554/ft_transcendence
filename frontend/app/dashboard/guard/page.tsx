@@ -4,6 +4,7 @@ import Template from "../../../components/Template";
 import { set_toast } from "@/lib/toast";
 import { useEffect, useState } from "react";
 import { MdDelete } from "react-icons/md";
+import ConfirmationModal from "@/components/Deleteconfirmemodal";
  
 type GuardType = "JOUR" | "NUIT" | "HEURES";
  
@@ -39,6 +40,8 @@ export default function Listing_products() {
     const [date, setDate] = useState("");
     const [type, setType] = useState<GuardType>("JOUR");
     const [update, setUpdate] = useState(false);
+    const [confirmmodal, setConfirmmodal] = useState<boolean>(false);
+    const [deleteid, setDeleteid] = useState<string>('');
     
     const sorted = [...shifts].sort((a, b) => a.guard_date.localeCompare(b.guard_date));
 
@@ -139,7 +142,8 @@ export default function Listing_products() {
         <div className="flex-1 min-h-screen h-screen">
             <Template>
                 <DashTile title="Guard" desc="Your guard duty dates"/>
-                <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 mx-5 max-h-[70vh] 2xl:max-h-[80vh] flex flex-col">
+                <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeGuardDate} id={deleteid} setId={setDeleteid} message="Please confirm the deletion of the selected guard"/>
+                <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 mx-5 max-h-[70vh] flex flex-col">
                     <h3 className="text-xl font-semibold mb-2">Guard Duty Dates</h3>
                     <p className="text-sm text-[#3F4943] mb-4">
                     Add a date and shift type your pharmacy is on guard duty. Clients will see these flagged on your pharmacy page.
@@ -192,7 +196,7 @@ export default function Listing_products() {
                                 <span className="text-xs text-[#3F4943] ml-2">{shiftLabels[s.type]}</span>
                             </div>
                             <button
-                                onClick={() => removeGuardDate(s.id)}
+                                onClick={() => { setDeleteid(s.id); setConfirmmodal(true); }}
                                 className="text-[#3F4943] hover:text-[#BA1A1A]"
                                 aria-label={`Remove guard date ${s.guard_date}`}
                             >
