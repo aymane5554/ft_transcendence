@@ -127,7 +127,7 @@ export default function Home() {
                 <DashboardSkeleton />
             ) : (
             <>
-                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-15 min-[3840px]:gap-30">
+                <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 min-[3840px]:px-32 gap-6 2xl:gap-15 min-[3840px]:gap-30">
 
                     <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
                         onClick={() => { router.push("/dashboard/messages"); }}>
@@ -176,7 +176,7 @@ export default function Home() {
                     </div>
                 </div>
 
-                <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
+                <div className="w-full hidden lg:flex flex-col lg:flex-row items-stretch justify-between px-6  min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${poppins.className} flex items-center justify-between mb-6`}>
@@ -203,7 +203,7 @@ export default function Home() {
                     </div>
                 </div>
                 
-                <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6 2xl:px-16 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
+                <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6  min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
                     <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>

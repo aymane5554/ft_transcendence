@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import { toast } from 'react-toastify'
-import { Logo } from '../../components/Logo'
+import Logo from '@/public/logo.png'
+import Image from 'next/image'
 import { inter } from '../fonts'
 
 export default function Register() {
@@ -90,7 +91,7 @@ export default function Register() {
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 rounded p-10 w-140'>
-                <Logo width={70} height={70}/>
+                <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>

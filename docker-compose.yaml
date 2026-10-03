@@ -53,18 +53,20 @@ services:
     restart:
         always
 
-# dashboard:
-#   build:
-#     context: ./dashboard/
-#   image: dashboard:ft_trans
-#   container_name: dashboard
-#   networks:
-#     - trans
-#   ports:
-#     - "9000:9000"
-#     - "3000:3000"
-#   depends_on:
-#     - db
-#   volumes:
-#     - ./dashboard/api:/usr/api
-#     - ./dashboard/api/node_modules:/usr/api/node_modules
+  dashboard:
+    build:
+      context: ./dashboard/
+    image: dashboard:ft_trans
+    container_name: dashboard
+    networks:
+      - trans
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always

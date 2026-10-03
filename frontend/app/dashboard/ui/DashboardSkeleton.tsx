@@ -76,7 +76,7 @@ export default function DashboardSkeleton() {
                     <div className="mt-4 w-full h-10 bg-gray-200 rounded-xl"></div>
                 </div>
 
-                <div className="bg-white border border-gray-200 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm min-h-[200px]">
+                <div className="bg-white border border-gray-200 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm min-h-50">
                     <div>
                         <div className="flex items-center gap-3 mb-6">
                             <div className="h-6 w-6 bg-gray-200 rounded-full"></div>

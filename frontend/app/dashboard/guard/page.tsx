@@ -139,7 +139,7 @@ export default function Listing_products() {
         <div className="flex-1 min-h-screen h-screen">
             <Template>
                 <DashTile title="Guard" desc="Your guard duty dates"/>
-                <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 mx-5 max-h-[80vh] flex flex-col">
+                <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 mx-5 max-h-[70vh] 2xl:max-h-[80vh] flex flex-col">
                     <h3 className="text-xl font-semibold mb-2">Guard Duty Dates</h3>
                     <p className="text-sm text-[#3F4943] mb-4">
                     Add a date and shift type your pharmacy is on guard duty. Clients will see these flagged on your pharmacy page.

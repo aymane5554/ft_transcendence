@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import "./globals.css"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "PHARMINFO",
@@ -20,7 +21,7 @@ export default function RootLayout({
       className={`h-full antialiased`}
     >
       <body className="min-h-full flex flex-col md:flex-row overflow-x-hidden">
-        {children}
+        <Suspense>{children}</Suspense>
         <ToastContainer position="top-right" />
       </body>
     </html>

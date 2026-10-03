@@ -1,15 +1,17 @@
-FROM debian:trixie-slim
+FROM node:24-alpine
 
-RUN apt-get update && apt-get install nodejs npm -y && \
-    rm -rf /var/lib/apt/lists/* && \
-    npm i -g @nestjs/cli
+RUN apk add --no-cache openssl
 
 WORKDIR /usr/api
 
 COPY ./package*.json ./
 
-RUN npm i
+RUN npm ci
 
-COPY ./api/ ./
+COPY . .
 
-ENTRYPOINT ["npx", "nest", "start", "--watch"]
+RUN npx prisma generate
+
+RUN npm run build
+
+ENTRYPOINT ["node", "/usr/api/dist/main.js"]

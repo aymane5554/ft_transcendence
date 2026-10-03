@@ -154,7 +154,7 @@ export default function Listing_products() {
         <div className="flex-1 min-h-screen">
             <Template>
                 <DashTile title="Schedule" desc="Your weekly hours."/>
-                    <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 h-full mx-5">
+                    <section className="bg-white border border-[#E9ECEF] rounded-2xl p-6 h-full mx-5 mb-5">
                         <h3 className="text-xl font-semibold mb-2">Weekly Hours</h3>
                         <p className="text-sm text-[#3F4943] mb-4">
                             Morning and evening sessions, with a lunch break in between.

@@ -149,7 +149,7 @@ export default function Listing_products() {
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
                 <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid}/>
 
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 2xl:px-16 min-[3840px]:px-32 mb-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 min-[3840px]:px-32 mb-6">
                     <div className="flex items-center gap-4 w-full md:w-auto flex-1">
                         {/* <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search medications..." /> */}
                             <input
@@ -184,7 +184,7 @@ export default function Listing_products() {
                     </button>
                 </div>
 
-                <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
+                <div className="mx-6  min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
                     <div className="overflow-x-auto lg:overflow-hidden">
                         <table className="w-full text-left border-collapse">
                             <thead>
