@@ -344,7 +344,11 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
 @app.delete("/file/{id}")
 async def delete_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)):
     user_id = user.get("user_id")
-    stmt = select(Files).where(Files.sender_id == user_id, Files.id == uuid.UUID(id))
+    try:
+        file_id = uuid.UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid file ID")
+    stmt = select(Files).where(Files.sender_id == user_id, Files.id == file_id)
     result = await db.execute(stmt)
     file = result.scalar_one_or_none()
     if not file:
@@ -359,7 +363,11 @@ async def delete_file(id: str, user: dict = Depends(login_required), db : AsyncS
 async def get_file(id: str, user: dict = Depends(login_required), db : AsyncSession = Depends(get_db)) -> FileResponse:
     user_id = user.get("user_id")
     role = user.get("role")
-    stmt = select(Files).where(Files.id == uuid.UUID(id))
+    try:
+        file_id = uuid.UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid file ID")
+    stmt = select(Files).where(Files.id == file_id)
     result = await db.execute(stmt)
     file = result.scalar_one_or_none()
     if not file:

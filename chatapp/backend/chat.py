@@ -18,6 +18,13 @@ import jwt
 from datetime import datetime, timezone
 import enum
 
+
+def parse_uuid(value: object) -> uuid.UUID:
+    try:
+        return value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+    except (AttributeError, TypeError, ValueError) as error:
+        raise ValueError("Invalid UUID") from error
+
 load_dotenv(dotenv_path="../../.env")
 LOCALHOST = getenv("LOCALHOST") == "true"
 if LOCALHOST:
@@ -62,10 +69,13 @@ async def login_required(request: Request):
         role = payload.get("role")
         if not user_id or not role:
             raise HTTPException(status_code=401, detail="Invalid token payload")
+        user_id = str(parse_uuid(user_id))
     except jwt.ExpiredSignatureError:        
         raise HTTPException(status_code=401, detail="Token has expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid user ID in token")
     return {"user_id": user_id, "role": role}
 
 async def login_required_websocket(websocket: WebSocket):
@@ -78,10 +88,13 @@ async def login_required_websocket(websocket: WebSocket):
         role = payload.get("role")
         if not user_id or not role:
             raise WebSocketException(code=1008, reason="Invalid token payload")
+        user_id = str(parse_uuid(user_id))
     except jwt.ExpiredSignatureError:
         raise WebSocketException(code=1008, reason="Token has expired")
     except jwt.InvalidTokenError:
         raise WebSocketException(code=1008, reason="Invalid token")
+    except ValueError:
+        raise WebSocketException(code=1008, reason="Invalid user ID in token")
     return {"user_id": user_id, "role": role}
 
 async def get_db():
@@ -119,9 +132,9 @@ def websocket_response(type: str, content: str = "no_content", title: str = "no_
         "type": type,
         "content": content,
         "title": title,
-        "sender_id": sender_id,
-        "receiver_id": receiver_id,
-        "conv_id": conv_id,
+        "sender_id": str(sender_id),
+        "receiver_id": str(receiver_id),
+        "conv_id": str(conv_id),
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     }
 
@@ -138,9 +151,9 @@ class Message(BaseModel):
     type : Type
     content : str
     title : str | None = None
-    receiver_id : str
-    sender_id : str
-    conv_id : str
+    receiver_id : uuid.UUID
+    sender_id : uuid.UUID
+    conv_id : uuid.UUID
 
 async def store_message(db: AsyncSession,validated_data: Message, user: dict) -> Messages:
     sender_role = user["role"]
@@ -185,10 +198,11 @@ async def store_message(db: AsyncSession,validated_data: Message, user: dict) ->
     return new_message
 
 async def notify_active_users(user:dict, db: AsyncSession, connections: dict, type: str):
+    user_uuid = parse_uuid(user["user_id"])
     if user["role"] == "client":
-        statement = select(Conversations).where(Conversations.user_id == uuid.UUID(user["user_id"]))
+        statement = select(Conversations).where(Conversations.user_id == user_uuid)
     else:
-        statement = select(Conversations).where(Conversations.ph_id == uuid.UUID(user["user_id"]))
+        statement = select(Conversations).where(Conversations.ph_id == user_uuid)
     conversations = await db.scalars(statement)
     for row in conversations.all():
         if user["role"] == "client":
@@ -224,8 +238,9 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
     return
 
 async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
-    user_id = user["user_id"]
-    statement = select(Messages).where(Messages.conv_id == conv_id).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
+    conv_uuid = parse_uuid(conv_id)
+    user_id = parse_uuid(user["user_id"])
+    statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
     result = await db.execute(statement)
     unread_messages = result.scalars().all()
     for message in unread_messages:
@@ -234,7 +249,7 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
 
 @app.websocket("/ws")
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
-    user_id = user["user_id"]
+    user_id = str(parse_uuid(user["user_id"]))
     role = user["role"]
 
     await websocket.accept()
@@ -258,17 +273,22 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             if validated_data.type == Type.read:
                 try:
                     await mark_messages_as_read(validated_data.conv_id, user, db)
-                    await websocket.send_json(websocket_response("read_ack", conv_id=validated_data.conv_id))
+                    await websocket.send_json(websocket_response("read_ack", conv_id=str(validated_data.conv_id)))
                 except Exception as e:
                     print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
                     await websocket.send_json(websocket_response("error", "Failed to mark messages as read"))
                 continue
             elif validated_data.type == Type.delete_message:
-                message_statement = select(Messages).where(Messages.ms_id == uuid.UUID(validated_data.content))
+                try:
+                    message_uuid = parse_uuid(validated_data.content)
+                except ValueError:
+                    await websocket.send_json(websocket_response("error", "Invalid message ID"))
+                    continue
+                message_statement = select(Messages).where(Messages.ms_id == message_uuid)
                 result = await db.execute(message_statement)
                 message = result.scalar_one_or_none()
                 if message:
-                    await websocket.send_json(websocket_response("error", "message is not Deleted", conv_id=validated_data.conv_id))
+                    await websocket.send_json(websocket_response("error", "message is not Deleted", conv_id=str(validated_data.conv_id)))
                 print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
                 delete_request = Messages(
                     msg_type="delete_request",
@@ -282,13 +302,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 )
                 db.add(delete_request)
                 await db.commit()
-                receiver_websocket = connections.get(validated_data.receiver_id)
+                receiver_key = str(validated_data.receiver_id)
+                receiver_websocket = connections.get(receiver_key)
                 if receiver_websocket:
                     try:
                         await receiver_websocket.send_json(websocket_response("delete_message", validated_data.content, conv_id=str(validated_data.conv_id)))
                     except (WebSocketDisconnect, RuntimeError):
-                        if connections.get(validated_data.receiver_id) is receiver_websocket:
-                            connections.pop(validated_data.receiver_id, None)
+                        if connections.get(receiver_key) is receiver_websocket:
+                            connections.pop(receiver_key, None)
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -319,7 +340,8 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
             })
             await db.commit()
-            receiver_websocket = connections.get(validated_data.receiver_id)
+            receiver_key = str(validated_data.receiver_id)
+            receiver_websocket = connections.get(receiver_key)
             if receiver_websocket:
                 try:
                     await receiver_websocket.send_json({
@@ -333,8 +355,8 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
                     })
                 except (WebSocketDisconnect, RuntimeError):
-                    if connections.get(validated_data.receiver_id) is receiver_websocket:
-                        connections.pop(validated_data.receiver_id, None)
+                    if connections.get(receiver_key) is receiver_websocket:
+                        connections.pop(receiver_key, None)
     except WebSocketDisconnect:
         pass
     except Exception as e:
@@ -361,13 +383,14 @@ class MessageResponse(BaseModel):
 
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db), last_message_timestamp: str | None = None) ->list[MessageResponse]:
-    user_id = user["user_id"]
+    user_uuid = parse_uuid(user["user_id"])
+    user_id = str(user_uuid)
     last_message = None
     if last_message_timestamp:
         last_message_timestamp = last_message_timestamp.replace("Z", "+00:00")
-        statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_id, Messages.receiver_id == user_id)).order_by(Messages.created_at.desc())
+        statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).order_by(Messages.created_at.desc())
     else:
-        statement = select(Messages).where(or_(Messages.sender_id == user_id, Messages.receiver_id == user_id)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
+        statement = select(Messages).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
@@ -388,18 +411,19 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     return ret
 
 @app.get("/previous_messages/{conv_id}")
-async def get_previous_messages(conv_id: str, last_message_id: str | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
-    user_id = user["user_id"]
+async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
+    conv_uuid = parse_uuid(conv_id)
+    user_id = str(parse_uuid(user["user_id"]))
     messages = []
     if last_message_id:
-        last_message = await db.get(Messages, last_message_id)
+        last_message = await db.get(Messages, parse_uuid(last_message_id))
         if not last_message:
             return []
-        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_id).order_by(Messages.created_at.desc()).limit(limit)
+        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_uuid).order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     else:
-        statement = select(Messages).where(Messages.conv_id == conv_id).order_by(Messages.created_at.desc()).limit(limit)
+        statement = select(Messages).where(Messages.conv_id == conv_uuid).order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     ret = []
@@ -427,13 +451,14 @@ class OneConversationResponse(BaseModel):
     created_at: str
 
 class ConversationRequest(BaseModel):
-    user_id: str
-    ph_id: str
+    user_id: uuid.UUID
+    ph_id: uuid.UUID
 
 @app.delete("/message/{ms_id}")
-async def delete_message(ms_id: str, request: Request, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
-    user_id = user["user_id"]
-    statement = select(Messages).where(Messages.ms_id == uuid.UUID(ms_id))
+async def delete_message(ms_id: uuid.UUID, request: Request, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    message_uuid = parse_uuid(ms_id)
+    user_id = str(parse_uuid(user["user_id"]))
+    statement = select(Messages).where(Messages.ms_id == message_uuid)
     result = await db.execute(statement)
     message = result.scalar_one_or_none()
     if not message:
@@ -451,7 +476,7 @@ async def delete_message(ms_id: str, request: Request, user: dict = Depends(logi
 
 @app.post("/conversation", response_model=OneConversationResponse)
 async def create_conversation(conversation: ConversationRequest, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
-    user_id = user["user_id"]
+    user_id = parse_uuid(user["user_id"])
     role = user["role"]
     if role != "client":
         raise HTTPException(status_code=403, detail="Only clients can create conversations")
@@ -480,9 +505,10 @@ class ConveersationResponse(BaseModel):
     status: str
 
 @app.get("/conversation/{conv_id}", response_model=ConveersationResponse)
-async def get_conversation(conv_id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
-    user_id = user["user_id"]
-    statement = select(Conversations).where(Conversations.conv_id == conv_id)
+async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    conv_uuid = parse_uuid(conv_id)
+    user_id = str(parse_uuid(user["user_id"]))
+    statement = select(Conversations).where(Conversations.conv_id == conv_uuid)
     result = await db.execute(statement)
     conversation = result.scalar_one_or_none()
     ret = None
@@ -520,11 +546,12 @@ async def get_conversation(conv_id: str, user: dict = Depends(login_required), d
 
 @app.get("/conversations")
 async def get_conversations(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[ConveersationResponse]:
-    user_id = user["user_id"]
+    user_uuid = parse_uuid(user["user_id"])
+    user_id = str(user_uuid)
     if user["role"] == "client":
-        statement = select(Conversations).where(Conversations.user_id == user_id).order_by(Conversations.updated_at.desc())
+        statement = select(Conversations).where(Conversations.user_id == user_uuid).order_by(Conversations.updated_at.desc())
     else:
-        statement = select(Conversations).where(Conversations.ph_id == user_id).order_by(Conversations.updated_at.desc())
+        statement = select(Conversations).where(Conversations.ph_id == user_uuid).order_by(Conversations.updated_at.desc())
     conversations = await db.scalars(statement = statement)
     ret = []
     if user["role"] == "client":
@@ -567,7 +594,8 @@ class UserResponse(BaseModel):
 
 @app.get("/user")
 async def get_user(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
-    user_statement = select(Users).where(Users.user_id == user["user_id"])
+    user_uuid = parse_uuid(user["user_id"])
+    user_statement = select(Users).where(Users.user_id == user_uuid)
     result = await db.execute(user_statement)
     user = result.scalar_one_or_none()
     if not user:
