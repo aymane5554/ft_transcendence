@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import PhPopUp, { type PharmacyFormValues } from "../components/PhPopUp";
+import PhPopUp, { type PharmacyFormValues } from "../../components/PhPopUp";
 import {
   Building2,
   CalendarDays,

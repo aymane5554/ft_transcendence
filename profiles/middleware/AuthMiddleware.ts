@@ -27,7 +27,10 @@ export default async function AuthMiddleware(
     if (typeof tokenPayload === "string") {
       return res.status(401).json({ message: "Invalid token" });
     }
-    const u_id = tokenPayload.sub as string;
+    const u_id = tokenPayload.sub;
+    if (!u_id) {
+      return res.status(400).json({ message: "invalid token" });
+    }
     //TODO CHECK IF USER EXIST IN DB, AND W10 CHECK IF THE TOKE IS IN BLACKLISTED TABLE
     const user = await prisma.users.findUnique({
       where: { user_id: u_id },

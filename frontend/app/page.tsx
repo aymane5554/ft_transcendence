@@ -12,10 +12,10 @@ import {
   Navigation,
   ChevronRight,
 } from "lucide-react";
-import PopUp, { type ProfileFormValues } from "./components/PopUp";
-import ProfileSetting from "./components/profileSetting";
-import ProfileSkeleton from "./components/ProfileSkeleton";
-import { set_toast } from "./components/toast";
+import PopUp, { type ProfileFormValues } from "../components/PopUp";
+import ProfileSetting from "../components/profileSetting";
+import ProfileSkeleton from "../components/ProfileSkeleton";
+import { set_toast } from "../components/toast";
 
 function splitName(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
