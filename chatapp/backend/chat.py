@@ -111,6 +111,20 @@ app.add_middleware(
 
 connections = {}
 
+def websocket_response(type: str, content: str = "no_content", title: str = "no_title",
+                       sender_id: str = "no_sender", receiver_id: str = "no_receiver",
+                       conv_id: str = "no_conv", message_id: str = "") -> dict:
+    return {
+        "id": message_id or str(uuid.uuid4()),
+        "type": type,
+        "content": content,
+        "title": title,
+        "sender_id": sender_id,
+        "receiver_id": receiver_id,
+        "conv_id": conv_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    }
+
 
 class Type(str, enum.Enum):
     text = "chat"
@@ -186,7 +200,7 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
                 ws = connections.get(key)
                 if ws:
                     try:
-                        await ws.send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+                        await ws.send_json(websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
                     except WebSocketDisconnect:
                         connections.pop(key, None)
                     except Exception as e:
@@ -201,7 +215,7 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
                 ws = connections.get(key)
                 if ws:
                     try:
-                        await ws.send_json({"type": type, "user_id": str(user["user_id"]), "content": type, "conv_id": str(row.conv_id)})
+                        await ws.send_json(websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
                     except WebSocketDisconnect:
                         connections.pop(key, None)
                     except Exception as e:
@@ -224,10 +238,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
     role = user["role"]
 
     await websocket.accept()
-    await asyncio.create_task(notify_active_users(user, db, connections, "user_connected"))
+    previous_websocket = connections.get(user_id)
     connections[user_id] = websocket
-    validated_data = None
-    new_mesage = None
+    if previous_websocket and previous_websocket is not websocket:
+        try:
+            await previous_websocket.close(code=1000)
+        except Exception:
+            pass
+    await notify_active_users(user, db, connections, "user_connected")
 
     try:
         while True:
@@ -235,22 +253,22 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             try:
                 validated_data = Message.model_validate(data)
             except Exception:
-                await websocket.send_json({"type": "error", "content": "Invalid message format"})
+                await websocket.send_json(websocket_response("error", "Invalid message format", "Invalid Message"))
                 continue
             if validated_data.type == Type.read:
                 try:
                     await mark_messages_as_read(validated_data.conv_id, user, db)
-                    await websocket.send_json({"type": "read_ack", "conv_id": validated_data.conv_id})
+                    await websocket.send_json(websocket_response("read_ack", conv_id=validated_data.conv_id))
                 except Exception as e:
                     print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
-                    await websocket.send_json({"type": "error", "content": "Failed to mark messages as read"})
+                    await websocket.send_json(websocket_response("error", "Failed to mark messages as read"))
                 continue
             elif validated_data.type == Type.delete_message:
                 message_statement = select(Messages).where(Messages.ms_id == uuid.UUID(validated_data.content))
                 result = await db.execute(message_statement)
                 message = result.scalar_one_or_none()
                 if message:
-                    await websocket.send_json({"type": "error", "content": "message is not Deleted"})
+                    await websocket.send_json(websocket_response("error", "message is not Deleted", conv_id=validated_data.conv_id))
                 print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
                 delete_request = Messages(
                     msg_type="delete_request",
@@ -264,13 +282,18 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 )
                 db.add(delete_request)
                 await db.commit()
-                if validated_data.receiver_id in connections:
-                    await connections[validated_data.receiver_id].send_json({"type": "delete_message", "content": validated_data.content, "conv_id": str(validated_data.conv_id)})
+                receiver_websocket = connections.get(validated_data.receiver_id)
+                if receiver_websocket:
+                    try:
+                        await receiver_websocket.send_json(websocket_response("delete_message", validated_data.content, conv_id=str(validated_data.conv_id)))
+                    except (WebSocketDisconnect, RuntimeError):
+                        if connections.get(validated_data.receiver_id) is receiver_websocket:
+                            connections.pop(validated_data.receiver_id, None)
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
                 if validated_data.content == "":
-                    await websocket.send_json({"type": "error", "content": "Message content cannot be empty"})
+                    await websocket.send_json(websocket_response("error", "Message content cannot be empty"))
                     continue
                 new_mesage = await store_message(db, validated_data, user)
             except Exception as e:
@@ -278,17 +301,12 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
                 else:
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
-                await websocket.send_json(
-                {
-                        "id": str(uuid.uuid4()),
-                        "type": "send_error",
-                        "content": validated_data.content,
-                        "sender_id": validated_data.sender_id,
-                        "receiver_id": validated_data.receiver_id,
-                        "conv_id": validated_data.conv_id,
-                        "ms_id": str(uuid.uuid4()),
-                        "timestamp": datetime.now().isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-                })
+                await websocket.send_json(websocket_response(
+                    "send_error", validated_data.content,
+                    sender_id=validated_data.sender_id,
+                    receiver_id=validated_data.receiver_id,
+                    conv_id=validated_data.conv_id
+                ))
                 continue
             await websocket.send_json({
                 "id": str(new_mesage.ms_id),
@@ -300,8 +318,11 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "conv_id": str(new_mesage.conv_id),
                 "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
             })
-            if validated_data.receiver_id in connections:
-                await connections[validated_data.receiver_id].send_json({
+            await db.commit()
+            receiver_websocket = connections.get(validated_data.receiver_id)
+            if receiver_websocket:
+                try:
+                    await receiver_websocket.send_json({
                     "id": str(new_mesage.ms_id),
                     "type": new_mesage.msg_type,
                     "content": new_mesage.msg,
@@ -310,16 +331,22 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "receiver_id": str(new_mesage.receiver_id),
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
-                })
-                await db.commit()
+                    })
+                except (WebSocketDisconnect, RuntimeError):
+                    if connections.get(validated_data.receiver_id) is receiver_websocket:
+                        connections.pop(validated_data.receiver_id, None)
     except WebSocketDisconnect:
-        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
-        connections.pop(user_id, None)
+        pass
     except Exception as e:
-        await asyncio.create_task(notify_active_users(user, db, connections, "user_disconnected"))
         print(f"WebSocket error for user {user_id}: {e}")
         await db.rollback()
-        connections.pop(user_id, None)
+    finally:
+        if connections.get(user_id) is websocket:
+            connections.pop(user_id, None)
+            try:
+                await notify_active_users(user, db, connections, "user_disconnected")
+            except Exception as e:
+                print(f"Error notifying disconnection for user {user_id}: {e}")
 
 class MessageResponse(BaseModel):
     id: str

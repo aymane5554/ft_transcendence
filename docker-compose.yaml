@@ -61,7 +61,6 @@ services:
       - "9000"
     depends_on:
       - db
-      - redis
     volumes:
       - ./keys:/usr/src/keys:ro
 
@@ -81,21 +80,3 @@ services:
         - ./keys:/usr/src/keys:ro
     depends_on:
       - db
-      - redis
-  
-  redis:
-    image: redis:8.8
-    container_name: redis
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
-      start_period: 10s

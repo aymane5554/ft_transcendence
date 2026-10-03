@@ -80,16 +80,30 @@ export default function Home() {
   }, []);
   
   useEffect(() => {
-    if (socketRef.current) return;
-    const socket = new WebSocket(`${WS_BASE}/ws`);
-    socketRef.current = socket;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectDelay = 1000;
+    let disposed = false;
 
-    socket.addEventListener('open', () => {
-      console.log('Connected to WebSocket server');
-    });
+    const connect = () => {
+      if (disposed || socketRef.current?.readyState === WebSocket.OPEN ||
+          socketRef.current?.readyState === WebSocket.CONNECTING) return;
 
-    socket.addEventListener('message', async (event) => {
-      const data = JSON.parse(event.data);
+      const socket = new WebSocket(`${WS_BASE}/ws`);
+      socketRef.current = socket;
+
+      socket.addEventListener('open', () => {
+        reconnectDelay = 1000;
+        console.log('Connected to WebSocket server');
+      });
+
+      socket.addEventListener('message', async (event) => {
+        let data : {type: string; conv_id: string; id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; title: string};
+        try {
+          data = JSON.parse(event.data);
+        } catch (error) {
+          console.error('Invalid WebSocket message:', error);
+          return;
+        }
       if (data.type === 'chat' || data.type === 'image' || data.type === 'audio' || data.type === 'application') {
         let is_new = true;
         if (messagessRef.current.has(data.conv_id)) {
@@ -186,18 +200,32 @@ export default function Home() {
           return updatedStatus;
         });
       }
-    });
+      });
 
-    socket.addEventListener('error', (error) => {
-      console.log('WebSocket error:', error);
-    });
+      socket.addEventListener('error', (error) => {
+        console.log('WebSocket error:', error);
+      });
 
-    socket.addEventListener('close', (event) => {
-      console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
-    });
+      socket.addEventListener('close', (event) => {
+        console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
+        if (socketRef.current === socket) socketRef.current = null;
+        if (!disposed) {
+          reconnectTimer = setTimeout(connect, reconnectDelay);
+          reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+        }
+      });
+    };
+
+    connect();
 
     return () => {
+      disposed = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      const socket = socketRef.current;
       socketRef.current = null;
+      if (socket && socket.readyState !== WebSocket.CLOSED) {
+        socket.close(1000, 'Component unmounted');
+      }
     };
   }, []);
 
