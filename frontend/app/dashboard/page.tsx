@@ -1,7 +1,7 @@
 'use client';
 import DashTile from "./ui/DashTitle";
 import Template from "./ui/Template";
-import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle } from "react-icons/hi2";
+import { HiOutlineArchiveBox, HiOutlineEnvelope, HiOutlineUserCircle, HiOutlineClock } from "react-icons/hi2";
 import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
 import { poppins, inter } from "../fonts";
@@ -9,26 +9,48 @@ import { useEffect, useState } from "react";
 import { set_toast } from "@/lib/toast";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 import { useRouter } from "next/navigation";
+import { ScanEye } from "lucide-react";
 
 interface DashboardOverview
 {
-    totalManaged: number,
-    inStockCount: number,
-    outOfStockCount: number,
-    unreadMessages: number,
-    conversations: conversations[],
-    isOnGuardToday: boolean
+    totalManaged: number;
+    inStockCount: number;
+    outOfStockCount: number;
+    unreadMessages: number;
+    conversations: conversations[];
+    isOnGuardToday: boolean;
+    schedule: todayschedulepayload | null;
+}
+
+export interface todayschedulepayload
+{
+    morning_open: string | null;
+    morning_close: string | null;
+    evening_open: string | null;
+    evening_close: string | null;
 }
 
 interface conversations{
-    convId: string,
-    senderId: string,
-    name: string,
-    initials: string,
-    rawtime: Date,
-    time: string,
-    preview: string,
-    unread: boolean,
+    convId: string;
+    senderId: string;
+    name: string;
+    initials: string;
+    rawtime: Date;
+    time: string;
+    preview: string;
+    unread: boolean;
+}
+
+const toMin = (time: string) => {
+    const [hour, min] = time.split(':').map(Number);
+    return hour * 60 + min;
+}
+
+const toTime = (mins: number) => {
+    const hours = Math.floor(mins / 60);
+    const min = mins % 60;
+
+    return `${hours}H${min}mins`
 }
 
 export default function Home() {
@@ -36,6 +58,27 @@ export default function Home() {
 
     const [data, setData] = useState<DashboardOverview | null>(null);
     const [loading, setLoading] = useState(true);
+
+    const [now, setNow] = useState(new Date());
+
+    const getstatus = (schedule: todayschedulepayload | null | undefined) => {
+        if (!schedule)
+            return { open: false, text: ''}
+        const n = now.getHours() * 60 + now.getMinutes();
+        if ((schedule.morning_open && schedule.morning_close) && n >= toMin(schedule.morning_open) && n < toMin(schedule.morning_close))
+            return { open: true, text: `closes in ${toTime(toMin(schedule.morning_close) - n)}` }
+        else if ((schedule.evening_open && schedule.evening_close) && n >= toMin(schedule.evening_open) && n < toMin(schedule.evening_close))
+            return { open: true, text: `closes in ${toTime(toMin(schedule.evening_close) - n)}` }
+        else
+            return { open: false, text: ''}
+    };
+
+    useEffect(() => {
+        const id = setInterval(() => setNow(new Date()), 30000);
+        return () => clearInterval(id);
+    }, []);
+
+
 
     const fetching_data = async () => {
         setLoading(true);
@@ -68,7 +111,9 @@ export default function Home() {
     const outOfStockCount = data?.outOfStockCount;
     const totalManaged = data?.totalManaged;
     const isOnGuardToday = data?.isOnGuardToday;
-    const profileCompletion = 52;
+    const todayschedule = data?.schedule;
+
+    const status = getstatus(todayschedule);
 
     const conversations = data?.conversations || [];
     conversations?.forEach(conv => {
@@ -193,23 +238,34 @@ export default function Home() {
                     </div>
 
                     <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
+                            <h1 className="text-lg 2xl:text-xl font-bold">Opening Hours</h1>
+                            <span className="text-primary bg-gray-100 p-2 rounded-full">
+                            <HiOutlineClock size={20} />
+                            </span>
+                        </div>
+
                         <div>
-                            <div className={`${poppins.className} flex items-center gap-3 mb-4`}>
-                                <HiOutlineUserCircle className="text-primary" size={22} />
-                                <h1 className="text-lg 2xl:text-xl font-bold">Profile Status</h1>
+                            <div className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full mb-2">
+                            <span className={`w-2.5 h-2.5 rounded-full ${status.open ? "bg-primary" : "bg-red-600"}`} />
+                            <span className={`${poppins.className} text-xs font-semibold ${status.open ? "text-primary" : "text-red-700"}`}>
+                                {status.open ? "Open now" : "Closed"}
+                            </span>
                             </div>
-                            <div className="mb-2">
-                                <div className="flex justify-between mb-2">
-                                    <span className={`${inter.className} text-xs text-gray-500`}>Completion</span>
-                                    <span className={`${poppins.className} text-xs font-bold text-primary`}>{profileCompletion}%</span>
-                                </div>
-                                <div className="w-full bg-gray-200 rounded-full h-2">
-                                    <div className="bg-primary h-2 rounded-full" style={{ width: `${profileCompletion}%` }}></div>
-                                </div>
+                            <p className={`${poppins.className} text-2xl 2xl:text-3xl font-semibold text-primary`}>{status.text}</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 mt-4">
+                            <div className="rounded-2xl p-3 bg-gray-50 border border-gray-200">
+                            <p className={`${inter.className} text-xs text-gray-500`}>Morning</p>
+                            <p className={`${poppins.className} text-sm font-semibold`}>{todayschedule?.morning_open} – {todayschedule?.morning_close}</p>
+                            </div>
+                            <div className="rounded-2xl p-3 bg-gray-50 border border-gray-200">
+                            <p className={`${inter.className} text-xs text-gray-500`}>Afternoon</p>
+                            <p className={`${poppins.className} text-sm font-semibold`}>{todayschedule?.evening_open} – {todayschedule?.evening_close}</p>
                             </div>
                         </div>
-                        <p className={`${inter.className} text-xs text-gray-500 mt-4`}>Finish your weekly hours to reach 100%.</p>
-                    </div>
+                        </div>
                 </div>
             </>
         )}

@@ -12,6 +12,14 @@ export interface formated_pharmacy_standard_hours
     evening_close: string | null;
 }
 
+export function toMilitaryTime(date: Date | null | undefined): string | null {
+    if (!date) return null;
+
+    const hours = date.getUTCHours().toString().padStart(2, "0");
+    const minutes = date.getUTCMinutes().toString().padStart(2, "0");
+
+    return `${hours}:${minutes}`;
+}
 @Injectable()
 export class PharmaciesStandardHoursService {
     constructor(private prisma: PrismaService){ }
@@ -19,14 +27,6 @@ export class PharmaciesStandardHoursService {
     async getPharmacyWorkingHours(ph_id: string): Promise<formated_pharmacy_standard_hours[]> 
     {
 
-        function toMilitaryTime(date: Date | null): string | null {
-            if (!date) return null;
-
-            const hours = date.getUTCHours().toString().padStart(2, "0");
-            const minutes = date.getUTCMinutes().toString().padStart(2, "0");
-
-            return `${hours}:${minutes}`;
-        }
 
 
         const data = await this.prisma.pharmacy_standard_hours.findMany({

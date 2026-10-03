@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { pharmacy_standard_hoursPayload } from '@prisma/client';
+import { toMilitaryTime } from '../pharmacies_standard_hours/pharmacies_standard_hours.service';
 
 export interface conversations {
     convId: string | null;
@@ -10,6 +12,14 @@ export interface conversations {
     preview: string;
     unread: boolean;
 }
+
+export interface todayschedulepayload
+{
+    morning_open: string | null;
+    morning_close: string | null;
+    evening_open: string | null;
+    evening_close: string | null;
+}
 export interface overview_data
 {
     totalManaged: number;
@@ -18,6 +28,7 @@ export interface overview_data
     unreadMessages: number;
     conversations: conversations[];
     isOnGuardToday: boolean;
+    schedule: todayschedulepayload | null;
 }
 
 @Injectable()
@@ -73,6 +84,26 @@ export class OverviewService {
             }
         });
 
+        const today_num = new Date().getDay() - 1;
+        const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
+            where: { ph_id: id, day_of_week: today_num },
+            select:
+            {
+                morning_open: true,
+                morning_close: true,
+                evening_open: true,
+                evening_close: true
+            }
+        });
+
+        const todayshedule = (schedule ? {
+            ...schedule,
+            morning_open: schedule.morning_open ? toMilitaryTime(schedule.morning_open) : schedule.morning_open,
+            morning_close: schedule.morning_close ? toMilitaryTime(schedule.morning_close) : schedule.morning_close,
+            evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
+            evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
+        } : null)
+
         let conversations_array = messages.map( message => {
             const firstName = message.users_messages_sender_idTousers?.first_name ?? '';
             const lastName = message.users_messages_sender_idTousers?.last_name ?? '';
@@ -88,8 +119,6 @@ export class OverviewService {
                 unread: !message.is_read,
             }; 
         });
-        //TODO profile status percentage
-        //weekly hours, map, phone number, city, region
 
         return {
             totalManaged: listedProductcount,
@@ -97,7 +126,8 @@ export class OverviewService {
             outOfStockCount: listproduct_ofs_count,
             unreadMessages: unreadmessages,
             conversations: conversations_array,
-            isOnGuardToday: guard_duty
+            isOnGuardToday: guard_duty,
+            schedule: todayshedule
         }
     }
 }
