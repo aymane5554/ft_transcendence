@@ -1,8 +1,6 @@
 import { UnauthorizedException, InternalServerErrorException, CanActivate, ExecutionContext, Injectable, HttpException, ForbiddenException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
@@ -15,7 +13,12 @@ export class AdminJWTGuard implements CanActivate {
             const accessToken: string | null = request.cookies.access_token;
             if (!accessToken)
                 throw new UnauthorizedException('invalid or expired session')
-            const payload = await this.jwt.verifyAsync(accessToken)
+            let payload: any
+            try {
+                payload = await this.jwt.verifyAsync(accessToken)
+            } catch {
+                throw new UnauthorizedException('invalid or expired session')
+            }
             if (payload.role !== 'admin' && payload.role !== 'superadmin')
                 throw new ForbiddenException('you are unauthorized for this page')
             request['user'] = payload
@@ -35,10 +38,6 @@ export class AdminJWTGuard implements CanActivate {
             return true
         } catch (error) {
             console.log('[JWT GUARD ERROR]: ', error)
-            if (error instanceof Error) {
-                if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-                    throw new UnauthorizedException('invalid or expired session')
-            }
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')

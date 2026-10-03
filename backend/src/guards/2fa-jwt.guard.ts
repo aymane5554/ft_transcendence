@@ -1,8 +1,6 @@
 import { UnauthorizedException, InternalServerErrorException, CanActivate, ExecutionContext, Injectable, HttpException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
@@ -15,7 +13,11 @@ export class JWT2faGuard implements CanActivate {
 			const token_2fa: string | null = request.cookies.token_2fa;
 			if (!token_2fa)
 				throw new UnauthorizedException('invalid or expired session, try to login again')
-			request['user'] = await this.jwt.verifyAsync(token_2fa)
+            try {
+                request['user'] = await this.jwt.verifyAsync(token_2fa)
+            } catch {
+                throw new UnauthorizedException('invalid or expired session')
+            }
 			let isBlacklisted = false
 			try {
 				const result = await this.redis.exists(`blacklist:${token_2fa}`)
@@ -31,11 +33,7 @@ export class JWT2faGuard implements CanActivate {
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {
-			console.log('[ONBROADING GUARD ERROR]: ', error)
-			if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session, try to login again')
-			}
+			console.log('[2FA GUARD ERROR]: ', error)
 			if (error instanceof HttpException)
 				throw error
 			throw new InternalServerErrorException('something went wrong, try again later')

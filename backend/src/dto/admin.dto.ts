@@ -228,3 +228,13 @@ export class updateAdminPasswordDto {
     // .* needs to be understanded
     newPassword!: string
 }
+
+export class getProductsParamsDto {
+	@IsNotEmpty({ message: 'page should not be empty' })
+	@IsString({ message: 'page must be a string' })
+	page?: string
+
+	@IsOptional()
+	@IsString({ message: 'search must be a string' })
+	search?: string
+}

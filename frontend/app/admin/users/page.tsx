@@ -14,7 +14,7 @@ import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
 import { setToast } from "@/tools/toast"
-import { TablePageSkeleton } from "@/components/skeletons";
+import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -26,6 +26,7 @@ interface Users {
     email: string,
     phone: string,
     role: 'superadmin' | 'admin' | 'client' | 'pharmacy',
+    delete_at: Date | null,
     created_at: Date
 }
 
@@ -108,7 +109,7 @@ export default function UsersDashboard() {
     }
 
     if (pageLoading)
-        return <TablePageSkeleton />
+        return <UsresPharmaciesPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -286,6 +287,7 @@ export default function UsersDashboard() {
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone number</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>delete at</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
                             </tr>
                         </thead>
@@ -309,10 +311,21 @@ export default function UsersDashboard() {
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
+                                        { user.delete_at ?
+                                            user.delete_at.toString().substring(0, 10)
+                                            :
+                                            '-'
+                                        }
+                                    </td>
                                     <td>
-                                        <button onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } } className="cursor-pointer text-gray-500" >
-                                            <TbTrash className="w-5 h-5"/>
-                                        </button>
+                                        { user.delete_at ?
+                                            '-'
+                                            :
+                                            <button onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } } className="cursor-pointer text-gray-500" >
+                                                <TbTrash className="w-5 h-5"/>
+                                            </button>
+                                        }
                                     </td>
                                 </tr>
                             ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && !role && !startDate && !endDate ? 'Couldn\'t fetch for users' : 'No users found' }</td></tr>}

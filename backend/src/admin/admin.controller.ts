@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -12,7 +12,9 @@ export class AdminController {
 
     @Get('/verify-token')
     @UseGuards(AdminJWTGuard)
-    verifyToken() { return { message: 'token is valid' } }
+    verifyToken(@Req() request: Request) {
+        return this.adminService.verifyTokenService(request)
+    }
 
     @Post('/login')
     loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
@@ -64,30 +66,41 @@ export class AdminController {
     }
 
     @Get('/admins')
+    @UseGuards(AdminJWTGuard)
     getAdmins() { return this.adminService.getAdminsService() }
 
     @Post('/add-admin')
+    @UseGuards(SuperadminJWTGuard)
     addAdmin(@Body() dto: addAdminDto) {
         return this.adminService.addAdminService(dto)
     }
 
     @Delete('/delete-admin')
+    @UseGuards(SuperadminJWTGuard)
     deleteAdmin(@Query() dto: deleteIdDto) {
         return this.adminService.deleteAdminService(dto.id)
     }
 
     @Patch('/update-admin-email')
+    @UseGuards(AdminJWTGuard)
     updateAdminEmail(@Body() dto: updateAdminEmailDto, @Req() request: Request) {
         return this.adminService.updateAdminEmailService(dto, request)
     }
 
     @Patch('/update-admin-password')
+    @UseGuards(AdminJWTGuard)
     updateAdminPassword(@Body() dto: updateAdminPasswordDto, @Req() request: Request) {
         return this.adminService.updateAdminPasswordService(dto, request)
     }
 
     @Get('/logout')
+    @UseGuards(AdminJWTGuard)
     logoutAdmin(@Req() request:Request, @Res() response: Response) {
         return this.adminService.logoutAdminService(request, response)
+    }
+
+    @Get('/products')
+    getProducts(@Query() dto: getProductsParamsDto) {
+        return this.adminService.getProductsService(dto)
     }
 }

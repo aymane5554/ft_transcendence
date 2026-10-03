@@ -18,8 +18,8 @@ CREATE TABLE users (
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
-    active BOOLEAN DEFAULT true,
     delete_at TIMESTAMPTZ,
+    deleted_by_admin BOOLEAN DEFAULT false,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
@@ -61,7 +61,7 @@ CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
 CREATE TABLE pharmacy_guards (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    guard_date DATE NOT NULL, 
+    guard_date DATE NOT NULL,
     type guard_type NOT NULL,
     UNIQUE(ph_id, guard_date)
 );

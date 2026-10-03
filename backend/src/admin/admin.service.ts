@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto } from '../dto/admin.dto'
 import { pharmacies, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -14,11 +14,20 @@ import { RedisService } from '../redis/redis.service';
 export class AdminService {
     constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
 
+    async verifyTokenService(request: Request) {
+        const requestUser: any = request['user']
+        return { message: 'token is valid', role: requestUser.role }
+    }
+
     async loginAdminService(dto: loginDto, response: Response) {
         try {
-            const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
+            const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
             if (!user || !user.password)
                 throw new UnauthorizedException('email or password incorrect')
+            if (user.delete_at && user.deleted_by_admin)
+                throw new UnauthorizedException('email or password incorrect')
+            if (user.delete_at && !user.deleted_by_admin)
+                await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('email or password incorrect')
@@ -75,7 +84,7 @@ export class AdminService {
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
             await this.redis.set(`blacklist:${token2fa}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
-            await this.prisma.blacklisted_tokens.create({     
+            await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: token2fa,
                     expires_at: new Date(requestUser.exp * 1000)
@@ -106,7 +115,7 @@ export class AdminService {
     async getUsersService(dto: getUsersParamsDto) {
         try {
             let currentPage: number = Number(dto.page)
-            const whereFilters: any = { role: dto.role, active: true }
+            const whereFilters: any = { role: dto.role }
             const limit: number = 10
             if (dto.search) {
                 const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
@@ -142,7 +151,8 @@ export class AdminService {
                         email: true,
                         phone: true,
                         role: true,
-                        created_at: true
+                        created_at: true,
+                        delete_at: true
                     },
                     where: whereFilters,
                     orderBy: { created_at: dto.orderby },
@@ -168,7 +178,7 @@ export class AdminService {
             await this.prisma.users.update({
                 where: { user_id: user.user_id },
                 data: {
-                    active: false,
+                    deleted_by_admin: true,
                     delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
                 }
             })
@@ -294,7 +304,7 @@ export class AdminService {
                     role: {
                         in: ['superadmin', 'admin']
                     },
-                    active: true
+                    delete_at: null
                 }
             })
             return { admins }
@@ -382,7 +392,7 @@ export class AdminService {
             await this.prisma.users.update({
                 where: { user_id: admin.user_id },
                 data: {
-                    active: false,
+                    deleted_by_admin: true,
                     delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
                 }
             })
@@ -440,6 +450,56 @@ export class AdminService {
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getProductsService(dto: getProductsParamsDto) {
+        try {
+            let currentPage: number = Number(dto.page)
+            const whereFilters: any = {}
+            const limit: number = 10
+            if (dto.search) {
+                const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
+                if (searchContainsNumbers)
+                    whereFilters.phone = { contains: dto.search, mode: 'insensitive' }
+                else {
+                    whereFilters.OR = [
+                        { first_name: { contains: dto.search, mode: 'insensitive' } },
+                        { last_name: { contains: dto.search, mode: 'insensitive' } },
+                        { email: { contains: dto.search, mode: 'insensitive' } }
+                    ]
+                }
+            }
+            const [totalProducts, products] = await this.prisma.$transaction([
+                this.prisma.products.count({ where: whereFilters }),
+                this.prisma.products.findMany({
+                    select: {
+                        pr_id: true,
+                        name: true,
+                        form: true,
+                        dosage: true,
+                        manufacturer: true,
+                        amm_number: true,
+                        ppm_price: true,
+                        tableau: true,
+                        is_reimbursable: true,
+                        code_tarif_reference: true,
+                        base_remboursement: true,
+                        verified: true,
+                        category: true
+                    },
+                    where: whereFilters,
+                    skip: (currentPage - 1) * limit,
+                    take: limit
+                })
+            ])
+            const totalPages = Math.ceil(totalProducts / limit)
+            return { products, metadata: { totalPages } }
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }

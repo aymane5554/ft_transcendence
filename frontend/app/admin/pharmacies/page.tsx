@@ -19,7 +19,7 @@ import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icon
 import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
-import { TablePageSkeleton } from "@/components/skeletons"
+import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -49,11 +49,13 @@ export default function PharmaciesDashboard() {
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [sendMessageLoading, setSendMessageLoading] = useState<boolean>(false)
+
     const [pharmacyDelete, setPharmacyDelete] = useState<Pharmacies | null>(null)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
     const [rejectOpen, setRejectOpen] = useState<boolean>(false)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
+
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
@@ -193,7 +195,7 @@ export default function PharmaciesDashboard() {
     }
 
     if (pageLoading)
-        return <TablePageSkeleton />
+        return <UsresPharmaciesPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -599,7 +601,7 @@ export default function PharmaciesDashboard() {
                     </motion.div>
                 )}
             </AnimatePresence>
-            <DashTile title="Pharmacies Managment" desc="display informations about the users or remove them" />
+            <DashTile title="Pharmacies Managment" desc="display informations about the pharmacies, accept, reject, or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />

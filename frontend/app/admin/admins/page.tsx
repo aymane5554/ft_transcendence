@@ -7,17 +7,17 @@ import '../globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import "react-datepicker/dist/react-datepicker.css"
-import { FaX } from "react-icons/fa6";
 import { FiUser, FiMail, FiPhone, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { MdAdminPanelSettings } from "react-icons/md"
 import { TbTrash } from "react-icons/tb";
 import { MdSystemUpdateAlt } from "react-icons/md";
 import { MdOutlinePersonAddAlt1 } from "react-icons/md";
 import { moroccoRegions } from "@/tools/regions"
 import DropDown from "@/components/Dropdown"
 import { setToast } from "@/tools/toast";
+import { AdminsPageSkeleton } from "@/components/skeletons";
+import { useRouter } from 'next/navigation'
 
 interface Admins {
     user_id: string,
@@ -30,19 +30,22 @@ interface Admins {
 
 export default function AdminsDashboard() {
 
+    const router = useRouter()
+
     const [admins, setAdmins] = useState<Admins[]>([])
 
-    const [loading, setloading] = useState<boolean>(false)
+    const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [emailFilled, setEmailFilled] = useState<boolean>(false)
     const [addAdminOpen, setAddAdminOpen] = useState<boolean>(false)
     const [adminDelete, setAdminDelete] = useState<Admins | null>(null)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
+    const [tableLoading, setTableLoading] = useState<boolean>(false)
     
     const [updatedEmailLoading, setUpdatedEmailLoading] = useState<boolean>(false)
     const [updatedEmail, setUpdatedEmail] = useState<string>('')
     const [updatedEmailPassword, setUpdatedEmailPassword] = useState<string>('')
     const [showUpdatedEmailPassword, setShowUpdatedEmailPassword] = useState(false);
-    
+
     const [changePasswordLoading, setChangePasswordLoading] = useState<boolean>(false)
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -63,6 +66,8 @@ export default function AdminsDashboard() {
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
+    
+    const [requestUserRole, setRequestUserRole] = useState<'admin' | 'superadmin'>('admin')
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -73,12 +78,25 @@ export default function AdminsDashboard() {
     }, [cities])
 
     useEffect(() => {
+        async function verify_token() {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                router.push('/login-admin')
+                return false
+            }
+            setRequestUserRole(data.role)
+            return true
+        }
+        if (!verify_token())
+            return
         fetchAdmins()
     }, [])
 
     async function fetchAdmins() {
         try {
-            setloading(true)
+            setTableLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admins`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
@@ -89,7 +107,8 @@ export default function AdminsDashboard() {
         } catch(error) {
             console.log(error)
         } finally {
-            setloading(false)
+            setTableLoading(false)
+            setPageLoading(false)
         }
     }
 
@@ -192,6 +211,9 @@ export default function AdminsDashboard() {
             setAddAdminLoading(false)
         }
     }
+
+    if (pageLoading)
+        return <AdminsPageSkeleton />
 
     return(
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -400,9 +422,9 @@ export default function AdminsDashboard() {
                     <div className="px-6 py-4 border-b border-gray-200">
                         <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Admins</h2>
                     </div>
-                    <div className="flex-1 overflow-y-auto">
-                        <table className="w-full">
-                            <tbody>
+                    <div className="relative flex-1 overflow-x-auto">
+                        <table className={`w-full transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
+                            <tbody className={`${tableLoading ? 'blur' : ''}`}>
                                 { admins.length > 0 ?
                                     admins.map((admin) => (
                                         <tr key={admin.user_id}>
@@ -423,11 +445,16 @@ export default function AdminsDashboard() {
                                                         <p className="text-xs font-bold text-red-500">{admin.role}</p>
                                                 }
                                             </td>
-                                            <td className="text-center px-2">
-                                                <button onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }} className="cursor-pointer text-gray-500">
-                                                    <TbTrash className="w-5 h-5"/>
-                                                </button>
-                                            </td>
+                                            {
+                                                requestUserRole === 'superadmin' ?
+                                                    <td className="text-center px-2">
+                                                        <button onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }} className="cursor-pointer text-gray-500">
+                                                            <TbTrash className="w-5 h-5"/>
+                                                        </button>
+                                                    </td>
+                                                    :
+                                                    <></>
+                                            }
                                         </tr>
                                     ))
                                 :
@@ -439,8 +466,20 @@ export default function AdminsDashboard() {
                                 }
                             </tbody>
                         </table>
+                        {tableLoading && (
+                            <div className="absolute top-0 bottom-0 left-0 right-0 flex items-center justify-center">
+                                <FaCircleNotch className="animate-spin text-black" size={24} />
+                            </div>
+                        )}
                     </div>
-                    <button className="w-full text-2xl bg-gray-100 py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>+</button>
+                    {
+                        requestUserRole === 'superadmin' ?
+                            <button className="w-full text-2xl bg-gray-100 py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
+                                +
+                            </button>
+                            :
+                            <></>
+                    }
                 </div>
                 <div className="flex flex-col gap-6">
                     <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm">

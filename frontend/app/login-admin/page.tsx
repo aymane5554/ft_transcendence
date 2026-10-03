@@ -20,7 +20,7 @@ export default function AdminLogin() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 if (response.ok)
                     router.push('/admin')
             } catch (error) {
@@ -35,8 +35,7 @@ export default function AdminLogin() {
             if (loading)
                 return
             setloading(true)
-            console.log('type shit')
-            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/login`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/login`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
