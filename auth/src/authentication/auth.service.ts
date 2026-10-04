@@ -146,7 +146,7 @@ export class AuthService {
                         sameSite: 'lax',
                         maxAge: 10 * 60 * 1000
                     })
-                    return response.redirect('http://localhost:3000/onbroading')
+                    return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                 } catch (error) {
                     console.log('[TEMPORARY USERS ERROR]: ', error)
                     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -161,12 +161,14 @@ export class AuthService {
                                 sameSite: 'lax',
                                 maxAge: 10 * 60 * 1000
                             })
-                            return response.redirect('http://localhost:3000/onbroading')
+                            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                         }
                     }
                     throw new InternalServerErrorException('something went wrong, try again later')
                 }
             }
+            if (user.password)
+                throw new UnauthorizedException('email or password incorrect')
             const payload = {
                 user_id : user.user_id,
                 role: user.role
@@ -177,7 +179,7 @@ export class AuthService {
                 sameSite: 'lax',
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.redirect('http://localhost:3000/home')
+            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/home`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
             throw new InternalServerErrorException('something went wrong, try again later')
