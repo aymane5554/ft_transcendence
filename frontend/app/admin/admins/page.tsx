@@ -78,20 +78,20 @@ export default function AdminsDashboard() {
     }, [cities])
 
     useEffect(() => {
-        async function verify_token() {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-            const data = await response.json()
-            if (!response.ok) {
-                setToast(data.message, 0)
-                router.push('/login-admin')
-                return false
-            }
-            setRequestUserRole(data.role)
-            return true
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const data = await response.json()
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                setRequestUserRole(data.role)
+                fetchAdmins()
+                return true
+            } catch {}
         }
-        if (!verify_token())
-            return
-        fetchAdmins()
+        verifyToken()
     }, [])
 
     async function fetchAdmins() {

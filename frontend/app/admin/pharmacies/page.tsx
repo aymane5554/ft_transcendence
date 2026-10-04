@@ -44,6 +44,8 @@ interface Pharmacies {
 }
 
 export default function PharmaciesDashboard() {
+    const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
+
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(true)
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
@@ -56,7 +58,6 @@ export default function PharmaciesDashboard() {
     const [rejectOpen, setRejectOpen] = useState<boolean>(false)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
 
-    const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
     const [status, setStatus] = useState<string>('All status')

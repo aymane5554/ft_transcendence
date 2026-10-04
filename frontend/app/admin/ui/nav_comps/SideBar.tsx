@@ -16,10 +16,8 @@ export default function SideBar()
         try {
             const response = await fetch('http://localhost:4500/admin/logout', { credentials: 'include' })
             const data = await response.json()
-            if (!response.ok) {
-                setToast(data.message, 0)
+            if (!response.ok)
                 return
-            }
             router.push('/login-admin')
         } catch (error) {
             console.log(error)

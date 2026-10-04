@@ -12,8 +12,8 @@ import * as path from 'path';
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync(path.join(process.cwd(), '../keys/private-key.pem'), 'utf-8'),
-			publicKey: readFileSync(path.join(process.cwd(), '../keys/public-key.pem'), 'utf-8'),
+			privateKey: readFileSync('/usr/src/keys/private-key.pem', 'utf-8'),
+			publicKey: readFileSync('/usr/src/keys/private-key.pem', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		})
 	],

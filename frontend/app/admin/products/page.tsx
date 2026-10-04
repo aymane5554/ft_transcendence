@@ -18,30 +18,9 @@ import { FaCheck } from "react-icons/fa";
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icons/fi";
 import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
-import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
-
-interface Users {
-    first_name: string,
-    last_name: string,
-    email: string
-}
-
-interface Pharmacies {
-    ph_id :string,
-    name: string,
-    city: string,
-    region: string,
-    phone: string,
-    views: number,
-    longitude: string,
-    latitude: string,
-    status: 'pending' | 'accepted' | 'rejected',
-    created_at: Date,
-    users: Users
-}
 
 interface Products {
     pr_id: string
@@ -60,29 +39,26 @@ interface Products {
 }
 
 export default function PharmaciesDashboard() {
+    const [products, setProducts] = useState<Products[]>([])
+    
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(true)
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
-    const [sendMessageLoading, setSendMessageLoading] = useState<boolean>(false)
 
-    const [productDelete, setPharmacyDelete] = useState<Pharmacies | null>(null)
+    const [productDelete, setProductDelete] = useState<Products | null>(null)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [productOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
-    const [rejectOpen, setRejectOpen] = useState<boolean>(false)
+    const [productOpen, setProductOpen] = useState<Products | null>(null)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
 
-    const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
     const [search, setSearch] = useState<string>('')
-    const [status, setStatus] = useState<string>('All status')
+    const [verify, setVerify] = useState<string>('all')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
-    const [rejectMessage, setRejectMessage] = useState<string>('')
-    const [cities, setCities] = useState<string[]>([])
 
 
     useEffect(() => {
-        fetchPharmacies()
+        fetchProducts()
     }, [page, search])
 
     async function NextPreviousClick(flag: number) {
@@ -90,22 +66,23 @@ export default function PharmaciesDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function rejectPharmacy(message: string, pharmacy: Pharmacies | null) {
-        try {
-            setSendMessageLoading(true)
-            
-        } catch(error) {
-            console.log(error)
-        } finally {
-            setSendMessageLoading(false)
-            setRejectMessage('')
-        }
-    }
-
-    async function acceptPharmacy(pharmacy: Pharmacies) {
+    async function acceptRejectProduct(product: Products, flag: number) {
         try {
             setAcceptLoading(true)
-           
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/accept-reject-pharmacy`, {
+                method: 'PATCH',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ verify: flag ? true : false, ph_id: product.pr_id })
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            setToast(data.message, 1)
+            await fetchProducts()
+            setProductOpen(null)
         } catch(error) {
             console.log(error)
         } finally {
@@ -113,10 +90,21 @@ export default function PharmaciesDashboard() {
         }
     }
 
-    async function deletePharmacy(pharmacy: Pharmacies) {
+    async function deleteProduct(product: Products) {
         try {
             setDeleteLoading(true)
-            
+            const params = new URLSearchParams()
+            params.append('id', product.pr_id)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-product?${params.toString()}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            await fetchProducts()
         } catch(error) {
             console.log(error)
         } finally {
@@ -124,10 +112,27 @@ export default function PharmaciesDashboard() {
         }
     }
 
-    async function fetchPharmacies() {
+    async function fetchProducts() {
         try {
             setTableLoading(true)
-            
+            const params = new URLSearchParams()
+            params.append('page', page.toString())
+            if (search?.trim())
+                params.append('search', search.trim())
+            if (verify === 'yes')
+                params.append('verified', 'yes')
+            else if (verify === 'no')
+                params.append('verified', 'no')
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/products?${params.toString()}`, { credentials: 'include' })
+            const data = await response.json()
+            if (!response.ok) {
+                setToast(data.message, 0)
+                return
+            }
+            setProducts(data.products)
+            setTotalPages(data.metadata.totalPages)
+            if (data.metadata.totalPages && page > data.metadata.totalPages)
+                setPage(data.metadata.totalPages)
         } catch(error) {
             console.log(error)
         } finally {
@@ -169,13 +174,13 @@ export default function PharmaciesDashboard() {
                             <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
                                 <div>
                                     <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Status</label>
-                                    <DropDown option={['All status', 'Pending', 'Accepted', 'Rejected']} selected={status} setSelected={setStatus} />
+                                    <DropDown option={['all', 'yes', 'no']} selected={verify} setSelected={setVerify} />
                                 </div>
                             </div>
                             <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
                                 <button 
                                     onClick={() => {
-                                        setStatus("")
+                                        setVerify("all")
                                     }}
                                     className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
                                 >
@@ -183,7 +188,7 @@ export default function PharmaciesDashboard() {
                                 </button>
                                 <button
                                     onClick={() => {
-                                        fetchPharmacies()
+                                        fetchProducts()
                                         setFilterOpen(false)
                                     }}
                                     className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
@@ -202,7 +207,7 @@ export default function PharmaciesDashboard() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                        onClick={() => {setPharmacyOpen(null)}}
+                        onClick={() => {setProductOpen(null)}}
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -214,7 +219,7 @@ export default function PharmaciesDashboard() {
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                                 <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{productOpen.name}</h2>
                                 <button
-                                    onClick={() => setPharmacyOpen(null)}
+                                    onClick={() => setProductOpen(null)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                                 >
                                     <FaX className="w-4 h-4" />
@@ -227,29 +232,29 @@ export default function PharmaciesDashboard() {
                             </div>
                             <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-4">
                                 {
-                                    productOpen.status === 'pending' ?
+                                    productOpen.verified ?
                                         <>
                                             <button
-                                                onClick={() => { setRejectOpen(true) }}
+                                                onClick={() => acceptRejectProduct(productOpen, 0)}
                                                 className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                                             >
                                                 Reject
                                                 <FaX className="w-4 h-4"/> 
                                             </button>
                                             <button
-                                                onClick={() => acceptPharmacy(productOpen)}
+                                                onClick={() => acceptRejectProduct(productOpen, 1)}
                                                 disabled={acceptLoading}
                                                 className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                                             >
-                                                Accept
+                                                Verify
                                                 {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                             </button>
                                         </>
                                     :
-                                    productOpen.status === 'accepted' ?
+                                    productOpen.verified ?
                                     <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
                                         <FaCheck className="w-4 h-4"/>
-                                        <p>Accepted</p>
+                                        <p>Verified</p>
                                     </div>
                                     :
                                     <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
@@ -290,63 +295,13 @@ export default function PharmaciesDashboard() {
                 )}
             </AnimatePresence>
             <AnimatePresence>
-                {rejectOpen && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                        onClick={() => { setRejectOpen(false); setRejectMessage('') }}
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
-                            <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
-                                <button
-                                    onClick={() => {
-                                        setRejectOpen(false)
-                                        setRejectMessage('')
-                                    }}
-                                    className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                                >
-                                    <FaX className="w-4 h-4" />
-                                </button>
-                            </div>
-                            <div className="p-4">
-                                <p className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Reject reason (this message will be sent via email)</p>
-                                <textarea
-                                    value={rejectMessage}
-                                    onChange={(e) => setRejectMessage(e.target.value)}
-                                    placeholder="Explain why this pharmacy is being rejected..."
-                                    rows={10}
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-500 resize-none"
-                                />
-                            </div>
-                            <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                                <button
-                                    disabled={!rejectMessage.trim() ? true : false}
-                                    onClick={() => { rejectPharmacy(rejectMessage, productOpen) }}
-                                    className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                                >
-                                    Send
-                                    {!sendMessageLoading ? <IoSend className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-            <AnimatePresence>
                 {productDelete && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                        onClick={() => setPharmacyDelete(null)}>
+                        onClick={() => setProductDelete(null)}>
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -357,7 +312,7 @@ export default function PharmaciesDashboard() {
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                                 <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
                                 <button
-                                    onClick={() => setPharmacyDelete(null)}
+                                    onClick={() => setProductDelete(null)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                                 >
                                     x
@@ -370,15 +325,15 @@ export default function PharmaciesDashboard() {
                             </div>
                             <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
                                 <button
-                                    onClick={() => setPharmacyDelete(null)}
+                                    onClick={() => setProductDelete(null)}
                                     className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={() => {
-                                        deletePharmacy(productDelete)
-                                        setPharmacyDelete(null)
+                                        deleteProduct(productDelete)
+                                        setProductDelete(null)
                                     }}
                                     disabled={deleteLoading}
                                     className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
@@ -412,32 +367,30 @@ export default function PharmaciesDashboard() {
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>ppm price</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>is reimbursable</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>verify</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
-                                <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.city } </td>
+                            {products.length > 0 ? products.map((product => (
+                                <tr key={ product.pr_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setProductOpen(product)}>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { product.name } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { product.manufacturer } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { product.ppm_price } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { product.is_reimbursable } </td>
                                     <td className="px-6 py-4">
                                         <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
-                                            pharmacy.status === 'accepted' ? 'text-green-700' :
-                                            pharmacy.status === 'rejected' ? 'text-red-700' :
+                                            product.verified ? 'text-green-700' :
                                             'text-orange-500'
                                         }`}>
-                                            {pharmacy.status === 'accepted' ? <HiOutlineCheckCircle className="w-4 h-4 shrink-0" /> :
-                                            pharmacy.status === 'rejected' ? <HiOutlineXCircle className="w-4 h-4 shrink-0" /> :
-                                            <HiOutlineClock className="w-4 h-4 shrink-0" />}
-                                            {pharmacy.status}
+                                            {
+                                                product.verified ? <HiOutlineCheckCircle className="w-4 h-4 shrink-0" /> :
+                                                <HiOutlineClock className="w-4 h-4 shrink-0" />
+                                            }
+                                            {product.verified ? 'verified' : 'not verified'}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td>
-                                        <button onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } } className="cursor-pointer text-gray-500" >
+                                        <button onClick={ (e) => { e.stopPropagation(); setProductDelete(product) } } className="cursor-pointer text-gray-500" >
                                             <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
