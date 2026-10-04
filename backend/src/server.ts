@@ -160,38 +160,29 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
 
 app.get("/api/home", authMiddleware, async (req: Request, res: Response) => {
   try {
-    let userRole: string | null = null;
-    let userId: string | null = null;
-    let pharmacyRequest = null;
+    const userId = req.user?.user_id ?? null;
+    const userRole = req.user?.role ?? null;
 
-    if (req.user) {
-      userRole = req.user.role ?? null;
-      userId = req.user.user_id ?? null;
-
-      pharmacyRequest =
-        userRole === "pharmacy" && userId
-          ? await prisma.pharmacies.findUnique({
-              where: { user_id: userId },
-            })
-          : null;
-    }
+    const pharmacy =
+      userId && userRole === "pharmacy"
+        ? await prisma.pharmacies.findUnique({
+            where: { user_id: userId },
+            select: { status: true },
+          })
+        : null;
 
     const pharmacyCount = await prisma.pharmacies.count({
-      where: {
-        status: "accepted",
-      },
+      where: { status: "accepted" },
     });
 
     return res.json({
       userRole,
-      pharmacyRequest: pharmacyRequest?.status,
+      pharmacyRequest: pharmacy?.status ?? null,
       pharmacyCount,
     });
   } catch (error) {
     console.error("Failed to fetch home data:", error);
-    return res.status(500).json({
-      error: "Failed to fetch home data",
-    });
+    return res.status(500).json({ error: "Failed to fetch home data" });
   }
 });
 
