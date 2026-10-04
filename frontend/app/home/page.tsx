@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { FiLogOut } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 import { set_toast } from '../../utils/toast'
 
 export default function Home() {

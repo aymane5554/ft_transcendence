@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiArrowRight, FiLoader, FiAlertCircle, FiArrowLeft, FiEyeOff, FiEye } from "react-icons/fi"
 import { FaRegCheckCircle } from "react-icons/fa"
-import { toast } from 'react-toastify'
+import { set_toast } from '@/utils/toast'
 import Link from 'next/link'
 import { poppins, inter } from '../fonts'
 
@@ -37,30 +37,6 @@ export default function ResetPassword() {
             settokenstatus('invalid')
         check_token()
     }, [])
-
-    function set_toast(msg: string, option: number) {
-        if (!option) {
-            toast.error(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#D65A40",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        } else {
-            toast.success(msg, {
-                icon: false,
-                hideProgressBar: true,
-                style: {
-                    background: "#3CC251",
-                    color: "#fff",
-                    fontWeight: 'bold'
-                }
-            })
-        }
-    }
 
     async function send_button_handler() {
         if (loading)

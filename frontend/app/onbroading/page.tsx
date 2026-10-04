@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiAlertCircle } from "react-icons/fi"
+import { FiUser, FiArrowRight, FiPhone, FiLoader, FiAlertCircle } from "react-icons/fi"
 import { poppins, inter } from '../fonts'
 import { set_toast } from '../../utils/toast'
 import { moroccoRegions } from "@/tools/regions"

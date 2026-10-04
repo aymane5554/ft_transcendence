@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
-import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
 import { poppins, inter } from '../fonts'
 import { set_toast } from '../../utils/toast'

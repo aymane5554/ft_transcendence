@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import { Logo } from '../../components/logo'
-import { setToast } from '../../tools/toast'
+import SideLogo from '../../components/logo'
+import { set_toast } from '@/utils/toast' 
 import { poppins, inter } from "../../tools/fonts"
 import { FaStaffSnake } from "react-icons/fa6";
 import DropDown from "@/components/Dropdown"
@@ -64,11 +64,11 @@ export default function Register() {
             const data = await response.json()
             if (!response.ok) {
                 setloading(false)
-                setToast(data.message, 0)
+                set_toast(data.message, 0)
                 return
             }
             setloading(false)
-            setToast(data.message, 1)
+            set_toast(data.message, 1)
             router.push('/login')
         } catch(error) {
             setloading(false)
@@ -79,7 +79,7 @@ export default function Register() {
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
-                <Logo width={70} height={70}/>
+                <SideLogo />
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>
