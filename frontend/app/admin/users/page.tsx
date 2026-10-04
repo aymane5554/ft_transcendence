@@ -32,19 +32,22 @@ interface Users {
 
 export default function UsersDashboard() {
 
+    const [users, setUsers] = useState<Users[]>([])
+
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
-    const [users, setUsers] = useState<Users[]>([])
+    const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
+
     const [search, setSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
     const [role, setRole] = useState<string>('All roles')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
-    const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [userDelete, setUserDelete] = useState<Users | null>(null)
-    const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [startDate, setStartDate] = useState<string>('')
     const [endDate, setEndDate] = useState<string>('')
+
+    const [filterOpen, setFilterOpen] = useState<boolean>(false)
+    const [userDelete, setUserDelete] = useState<Users | null>(null)
 
     useEffect(() => {
         fetchUsers()
@@ -328,7 +331,7 @@ export default function UsersDashboard() {
                                         }
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && !role && !startDate && !endDate ? 'Couldn\'t fetch for users' : 'No users found' }</td></tr>}
+                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && role === 'All roles' && !startDate && !endDate ? 'couldn\'t fetch for users' : 'no users found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

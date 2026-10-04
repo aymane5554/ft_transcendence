@@ -238,3 +238,13 @@ export class getProductsParamsDto {
 	@IsString({ message: 'search must be a string' })
 	search?: string
 }
+
+export class acceptRejectProductDto {
+	@IsNotEmpty({ message: 'status must not be empty' })
+	@IsEnum(status, { message: 'status must accepted, rejected or pending' })
+	verify!: boolean
+
+	@IsNotEmpty({ message: 'ph_id must not be empty' })
+	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
+	pr_id!: string
+}

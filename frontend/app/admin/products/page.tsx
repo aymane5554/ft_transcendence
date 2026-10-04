@@ -11,13 +11,9 @@ import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import { setToast } from "@/tools/toast"
 import "react-datepicker/dist/react-datepicker.css"
-import DatePicker from "react-datepicker"
-import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
+import { HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icons/fi";
-import { IoMdPhotos } from "react-icons/io";
-import { IoSend } from "react-icons/io5";
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
@@ -39,6 +35,7 @@ interface Products {
 }
 
 export default function PharmaciesDashboard() {
+
     const [products, setProducts] = useState<Products[]>([])
     
     const [pageLoading, setPageLoading] = useState<boolean>(true)
@@ -395,7 +392,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && status === 'All status' ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
+                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search ? 'couldn\'t fetch for products' : 'no Pharmacies found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

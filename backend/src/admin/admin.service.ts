@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto } from '../dto/admin.dto'
 import { pharmacies, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -259,7 +259,7 @@ export class AdminService {
     async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
         try {
             if (dto.status === 'rejected') {
-                this.deletePharmacyService(dto.ph_id)
+                await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
                 this.mailer.sendRejectEmail(dto.email, dto.message)
                 return { message: 'pharmacy rejected' }
             }
@@ -496,6 +496,22 @@ export class AdminService {
             ])
             const totalPages = Math.ceil(totalProducts / limit)
             return { products, metadata: { totalPages } }
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async acceptRejectProductService(dto: acceptRejectProductDto) {
+        try{
+            if (!dto.verify) {
+                await this.prisma.products.delete({ where: { pr_id: dto.pr_id } })
+                return { message: 'product rejected' }
+            }
+            await this.prisma.products.update({ where: { pr_id: dto.pr_id }, data: { verified: true } })
+            return { message: 'product verified' }
         } catch(error) {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
