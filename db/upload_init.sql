@@ -4,6 +4,11 @@ CREATE DATABASE upload_db;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+CREATE TABLE users_strorage (
+    user_id UUID PRIMARY KEY,
+    storage_used BIGINT DEFAULT 0
+);
+
 CREATE TABLE files (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     sender_id TEXT NOT NULL,

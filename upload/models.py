@@ -8,6 +8,14 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 class Base(DeclarativeBase):
     pass
 
+class UsersStorage(Base):
+    __tablename__ = 'users_strorage'
+    __table_args__ = (
+        PrimaryKeyConstraint('user_id', name='users_strorage_pkey'),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    storage_used: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
 
 class Files(Base):
     __tablename__ = 'files'
