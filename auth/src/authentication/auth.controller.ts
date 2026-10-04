@@ -1,0 +1,79 @@
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, HttpCode } from '@nestjs/common'
+import type { Response, Request } from 'express'
+import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
+import { AuthService } from './auth.service'
+import { JWTGuard } from '../guards/jwt.guard'
+import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
+import { JWT2faGuard } from '../guards/2fa-jwt.guard'
+import { AuthGuard } from '@nestjs/passport';
+
+@Controller('auth')
+export class AuthController {
+	constructor( private authService: AuthService ) {}
+
+	@Get('/verify-token')
+	@UseGuards(JWTGuard)
+	verifyToken() { return { message: 'token valid' } }
+
+	@Get('/verify-onbroading-token')
+	@UseGuards(OnbroadingJWTGuard)
+	vrifyOnbroadingToken() { return { message: 'token valid' } }
+
+	@Get('/verify-reset-password-token')
+	resetPasswordToken(@Query('token') token: string) {
+		return this.authService.resetPasswordTokenService(token)
+	}
+
+	@Post('/login')
+	loginUser(@Body() dto: loginDto, @Res() response: Response){
+		return this.authService.loginUsersService(dto, response)
+	}
+
+	@Post('/register')
+	@HttpCode(201)
+	registerUser(@Body() dto:registerDto) {
+		return this.authService.registerUsersService(dto)
+	}
+
+	@Post('/forgot-password')
+	forgetPassword(@Body() dto:forgotPasswordDto) {
+		return this.authService.forgetPasswordService(dto)
+	}
+
+	@Patch('/onbroading')
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @Req() request: Request, @Res() response: Response) {
+		return this.authService.updateGoogleUserService(dto, request, response)
+	}
+
+	@Patch('/reset-password')
+	resetPassword(@Body() dto:resetPasswordDto) {
+		return this.authService.resetPasswordService(dto)
+	}
+
+	@Get('/google')
+	@UseGuards(AuthGuard('google'))
+	googleAuth() {}
+
+	@Get('/google/callback')
+	@UseGuards(AuthGuard('google'))
+	googleAuthCallback(@Req() request: Request, @Res() response: Response) {
+		return this.authService.googleAuthCallbackService(request, response)
+	}
+
+	@Get('/logout')
+	logoutUser(@Req() request: Request, @Res() response: Response) {
+		return this.authService.logoutUserService(request, response)
+	}
+
+	@Get('/send-2fa-code')
+	@UseGuards(JWT2faGuard)
+	send2faCode(@Req() request: Request) {
+		return this.authService.send2faCodeService(request)
+	}
+
+	@Post('/verify-2fa')
+	@UseGuards(JWT2faGuard)
+	verify2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+		return this.authService.verify2faCodeService(dto, request, response)
+	}
+}
