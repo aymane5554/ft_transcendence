@@ -60,3 +60,21 @@ services:
         condition: service_healthy
     volumes:
         - ./keys:/usr/src/keys:ro
+
+  dashboard:
+    build:
+      context: ./dashboard/
+    image: dashboard:ft_trans
+    container_name: dashboard
+    networks:
+      - trans
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always

@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import SideLogo from '../../components/logo'
-import { poppins, inter } from '../fonts'
+import SideLogo from '@/components/nav_comps/Logo'
+import { poppins, inter } from '@/app/fonts'
 import { set_toast } from '../../../utils/toast'
 
 
@@ -129,9 +129,9 @@ export default function Login() {
                         )}
                     </button>
                     <div className="flex items-center w-full my-2">
-                        <div className="flex-grow border-t border-gray-300"></div>
+                        <div className="grow border-t border-gray-300"></div>
                         <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
-                        <div className="flex-grow border-t border-gray-300"></div>
+                        <div className="grow border-t border-gray-300"></div>
                     </div>
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
                             onClick={() => { window.location.href = `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/google` }}>

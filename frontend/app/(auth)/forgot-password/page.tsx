@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
-import { poppins, inter } from '../fonts'
+import { poppins, inter } from '@/app/fonts'
 import { set_toast } from '../../../utils/toast'
 
 

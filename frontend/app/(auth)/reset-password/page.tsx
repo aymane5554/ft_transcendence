@@ -6,7 +6,7 @@ import { FiLock, FiArrowRight, FiLoader, FiAlertCircle, FiArrowLeft, FiEyeOff, F
 import { FaRegCheckCircle } from "react-icons/fa"
 import { set_toast } from '@/utils/toast'
 import Link from 'next/link'
-import { poppins, inter } from '../fonts'
+import { poppins, inter } from '@/app/fonts'
 
 export default function ResetPassword() {
 

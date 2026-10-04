@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
-import SideLogo from '../../components/logo'
+import SideLogo from '@/components/nav_comps/Logo'
 import { set_toast } from '@/utils/toast' 
 import { poppins, inter } from "../../../tools/fonts"
 import { FaStaffSnake } from "react-icons/fa6";
-import DropDown from "@/components/Dropdown"
+import DropDown from "@/components/dropdown"
 import { moroccoRegions } from "@/tools/regions"
 
 export default function Register() {
@@ -151,7 +151,7 @@ export default function Register() {
                                 type="button"
                                 onClick={() => setrole('client')}
                                 className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'client' ? 'bg-white text-green-700 shadow-sm text-primary' : 'text-gray-500'
+                                role === 'client' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
                                 }`}
                             >
                                 <FiUser className="w-4 h-4" />
@@ -161,7 +161,7 @@ export default function Register() {
                                 type="button"
                                 onClick={() => setrole('pharmacy')}
                                 className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'pharmacy' ? 'bg-white text-green-700 shadow-sm text-primary' : 'text-gray-500'
+                                role === 'pharmacy' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
                                 }`}
                             >
                                 <FaStaffSnake className="w-4 h-4" />
@@ -208,9 +208,9 @@ export default function Register() {
                         )}
                     </button>
                     <div className="flex items-center w-full my-2">
-                        <div className="flex-grow border-t border-gray-300"></div>
+                        <div className="grow border-t border-gray-300"></div>
                         <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
-                        <div className="flex-grow border-t border-gray-300"></div>
+                        <div className="grow border-t border-gray-300"></div>
                     </div>
                     <button 
                         className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
