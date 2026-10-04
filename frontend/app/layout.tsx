@@ -20,7 +20,7 @@ export default function RootLayout({
       lang="en"
       className={`h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col md:flex-row overflow-x-hidden">
+      <body className="min-h-full bg-slate-50 text-slate-900 ">
         <Suspense>{children}</Suspense>
         <ToastContainer position="top-right" />
       </body>

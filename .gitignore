@@ -8,3 +8,5 @@ services/dashboard/dist
 services/Public-api/node_modules
 services/Public-api/dist
 keys/
+services/home/node_modules
+services/home/dist

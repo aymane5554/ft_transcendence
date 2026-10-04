@@ -16,7 +16,7 @@ export default async function dashboardLayout({
   if (!check) redirect('/login');
 
   return (
-      <>
+      <div className="flex flex-col md:flex-row">
         <SideBar />
         <MobileTopBar />
         <div className="flex-1 pb-24 md:pb-0 bg-[#F8F9FA]">
@@ -25,6 +25,6 @@ export default async function dashboardLayout({
           </Suspense>
         </div>
         <MobileBottomNav />
-      </>
+      </div>
   );
 }
