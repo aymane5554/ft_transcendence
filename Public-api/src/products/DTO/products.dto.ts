@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Min, IsString, IsNotEmpty, IsNumber, IsBoolean } from 'class-validator';
+import { IsInt, IsOptional, Min, IsString, IsNotEmpty, IsNumber, IsBoolean, Matches } from 'class-validator';
 
 export class Products_query_dto
 {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { products_dto, Products_query_dto } from './DTO/products.dto'
+import { BadRequestException } from '@nestjs/common';
 
 @Injectable()
 export class ProductsService {
