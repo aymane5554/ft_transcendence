@@ -78,3 +78,15 @@ services:
       - ./keys:/usr/keys:ro
     restart:
       always
+
+  public-api:
+    build:
+      context: ./Public-api
+    container_name: Public-api
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+    - "6543:6543"
