@@ -6,24 +6,30 @@ import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
-export class OnbroadingJWTGuard implements CanActivate {
+export class JWTGuard implements CanActivate {
     constructor ( private jwt: JwtService, private prisma:PrismaService, private redis: RedisService ) {}
 
-	async canActivate(context: ExecutionContext) {
+    async canActivate(context: ExecutionContext) {
 		try {
 			const request = context.switchToHttp().getRequest()
-			const onbroading_token: string | null = request.cookies.onbroading_token;
-			if (!onbroading_token)
+			const access_token: string | null = request.cookies.access_token
+			if (!access_token)
 				throw new UnauthorizedException('invalid or expired session')
-			await this.jwt.verifyAsync(onbroading_token)
+			let payload: any
+			try {
+				payload = await this.jwt.verifyAsync(access_token)
+			} catch {
+				throw new UnauthorizedException('invalid or expired session')
+			}
+			request['user'] = payload
 			let isBlacklisted = false
 			try {
-				const result = await this.redis.exists(`blacklist:${onbroading_token}`)
+				const result = await this.redis.exists(`blacklist:${access_token}`)
 				if (result === 1)
 					isBlacklisted = true
 			} catch(redisError) {
 				console.log('[REDIS ERROR]:', redisError)
-				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: onbroading_token } })
+				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } })
 				if (blacklisted_token)
 					isBlacklisted = true
 			}
@@ -31,7 +37,7 @@ export class OnbroadingJWTGuard implements CanActivate {
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {
-			console.log('[ONBROADING GUARD ERROR]: ', error)
+			console.log('[JWT GUARD ERROR]: ', error)
 			if (error instanceof Error) {
 				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
 					throw new UnauthorizedException('invalid or expired session')
