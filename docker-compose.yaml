@@ -43,7 +43,7 @@ services:
 
   auth:
     build:
-      context: ./auth/
+      context: ./services/auth/
     image: auth:ft_trans
     container_name: auth-backend
     restart: 'always'
@@ -63,7 +63,7 @@ services:
 
   dashboard:
     build:
-      context: ./dashboard/
+      context: ./services/dashboard/
     image: dashboard:ft_trans
     container_name: dashboard
     networks:
@@ -73,7 +73,8 @@ services:
     env_file:
       - ./.env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
       - ./keys:/usr/keys:ro
     restart:
@@ -81,7 +82,7 @@ services:
 
   public-api:
     build:
-      context: ./Public-api
+      context: ./services/Public-api
     container_name: Public-api
     restart: always
     networks:
@@ -89,4 +90,7 @@ services:
     env_file:
       - .env
     ports:
-    - "6543:6543"
+      - "6543:6543"
+    depends_on:
+      db:
+        condition: service_healthy

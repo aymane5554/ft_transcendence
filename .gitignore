@@ -1,9 +1,10 @@
 .env
 frontend/node_modules
 frontend/.next
-backend/node_modules
-backend/dist
+services/auth/node_modules
+services/auth/dist
+services/dashboard/node_modules
+services/dashboard/dist
+services/Public-api/node_modules
+services/Public-api/dist
 keys/
-backend/.env
-dashboard/node_modules
-dashboard/dist

@@ -1,7 +1,7 @@
 import { Body, Query, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
+import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as fs from 'fs';

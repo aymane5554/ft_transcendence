@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Patch, Body, Param, Query, HttpStatus, HttpCode, Delete, Res } from '@nestjs/common';
 import { ListedProductsService } from './listed_products.service'
-import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from '../listed_products/DTO/list_product.dto'
+import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { currentUser } from '../Decorators/jwtPayload.decorator';
 import type { Response } from 'express';
 
