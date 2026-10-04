@@ -55,7 +55,7 @@ export default function Login() {
                 return
             }
             set_toast(data.message, 1)
-            router.push('/home')
+            router.push('/')
         } catch(error) {
             setloading(false)
             console.log(error)

@@ -7,13 +7,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { RedisService } from '../redis/redis.service'
 import { GoogleStrategy } from '../strategy/google.strategy'
-import * as path from 'path';
 
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync('/usr/src/keys/private-key.pem', 'utf-8'),
-			publicKey: readFileSync('/usr/src/keys/public-key.pem', 'utf-8'),
+			privateKey: readFileSync('/usr/keys/private-key.pem', 'utf-8'),
+			publicKey: readFileSync('/usr/keys/public-key.pem', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		})
 	],

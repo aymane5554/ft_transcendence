@@ -59,7 +59,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-        - ./keys:/usr/src/keys:ro
+        - ./keys:/usr/keys:ro
 
   dashboard:
     build:
