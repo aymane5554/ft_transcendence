@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID, IsBoolean, IsInt, Min, Length } from 'class-validator'
 import { role, status } from '@prisma/client'
 
 export class getUsersParamsDto {
@@ -247,4 +247,43 @@ export class acceptRejectProductDto {
 	@IsNotEmpty({ message: 'ph_id must not be empty' })
 	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
 	pr_id!: string
+}
+
+export class AddProductDto {
+    @IsString()
+    @IsNotEmpty()
+    name!: string
+
+    @IsOptional() @IsString()
+    form?: string
+
+    @IsOptional() @IsString()
+    dosage?: string
+
+    @IsOptional() @IsString()
+    manufacturer?: string
+
+    @IsOptional() @IsInt() @Min(0)
+    amm_number?: number
+
+    @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
+    ppm_price!: number
+
+    @IsOptional() @IsString() @Length(1, 1)
+    tableau?: string
+
+    @IsOptional() @IsBoolean()
+    is_reimbursable?: boolean
+
+    @IsOptional() @IsString()
+    code_tarif_reference?: string
+
+    @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
+    base_remboursement?: number
+
+    @IsOptional() @IsBoolean()
+    verified?: boolean
+
+    @IsOptional() @IsString()
+    category?: string
 }

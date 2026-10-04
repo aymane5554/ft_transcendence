@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto, AddProductDto } from '../dto/admin.dto'
 import { pharmacies, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -454,6 +454,32 @@ export class AdminService {
         }
     }
 
+    async addProductService(dto: AddProductDto) {
+        try {
+            const product = await this.prisma.products.create({
+                data: {
+                    ...dto,
+                    amm_number: dto.amm_number != null ? BigInt(dto.amm_number) : undefined,
+                }
+            })
+            return {
+                message: 'product added successfully',
+                product: {
+                    ...product,
+                    ppm_price: product.ppm_price.toNumber(),
+                    base_remboursement: product.base_remboursement?.toNumber() ?? null,
+                    amm_number: product.amm_number !== null ? Number(product.amm_number) : null,
+                }
+            }
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                throw new ConflictException('a product with this name already exists')
+            }
+            console.log('[ADD PRODUCT ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
     async getProductsService(dto: getProductsParamsDto) {
         try {
             let currentPage: number = Number(dto.page)
@@ -521,4 +547,3 @@ export class AdminService {
     }
 
 }
-

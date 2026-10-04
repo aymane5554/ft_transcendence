@@ -17,6 +17,8 @@ import { FaCheck } from "react-icons/fa";
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
+import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
+import { MdOutlineFactory, MdOutlineCategory, MdOutlineMedication } from "react-icons/md"
 
 interface Products {
     pr_id: string
@@ -214,29 +216,131 @@ export default function PharmaciesDashboard() {
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{productOpen.name}</h2>
+                                <h2 className={`text-lg font-bold text-gray-800 truncate ${poppins.className}`}>{productOpen.name}</h2>
                                 <button
                                     onClick={() => setProductOpen(null)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                                 >
-                                    <FaX className="w-4 h-4" />
+                                    x
                                 </button>
                             </div>
                             <div className="p-6 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Form</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <MdOutlineMedication className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.form}</p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Dosage</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiPackage className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.dosage}</p>
+                                        </div>
+                                    </div>
                                 </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Manufacturer</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <MdOutlineFactory className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.manufacturer}</p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Category</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <MdOutlineCategory className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.category}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">AMM Number</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiHash className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.amm_number}</p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tableau</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiTag className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">
+                                                {`Tableau ${productOpen.tableau}`}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">PPM Price</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiDollarSign className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">
+                                                {productOpen.ppm_price.toFixed(2)} MAD
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Base Remboursement</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiDollarSign className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">
+                                                {productOpen.base_remboursement.toFixed(2)} MAD
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 gap-4">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tarif Reference Code</p>
+                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
+                                            <FiFileText className="w-4 h-4 text-gray-400 shrink-0" />
+                                            <p className="text-sm font-medium text-gray-900 truncate">{productOpen.code_tarif_reference}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-between items-center gap-4">
+                                {
+                                    productOpen.is_reimbursable ?
+                                        <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
+                                            <FiCheckCircle className="w-4 h-4"/>
+                                            <p>Reimbursable</p>
+                                        </div>
+                                    :
+                                        <div className="flex items-center gap-2 px-2 py-2 text-gray-500 font-bold">
+                                            <FiXCircle className="w-4 h-4"/>
+                                            <p>Not reimbursable</p>
+                                        </div>
+                                }
+                                {
+                                    productOpen.verified ?
+                                        <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
+                                            <FaCheck className="w-4 h-4"/>
+                                            <p>Verified</p>
+                                        </div>
+                                    :
+                                        <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
+                                            <FaX className="w-4 h-4"/>
+                                            <p>Not verified</p>
+                                        </div>
+                                }
                             </div>
                             <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-4">
                                 {
-                                    productOpen.verified ?
+                                    !productOpen.verified ?
                                         <>
                                             <button
                                                 onClick={() => acceptRejectProduct(productOpen, 0)}
                                                 className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
                                             >
                                                 Reject
-                                                <FaX className="w-4 h-4"/> 
+                                                <FaX className="w-4 h-4"/>
                                             </button>
                                             <button
                                                 onClick={() => acceptRejectProduct(productOpen, 1)}
@@ -248,15 +352,9 @@ export default function PharmaciesDashboard() {
                                             </button>
                                         </>
                                     :
-                                    productOpen.verified ?
                                     <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
                                         <FaCheck className="w-4 h-4"/>
                                         <p>Verified</p>
-                                    </div>
-                                    :
-                                    <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
-                                        <FaX className="w-4 h-4"/>
-                                        <p>Rejected</p>
                                     </div>
                                 }
                             </div>

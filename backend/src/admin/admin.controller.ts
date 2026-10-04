@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto, AddProductDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -97,6 +97,11 @@ export class AdminController {
     @UseGuards(AdminJWTGuard)
     logoutAdmin(@Req() request:Request, @Res() response: Response) {
         return this.adminService.logoutAdminService(request, response)
+    }
+
+    @Post('products')
+    async addProduct(@Body() dto: AddProductDto) {
+        return this.adminService.addProductService(dto)
     }
 
     @Get('/products')
