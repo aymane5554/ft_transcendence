@@ -6,11 +6,26 @@ import Results from "./products/Results";
 
 const medicamentsPerPage = 5;
 
-export default async function Products({ searchParams }) {
+type SearchParamValue = string | string[] | undefined;
+type SearchParams = Record<string, SearchParamValue>;
+
+type ProductPageProps = {
+    searchParams: Promise<SearchParams>;
+}
+
+function getFirst(value : SearchParamValue)
+{
+    if (Array.isArray(value))
+        return value[0] ?? "";
+    return value ?? ""
+}
+
+
+export default async function Products({ searchParams } : ProductPageProps) {
     const params = await searchParams;
 
-    const search = params.q || "";
-    const page = Number(params.page) || 1;
+    const search = getFirst(params.q);
+    const page = Number(getFirst(params.page)) || 1;
 
     const cookieStore = await cookies();
     let isLogged = false;
@@ -30,7 +45,7 @@ export default async function Products({ searchParams }) {
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
-        Sort: params.Sort || ""
+        Sort: getFirst(params.Sort)
     });
 
     if (params.stock === "true") {
@@ -45,7 +60,7 @@ export default async function Products({ searchParams }) {
         query.set("global", "true");
     }
 
-    let data = { results: [], totalPages: 0 };
+    let data : any = { results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
 
     try {
         
@@ -61,7 +76,7 @@ export default async function Products({ searchParams }) {
             data = await response.json();
         }
     } catch {
-        data = { results: [], totalPages: 0 };
+        data = { results: [], totalPages: 0, locationSearchEmpty: true, region: "" };
     }
 
     const displayMedicaments = data.results;
@@ -69,8 +84,11 @@ export default async function Products({ searchParams }) {
     const locationEmpty = data.locationSearchEmpty;
 
 
-    if (totalPages !== 0 && (page < 1 || page > totalPages)) {
-        redirect(`?q=${encodeURIComponent(search)}&page=1`);
+        if (totalPages !== 0 && (page < 1 || page > totalPages)) {
+            const redirectParams = new URLSearchParams(params as any);
+            redirectParams.set("page", "1");
+
+            redirect(`?${redirectParams.toString()}`);
     }
 
     return (
