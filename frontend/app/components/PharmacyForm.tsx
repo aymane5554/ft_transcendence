@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 const emptyPharmacyForm = {
     name: "",
@@ -26,6 +27,8 @@ type PharmacyFormProps = {
 };
 export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
 {
+    const router = useRouter();
+
     const [pharmacyErrors, setPharmacyErrors] = useState<PharmacyFormErrors>({});
     const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
     const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
@@ -128,7 +131,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
 
             setShowPharmacyForm(false)
             resetPharmacyForm();
-
+            router.refresh();
         }
         catch (error) {
             console.error("Failed to list pharmacy:", error);
@@ -171,6 +174,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                             <div className="sm:col-span-2">
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="name">Pharmacy name</label>
                                 <input
+                                    id="name"
                                     name="name"
                                     value={pharmacyForm.name}
                                     onChange={handlePharmacyFormChange}
@@ -183,6 +187,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
                                 <input
+                                    id="phone"
                                     name="phone"
                                     value={pharmacyForm.phone}
                                     onChange={handlePharmacyFormChange}
@@ -195,6 +200,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
                                 <input
+                                    id="city"
                                     name="city"
                                     value={pharmacyForm.city}
                                     onChange={handlePharmacyFormChange}
@@ -207,6 +213,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="region">Region</label>
                                 <input
+                                    id="region"                                
                                     name="region"
                                     value={pharmacyForm.region}
                                     onChange={handlePharmacyFormChange}
@@ -219,6 +226,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="latitude">Latitude</label>
                                 <input
+                                    id="latitude"
                                     type="number"
                                     step="any"
                                     name="latitude"
@@ -236,6 +244,7 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                                     type="number"
                                     step="any"
                                     name="longitude"
+                                    id="longitude"
                                     value={pharmacyForm.longitude}
                                     onChange={handlePharmacyFormChange}
                                     className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"

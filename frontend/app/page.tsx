@@ -1,58 +1,10 @@
 
-"use client";
+import { getHomeData } from "@/lib/home";
+import PharmacyActions from "./components/PharmacyActions";
 
-import PharmacyForm from "./components/PharmacyForm";
-import { useEffect, useState } from "react";
 
-type PharmacyStatus = "pending" | "accepted" | null;
-
-type HomeData = {
-    userRole: string | null;
-    pharmacyRequest: PharmacyStatus;
-    pharmacyCount: number;
-};
-
-export default function Home() {
-    const [pharmacyCount, setPharmacyCount] = useState<number>(0);
-    const [role, setRole] = useState<string | null>(null);
-    const [pharmacyRequest, setPharmacyRequest] =
-        useState<PharmacyStatus>(null);
-
-    const [showPharmacyForm, setShowPharmacyForm] =
-        useState<boolean>(false);
-
-    useEffect(() => {
-        async function connectBackend(): Promise<void> {
-            try {
-                const response = await fetch(
-                    "http://localhost:3002/api/home",
-                    {
-                        credentials: "include",
-                    }
-                );
-
-                if (!response.ok) {
-                    setRole(null);
-                    setPharmacyRequest(null);
-                    return;
-                }
-
-                const data: HomeData = await response.json();
-
-                setRole(data.userRole);
-                setPharmacyRequest(data.pharmacyRequest);
-                setPharmacyCount(data.pharmacyCount);
-            } catch (error) {
-                console.error("Failed to fetch home data:", error);
-
-                setPharmacyCount(0);
-                setRole(null);
-                setPharmacyRequest(null);
-            }
-        }
-
-        connectBackend();
-    }, []);
+export default async function Home() {
+    const {userRole, pharmacyRequest, pharmacyCount} = await getHomeData()
 
     return (
         <div className="min-h-screen">
@@ -71,27 +23,8 @@ export default function Home() {
                         licensed pharmacist whenever you need trusted guidance.
                     </p>
 
-                    {role === "pharmacy" && (
-                        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                            {pharmacyRequest === "pending" ? (
-                                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-6 py-4 font-semibold text-amber-800 shadow-sm">
-                                    Your request is awaiting confirmation
-                                </div>
-                            ) : pharmacyRequest === "accepted" ? (
-                                <div className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg hover:bg-emerald-800">
-                                    Manage your pharmacy
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={() =>
-                                        setShowPharmacyForm(true)
-                                    }
-                                    className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg"
-                                >
-                                    List my pharmacy
-                                </button>
-                            )}
-                        </div>
+                    {userRole === "pharmacy" && (
+                        <PharmacyActions pharmacyRequest={pharmacyRequest} />
                     )}
 
                     <div className="mt-10 grid gap-4 pt-6 sm:grid-cols-2">
@@ -279,12 +212,6 @@ export default function Home() {
                     </div>
                 </div>
             </div>
-
-            {showPharmacyForm && (
-                <PharmacyForm
-                    setShowPharmacyForm={setShowPharmacyForm}
-                />
-            )}
         </div>
     );
 }

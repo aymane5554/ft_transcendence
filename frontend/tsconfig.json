@@ -1,5 +1,11 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ES2023",

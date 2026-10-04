@@ -1,0 +1,37 @@
+"use client";
+
+import { useState } from "react";
+import PharmacyForm from "./PharmacyForm";
+
+type Props = { pharmacyRequest: "pending" | "accepted" | null };
+
+export default function PharmacyActions({ pharmacyRequest }: Props) {
+  const [showPharmacyForm, setShowPharmacyForm] = useState(false);
+
+  return (
+    <>
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+        {pharmacyRequest === "pending" ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-6 py-4 font-semibold text-amber-800 shadow-sm">
+            Your request is awaiting confirmation
+          </div>
+        ) : pharmacyRequest === "accepted" ? (
+          <div className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg hover:bg-emerald-800">
+            Manage your pharmacy
+          </div>
+        ) : (
+          <button
+            onClick={() => setShowPharmacyForm(true)}
+            className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg"
+          >
+            List my pharmacy
+          </button>
+        )}
+      </div>
+
+      {showPharmacyForm && (
+        <PharmacyForm setShowPharmacyForm={setShowPharmacyForm} />
+      )}
+    </>
+  );
+}
