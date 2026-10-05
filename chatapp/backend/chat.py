@@ -256,7 +256,7 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
     user_id = parse_uuid(user["user_id"])
     conversation = await db.get(Conversations, conv_uuid)
     if not conversation or user_id not in (conversation.user_id, conversation.ph_id):
-        raise PermissionError("Access denied")
+        raise WebSocketException(status_code=403, detail="Access denied")
     statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
     result = await db.execute(statement)
     unread_messages = result.scalars().all()
@@ -266,14 +266,14 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
 
 async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, token: str):
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise WebSocketException(status_code=404, detail="Message not found")
     if str(message.sender_id) != user_id:
-        raise HTTPException(status_code=403, detail="Access denied")
+        raise WebSocketException(status_code=403, detail="Access denied")
     if message.msg_type != Type.read and message.msg_type != Type.text:
         async with aiohttp.ClientSession() as session:
             async with session.delete(f"http://localhost:8000/file/{message.msg}", cookies={"access_token": token}) as resp:
                 if resp.status != 200:
-                    raise HTTPException(status_code=resp.status, detail="Failed to delete media from media service")
+                    raise WebSocketException(status_code=resp.status, detail="Failed to delete media from media service")
     await db.delete(message)
     return {"detail": "Message deleted successfully"}
 
