@@ -7,9 +7,14 @@ import jwt from "jsonwebtoken";
 
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import e from "express";
+import { equal } from "assert/strict";
 
 const app = express();
 const PORT = 3003;
+
+type QueryElement = string | string[] | undefined
+type LocationScope = "city" | "region" | "global";
 
 type JwtUser = {
   user_id?: string;
@@ -55,6 +60,7 @@ function authMiddleware(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
+
 app.get("/products", authMiddleware, async (req: Request, res: Response) => {
   try {
     let city: string | null = null;
@@ -73,7 +79,6 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
         region = user.region;
       }
     }
-
     const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput => {
       const sortValue = Array.isArray(sort) ? sort[0] : sort;
 
@@ -86,13 +91,27 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
       }
 
       return { pr_id: Prisma.SortOrder.asc };
-    };
+   };
+
+    function getFirst(element : QueryElement) : string | undefined
+    {
+      if (Array.isArray(element))
+        return  element[0] ??  undefined;
+      return element ?? undefined
+    }
 
     const rawData = (req.query ?? {}) as Record<string, string | string[] | undefined>;
-    const verified = rawData.verified === "true" ? true : undefined;
-    const stock = rawData.in_stock === "true" ? true : undefined;
-    const global = rawData.global === "true" ? true : false;
-    const search = String(rawData.search ?? "").trim();
+    const verified =getFirst(rawData.verified)  === "true" ? true : undefined;
+    const stock = getFirst(rawData.in_stock) === "true" ? true : undefined;
+    const search = String(getFirst(rawData.search) ?? "").trim();
+
+    const requestedLocation = getFirst(rawData.location);
+    const location: LocationScope | undefined =
+      requestedLocation === "city" ||
+      requestedLocation === "region" ||
+      requestedLocation === "global"
+        ? requestedLocation
+        : undefined;
 
     const where: Record<string, any> = {
       ...(stock !== undefined && {
@@ -124,24 +143,12 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
 
     let totalMedicaments = await prisma.listed_products.count({ where });
 
-    if (totalMedicaments > 0 && !global && city) {
-      where.pharmacies = {
-        OR: [
-          {
-            city: {
-              equals: city,
-              mode: "insensitive",
-            },
-          },
-          {
-            region: {
-              equals: region,
-              mode: "insensitive",
-            },
-          },
-        ],
-      };
-
+    if (totalMedicaments > 0 && (city || region) && location && location !== "global") {
+      
+      if (location == "city")
+        where.pharmacies = {city : {equals: city, mode: "insensitive"}}
+      else if (location  === "region")
+        where.pharmacies = {region  : {equals: region, mode: "insensitive"}}
       totalMedicaments = await prisma.listed_products.count({ where });
       if (totalMedicaments === 0) {
         locationSearchEmpty = true;

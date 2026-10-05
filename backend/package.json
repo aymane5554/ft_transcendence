@@ -5,11 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "prestart": "prisma generate",
     "start": "tsx src/server.ts",
-    "dev": "tsx watch src/server.ts",
-    "db:seed": "prisma db seed",
-    "db:setup": "prisma db seed"
+    "dev": "tsx watch src/server.ts"
   },
   "keywords": [],
   "author": "",

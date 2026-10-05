@@ -8,8 +8,6 @@ RUN npm ci
 
 COPY . .
 
-RUN npx prisma generate
+EXPOSE 3003
 
-EXPOSE 3002
-
-CMD ["sh", "-c", "npm start"]
+CMD ["sh", "-c", "npx prisma db pull && npx prisma generate && npm start"]
