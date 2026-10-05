@@ -20,6 +20,7 @@ CREATE TABLE users (
     code_2fa VARCHAR,
     active BOOLEAN DEFAULT true,
     delete_at TIMESTAMPTZ,
+    deleted_by_admin BOOLEAN DEFAULT false,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,

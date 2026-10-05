@@ -56,8 +56,9 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("verified", "true");
     }
 
-    if (params.global === "true"){
-        query.set("global", "true");
+    const location = getFirst(params.location);
+    if (location === "city" || location === "region" || location === "global") {
+        query.set("location", location);
     }
 
     let data : any = { results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
@@ -120,4 +121,3 @@ export default async function Products({ searchParams } : ProductPageProps) {
         </div>
     );
 }
-

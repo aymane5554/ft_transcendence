@@ -252,8 +252,17 @@ export default function Results({
             </button>
             <button
               type="button"
-              onClick={() => handleAvailabilityToggle("global")}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("global") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
+              onClick={() => {
+                const params = new URLSearchParams(searchParams.toString());
+                if (searchParams.get("location") === "global") {
+                  params.delete("location");
+                } else {
+                  params.set("location", "global");
+                }
+                params.set("page", "1");
+                router.push(`?${params.toString()}`);
+              }}
+              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("location") === "global" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
             >
               <span className="material-symbols-outlined">globe</span>
               global search
