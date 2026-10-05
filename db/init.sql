@@ -40,7 +40,6 @@ CREATE TABLE pharmacies (
     latitude NUMERIC(9,6),
     region VARCHAR,
     city VARCHAR,
-    views INTEGER DEFAULT 0 NOT NULL,
     status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

@@ -15,7 +15,7 @@ import DatePicker from "react-datepicker"
 import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEye } from "react-icons/fi";
+import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
 import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
@@ -35,7 +35,6 @@ interface Pharmacies {
     city: string,
     region: string,
     phone: string,
-    views: number,
     longitude: string,
     latitude: string,
     status: 'pending' | 'accepted' | 'rejected',
@@ -381,15 +380,6 @@ export default function PharmaciesDashboard() {
                                         </div>
                                     </div>
                                     <div>
-                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Views</p>
-                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                            <FiEye className="w-4 h-4 text-gray-400 shrink-0" />
-                                            <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.views}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
                                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Created At</p>
                                         <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
                                             <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
@@ -398,6 +388,8 @@ export default function PharmaciesDashboard() {
                                             </p>
                                         </div>
                                     </div>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">longtitude</p>
@@ -418,8 +410,6 @@ export default function PharmaciesDashboard() {
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pharmacy Photo</p>
                                         <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">

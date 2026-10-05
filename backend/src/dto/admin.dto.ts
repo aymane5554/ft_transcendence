@@ -237,15 +237,30 @@ export class getProductsParamsDto {
 	@IsOptional()
 	@IsString({ message: 'search must be a string' })
 	search?: string
+
+    @IsOptional()
+    @IsIn(['Yes', 'No'], { message: 'verify must be Yes or No' })
+    verify?: string
+
+    @IsOptional()
+    @IsIn(['Yes', 'No'], { message: 'is reimbursable must be Yes or No' })
+    isReimbursable?: string
+
+    @IsOptional()
+    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'start price must be a number with at most 2 decimals' })
+    ppmStartPrice?: number
+
+    @IsOptional()
+    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'end price must be a number with at most 2 decimals' })
+    ppmEndPrice?: number
 }
 
-export class acceptRejectProductDto {
+export class verifyRejectProductDto {
 	@IsNotEmpty({ message: 'status must not be empty' })
-	@IsEnum(status, { message: 'status must accepted, rejected or pending' })
 	verify!: boolean
 
-	@IsNotEmpty({ message: 'ph_id must not be empty' })
-	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
+	@IsNotEmpty({ message: 'pr_id must not be empty' })
+	@IsUUID('4', { message: 'pr_id is not a valid UUID' })
 	pr_id!: string
 }
 

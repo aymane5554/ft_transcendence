@@ -2,8 +2,8 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto, AddProductDto } from '../dto/admin.dto'
-import { pharmacies, users } from '@prisma/client'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, AddProductDto, verifyRejectProductDto, deleteIdDto } from '../dto/admin.dto'
+import { pharmacies, products, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
@@ -235,7 +235,6 @@ export class AdminService {
                         phone: true,
                         longitude: true,
                         latitude: true,
-                        views: true,
                         status: true,
                         created_at: true,
                         users: { select: { first_name: true, last_name: true, email: true } }
@@ -423,6 +422,7 @@ export class AdminService {
         });
         return pharmacy;
     } catch (error) {
+        console.log('[REGISTER PHARMACY ERROR]', error)
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         const field = (error.meta?.target as string[])?.join(', ');
         throw new ConflictException(`${field} already in use`);
@@ -485,19 +485,22 @@ export class AdminService {
             let currentPage: number = Number(dto.page)
             const whereFilters: any = {}
             const limit: number = 10
-            if (dto.search) {
-                const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
-                if (searchContainsNumbers)
-                    whereFilters.phone = { contains: dto.search, mode: 'insensitive' }
-                else {
-                    whereFilters.OR = [
-                        { first_name: { contains: dto.search, mode: 'insensitive' } },
-                        { last_name: { contains: dto.search, mode: 'insensitive' } },
-                        { email: { contains: dto.search, mode: 'insensitive' } }
-                    ]
-                }
+            if (dto.search)
+                whereFilters.name = { contains: dto.search, mode: 'insensitive' }
+            if (dto.verify)
+                whereFilters.verified = dto.verify === 'Yes'
+            if (dto.isReimbursable)
+                whereFilters.is_reimbursable = dto.isReimbursable === 'Yes'
+            if (dto.ppmEndPrice && dto.ppmStartPrice) {
+                if (dto.ppmEndPrice < dto.ppmStartPrice)
+                    throw new BadRequestException('ppm end price can\'t be less ppm start price')
+                whereFilters.ppm_price = { gte: dto.ppmStartPrice, lte: dto.ppmEndPrice }
             }
-            const [totalProducts, products] = await this.prisma.$transaction([
+            else if (dto.ppmStartPrice)
+                whereFilters.ppm_price = { gte: dto.ppmStartPrice }
+            else if (dto.ppmEndPrice)
+                whereFilters.ppm_price = { lte: dto.ppmEndPrice }
+            const [totalProducts, tmpProducts] = await this.prisma.$transaction([
                 this.prisma.products.count({ where: whereFilters }),
                 this.prisma.products.findMany({
                     select: {
@@ -520,6 +523,12 @@ export class AdminService {
                     take: limit
                 })
             ])
+            const products = tmpProducts.map(product => ({
+                ...product,
+                ppm_price: product.ppm_price.toNumber(),
+                base_remboursement: product.base_remboursement?.toNumber(),
+                amm_number: product.amm_number !== null ? Number(product.amm_number) : null
+            }))
             const totalPages = Math.ceil(totalProducts / limit)
             return { products, metadata: { totalPages } }
         } catch(error) {
@@ -530,7 +539,7 @@ export class AdminService {
         }
     }
 
-    async acceptRejectProductService(dto: acceptRejectProductDto) {
+    async verifyRejectProductService(dto: verifyRejectProductDto) {
         try{
             if (!dto.verify) {
                 await this.prisma.products.delete({ where: { pr_id: dto.pr_id } })
@@ -546,4 +555,18 @@ export class AdminService {
         }
     }
 
+    async deleteProductService(pr_id: string) {
+        try {
+            const product: products | null = await this.prisma.products.findUnique({ where: { pr_id } })
+            if (!product)
+                throw new NotFoundException('product not found')
+            await this.prisma.products.delete({ where: { pr_id } })
+            return { message: 'product deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE PRODUCT ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
 }

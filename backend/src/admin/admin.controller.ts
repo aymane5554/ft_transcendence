@@ -1,7 +1,7 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, acceptRejectProductDto, AddProductDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, verifyRejectProductDto, AddProductDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -109,9 +109,13 @@ export class AdminController {
         return this.adminService.getProductsService(dto)
     }
 
-    @Patch('/accept-reject-product')
-    acceptRejectProduct(@Body() dto: acceptRejectProductDto) {
-        return this.adminService.acceptRejectProductService(dto)
+    @Patch('/verify-reject-product')
+    verifyRejectProduct(@Body() dto: verifyRejectProductDto) {
+        return this.adminService.verifyRejectProductService(dto)
     }
-    
+
+    @Delete('/delete-product')
+    deleteProduct(@Query() dto: deleteIdDto) {
+        return this.adminService.deleteProductService(dto.id)
+    }
 }

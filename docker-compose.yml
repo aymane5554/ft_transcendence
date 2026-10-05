@@ -40,17 +40,17 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-
+    
   admin:
     build:
       context: ./backend/
     image: admin:trans
-    container_name: admin-backend
+    container_name: admin
     restart: always
     networks:
       - trans
     env_file:
-      - .env
+      - ./.env
     ports:
       - "4500:4500"
     depends_on:
