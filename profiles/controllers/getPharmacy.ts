@@ -1,6 +1,6 @@
 import { type Request, type Response } from "express";
-import { type EnhancedRequest } from "../middleware/PharmacyMiddleware.ts";
-import prisma from "../prisma.ts";
+import { type EnhancedRequest } from "../middleware/PharmacyMiddleware";
+import prisma from "../prisma";
 
 export default async function getPharmacy(req: EnhancedRequest, res: Response) {
   const id = req.pharmacy?.p_id;

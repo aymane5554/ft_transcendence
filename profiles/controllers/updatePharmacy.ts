@@ -1,6 +1,6 @@
 import { type Request, type Response } from "express";
-import { type EnhancedRequest } from "../middleware/PharmacyMiddleware.ts";
-import prisma from "../prisma.ts";
+import { type EnhancedRequest } from "../middleware/PharmacyMiddleware";
+import prisma from "../prisma";
 import z from "zod";
 
 export default async function updatePharmacy(

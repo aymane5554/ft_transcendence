@@ -1,6 +1,6 @@
 import { type Response } from "express";
-import { type AuthRequest } from "../middleware/AuthMiddleware.ts";
-import prisma from "../prisma.ts";
+import { type AuthRequest } from "../middleware/AuthMiddleware";
+import prisma from "../prisma";
 import { z } from "zod";
 import bcrypt from "bcrypt";
 

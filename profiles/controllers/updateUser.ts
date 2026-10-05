@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
-import { type AuthRequest } from "../middleware/AuthMiddleware.ts";
+import { type AuthRequest } from "../middleware/AuthMiddleware";
 import { z } from "zod";
-import prisma from "../prisma.ts";
+import prisma from "../prisma";
 
 export default async function updateUser(req: AuthRequest, res: Response) {
   const uid = req.user?.id;

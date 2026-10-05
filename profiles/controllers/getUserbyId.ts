@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import prisma from "../prisma.ts";
+import prisma from "../prisma";
 
 export default async function getUserById(req: Request, res: Response) {
   const id = req.params.id as string;
