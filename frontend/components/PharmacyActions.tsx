@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import PharmacyForm from "./PharmacyForm";
+import PharmacyForm from "@/components/PharmacyForm";
 import { useRouter } from "next/navigation";
 
 type Props = { pharmacyRequest: "pending" | "accepted" | null };

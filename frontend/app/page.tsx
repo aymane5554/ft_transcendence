@@ -1,6 +1,6 @@
 
 import { getHomeData } from "@/lib/home";
-import PharmacyActions from "./components/PharmacyActions";
+import PharmacyActions from "@/components/PharmacyActions";
 
 
 export default async function Home() {

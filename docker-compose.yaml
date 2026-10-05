@@ -113,3 +113,21 @@ services:
     volumes:
       - ./keys:/app/keys:ro
     
+  profiles:
+    build:
+      context: ./services/profiles
+    image: profiles:ft_trans
+    container_name: profiles
+    networks:
+      - trans
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always

@@ -1,0 +1,321 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import PhPopUp, { type PharmacyFormValues } from "@/components/PhPopUp";
+import {
+  Building2,
+  CalendarDays,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Navigation,
+  Pencil,
+  Phone,
+  UserRound,
+} from "lucide-react";
+
+export type PharmacyApiResponse = {
+  name: string;
+  latitude: number | string | null;
+  longitude: number | string | null;
+  phone: string;
+  city: string | null;
+  region: string | null;
+  created_at: string | null;
+  users: {
+    first_name: string;
+    last_name: string;
+  } | null;
+};
+
+export type PharmacyProfile = {
+  name: string;
+  latitude: number;
+  longitude: number;
+  phone: string;
+  city: string;
+  region: string;
+  createdAt: string;
+  ownerFirstName: string;
+  ownerLastName: string;
+};
+
+export type PharmacyUpdatePayload = {
+  name: string;
+  phone_number: string;
+  city: string;
+  region: string;
+  latitude: number;
+  longitude: number;
+};
+
+export function mapPharmacyResponse(
+  pharmacy: PharmacyApiResponse,
+): PharmacyProfile {
+  return {
+    name: pharmacy.name,
+    latitude: Number(pharmacy.latitude),
+    longitude: Number(pharmacy.longitude),
+    phone: pharmacy.phone,
+    city: pharmacy.city ?? "",
+    region: pharmacy.region ?? "",
+    createdAt: pharmacy.created_at ?? "",
+    ownerFirstName: pharmacy.users?.first_name ?? "",
+    ownerLastName: pharmacy.users?.last_name ?? "",
+  };
+}
+
+export function toPharmacyUpdatePayload(
+  values: PharmacyFormValues,
+): PharmacyUpdatePayload {
+  return {
+    name: values.name.trim(),
+    phone_number: values.phone.trim(),
+    city: values.city.trim(),
+    region: values.region.trim(),
+    latitude: Number(values.latitude),
+    longitude: Number(values.longitude),
+  };
+}
+
+export default function PharmacyPage() {
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [profile, setProfile] = useState<PharmacyProfile | null>(null);
+  useEffect(() => {
+    async function fetchPharmacy() {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`, { credentials: 'include' });
+        if (!res.ok) {
+          throw new Error("failed to fetch data");
+        }
+        const data = await res.json();
+        setProfile(mapPharmacyResponse(data));
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchPharmacy();
+  }, []);
+  if (!profile) {
+    return (
+      <section className="flex min-h-screen items-center justify-center">
+        <p className="text-sm text-(--text-caption)">Loading pharmacy...</p>
+      </section>
+    );
+  }
+
+  const ownerName = `${profile.ownerFirstName} ${profile.ownerLastName}`.trim();
+  const memberSince = profile.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      })
+    : "Unknown";
+
+  const handleSaveProfile = (values: PharmacyFormValues) => {
+    const updatePayload = toPharmacyUpdatePayload(values);
+    const updateProfile = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`, {
+          method: "PATCH",
+          credentials: 'include',
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: updatePayload.name,
+            phone: updatePayload.phone_number,
+            city: updatePayload.city,
+            region: updatePayload.region,
+            longitude: updatePayload.longitude,
+            latitude: updatePayload.latitude,
+          }),
+        });
+        if (!res.ok) {
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    updateProfile();
+    setProfile((currentProfile) =>
+      currentProfile
+        ? {
+            ...currentProfile,
+            name: updatePayload.name,
+            phone: updatePayload.phone_number,
+            city: updatePayload.city,
+            region: updatePayload.region,
+            latitude: updatePayload.latitude,
+            longitude: updatePayload.longitude,
+          }
+        : currentProfile,
+    );
+    setIsEditOpen(false);
+  };
+  return (
+    <section className="flex min-h-screen flex-col">
+      <div className="custom-bottom-border h-15 w-full shrink-0" />
+
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
+        <div className="custom-border flex w-full flex-col items-center justify-between gap-6 p-4 sm:flex-row sm:p-6">
+          <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-(--secondary) text-(--primary) sm:h-30 sm:w-30">
+              <Building2 size={56} strokeWidth={1.5} />
+            </div>
+            <div className="flex flex-col items-center gap-2 sm:items-start">
+              <h1 className="text-2xl font-semibold sm:text-3xl">
+                {profile.name}
+              </h1>
+              <p className="text-sm text-(--text-caption)">
+                Member since {memberSince} • Pharmacy Profile
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                <button
+                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--primary) px-5 text-sm font-medium text-(--background)"
+                  onClick={() => setIsEditOpen(true)}
+                  type="button"
+                >
+                  <Pencil size={16} />
+                  Edit Profile
+                </button>
+                <Link
+                  className="flex h-10 items-center justify-center gap-2 rounded-lg border border-(--primary) px-5 text-sm font-medium text-(--primary)"
+                  href="/dashboard"
+                >
+                  <LayoutDashboard size={16} />
+                  Dashboard
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid w-full gap-8 lg:mt-8 lg:grid-cols-[3fr_2fr]">
+          <div className="custom-border flex w-full flex-col gap-5 p-4 sm:p-6">
+            <SectionHeader
+              icon={<FileText size={20} />}
+              title="My Information"
+            />
+            <div className="flex flex-col gap-5 lg:overflow-y-auto">
+              <InfoRow
+                icon={<Phone size={18} />}
+                label="Phone Number"
+                value={profile.phone}
+              />
+              <InfoRow
+                icon={<UserRound size={18} />}
+                label="Profile Owner"
+                value={ownerName}
+              />
+              <InfoRow
+                icon={<MapPin size={18} />}
+                label="City"
+                value={profile.city}
+              />
+              <InfoRow
+                icon={<Navigation size={18} />}
+                label="Region"
+                value={profile.region}
+              />
+              <InfoRow
+                icon={<MapPin size={18} />}
+                label="Coordinates"
+                value={`${profile.latitude}, ${profile.longitude}`}
+              />
+              <InfoRow
+                icon={<CalendarDays size={18} />}
+                label="Created At"
+                value={memberSince}
+              />
+            </div>
+          </div>
+
+          <div className="custom-border flex w-full flex-col overflow-hidden p-4 sm:p-6">
+            <SectionHeader
+              icon={<MapPin size={20} />}
+              title="Pharmacy Location"
+            />
+            <div className="mt-5 overflow-hidden rounded-lg border border-(--borders)">
+              <iframe
+                title={`Map showing ${profile.name}`}
+                src={`https://www.google.com/maps?q=${profile.latitude},${profile.longitude}&z=15&output=embed`}
+                className="h-72 w-full border-0 sm:h-80"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <p className="mt-3 text-sm text-(--text-caption)">
+              {profile.city}, {profile.region}
+            </p>
+          </div>
+
+          <div className="custom-border flex w-full flex-col p-4 sm:p-6 lg:row-span-2">
+            <h2 className="mb-2 text-xl font-semibold">Preferences</h2>
+            <button
+              className="flex cursor-pointer items-center gap-3 py-3 text-sm font-medium text-red-600"
+              type="button"
+            >
+              <LogOut size={18} />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <PhPopUp
+        key={
+          isEditOpen
+            ? `${profile.name}-${profile.phone}-${profile.city}-${profile.region}-${profile.latitude}-${profile.longitude}`
+            : "closed"
+        }
+        open={isEditOpen}
+        initialValues={{
+          name: profile.name,
+          phone: profile.phone,
+          city: profile.city,
+          region: profile.region,
+          latitude: String(profile.latitude),
+          longitude: String(profile.longitude),
+          ownerFirstName: profile.ownerFirstName,
+          ownerLastName: profile.ownerLastName,
+        }}
+        onClose={() => setIsEditOpen(false)}
+        onSave={handleSaveProfile}
+      />
+    </section>
+  );
+}
+
+function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
+  return (
+    <div className="flex items-center gap-2 text-(--primary)">
+      {icon}
+      <h2 className="text-xl font-semibold text-(--text-primary) sm:text-2xl">
+        {title}
+      </h2>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex gap-3">
+      <div className="mt-1 text-(--text-caption)">{icon}</div>
+      <div>
+        <p className="text-sm text-(--text-caption)">{label}</p>
+        <p className="wrap-break-word text-sm font-medium">{value}</p>
+      </div>
+    </div>
+  );
+}
