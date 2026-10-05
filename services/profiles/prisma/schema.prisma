@@ -164,6 +164,14 @@ model product_watchers {
   @@unique([user_id, lpr_id])
 }
 
+model blacklisted_tokens {
+  token_id   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token      String   @unique @db.VarChar
+  expires_at DateTime @db.Timestamptz(6)
+
+  @@index([token], map: "indexed_blacklisted_tokens")
+}
+
 enum guard_type {
   JOUR
   NUIT
