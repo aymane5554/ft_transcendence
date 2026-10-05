@@ -18,7 +18,7 @@ export default function twofaPage() {
 			try {
 				const firstResponse = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
 				if (firstResponse.ok)
-					return router.push('/home')
+					return router.push('/')
 				const secondResponse = await fetch('http://localhost:4000/auth/send-2fa-code', { credentials: 'include' })
 				if (!secondResponse.ok)
 					return router.push('/login')
@@ -41,7 +41,7 @@ export default function twofaPage() {
 			if (!response.ok)
 				return set_toast(data.message, 0)
 			set_toast(data.message, 1)
-			router.push('/home')
+			router.push('/')
 		} catch(error) {
 			console.log(error)
 		}

@@ -42,7 +42,7 @@ export default function Register() {
             try {
                 const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
                 if (response.ok)
-                    router.push('/home')
+                    router.push('/')
             } catch(error) {
                 console.log(error)
             }
@@ -50,7 +50,7 @@ export default function Register() {
         verify_token()
     }, [])
 
-    async function login_handler() {
+    async function register_handler() {
         if (loading)
             return
         setloading(true)
@@ -191,7 +191,7 @@ export default function Register() {
                         </div>
                     </div>
                     <button 
-                        onClick={login_handler}
+                        onClick={register_handler}
                         className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
                             ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
                     >
