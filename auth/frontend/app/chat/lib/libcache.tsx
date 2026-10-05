@@ -39,23 +39,21 @@ export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
   }
 };
 
-export const getConvPrevMessages = async (conv_id: string, last_message_id: string | undefined, limit: number, db: IDBPDatabase<ChatDB> | null) => {
+export const getConvPrevMessages = async (conv_id: string, last_message_timestamp: string | undefined, limit: number, db: IDBPDatabase<ChatDB> | null) => {
   if (!db) return [];
   try {
-    const lastMessage = last_message_id ? await db.get('messages', last_message_id) : null;
-    const range = lastMessage ? IDBKeyRange.bound(
+    const range = IDBKeyRange.bound(
       [conv_id, -Infinity],
-      [conv_id, lastMessage.timestamp]
-    ) : IDBKeyRange.lowerBound([conv_id, -Infinity]);
+      [conv_id, Infinity]
+    );
 
     const messages = await db.getAllFromIndex('messages', 'byConversation', range);
-    for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].id === last_message_id) {
-        messages.splice(i, 1);
-        break;
-      }
-    }
-    return messages.slice(-limit);
+    if (!last_message_timestamp) return messages.slice(-limit);
+
+    const lastMessageIndex = messages.findIndex(({ timestamp }) => timestamp === last_message_timestamp);
+    if (lastMessageIndex < 0) return [];
+
+    return messages.slice(Math.max(0, lastMessageIndex - limit), lastMessageIndex);
   } catch (error) {
     console.warn('Unable to read the chat cache:', error);
     return [];
@@ -136,6 +134,9 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     setMessages((prevMessages) => {
         const updatedMessages = new Map(prevMessages);
         newMessages.forEach((msg: Message) => {
+          if (lastmessage && msg.timestamp <= lastmessage.timestamp) {
+            return;
+          }
           if (msg.type !== 'delete_request') {
             const conversationMessages = updatedMessages.get(msg.conv_id) || [];
             updatedMessages.set(msg.conv_id, [...conversationMessages, msg]);

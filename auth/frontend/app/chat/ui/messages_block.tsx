@@ -59,13 +59,18 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
                 console.log("fetching from cache");
                 let lastMessageId;
+                let lastMessageTimestamp;
                 if (!messagessRef.current.has(conversation.id))
+                {
                     lastMessageId = undefined;
+                    lastMessageTimestamp = undefined;
+                }
                 else
                 {
-                    lastMessageId = messagessRef.current.get(conversation.id)![0].id;
+                    lastMessageId = messagessRef.current.get(conversation.id)?.[0]?.id;
+                    lastMessageTimestamp = messagessRef.current.get(conversation.id)![0].timestamp;
                 }
-                cachedMessages = await getConvPrevMessages(conversation.id, lastMessageId, limit, dbRef.current as IDBPDatabase<ChatDB>);
+                cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp, limit, dbRef.current as IDBPDatabase<ChatDB>);
                 limit -= cachedMessages.length;
                 console.log("cached messages length: ", cachedMessages.length);
 
@@ -129,14 +134,22 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         async function fetchCachedMessages() {
             console.log("fetching from cache");
             let lastMessageId;
+            let lastMessageTimestamp;
             if (!messagessRef.current.has(conversation.id))
+            {
                 lastMessageId = undefined;
+                lastMessageTimestamp = undefined;
+            }
             else
             {
                 lastMessageId = messagessRef.current.get(conversation.id)?.[0]?.id;
+                lastMessageTimestamp = messagessRef.current.get(conversation.id)?.[0]?.timestamp;
             }
-            cachedMessages = await getConvPrevMessages(conversation.id, lastMessageId,limit, dbRef.current as IDBPDatabase<ChatDB>);
+            cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp,limit, dbRef.current as IDBPDatabase<ChatDB>);
             limit -= cachedMessages.length;
+            for (const msg of cachedMessages) {
+                console.log("cached message:", msg.content, msg.timestamp);
+            }
         }
         fetchCachedMessages()
         .then(() =>{

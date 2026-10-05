@@ -122,7 +122,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-connections = {}
+# A user may be connected from multiple tabs/devices.
+connections: dict[str, set[WebSocket]] = {}
+
+def remove_connection(user_id: str, websocket: WebSocket) -> bool:
+    sockets = connections.get(user_id)
+    if not sockets:
+        return False
+    sockets.discard(websocket)
+    if not sockets:
+        connections.pop(user_id, None)
+        return True
+    return False
+
+async def send_to_user(user_id: str, payload: dict):
+    sockets = list(connections.get(user_id, set()))
+    for websocket in sockets:
+        try:
+            await websocket.send_json(payload)
+        except (WebSocketDisconnect, RuntimeError, Exception):
+            remove_connection(user_id, websocket)
 
 def websocket_response(type: str, content: str = "no_content", title: str = "no_title",
                        sender_id: str = "no_sender", receiver_id: str = "no_receiver",
@@ -211,30 +230,14 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
             pharmacy = result.scalar_one_or_none()
             if pharmacy:
                 key = str(pharmacy.user_id)
-                ws = connections.get(key)
-                if ws:
-                    try:
-                        await ws.send_json(websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
-                    except WebSocketDisconnect:
-                        connections.pop(key, None)
-                    except Exception as e:
-                        print(f"Error notifying pharmacy {key}: {e}")
-                        connections.pop(key, None)
+                await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
         else:
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
             if client:
                 key = str(client.user_id)
-                ws = connections.get(key)
-                if ws:
-                    try:
-                        await ws.send_json(websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
-                    except WebSocketDisconnect:
-                        connections.pop(key, None)
-                    except Exception as e:
-                        print(f"Error notifying client {key}: {e}")
-                        connections.pop(key, None)
+                await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
     return
 
 async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
@@ -253,13 +256,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
     role = user["role"]
 
     await websocket.accept()
-    previous_websocket = connections.get(user_id)
-    connections[user_id] = websocket
-    if previous_websocket and previous_websocket is not websocket:
-        try:
-            await previous_websocket.close(code=1000)
-        except Exception:
-            pass
+    connections.setdefault(user_id, set()).add(websocket)
     await notify_active_users(user, db, connections, "user_connected")
 
     try:
@@ -303,13 +300,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 db.add(delete_request)
                 await db.commit()
                 receiver_key = str(validated_data.receiver_id)
-                receiver_websocket = connections.get(receiver_key)
-                if receiver_websocket:
-                    try:
-                        await receiver_websocket.send_json(websocket_response("delete_message", validated_data.content, conv_id=str(validated_data.conv_id)))
-                    except (WebSocketDisconnect, RuntimeError):
-                        if connections.get(receiver_key) is receiver_websocket:
-                            connections.pop(receiver_key, None)
+                await send_to_user(receiver_key, websocket_response("delete_message", validated_data.content, conv_id=str(validated_data.conv_id)))
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -341,10 +332,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             })
             await db.commit()
             receiver_key = str(validated_data.receiver_id)
-            receiver_websocket = connections.get(receiver_key)
-            if receiver_websocket:
-                try:
-                    await receiver_websocket.send_json({
+            await send_to_user(receiver_key, {
                     "id": str(new_mesage.ms_id),
                     "type": new_mesage.msg_type,
                     "content": new_mesage.msg,
@@ -354,17 +342,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     "conv_id": str(new_mesage.conv_id),
                     "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
                     })
-                except (WebSocketDisconnect, RuntimeError):
-                    if connections.get(receiver_key) is receiver_websocket:
-                        connections.pop(receiver_key, None)
     except WebSocketDisconnect:
         pass
     except Exception as e:
         print(f"WebSocket error for user {user_id}: {e}")
         await db.rollback()
     finally:
-        if connections.get(user_id) is websocket:
-            connections.pop(user_id, None)
+        was_last_connection = remove_connection(user_id, websocket)
+        if was_last_connection:
             try:
                 await notify_active_users(user, db, connections, "user_disconnected")
             except Exception as e:
@@ -388,15 +373,13 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     last_message = None
     if last_message_timestamp:
         last_message_timestamp = last_message_timestamp.replace("Z", "+00:00")
-        statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).order_by(Messages.created_at.desc())
+        statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).order_by(Messages.created_at.asc())
     else:
         statement = select(Messages).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
-    print(f"Fetched {len(pending_messages)} pending messages for user {user_id}")
     for row in pending_messages:
-        print(f"Pending message: {row.ms_id} from {row.sender_id} to {row.receiver_id} in conversation {row.conv_id} at {row.created_at.isoformat(timespec='milliseconds').replace('+00:00', 'Z')}")
         ret.append(MessageResponse(
             id=str(row.ms_id),
             type=row.msg_type,
@@ -419,18 +402,15 @@ async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID |
         last_message = await db.get(Messages, parse_uuid(last_message_id))
         if not last_message:
             return []
-        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_uuid).order_by(Messages.created_at.desc()).limit(limit)
+        statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_uuid).where(Messages.msg_type != "delete_request").order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     else:
-        statement = select(Messages).where(Messages.conv_id == conv_uuid).order_by(Messages.created_at.desc()).limit(limit)
+        statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.msg_type != "delete_request").order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
         messages = result.all()
     ret = []
-    print(f"Fetched {len(messages)} previous messages for conversation {conv_id} for user {user_id}")
     for row in range(len(messages) - 1, -1, -1):
-        if messages[row].msg_type == "delete_request":
-            continue
         ret.append(MessageResponse(
             id=str( messages[row].ms_id),
             type=messages[row].msg_type,
