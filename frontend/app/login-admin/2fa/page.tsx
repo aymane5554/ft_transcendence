@@ -21,7 +21,7 @@ export default function twofaPage() {
 					router.push('/admin')
 					return
 				}
-				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/send-2fa-code`, { credentials: 'include' })
+				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-2fa-token`, { credentials: 'include' })
 				if (!secondResponse.ok) {
 					router.push('/login-admin')
 					return

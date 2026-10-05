@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID, IsBoolean, IsInt, Min, Length } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID, IsBoolean, IsInt, Min, Length, IsDecimal } from 'class-validator'
 import { role, status } from '@prisma/client'
 
 export class getUsersParamsDto {
@@ -247,11 +247,11 @@ export class getProductsParamsDto {
     isReimbursable?: string
 
     @IsOptional()
-    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'start price must be a number with at most 2 decimals' })
-    ppmStartPrice?: number
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'start price must be a number with at most 2 decimals' })
+    ppmStartPrice?: string
 
     @IsOptional()
-    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'end price must be a number with at most 2 decimals' })
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'end price must be a number with at most 2 decimals' })
     ppmEndPrice?: number
 }
 

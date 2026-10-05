@@ -33,31 +33,6 @@ export class AdminService {
                 throw new UnauthorizedException('email or password incorrect')
             if (user.role !== 'admin' && user.role !== 'superadmin')
                 throw new UnauthorizedException('email or password incorrect')
-            const payload = { user_id: user.user_id }
-            const token: string = await this.jwt.signAsync(payload)
-            response.cookie('token_2fa', token, {
-                httpOnly: true,
-                maxAge: 5 * 60 * 1000
-            })
-            return response.status(200).json('logged in successfully')
-        } catch(error) {
-            console.log('[LOGIN ADMIN ERROR]', error)
-            if (error instanceof HttpException)
-                throw error
-            if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session, try to login again')
-			}
-            throw new InternalServerErrorException('something went wrong, try again later')
-        }
-    }
-
-    async send2faCodeService(request: Request) {
-        try {
-            const requestUser: any = request['user']
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
-            if (!user)
-                throw new UnauthorizedException('unauthorized for this page')
             const code: number = crypto.randomInt(100000, 999999)
             const updatedUser: users | null = await this.prisma.users.update({
                 where: { user_id: user.user_id },
@@ -65,9 +40,21 @@ export class AdminService {
             })
             if (!updatedUser || !updatedUser.code_2fa)
                 throw ''
-            await this.mailer.send2faCodeEmail(user.email, updatedUser.code_2fa)
-            return { message: 'verification code was sent successfully' }
-        } catch (error) {
+            await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
+            const payload = { user_id: user.user_id }
+            let token: string
+            try {
+                token = await this.jwt.signAsync(payload)
+            } catch {
+                throw new InternalServerErrorException('something went wrong, try again later')
+            }
+            response.cookie('token_2fa', token, {
+                httpOnly: true,
+                maxAge: 5 * 60 * 1000
+            })
+            return response.status(200).json('logged in successfully')
+        } catch(error) {
+            console.log('[LOGIN ADMIN ERROR]', error)
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -492,14 +479,16 @@ export class AdminService {
             if (dto.isReimbursable)
                 whereFilters.is_reimbursable = dto.isReimbursable === 'Yes'
             if (dto.ppmEndPrice && dto.ppmStartPrice) {
-                if (dto.ppmEndPrice < dto.ppmStartPrice)
+                const ppmStartPrice = Number(dto.ppmStartPrice)
+                const ppmEndPrice = Number(dto.ppmEndPrice)
+                if (ppmEndPrice < ppmStartPrice)
                     throw new BadRequestException('ppm end price can\'t be less ppm start price')
                 whereFilters.ppm_price = { gte: dto.ppmStartPrice, lte: dto.ppmEndPrice }
             }
             else if (dto.ppmStartPrice)
-                whereFilters.ppm_price = { gte: dto.ppmStartPrice }
+                whereFilters.ppm_price = { gte: Number(dto.ppmStartPrice) }
             else if (dto.ppmEndPrice)
-                whereFilters.ppm_price = { lte: dto.ppmEndPrice }
+                whereFilters.ppm_price = { lte: Number(dto.ppmEndPrice) }
             const [totalProducts, tmpProducts] = await this.prisma.$transaction([
                 this.prisma.products.count({ where: whereFilters }),
                 this.prisma.products.findMany({

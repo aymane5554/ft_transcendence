@@ -21,15 +21,13 @@ export class AdminController {
         return this.adminService.loginAdminService(dto, response)
     }
 
-	@Get('/send-2fa-code')
-	@UseGuards(JWT2faGuard)
-	send2faCode(@Req() request: Request) {
-		return this.adminService.send2faCodeService(request)
-	}
-
-	@Get('/verify-2fa')
+	@Get('/verify-2fa-token')
     @UseGuards(JWT2faGuard)
-	verify2fa(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+	verify2faToken() { return { message: 'token valid' } }
+
+	@Get('/verify-2fa-code')
+    @UseGuards(JWT2faGuard)
+	verify2faCode(@Query() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
         return this.adminService.verify2faCodeService(dto, request, response)
 	}
 
