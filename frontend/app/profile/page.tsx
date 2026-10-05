@@ -17,23 +17,6 @@ import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
 import { set_toast } from "../../components/toast";
 
-function splitName(fullName: string) {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-
-  if (parts.length === 0) {
-    return { firstName: "", lastName: "" };
-  }
-
-  if (parts.length === 1) {
-    return { firstName: parts[0], lastName: "" };
-  }
-
-  return {
-    firstName: parts[0],
-    lastName: parts.slice(1).join(" "),
-  };
-}
-
 function combineName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
 }
@@ -63,7 +46,10 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user`, {credentials: 'include'});
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user`,
+          { credentials: "include" },
+        );
         const user = await res.json();
         if (!res.ok) {
           set_toast(user.message, 0);
@@ -89,20 +75,23 @@ export default function ProfilePage() {
   const handleSaveProfile = (nextProfile: ProfileFormValues) => {
     const saveProfile = async () => {
       try {
-        const updated = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user`, {
-          method: "PATCH",
-          credentials: 'include',
-          headers: {
-            "Content-Type": "application/json",
+        const updated = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user`,
+          {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              first_name: nextProfile.firstName,
+              last_name: nextProfile.lastName,
+              phone: nextProfile.phone,
+              city: nextProfile.city,
+              region: nextProfile.region,
+            }),
           },
-          body: JSON.stringify({
-            first_name: nextProfile.firstName,
-            last_name: nextProfile.lastName,
-            phone: nextProfile.phone,
-            city: nextProfile.city,
-            region: nextProfile.region,
-          }),
-        });
+        );
         //need to add a toast for errors
         if (!updated.ok) {
           throw new Error("failed to fetch the api");
@@ -125,13 +114,29 @@ export default function ProfilePage() {
     });
     setIsEditOpen(false);
   };
+
+  async function handleLogout() {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/logout`,
+        { credentials: "include" },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        set_toast(data.error ?? data.message ?? "cant logout", 0);
+      }
+    } catch {
+      console.log("error while trying to logout");
+    }
+  }
+
   async function handleChangePassword(password: string) {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/change_password`,
         {
           method: "PATCH",
-          credentials: 'include',
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -205,8 +210,13 @@ export default function ProfilePage() {
               />
               <InfoRow
                 icon={<Navigation size={18} />}
-                label="City and region"
-                value={`${profile.city} ${profile.region}`}
+                label="City"
+                value={profile.city}
+              />
+              <InfoRow
+                icon={<Navigation size={18} />}
+                label="region"
+                value={profile.region}
               />
             </div>
           </div>
@@ -217,7 +227,10 @@ export default function ProfilePage() {
               label="Account Settings"
               onClick={() => setIsSettingsOpen(true)}
             />
-            <button className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium cursor-pointer">
+            <button
+              className="flex items-center gap-3 text-red-600 py-3 text-sm font-medium cursor-pointer"
+              onClick={handleLogout}
+            >
               <LogOut size={18} />
               Sign Out
             </button>
