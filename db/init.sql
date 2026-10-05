@@ -13,13 +13,16 @@ CREATE TABLE users (
     last_name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     email VARCHAR UNIQUE NOT NULL,
+    city VARCHAR NOT NULL,
+    region VARCHAR NOT NULL,
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
+    delete_at TIMESTAMPTZ,
+    deleted_by_admin BOOLEAN DEFAULT false,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
-    access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -119,3 +122,26 @@ CREATE TABLE blacklisted_tokens(
 );
 
 CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
+
+CREATE TABLE product_watchers (
+    id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    lpr_id   UUID NOT NULL REFERENCES listed_products(id) ON DELETE CASCADE,
+    UNIQUE (user_id, lpr_id)
+);
+
+CREATE TABLE notifications (
+    id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    message    TEXT NOT NULL,
+    lpr_id      UUID REFERENCES listed_products(id) ON DELETE CASCADE,
+    is_read    BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE PublicApi_clients(
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    full_name VARCHAR NOT NULL,
+    token VARCHAR NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);

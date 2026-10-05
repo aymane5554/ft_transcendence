@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import asyncio
 import aiohttp
 
-from models import Messages, Users, Conversations, Pharmacies
+from models import BlacklistedTokens, Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
@@ -59,43 +59,50 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
+async def _authenticate_token(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
+        blacklisted = await db.scalar(
+            select(BlacklistedTokens).where(BlacklistedTokens.token == token)
+        )
+        if blacklisted:
+            raise ValueError("Token has been revoked")
+        try:
+            payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get("user_id")
+            role = payload.get("role")
+            token_version = payload.get("access_token_version")
+            if not user_id or not role or token_version is None:
+                raise ValueError("Invalid token payload")
+            user_uuid = parse_uuid(user_id)
+            database_user = await db.get(Users, user_uuid)
+            if not database_user or database_user.access_token_version != token_version:
+                raise ValueError("Token is no longer valid")
+            database_role = getattr(database_user.role, "value", database_user.role)
+            if str(database_role) != role:
+                raise ValueError("Invalid token role")
+            return {"user_id": str(user_uuid), "role": role}
+        except jwt.ExpiredSignatureError:
+            raise ValueError("Token has expired") from None
+        except jwt.InvalidTokenError:
+            raise ValueError("Invalid token") from None
+
 async def login_required(request: Request):
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Token cookie missing")
     try:    
-        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("user_id")
-        role = payload.get("role")
-        if not user_id or not role:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-        user_id = str(parse_uuid(user_id))
-    except jwt.ExpiredSignatureError:        
-        raise HTTPException(status_code=401, detail="Token has expired")
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    except ValueError:
-        raise HTTPException(status_code=401, detail="Invalid user ID in token")
-    return {"user_id": user_id, "role": role}
+        return await _authenticate_token(token)
+    except ValueError as error:
+        raise HTTPException(status_code=401, detail=str(error)) from error
 
 async def login_required_websocket(websocket: WebSocket):
     token = websocket.cookies.get("access_token")
     if not token:
         raise WebSocketException(code=1008, reason="Token cookie missing")
     try:
-        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("user_id")
-        role = payload.get("role")
-        if not user_id or not role:
-            raise WebSocketException(code=1008, reason="Invalid token payload")
-        user_id = str(parse_uuid(user_id))
-    except jwt.ExpiredSignatureError:
-        raise WebSocketException(code=1008, reason="Token has expired")
-    except jwt.InvalidTokenError:
-        raise WebSocketException(code=1008, reason="Invalid token")
-    except ValueError:
-        raise WebSocketException(code=1008, reason="Invalid user ID in token")
-    return {"user_id": user_id, "role": role}
+        return await _authenticate_token(token)
+    except ValueError as error:
+        raise WebSocketException(code=1008, reason=str(error)) from error
 
 async def get_db():
     async with AsyncSessionLocal() as session:
@@ -176,25 +183,29 @@ class Message(BaseModel):
 
 async def store_message(db: AsyncSession,validated_data: Message, user: dict) -> Messages:
     sender_role = user["role"]
+    sender_uuid = parse_uuid(user["user_id"])
     if sender_role == "client":
         ph_user_id = validated_data.receiver_id
-        client_user_id = validated_data.sender_id
+        client_user_id = sender_uuid
     elif sender_role == "pharmacy":
-        ph_user_id = validated_data.sender_id
+        ph_user_id = sender_uuid
         client_user_id = validated_data.receiver_id
     else:
         raise ValueError("Invalid sender role")
 
-    # verify receiver exists and is a pharmacy
     receiver = await db.get(Users, validated_data.receiver_id)
-    if not receiver:
+    if not receiver or receiver.user_id == sender_uuid:
         raise ValueError("Invalid receiver")
     ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
     result = await db.execute(ph_statement)
     ph = result.scalar_one_or_none()
     if not ph:
         raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
-    conversation_statement = select(Conversations).where(and_(Conversations.ph_id == ph.user_id, Conversations.user_id == client_user_id))
+    conversation_statement = select(Conversations).where(and_(
+        Conversations.conv_id == validated_data.conv_id,
+        Conversations.ph_id == ph.user_id,
+        Conversations.user_id == client_user_id
+    ))
     result = await db.execute(conversation_statement)
     conversation = result.scalar_one_or_none()
     if not conversation:
@@ -205,7 +216,7 @@ async def store_message(db: AsyncSession,validated_data: Message, user: dict) ->
         msg_type=validated_data.type,
         msg=validated_data.content,
         title=validated_data.title,
-        sender_id=validated_data.sender_id,
+        sender_id=sender_uuid,
         receiver_id=validated_data.receiver_id,
         conv_id=conversation.conv_id,
         sender_role=sender_role,
@@ -243,6 +254,9 @@ async def notify_active_users(user:dict, db: AsyncSession, connections: dict, ty
 async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
     conv_uuid = parse_uuid(conv_id)
     user_id = parse_uuid(user["user_id"])
+    conversation = await db.get(Conversations, conv_uuid)
+    if not conversation or user_id not in (conversation.user_id, conversation.ph_id):
+        raise PermissionError("Access denied")
     statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
     result = await db.execute(statement)
     unread_messages = result.scalars().all()
@@ -284,23 +298,39 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 message_statement = select(Messages).where(Messages.ms_id == message_uuid)
                 result = await db.execute(message_statement)
                 message = result.scalar_one_or_none()
-                if message:
-                    await websocket.send_json(websocket_response("error", "message is not Deleted", conv_id=str(validated_data.conv_id)))
-                print(f"User {user_id} {validated_data.sender_id} {validated_data.receiver_id} requested deletion of message {validated_data.content} in conversation {validated_data.conv_id}")
+                if not message:
+                    await websocket.send_json(websocket_response("error", "Message not found"))
+                    continue
+                if (
+                    str(message.sender_id) != user_id
+                    or message.conv_id != validated_data.conv_id
+                    or message.msg_type not in (Type.text, Type.image, Type.audio, Type.application)
+                ):
+                    await websocket.send_json(websocket_response("error", "Access denied"))
+                    continue
+                receiver_id = message.receiver_id
+                print(f"User {user_id} requested deletion of message {message_uuid} in conversation {message.conv_id}")
                 delete_request = Messages(
                     msg_type="delete_request",
                     msg=validated_data.content,
                     title=None,
-                    sender_id=validated_data.sender_id,
-                    receiver_id=validated_data.receiver_id,
-                    conv_id=validated_data.conv_id,
+                    sender_id=message.sender_id,
+                    receiver_id=receiver_id,
+                    conv_id=message.conv_id,
                     sender_role=role,
                     created_at=datetime.now(timezone.utc)
                 )
                 db.add(delete_request)
                 await db.commit()
-                receiver_key = str(validated_data.receiver_id)
-                await send_to_user(receiver_key, websocket_response("delete_message", validated_data.content, conv_id=str(validated_data.conv_id)))
+                receiver_key = str(receiver_id)
+                await send_to_user(receiver_key, websocket_response(
+                    "delete_message",
+                    str(message_uuid),
+                    sender_id=user_id,
+                    receiver_id=receiver_key,
+                    conv_id=str(message.conv_id),
+                    message_id=str(message_uuid)
+                ))
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -331,7 +361,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
             })
             await db.commit()
-            receiver_key = str(validated_data.receiver_id)
+            receiver_key = str(new_mesage.receiver_id)
             await send_to_user(receiver_key, {
                     "id": str(new_mesage.ms_id),
                     "type": new_mesage.msg_type,
@@ -397,10 +427,13 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
 async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
     conv_uuid = parse_uuid(conv_id)
     user_id = str(parse_uuid(user["user_id"]))
+    conversation = await db.get(Conversations, conv_uuid)
+    if not conversation or user_id not in (str(conversation.user_id), str(conversation.ph_id)):
+        raise HTTPException(status_code=403, detail="Access denied")
     messages = []
     if last_message_id:
         last_message = await db.get(Messages, parse_uuid(last_message_id))
-        if not last_message:
+        if not last_message or last_message.conv_id != conv_uuid:
             return []
         statement = select(Messages).where(Messages.created_at < last_message.created_at).where(Messages.conv_id == conv_uuid).where(Messages.msg_type != "delete_request").order_by(Messages.created_at.desc()).limit(limit)
         result = await db.scalars(statement)
@@ -488,7 +521,7 @@ class ConveersationResponse(BaseModel):
 async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     conv_uuid = parse_uuid(conv_id)
     user_id = str(parse_uuid(user["user_id"]))
-    statement = select(Conversations).where(Conversations.conv_id == conv_uuid)
+    statement = select(Conversations).where(Conversations.conv_id == conv_uuid).where(or_(Conversations.user_id == user_id, Conversations.ph_id == user_id))
     result = await db.execute(statement)
     conversation = result.scalar_one_or_none()
     ret = None
