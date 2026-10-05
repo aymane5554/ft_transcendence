@@ -80,7 +80,7 @@ async def _authenticate_token(token: str) -> dict:
             database_role = getattr(database_user.role, "value", database_user.role)
             if str(database_role) != role:
                 raise ValueError("Invalid token role")
-            return {"user_id": str(user_uuid), "role": role}
+            return {"user_id": str(user_uuid), "role": role, "_token": token}
         except jwt.ExpiredSignatureError:
             raise ValueError("Token has expired") from None
         except jwt.InvalidTokenError:
@@ -256,7 +256,7 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
     user_id = parse_uuid(user["user_id"])
     conversation = await db.get(Conversations, conv_uuid)
     if not conversation or user_id not in (conversation.user_id, conversation.ph_id):
-        raise WebSocketException(status_code=403, detail="Access denied")
+        raise PermissionError("Access denied")
     statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
     result = await db.execute(statement)
     unread_messages = result.scalars().all()
@@ -266,14 +266,14 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
 
 async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, token: str):
     if not message:
-        raise WebSocketException(status_code=404, detail="Message not found")
+        raise PermissionError("Message not found")
     if str(message.sender_id) != user_id:
-        raise WebSocketException(status_code=403, detail="Access denied")
+        raise PermissionError("Access denied")
     if message.msg_type != Type.read and message.msg_type != Type.text:
         async with aiohttp.ClientSession() as session:
             async with session.delete(f"http://localhost:8000/file/{message.msg}", cookies={"access_token": token}) as resp:
                 if resp.status != 200:
-                    raise WebSocketException(status_code=resp.status, detail="Failed to delete media from media service")
+                    raise RuntimeError("Failed to delete media from media service")
     await db.delete(message)
     return {"detail": "Message deleted successfully"}
 
@@ -290,6 +290,14 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
         while True:
             data = await websocket.receive_json()
             try:
+                user = await _authenticate_token(user["_token"])
+                user_id = str(parse_uuid(user["user_id"]))
+                role = user["role"]
+            except ValueError as error:
+                await websocket.send_json(websocket_response("error", "Authentication expired"))
+                await websocket.close(code=1008, reason=str(error))
+                break
+            try:
                 validated_data = Message.model_validate(data)
             except Exception:
                 await websocket.send_json(websocket_response("error", "Invalid message format", "Invalid Message"))
@@ -298,6 +306,8 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 try:
                     await mark_messages_as_read(validated_data.conv_id, user, db)
                     await websocket.send_json(websocket_response("read_ack", conv_id=str(validated_data.conv_id)))
+                except PermissionError as error:
+                    await websocket.send_json(websocket_response("error", str(error)))
                 except Exception as e:
                     print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
                     await websocket.send_json(websocket_response("error", "Failed to mark messages as read"))
@@ -311,29 +321,32 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 statement = select(Messages).where(Messages.ms_id == message_uuid)
                 result = await db.execute(statement)
                 message = result.scalar_one_or_none()
-                await delete_message_ws(message, user_id, db, websocket.cookies.get("access_token"))
-                delete_request = Messages(
-                    msg_type="delete_request",
-                    msg=validated_data.content,
-                    title=None,
-                    is_read=True,
-                    sender_id=message.sender_id,
-                    receiver_id=message.receiver_id,
-                    conv_id=message.conv_id,
-                    sender_role=role,
-                    created_at=datetime.now(timezone.utc)
-                )
-                db.add(delete_request)
-                await db.commit()
-                receiver_key = str(message.receiver_id)
-                await send_to_user(receiver_key, websocket_response(
-                    "delete_message",
-                    str(message_uuid),
-                    sender_id=user_id,
-                    receiver_id=receiver_key,
-                    conv_id=str(message.conv_id),
-                    message_id=str(message_uuid)
-                ))
+                try:
+                    await delete_message_ws(message, user_id, db, user["_token"])
+                    delete_request = Messages(
+                        msg_type="delete_request",
+                        msg=validated_data.content,
+                        title=None,
+                        is_read=True,
+                        sender_id=message.sender_id,
+                        receiver_id=message.receiver_id,
+                        conv_id=message.conv_id,
+                        sender_role=role,
+                        created_at=datetime.now(timezone.utc)
+                    )
+                    db.add(delete_request)
+                    await db.commit()
+                    receiver_key = str(message.receiver_id)
+                    await send_to_user(receiver_key, websocket_response(
+                        "delete_message",
+                        str(message_uuid),
+                        sender_id=user_id,
+                        receiver_id=receiver_key,
+                        conv_id=str(message.conv_id),
+                        message_id=str(message_uuid)
+                    ))
+                except PermissionError as error:
+                    await websocket.send_json(websocket_response("error", str(error)))
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
