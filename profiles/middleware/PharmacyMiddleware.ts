@@ -1,6 +1,6 @@
 import { type Request, type Response, type NextFunction } from "express";
-import { type AuthRequest } from "./AuthMiddleware.ts";
-import prisma from "../prisma.ts";
+import { type AuthRequest } from "./AuthMiddleware";
+import prisma from "../prisma";
 
 export interface EnhancedRequest extends AuthRequest {
   pharmacy?: {

@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
-import { usersRouter } from "./routes/usersRouter.ts";
-import { pharmacyRouter } from "./routes/pharmacyRouter.ts";
+import { usersRouter } from "./routes/usersRouter";
+import { pharmacyRouter } from "./routes/pharmacyRouter";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 

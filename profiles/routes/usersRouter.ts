@@ -1,13 +1,13 @@
 import express, {
   Router,
 } from "express";
-import getUserById from "../controllers/getUserbyId.ts";
-import getUser from "../controllers/getUser.ts";
-import updateUser from "../controllers/updateUser.ts";
-import AuthMiddleware from "../middleware/AuthMiddleware.ts";
-import enable2fa from "../controllers/enable2fa.ts";
-import updatePassword from "../controllers/upatePassword.ts";
-import checkForGoogle from "../controllers/googleSignedIn.ts";
+import getUserById from "../controllers/getUserbyId";
+import getUser from "../controllers/getUser";
+import updateUser from "../controllers/updateUser";
+import AuthMiddleware from "../middleware/AuthMiddleware";
+import enable2fa from "../controllers/enable2fa";
+import updatePassword from "../controllers/upatePassword";
+import checkForGoogle from "../controllers/googleSignedIn";
 
 export const usersRouter: Router = express.Router();
 
