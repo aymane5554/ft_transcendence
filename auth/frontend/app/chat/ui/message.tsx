@@ -8,7 +8,7 @@ export default function MessageComponent({message, index, messages, conversation
     {message: Message, index: number, messages: Map<string, Message[]>,
         conversation: ConversationClass, dbRef: any | null,
         setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>,
-        socketRef: React.RefObject<WebSocket>})
+        socketRef: React.RefObject<WebSocket | null>})
 {
     const messageKey = `${message.id || 'unknown'}-${index}`;
     return (

@@ -221,12 +221,12 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         {uploads.length > 0 && (
           <div className="flex w-full flex-col px-12 gap-2">
             {uploads.map((upload) => (
-              <div key={upload.id} className="flex self-end w-[80%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm">
+              <div key={upload.id} className="flex self-end max-w-[100%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm">
                     <div className="flex flex-col gap-2 w-full">
                         {Array.from(upload.files).map((file, index) => (
                             <div key={index} className="text-xs text-slate-500">
                                 {file.type.startsWith("image/") ? (
-                                    <Image src={URL.createObjectURL(file)} alt={file.name} width={50} height={50} className="w-full flex-1 shrink-0" />
+                                    <Image src={URL.createObjectURL(file)} alt={file.name} width={500} height={500} className="max-w-full max-h-full object-contain" />
                                 ) : (
                                     <span>{file.name}</span>
                                 )}
