@@ -29,14 +29,14 @@ export default function SideBar()
                     cursor-pointer `}
                     onClick={async () =>{
                         try{
-                            const response = await fetch('http://localhost:4000/auth/logout', {credentials: 'include'});
+                            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`, {credentials: 'include'});
                             if (!response.ok)
                             {
                                 const res = await response.json()
                                 set_toast(res.message, 0);
                             }
                             else
-                                router.push("/login");
+                                router.push("/");
                         }catch(err: any)
                         {
                             set_toast("Somthing Went Wrong", 0);

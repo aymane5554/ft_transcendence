@@ -50,7 +50,11 @@ export class authGuard implements CanActivate
                 where: {user_id: user.user_id}
             })
             if (!pharmacyData)
-                throw new ForbiddenException('pharmacy is not created yet');
+                throw new ForbiddenException('Pharmacy is not created yet');
+            if (pharmacyData.status === 'pending')
+                throw new ForbiddenException('Your pharmacy approval is awaiting confirmation');
+            if (pharmacyData.status === 'rejected')
+                throw new ForbiddenException('Unfortunatly your pharmacy has been rejected');
             payload.ph_id = pharmacyData.ph_id;
 
 
