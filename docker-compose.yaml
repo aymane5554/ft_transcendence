@@ -8,7 +8,9 @@ networks:
 
 services:
   upload:
-    build: ./services/upload
+    build:
+      context: ./services/upload
+      dockerfile: dockerfile
     container_name: upload_service
     restart: always
     networks:
@@ -155,7 +157,9 @@ services:
       always
   
   chatapp:
-    build: ./services/chatapp
+    build:
+      context: ./services/chatapp
+      dockerfile: Dockerfile
     container_name: chatapp
     restart: always
     networks:
