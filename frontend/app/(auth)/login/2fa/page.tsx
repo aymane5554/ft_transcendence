@@ -18,21 +18,21 @@ export default function twofaPage() {
 			const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
 			if (firstResponse.ok)
 				return router.push('/')
-			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/send-2fa-code`, { credentials: 'include' })
+			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
 			if (!secondResponse.ok)
 				return router.push('/login')
 		} catch (error) {
 			console.log(error);
 		}
 	}
-	
+
 	useEffect(() => {
 		sendCode();
 	}, [])
 
 	async function onCompleteHandle() {
 		try {
-			const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa`, {
+			const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-code`, {
 				method: 'POST',
 				headers: {'content-type': 'application/json'},
 				credentials: 'include',

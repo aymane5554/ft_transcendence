@@ -65,15 +65,15 @@ export class AuthController {
 		return this.authService.logoutUserService(request, response)
 	}
 
-	@Get('/send-2fa-code')
+	@Get('/verify-2fa-token')
 	@UseGuards(JWT2faGuard)
-	send2faCode(@Req() request: Request) {
-		return this.authService.send2faCodeService(request)
+	verify2faToken() {
+		return { message: 'token valid' }
 	}
 
-	@Post('/verify-2fa')
+	@Post('/verify-2fa-code')
 	@UseGuards(JWT2faGuard)
-	verify2fa(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+	verify2faCode(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
 		return this.authService.verify2faCodeService(dto, request, response)
 	}
 }

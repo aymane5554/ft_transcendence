@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
+import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
 import { FcGoogle } from 'react-icons/fc'
 import SideLogo from '@/components/nav_comps/Logo'
 import { set_toast } from '@/utils/toast' 
@@ -11,6 +11,8 @@ import { poppins, inter } from "../../../tools/fonts"
 import { FaStaffSnake } from "react-icons/fa6";
 import DropDown from "@/components/dropdown"
 import { moroccoRegions } from "@/tools/regions"
+import Image from 'next/image';
+import Logo from '@/public/logo.png';
 
 export default function Register() {
 
@@ -78,8 +80,8 @@ export default function Register() {
 
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
-                <SideLogo />
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
+                <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>

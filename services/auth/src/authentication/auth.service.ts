@@ -51,13 +51,21 @@ export class AuthService {
             if (!password_check)
                 throw new UnauthorizedException('email or password incorrect')
             if (user.enable_2fa) {
+                const code: number = crypto.randomInt(100000, 999999)
+                const updated_user: users | null = await this.prisma.users.update({
+                    where: { user_id: user.user_id },
+                    data: { code_2fa: code.toString() }
+                })
+                if (!updated_user || !updated_user.code_2fa)
+                    throw ''
+                await this.mailer.send2faCodeEmail(updated_user.email, updated_user.code_2fa)
                 const payload = { user_id: user.user_id }
                 const token: string = await this.jwt.signAsync(payload)
                 response.cookie('token_2fa', token, {
                     httpOnly: true,
                     maxAge: 5 * 60 * 1000
                 })
-                return response.status(200).json({ enable_2fa: true })
+                return response.status(200).json({ message: '2fa code sent successfully', enable_2fa: true })
             }
             const payload = {
                 user_id : user.user_id,
@@ -68,11 +76,53 @@ export class AuthService {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'user logged successfully' })
+            return response.status(200).json({ message: 'user logged successfully', enable_2fa: false })
         } catch(error) {
             console.log('[LOGIN USER ERROR]: ', error)
             if (error instanceof HttpException)
                 throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
+        try {
+            const token_2fa = request.cookies.token_2fa
+            const request_user: any = request.user
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
+            if (!user)
+                throw new UnauthorizedException('invalid or expired session, try to login again')
+            if (user.code_2fa !== dto.code)
+                throw new BadRequestException('verification code invalid')
+            await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
+            await this.prisma.blacklisted_tokens.create({     
+                data: {
+                    token: token_2fa,
+                    expires_at: new Date(request_user.exp * 1000)
+                }
+            })
+            response.clearCookie('token_2fa')
+            await this.prisma.users.update({
+                where: { user_id: request_user.user_id },
+                data: {code_2fa: null}
+            })
+            const new_payload = {
+                user_id : user.user_id,
+                role: user.role
+            }
+            const token : string = await this.jwt.signAsync(new_payload)
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'user logged successfully' })
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
+            if (error instanceof Error) {
+				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
+					throw new UnauthorizedException('invalid or expired session, try to login again')
+			}
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -257,70 +307,6 @@ export class AuthService {
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
-            throw new InternalServerErrorException('something went wrong, try again later')
-        }
-    }
-
-    async send2faCodeService(request: Request) {
-        try {
-            const request_user: any = request.user
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
-            if (!user)
-                throw new UnauthorizedException('unauthorized for this page')
-            const code: number = crypto.randomInt(100000, 999999)
-            console.log(code)
-            const updated_user: users | null = await this.prisma.users.update({
-                where: { user_id: user.user_id },
-                data: { code_2fa: code.toString() }
-            })
-            if (!updated_user || !updated_user.code_2fa)
-                throw 'error'
-            await this.mailer.send2faCodeEmail(user.email, updated_user.code_2fa)
-            return { message: 'verification code was sent successfully' }
-        } catch (error) {
-            if (error instanceof HttpException)
-                throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
-        }
-    }
-
-    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
-        try {
-            const token_2fa = request.cookies.token_2fa
-            const request_user: any = request.user
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
-            if (!user)
-                throw new UnauthorizedException('invalid or expired session, try to login again')
-            if (user.code_2fa !== dto.code)
-                throw new BadRequestException('verification code invalid')
-            await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
-            await this.prisma.blacklisted_tokens.create({     
-                data: {
-                    token: token_2fa,
-                    expires_at: new Date(request_user.exp * 1000)
-                }
-            })
-            await this.prisma.users.update({
-                where: { user_id: request_user.user_id },
-                data: {code_2fa: null}
-            })
-            const new_payload = {
-                user_id : user.user_id,
-                role: user.role
-            }
-            const token : string = await this.jwt.signAsync(new_payload)
-            response.cookie('access_token', token, {
-                httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
-            })
-            return response.status(200).json({ message: 'user logged successfully' })
-        } catch (error) {
-            if (error instanceof HttpException)
-                throw error
-            if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session, try to login again')
-			}
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
