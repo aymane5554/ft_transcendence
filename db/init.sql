@@ -18,13 +18,11 @@ CREATE TABLE users (
     role Role DEFAULT 'client' NOT NULL,
     enable_2fa BOOLEAN DEFAULT false,
     code_2fa VARCHAR,
-    active BOOLEAN DEFAULT true,
     delete_at TIMESTAMPTZ,
     deleted_by_admin BOOLEAN DEFAULT false,
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
-    access_token_version INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -140,6 +138,6 @@ CREATE TABLE notifications (
 CREATE TABLE PublicApi_clients(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     full_name VARCHAR NOT NULL,
-    token VARCHAR NOT NULL,
+    token VARCHAR NOT NULL UNIQUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

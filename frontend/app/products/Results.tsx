@@ -14,7 +14,7 @@ type ResultItem = {
     name?: string;
     city?: string;
   };
-  quantiy?: number;
+  quantity?: number;
   in_stock?: boolean;
 };
 
@@ -97,6 +97,7 @@ export default function Results({
     handleToggle(name, !isActive);
   }
 
+  console.log(displayMedicaments);
   return (
     <>
       <div className="hidden md:flex justify-between">
@@ -352,7 +353,7 @@ export default function Results({
                   <hr className="text-mist-400 my-4" />
                   <div className="flex flex-col gap-4 mt-8 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-row gap-2">
-                      {Number(medicament.quantiy ?? 0) < 10 ? (
+                      {Number(medicament.quantity ?? 0 ) < 10 ? (
                         <div className="px-4 py-2 bg-red-200 text-l rounded-xl">Low stock</div>
                       ) : medicament.in_stock ? (
                         <div className="px-4 py-2 bg-mist-200 text-l rounded-xl">In stock</div>

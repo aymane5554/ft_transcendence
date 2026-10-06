@@ -7,8 +7,7 @@ import jwt from "jsonwebtoken";
 
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import e from "express";
-import { equal } from "assert/strict";
+
 
 const app = express();
 const PORT = 3003;
@@ -106,17 +105,13 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
     const search = String(getFirst(rawData.search) ?? "").trim();
 
     const requestedLocation = getFirst(rawData.location);
-    const location: LocationScope | undefined =
+    const location: LocationScope  =
       requestedLocation === "city" ||
-      requestedLocation === "region" ||
-      requestedLocation === "global"
+      requestedLocation === "region" 
         ? requestedLocation
-        : undefined;
+        : "global";
 
     const where: Record<string, any> = {
-      ...(stock !== undefined && {
-        in_stock: stock,
-      }),
       OR: [
         {
           products: {
@@ -124,7 +119,6 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
               contains: search,
               mode: "insensitive",
             },
-            ...(verified !== undefined && { verified }),
           },
         },
         {
@@ -133,17 +127,23 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
               contains: search,
               mode: "insensitive",
             },
-            ...(verified !== undefined && { verified }),
           },
         },
       ],
     };
 
+    if (stock !== undefined)
+      where.in_stock = stock
+    if (verified !== undefined)
+    if (verified !== undefined) {
+      where.OR[0].products.verified = verified;
+      where.OR[1].products.verified = verified;
+  } 
     const medicamentsPerPage = 5;
 
     let totalMedicaments = await prisma.listed_products.count({ where });
 
-    if (totalMedicaments > 0 && (city || region) && location && location !== "global") {
+    if (totalMedicaments > 0 && (city || region) && location !== "global") {
       
       if (location == "city")
         where.pharmacies = {city : {equals: city, mode: "insensitive"}}

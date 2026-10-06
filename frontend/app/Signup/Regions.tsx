@@ -11,8 +11,8 @@ export const moroccoRegions = new Map<string, string[]>([
   ["Rabat-Salé-Kénitra", [
     "Rabat", "Salé", "Kénitra", "Skhirat", "Témara", "Khémisset", "Sidi Kacem", "Sidi Slimane"
   ]],
-  ["Béni Mellal-Khénifra", [
-    "Béni Mellal", "Khénifra", "Khouribga", "Fquih Ben Salah", "Azilal", "Kasba Tadla"
+  ["Beni Mellal-Khenifra", [
+    "Beni Mellal", "Khénifra", "Khouribga", "Fquih Ben Salah", "Azilal", "Kasba Tadla"
   ]],
   ["Casablanca-Settat", [
     "Casablanca", "Settat", "Mohammedia", "Berrechid", "El Jadida", "Benslimane", "Sidi Bennour"
