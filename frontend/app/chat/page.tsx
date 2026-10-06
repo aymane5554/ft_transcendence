@@ -164,6 +164,17 @@ export default function Home() {
           addMessage(newMessage, dbRef.current);
         }
         updateConversationOrder(conversations, setConversations, newMessage);
+      } else if (data.type === 'delete_ack') {
+        try {
+          await deleteMessageCache(data.content, dbRef.current);
+          setMessages((prevMessages) => {
+              const updatedMessages = new Map(prevMessages);
+              updatedMessages.set(data.conv_id, updatedMessages.get(data.conv_id)?.filter((msg) => msg.id !== data.content) || []);
+              return updatedMessages;
+        });
+        } catch (error) {
+          console.error("Error deleting message from cache:", error);
+        }
       } else if (data.type === 'send_error') {
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true, new Date(data.timestamp), false, data.title ?? null);
         setMessages((prevMessages) => {

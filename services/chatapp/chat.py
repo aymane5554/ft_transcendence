@@ -344,6 +344,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         conv_id=str(message.conv_id),
                         message_id=str(message_uuid)
                     ))
+                    await websocket.send_json(websocket_response("delete_ack", str(message_uuid), conv_id=str(message.conv_id)))
                 except (PermissionError, Exception) as error:
                     await websocket.send_json(websocket_response("error", str(error)))
                 continue

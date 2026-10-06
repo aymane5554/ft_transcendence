@@ -26,12 +26,6 @@ export const deleteMessage = async (messageId: string, conversation: Conversatio
             sender_id: conversation.senderId,
             conv_id: conversation.id,
         }));
-        await deleteMessageCache(messageId, dbRef.current);
-        setMessages((prevMessages) => {
-            const updatedMessages = new Map(prevMessages);
-            updatedMessages.set(conversation.id, updatedMessages.get(conversation.id)?.filter((msg) => msg.id !== messageId) || []);
-            return updatedMessages;
-        });
         } catch (error) {
             console.error("Error deleting message:", error);
         }
