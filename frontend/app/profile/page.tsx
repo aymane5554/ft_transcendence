@@ -16,6 +16,7 @@ import PopUp, { type ProfileFormValues } from "../../components/PopUp";
 import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
 import { set_toast } from "../../components/toast";
+import { redirect } from "next/navigation";
 
 function combineName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
@@ -118,19 +119,22 @@ export default function ProfilePage() {
   async function handleLogout() {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/logout`,
+        `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`,
         { credentials: "include" },
       );
       const data = await res.json();
       if (!res.ok) {
         set_toast(data.error ?? data.message ?? "cant logout", 0);
+        return;
       }
+      set_toast(data.message ?? "login out ...", 1);
     } catch {
       console.log("error while trying to logout");
     }
+    redirect("/login");
   }
 
-  async function handleChangePassword(password: string) {
+  async function handleChangePassword(currpassword: string, password: string) {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/change_password`,
@@ -140,7 +144,10 @@ export default function ProfilePage() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ new_password: password }),
+          body: JSON.stringify({
+            curr_password: currpassword,
+            new_password: password,
+          }),
         },
       );
       const data = await res.json();

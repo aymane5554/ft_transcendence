@@ -20,7 +20,7 @@ type ProfileSettingProps = {
   initialTwoFactorEnabled: boolean;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
-  onChangePassword?: (password: string) => Promise<boolean>;
+  onChangePassword?: (currpasword: string, password: string) => Promise<boolean>;
 };
 
 export default function ProfileSetting({
@@ -39,6 +39,7 @@ export default function ProfileSetting({
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [currPassword, setCurrPassword] = useState("");
   const [confirmedPassword, setConfirmedPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
@@ -47,10 +48,13 @@ export default function ProfileSetting({
   }, [initialTwoFactorEnabled]);
   const handleTwoFa = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/2fa`, {
-        method: "PATCH",
-        credentials: 'include'
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/2fa`,
+        {
+          method: "PATCH",
+          credentials: "include",
+        },
+      );
       const data = await res.json();
 
       if (!res.ok) {
@@ -127,10 +131,11 @@ export default function ProfileSetting({
     }
 
     if (onChangePassword) {
-      const wasSaved = await onChangePassword(newPassword);
+      const wasSaved = await onChangePassword(currPassword, newPassword);
       if (!wasSaved) return;
 
       setPasswordMessage("Your password has been changed.");
+      setCurrPassword("");
       setNewPassword("");
       setConfirmedPassword("");
     }
@@ -139,6 +144,7 @@ export default function ProfileSetting({
   const closePasswordForm = () => {
     setIsPasswordFormOpen(false);
     setNewPassword("");
+    setCurrPassword("");
     setConfirmedPassword("");
     setPasswordError("");
     setPasswordMessage("");
@@ -223,6 +229,19 @@ export default function ProfileSetting({
                   Cancel
                 </button>
               </div>
+              <label className="block space-y-2">
+                <span className="text-xs font-medium text-(--text-primary)">
+                  Current password
+                </span>
+                <input
+                  type="password"
+                  value={currPassword}
+                  onChange={(event) => setCurrPassword(event.target.value)}
+                  className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100"
+                  placeholder="Enter the Current password"
+                  autoComplete="current-password"
+                />
+              </label>
               <label className="block space-y-2">
                 <span className="text-xs font-medium text-(--text-primary)">
                   New password
