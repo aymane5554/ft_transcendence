@@ -5,3 +5,16 @@ chatapp/frontend/chatapp/node_modules
 __pycache__
 .venv
 keys/*.pem
+frontend/node_modules
+frontend/.next
+services/auth/node_modules
+services/auth/dist
+services/dashboard/node_modules
+services/dashboard/dist
+services/Public-api/node_modules
+services/Public-api/dist
+keys/
+services/home/node_modules
+services/home/dist
+services/profiles/node_modules
+services/profiles/dist

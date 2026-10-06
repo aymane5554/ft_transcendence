@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* :root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+} */
+@import "material-symbols";
+
+:root {
+  --primary: #059669;
+  --secondary: #D1FAE5;
+  --tertiary: #064E3B;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4b5563;
+  --text-accent: #059669;
+  --text-caption: #6b7280;
+  --borders: #bfc1c7;
+}
+
+.bg-neutrall {
+  background-color: var(--background);
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-accent {
+  color: var(--text-accent);
+}
+
+.text-caption {
+  color: var(--text-caption);
+}
+
+.custom-bottom-border {
+  border-bottom: var(--borders) 1px solid;
+}
+.custom-border {
+  border: var(--borders) 1px solid;
+  border-radius: 10px;
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+a {
+  transition: all 0.2s ease;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}

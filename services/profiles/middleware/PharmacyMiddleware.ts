@@ -1,0 +1,38 @@
+import { type Request, type Response, type NextFunction } from "express";
+import { type AuthRequest } from "./AuthMiddleware";
+import prisma from "../prisma";
+
+export interface EnhancedRequest extends AuthRequest {
+  pharmacy?: {
+    p_id: string;
+  };
+}
+
+export default async function PharmacyMiddleware(
+  req: EnhancedRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  const id = req.user?.id;
+  const role = "pharmacy";
+  try {
+    if (role != "pharmacy") {
+      res.json({ message: "UnAuthorized" }).status(403);
+      return;
+    }
+    const Pharmacy = await prisma.pharmacies.findUnique({
+      where: { user_id: id },
+    });
+    if (!Pharmacy) {
+      res.status(401).json({ error: "you dont have a pharmacy yet" });
+      return;
+    }
+    req.pharmacy = {
+      p_id: Pharmacy.ph_id,
+    };
+    next();
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "server error" });
+  }
+}

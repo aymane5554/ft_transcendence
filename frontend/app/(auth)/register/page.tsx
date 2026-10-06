@@ -1,0 +1,233 @@
+"use client"
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiPlusCircle, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
+import { FcGoogle } from 'react-icons/fc'
+import SideLogo from '@/components/nav_comps/Logo'
+import { set_toast } from '@/utils/toast' 
+import { poppins, inter } from "../../../tools/fonts"
+import { FaStaffSnake } from "react-icons/fa6";
+import DropDown from "@/components/dropdown"
+import { moroccoRegions } from "@/tools/regions"
+
+export default function Register() {
+
+    const router = useRouter()
+
+    const [first_name, setfirstname] = useState<string>('')
+    const [last_name, setlastname] = useState<string>('')
+    const [phone_number, setphonenumber] = useState<string>('')
+    const [role, setrole] = useState<string>('')
+    const [email, setemail] = useState<string>('')
+    const [password, setpassword] = useState<string>('')
+    const [loading, setloading] = useState<boolean>(false)
+    const [showpassword, setshowpassword] = useState<boolean>(false)
+    const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
+    const [region, setRegion] = useState<string>(regions[0])
+    const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
+    const [city, setCity] = useState<string>(cities[0])
+
+    useEffect(() => {
+        setCities(moroccoRegions.get(region)!)
+    }, [region])
+
+    useEffect(() => {
+        setCity(cities[0])
+    }, [cities])
+
+    useEffect(()=> {
+        async function verify_token() {
+            try {
+                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
+                if (response.ok)
+                    router.push('/')
+            } catch(error) {
+                console.log(error)
+            }
+        }
+        verify_token()
+    }, [])
+
+    async function register_handler() {
+        if (loading)
+            return
+        setloading(true)
+        try {
+            const response = await fetch('http://localhost:4000/auth/register', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ first_name, last_name, phone_number, email, role, password, region, city })
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                setloading(false)
+                set_toast(data.message, 0)
+                return
+            }
+            setloading(false)
+            set_toast(data.message, 1)
+            router.push('/login')
+        } catch(error) {
+            setloading(false)
+            console.log(error)
+        }
+    }
+
+    return (
+        <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
+                <SideLogo />
+                <div className="flex flex-col gap-4 w-full">
+                    <div className="text-center">
+                        <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>
+                    </div>
+                    <div className="flex flex-col gap-1.5 w-full">
+                        {/* Name */}
+                        <div className="flex gap-3 w-full">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className="text-sm font-bold text-gray-500">First Name</label>
+                                <div className="relative flex items-center">
+                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
+                                    <input
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
+                                        type="text" 
+                                        placeholder='John'
+                                        onChange={(e) => setfirstname(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className="text-sm font-bold text-gray-500">Last Name</label>
+                                <div className="relative flex items-center">
+                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
+                                    <input
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
+                                        type="text" 
+                                        placeholder='Doe'
+                                        onChange={(e) => setlastname(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        {/* Phone number */}
+                        <p className="text-sm font-bold text-gray-500">Phone Number</p>
+                        <div className="relative flex items-center">
+                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
+                                type="text" 
+                                placeholder='0000000000'
+                                onChange={(e) => {setphonenumber(e.target.value)}}
+                            />
+                        </div>
+                        <div className="flex gap-3 w-full">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
+                                <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
+                                <DropDown option={cities} selected={city} setSelected={setCity} />
+                            </div>
+                        </div>
+                        {/* Email */}
+                        <p className="text-sm font-bold text-gray-500">Email Address</p>
+                        <div className="relative flex items-center">
+                            <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
+                                type="text" 
+                                placeholder='name@example.com'
+                                onChange={(e) => {setemail(e.target.value)}}
+                            />
+                        </div>
+                        {/* Role */}
+                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
+                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
+                            <button
+                                type="button"
+                                onClick={() => setrole('client')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'client' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
+                                }`}
+                            >
+                                <FiUser className="w-4 h-4" />
+                                client
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setrole('pharmacy')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'pharmacy' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
+                                }`}
+                            >
+                                <FaStaffSnake className="w-4 h-4" />
+                                pharmacy
+                            </button>
+                        </div>
+                        {/* Password */}
+                        <p className="text-sm font-bold text-gray-500">Password</p>
+                        <div className="relative flex items-center">
+                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
+                                type={ !showpassword ? "password" : "text" }
+                                placeholder='••••••••'
+                                onChange={(e) => {setpassword(e.target.value)}}
+                            />
+                            <button
+                                onClick={() => setshowpassword(!showpassword)}
+                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
+                            >
+                                {showpassword ? (
+                                    <FiEyeOff className="w-5 h-5" />
+                                ) : (
+                                    <FiEye className="w-5 h-5" />
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                    <button 
+                        onClick={register_handler}
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
+                    >
+                        {loading ? (
+                            <>
+                                <span>REGISTER</span>
+                                <FiLoader className="w-5 h-5 animate-spin" />
+                            </>
+                        ) : (
+                            <>
+                                <span>REGISTER</span>
+                                <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                            </>
+                        )}
+                    </button>
+                    <div className="flex items-center w-full my-2">
+                        <div className="grow border-t border-gray-300"></div>
+                        <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
+                        <div className="grow border-t border-gray-300"></div>
+                    </div>
+                    <button 
+                        className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
+                        onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
+                        <FcGoogle className="w-5 h-5" />
+                        Register with Google
+                    </button>
+                </div>
+                <div className="flex flex-row">
+                    <p className='text-gray-600 text-sm font-inter'>
+                        Already have an account?{' '}
+                        <Link href="/login" className="text-green-800 font-bold cursor-pointer hover:underline">
+                            Log in
+                        </Link>
+                    </p>
+                </div>
+            </div>
+        </div>
+    )
+}

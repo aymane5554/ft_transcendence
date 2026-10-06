@@ -8,7 +8,7 @@ networks:
 
 services:
   upload:
-    build: ./upload
+    build: ./services/upload
     container_name: upload_service
     restart: always
     networks:
@@ -16,7 +16,10 @@ services:
     env_file:
       - .env
     ports:
-      - "8000:9000"
+      - "8080:9000"
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - uploads:/app/uploads
       - ./keys:/usr/src/keys:ro
@@ -31,44 +34,38 @@ services:
       - .env
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     volumes:
       - db:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./db/upload_init.sql:/docker-entrypoint-initdb.d/02-upload_init.sql:ro
 
-  pstgreadmin:
-    image: dpage/pgadmin4
-    container_name: pgadmin
+  redis:
+    image: redis:8.8
+    container_name: redis
     restart: always
     networks:
       - trans
     env_file:
       - .env
-    ports:
-      - "5050:80"
-    depends_on:
-      - db
-  
-  chatapp:
-    build: ./chatapp/backend
-    container_name: chatapp
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "9000"
-    depends_on:
-      - db
-    volumes:
-      - ./keys:/usr/src/keys:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   auth:
     build:
-      context: ./auth/backend
+      context: ./services/auth/
+      dockerfile: dockerfile
     image: auth:ft_trans
-    container_name: auth
+    container_name: auth-backend
     restart: 'always'
     networks:
       - trans
@@ -76,7 +73,99 @@ services:
       - .env
     ports:
       - "4000:4000"
-    volumes:
-        - ./keys:/usr/src/keys:ro
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+        - ./keys:/usr/keys:ro
+
+  dashboard:
+    build:
+      context: ./services/dashboard/
+    image: dashboard:ft_trans
+    container_name: dashboard
+    networks:
+      - trans
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always
+
+  public-api:
+    build:
+      context: ./services/Public-api
+      dockerfile: dockerfile
+    container_name: Public-api
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "6543:6543"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  home:
+    build:
+      context: ./services/home
+    image: home:ft_trans
+    container_name: home
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "3002:3002"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/app/keys:ro
+    
+  profiles:
+    build:
+      context: ./services/profiles
+      dockerfile: dockerfile
+    image: profiles:ft_trans
+    container_name: profiles
+    networks:
+      - trans
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always
+  
+  chatapp:
+    build: ./services/chatapp
+    container_name: chatapp
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "9090:9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/src/keys:ro
