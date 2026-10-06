@@ -14,13 +14,18 @@ export const passwordSchema = z
 
 export default async function updatePassword(req: AuthRequest, res: Response) {
   const id = req.user?.id;
-  const { new_password } = req.body;
-  const result = passwordSchema.safeParse(new_password);
+  const { curr_password, new_password } = req.body;
+  const result = passwordSchema.safeParse(new_password, curr_password);
   if (!result.success) {
     return res.status(400).json({ message: result.error.issues[0].message });
   }
   try {
-    const user = await prisma.users.findUnique({ where: { user_id: id } });
+    const user = await prisma.users.findUnique({
+      where: { user_id: id },
+      select: {
+        password: true,
+      },
+    });
     if (!user) {
       return res.status(404).json({ message: "user doesnt exist" });
     }
@@ -28,6 +33,12 @@ export default async function updatePassword(req: AuthRequest, res: Response) {
       return res.status(403).json({
         error: "you signed in with google you cant change your password",
       });
+    }
+    const passwdMatch = await bcrypt.compare(curr_password, user.password);
+    if (!passwdMatch) {
+      return res
+        .status(403)
+        .json({ message: "your current password is incorrect" });
     }
     const hashedPassword = await bcrypt.hash(new_password, 10);
     const updatedUser = await prisma.users.update({
