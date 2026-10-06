@@ -1,4 +1,10 @@
 .env
+private.pem
+public.pem
+chatapp/frontend/chatapp/node_modules
+__pycache__
+.venv
+keys/*.pem
 frontend/node_modules
 frontend/.next
 services/auth/node_modules

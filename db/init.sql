@@ -100,6 +100,8 @@ CREATE TABLE conversations(
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TYPE MessageType AS ENUM ('chat', 'image', 'audio', 'application', 'delete_request');
+
 CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     conv_id UUID REFERENCES conversations(conv_id),
@@ -107,6 +109,8 @@ CREATE TABLE messages(
     receiver_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
+    title VARCHAR,
+    msg_type MessageType DEFAULT 'chat',
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

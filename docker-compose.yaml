@@ -1,11 +1,29 @@
 volumes:
   db:
+  uploads:
 
 networks:
   trans:
     driver: bridge
 
 services:
+  upload:
+    build: ./services/upload
+    container_name: upload_service
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "8080:9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+      - ./keys:/usr/src/keys:ro
+
   db:
     image: postgres:15
     container_name: db_trans
@@ -25,6 +43,7 @@ services:
     volumes:
       - db:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db/upload_init.sql:/docker-entrypoint-initdb.d/02-upload_init.sql:ro
 
   redis:
     image: redis:8.8
@@ -134,3 +153,19 @@ services:
       - ./keys:/usr/keys:ro
     restart:
       always
+  
+  chatapp:
+    build: ./services/chatapp
+    container_name: chatapp
+    restart: always
+    networks:
+      - trans
+    env_file:
+      - .env
+    ports:
+      - "9090:9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/src/keys:ro
