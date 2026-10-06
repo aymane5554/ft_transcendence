@@ -19,7 +19,7 @@ import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
 import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
-import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
+import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -195,7 +195,7 @@ export default function PharmaciesDashboard() {
     }
 
     if (pageLoading)
-        return <UsresPharmaciesPageSkeleton />
+        return <UsresPharmaciesProductPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>

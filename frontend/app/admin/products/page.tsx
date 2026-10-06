@@ -14,7 +14,7 @@ import "react-datepicker/dist/react-datepicker.css"
 import { HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
+import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
@@ -37,7 +37,7 @@ interface Products {
     category: string | null
 }
 
-export default function PharmaciesDashboard() {
+export default function ProductsDashboard() {
 
     const [products, setProducts] = useState<Products[]>([])
 
@@ -148,7 +148,7 @@ export default function PharmaciesDashboard() {
     }
 
     if (pageLoading)
-        return <UsresPharmaciesPageSkeleton />
+        return <UsresPharmaciesProductPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -169,7 +169,7 @@ export default function PharmaciesDashboard() {
                             onClick={(e) => {e.stopPropagation()}}
                         >
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Pharmacies</h2>
+                                <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Products</h2>
                                 <button
                                     onClick={() => setFilterOpen(false)}
                                     className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
@@ -480,7 +480,7 @@ export default function PharmaciesDashboard() {
                     </motion.div>
                 )}
             </AnimatePresence>
-            <DashTile title="Products Managment" desc="display informations about the Products, accept or reject" />
+            <DashTile title="Products Managment" desc="display informations about the Products, accept or reject or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
@@ -531,7 +531,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search ? 'couldn\'t fetch for products' : 'no Pharmacies found' }</td></tr>}
+                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search ? 'couldn\'t fetch for products' : 'no products found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

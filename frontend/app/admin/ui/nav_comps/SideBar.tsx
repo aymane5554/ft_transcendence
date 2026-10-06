@@ -14,8 +14,7 @@ export default function SideBar()
 
     async function logoutButton() {
         try {
-            const response = await fetch('http://localhost:4500/admin/logout', { credentials: 'include' })
-            const data = await response.json()
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/logout`, { credentials: 'include' })
             if (!response.ok)
                 return
             router.push('/login-admin')

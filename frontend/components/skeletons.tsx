@@ -1,4 +1,4 @@
-export function UsresPharmaciesPageSkeleton() {
+export function UsresPharmaciesProductPageSkeleton() {
     return (
         <div className="flex flex-1 flex-col gap-6 w-full h-screen pb-8 bg-[#F8F9FA]">
             <div className="w-full px-4 sm:px-8 md:px-12 lg:px-16 py-6 sm:py-12">

@@ -7,6 +7,6 @@ export const nls = [
 	{ name: 'Users', href: '/admin/users', icon: FiUser },
 	{ name: 'Pharmacies', href: '/admin/pharmacies', icon: FaStaffSnake },
 	{ name: 'Products', href: '/admin/products', icon: FaBriefcaseMedical },
-	{ name: 'Analytics', href: '/admin/analystics', icon: ChartNoAxesCombined },
+	{ name: 'Analytics', href: '/admin/analytics', icon: ChartNoAxesCombined },
 	{ name: 'Admins', href: '/admin/admins', icon: MdAdminPanelSettings }
 ]

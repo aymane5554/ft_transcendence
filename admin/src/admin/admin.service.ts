@@ -77,6 +77,7 @@ export class AdminService {
                     expires_at: new Date(requestUser.exp * 1000)
                 }
             })
+            response.clearCookie('token_2fa')
             await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
             const new_payload = {
                 user_id : user.user_id,

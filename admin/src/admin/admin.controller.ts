@@ -48,7 +48,6 @@ export class AdminController {
 
     //needs to be removed when finished
     @Post('/pharmacies')
-    @HttpCode(201)
     register(@Body() dto: CreatePharmacyDto) {
         return this.adminService.registerPharmacy(dto);
     }
@@ -97,6 +96,7 @@ export class AdminController {
         return this.adminService.logoutAdminService(request, response)
     }
 
+    //needs to be removed when finished
     @Post('products')
     async addProduct(@Body() dto: AddProductDto) {
         return this.adminService.addProductService(dto)
