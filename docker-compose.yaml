@@ -66,7 +66,7 @@ services:
       context: ./services/auth/
       dockerfile: dockerfile
     image: auth:ft_trans
-    container_name: auth-backend
+    container_name: auth
     restart: 'always'
     networks:
       - trans
