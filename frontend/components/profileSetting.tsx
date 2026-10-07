@@ -258,7 +258,7 @@ export default function ProfileSetting({
                   type="password"
                   value={currPassword}
                   onChange={(event) => setCurrPassword(event.target.value)}
-                  className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100"
+                  className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-(--text-caption) disabled:placeholder:text-(--text-caption)"
                   placeholder="Enter the Current password"
                   autoComplete="current-password"
                   disabled={hasOauth}
