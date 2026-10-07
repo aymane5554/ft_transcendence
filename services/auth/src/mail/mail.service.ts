@@ -68,7 +68,7 @@ export class MailService {
         await this.mailer.sendMail({
             from: 'Pharmap <contact@transcendence.com>',
             to: recipient,
-            subject: 'Resetting password request',
+            subject: '2 factor authentication code',
             html: `
                 <html>
                 <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151;">

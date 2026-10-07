@@ -16,7 +16,7 @@ export class AuthService {
 
     async registerUsersService(dto: registerDto) {
         try {
-            const encrypted_password: string = await bcrypt.hash(dto.password, 10)
+            const hashed_password: string = await bcrypt.hash(dto.password, 10)
             const user: users = await this.prisma.users.create({ data: {
                 first_name: dto.first_name,
                 last_name: dto.last_name,
@@ -25,7 +25,7 @@ export class AuthService {
                 region: dto.region,
                 city: dto.city,
                 role: dto.role,
-                password: encrypted_password
+                password: hashed_password
             } })
             return { user_id: user.user_id , message: 'user created successfully' }
         } catch(error) {
