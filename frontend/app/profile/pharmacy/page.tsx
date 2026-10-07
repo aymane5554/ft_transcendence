@@ -16,6 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { set_toast } from "@/lib/toast";
+import { redirect } from "next/navigation";
 
 export type PharmacyApiResponse = {
   name: string;
@@ -84,7 +85,7 @@ export function toPharmacyUpdatePayload(
 export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [profile, setProfile] = useState<PharmacyProfile | null>(null);
-  const [pharmacyMessage, setPharmacyMessage] = useState("");
+  const [pharmacyState, setPharmacyState] = useState(false);
   useEffect(() => {
     async function fetchPharmacy() {
       try {
@@ -94,7 +95,8 @@ export default function PharmacyPage() {
         );
         const data = await res.json();
         if (!res.ok) {
-          setPharmacyMessage(data.message);
+          set_toast(data.message, 0);
+          setPharmacyState(true);
           return;
         }
         setProfile(mapPharmacyResponse(data));
@@ -104,10 +106,11 @@ export default function PharmacyPage() {
     }
     fetchPharmacy();
   }, []);
-  if (!profile || pharmacyMessage.length != 0) {
+  if (pharmacyState) redirect("/");
+  if (!profile) {
     return (
       <section className="flex min-h-screen items-center justify-center">
-        <p className="text-l text-(--text-caption)">{pharmacyMessage}</p>
+        <p className="text-l text-(--text-caption)">Loading pharmacy...</p>
       </section>
     );
   }
