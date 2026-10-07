@@ -11,6 +11,14 @@ class Base(DeclarativeBase):
     pass
 
 
+class FileType(str, enum.Enum):
+    PROFILE = 'profile'
+    PRODUCT = 'product'
+    MESSAGE = 'message'
+    DOCUMENT = 'document'
+    PHARMACY = 'pharmacy'
+
+
 class GuardType(str, enum.Enum):
     JOUR = 'JOUR'
     NUIT = 'NUIT'
@@ -128,6 +136,8 @@ class Users(Base):
 
     conversations_ph: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.ph_id]', back_populates='ph')
     conversations_user: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.user_id]', back_populates='user')
+    files_receiver: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.receiver_id]', back_populates='receiver')
+    files_sender: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.sender_id]', back_populates='sender')
     pharmacies: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', uselist=False, back_populates='user')
     messages_receiver: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.receiver_id]', back_populates='receiver')
     messages_sender: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.sender_id]', back_populates='sender')
@@ -152,6 +162,28 @@ class Conversations(Base):
     ph: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[ph_id], back_populates='conversations_ph')
     user: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[user_id], back_populates='conversations_user')
     messages: Mapped[list['Messages']] = relationship('Messages', back_populates='conv')
+
+
+class Files(Base):
+    __tablename__ = 'files'
+    __table_args__ = (
+        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], ondelete='SET NULL', name='files_receiver_id_fkey'),
+        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='CASCADE', name='files_sender_id_fkey'),
+        PrimaryKeyConstraint('id', name='files_pkey')
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    sender_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'untitled'::text"))
+    extension: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    file_type: Mapped[FileType] = mapped_column(Enum(FileType, values_callable=lambda cls: [member.value for member in cls], name='file_type'), nullable=False)
+    media_type: Mapped[str] = mapped_column(Text, nullable=False)
+    receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
+
+    receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='files_receiver')
+    sender: Mapped['Users'] = relationship('Users', foreign_keys=[sender_id], back_populates='files_sender')
 
 
 class Pharmacies(Base):
@@ -183,6 +215,17 @@ class Pharmacies(Base):
     listed_products: Mapped[list['ListedProducts']] = relationship('ListedProducts', back_populates='ph')
     pharmacy_guards: Mapped[list['PharmacyGuards']] = relationship('PharmacyGuards', back_populates='ph')
     pharmacy_standard_hours: Mapped[list['PharmacyStandardHours']] = relationship('PharmacyStandardHours', back_populates='ph')
+
+
+class UsersStorage(Users):
+    __tablename__ = 'users_storage'
+    __table_args__ = (
+        ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='users_storage_user_id_fkey'),
+        PrimaryKeyConstraint('user_id', name='users_storage_pkey')
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    storage_used: Mapped[Optional[int]] = mapped_column(BigInteger, server_default=text('0'))
 
 
 class ListedProducts(Base):

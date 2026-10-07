@@ -145,3 +145,22 @@ CREATE TABLE PublicApi_clients(
     token VARCHAR NOT NULL UNIQUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE users_storage (
+    user_id UUID PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    storage_used BIGINT DEFAULT 0
+);
+
+CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
+
+CREATE TABLE files (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
+    title TEXT NOT NULL DEFAULT 'untitled',
+    extension TEXT NOT NULL DEFAULT '',
+    file_size INTEGER NOT NULL,
+    file_type file_type NOT NULL,
+    media_type TEXT NOT NULL, -- mime_type of the file
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
