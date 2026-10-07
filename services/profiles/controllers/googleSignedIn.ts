@@ -14,15 +14,14 @@ export default async function checkForGoogle(req: AuthRequest, res: Response) {
     }
     if (!user.password) {
       return res.status(200).json({
-        googleAuth: true,
+        hasOauth: true,
         message: "user is registered with google",
       });
-    } else {
-      return res.status(200).json({
-        googleAuth: false,
-        message: "user is not registered with google",
-      });
     }
+    return res.status(200).json({
+      hasOauth: false,
+      message: "user is not registered with google",
+    });
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: "server error" });
