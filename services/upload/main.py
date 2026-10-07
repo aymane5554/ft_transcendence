@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, uuid, jwt, logging
 from pathlib import Path
-from models import Files, UsersStorage
+from models import Files, UsersStorage, BlacklistedTokens, Users
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func
@@ -17,7 +17,7 @@ DATABASE_URL = os.getenv("UPLOAD_DB_URL")
 PUBLIC_KEY = Path(getenv("PUBLIC_KEY_UPLOAD")).read_text() if getenv("PUBLIC_KEY_UPLOAD") else None
 ALGORITHM = os.getenv("ALGORITHM")
 
-MAX_SIZE = 16 * 1024 * 1024           # 16 MB per file
+MAX_SIZE = 1 * 1024 * 1024           # 1 MB per file
 STORAGE_MAX_SIZE = 30 * 1024 * 1024   # 30 MB per user
 MAX_FILES_PER_REQUEST = 5             # also cap the request body in NGINX (client_max_body_size)
 
@@ -82,7 +82,7 @@ for _d in UPLOAD_DIRS.values():
     _d.mkdir(exist_ok=True, parents=True)
 
 
-def file_path(file_type: str, file_id, ext: str) -> Path:
+def file_path(file_type: str, file_id: uuid.UUID, ext: str) -> Path:
     """Single source of truth for where a file lives on disk."""
     return UPLOAD_DIRS[file_type] / f"{file_id}{ext}"
 
@@ -128,7 +128,7 @@ async def validate_upload(file: UploadFile, kind: str):
 # Assumes UsersStorage has a unique/primary-key user_id and storage_used with no other
 # required columns.
 
-async def lock_user_storage(db: AsyncSession, user_id) -> None:
+async def lock_user_storage(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.execute(
         pg_insert(UsersStorage)
         .values(user_id=user_id, storage_used=0)
@@ -141,7 +141,7 @@ async def lock_user_storage(db: AsyncSession, user_id) -> None:
     )
 
 
-async def adjust_storage(db: AsyncSession, user_id, delta: int) -> None:
+async def adjust_storage(db: AsyncSession, user_id: uuid.UUID, delta: int) -> None:
     """delta > 0 reserves space (rejected if over quota); delta < 0 refunds (clamped at 0)."""
     if delta == 0:
         return
@@ -171,22 +171,48 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def parse_uuid(value: object) -> uuid.UUID:
+    try:
+        return value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+    except (AttributeError, TypeError, ValueError) as error:
+        raise ValueError("Invalid UUID") from error
+
+
+async def _authenticate_token(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
+        blacklisted = await db.scalar(
+            select(BlacklistedTokens).where(BlacklistedTokens.token == token)
+        )
+        if blacklisted:
+            raise ValueError("Token has been revoked")
+        try:
+            payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get("user_id")
+            role = payload.get("role")
+            if not user_id or not role:
+                raise ValueError("Invalid token payload")
+            user_uuid = parse_uuid(user_id)
+            database_user = await db.get(Users, user_uuid)
+            if not database_user:
+                raise ValueError("Token is no longer valid")
+            database_role = getattr(database_user.role, "value", database_user.role)
+            if str(database_role) != role:
+                raise ValueError("Invalid token role")
+            return {"user_id": str(user_uuid), "role": role, "_token": token}
+        except jwt.ExpiredSignatureError:
+            raise ValueError("Token has expired") from None
+        except jwt.InvalidTokenError:
+            raise ValueError("Invalid token") from None
+
 
 async def login_required(request: Request):
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Token cookie missing")
-    try:
-        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("user_id")
-        role = payload.get("role")
-        if not user_id or not role:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token has expired")
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    return {"user_id": user_id, "role": role}
+    try:    
+        return await _authenticate_token(token)
+    except ValueError as error:
+        raise HTTPException(status_code=401, detail=str(error)) from error
 
 class FileResposeModel(BaseModel):
     file_id: str
@@ -214,8 +240,9 @@ def as_http_error(e: Exception) -> HTTPException:
     log.exception("upload failed", exc_info=e)
     return HTTPException(status_code=500, detail="Failed to save file")
 
-async def store_new_files(files: list[UploadFile], user_id, db: AsyncSession,
-                          file_type: str, kind: str, receiver_id=None) -> list[FileResposeModel]:
+async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: AsyncSession,
+                          file_type: str, kind: str,
+                          receiver_id: Optional[uuid.UUID] = None) -> list[FileResposeModel]:
     """All-or-nothing: either every file is on disk + in the DB + charged, or none is."""
     if not files:
         raise HTTPException(400, detail="No files provided")
@@ -259,7 +286,8 @@ async def store_new_files(files: list[UploadFile], user_id, db: AsyncSession,
     return [to_response(r) for r in rows]
 
 
-async def replace_picture(file: UploadFile, user_id, db: AsyncSession, file_type: str) -> FileResposeModel:
+async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession,
+                          file_type: str) -> FileResposeModel:
     """One picture per user per file_type: new one in, old ones out, quota net-adjusted."""
     new_id = uuid.uuid4()
     new_path: Optional[Path] = None
@@ -329,8 +357,12 @@ async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_re
 @app.post("/upload-messages", response_model=list[FileResposeModel])
 async def upload_messages(files: list[UploadFile], receiver_id: str = Body(),
                           user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+    try:
+        receiver_uuid = uuid.UUID(receiver_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid receiver ID") from None
     return await store_new_files(files, user["user_id"], db, file_type="message",
-                                 kind="message", receiver_id=receiver_id)
+                                 kind="message", receiver_id=receiver_uuid)
 
 
 @app.post("/upload-products", response_model=list[FileResposeModel])
@@ -342,15 +374,17 @@ async def upload_products(files: list[UploadFile], user: dict = Depends(login_re
 
 
 @app.delete("/file/{id}")
-async def delete_file(id: str, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
+async def delete_file(id: str, user: dict = Depends(login_required),
+                      db: AsyncSession = Depends(get_db)):
     user_id = user["user_id"]
     try:
         file_id = uuid.UUID(id)
+        user_uuid = parse_uuid(user_id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file ID")
+        raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     await lock_user_storage(db, user_id)              
-    result = await db.execute(select(Files).where(Files.sender_id == user_id, Files.id == file_id))
+    result = await db.execute(select(Files).where(Files.sender_id == user_uuid, Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
@@ -367,23 +401,24 @@ async def delete_file(id: str, user: dict = Depends(login_required), db: AsyncSe
 @app.get("/private-file/{id}")
 async def get_private_file(id: str, user: dict = Depends(login_required),
                    db: AsyncSession = Depends(get_db)) -> FileResponse:
-    user_id = str(user["user_id"])
+    user_id = user["user_id"]
     role = user["role"]
     try:
         file_id = uuid.UUID(id)
+        user_uuid = parse_uuid(user_id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file ID")
+        raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     result = await db.execute(select(Files).where(Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
 
-    sender = str(file.sender_id)
-    receiver = str(file.receiver_id) if file.receiver_id else None
-    if file.file_type == "message" and user_id not in (sender, receiver):
+    sender = file.sender_id
+    receiver = file.receiver_id
+    if file.file_type == "message" and user_uuid not in (sender, receiver):
         raise HTTPException(status_code=403, detail="Access denied")
-    if file.file_type == "document" and (user_id != sender and role != "pharmacy"): 
+    if file.file_type == "document" and (user_uuid != sender and role != "pharmacy"): 
         raise HTTPException(status_code=403, detail="Access denied")
 
     full_path = file_path(file.file_type, file.id, file.extension)
@@ -401,7 +436,7 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
     try:
         file_id = uuid.UUID(id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file ID")
+        raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     result = await db.execute(select(Files).where(Files.id == file_id))
     file = result.scalar_one_or_none()

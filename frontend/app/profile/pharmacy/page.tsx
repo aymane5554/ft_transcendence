@@ -15,6 +15,7 @@ import {
   Phone,
   UserRound,
 } from "lucide-react";
+import { set_toast } from "@/lib/toast";
 
 export type PharmacyApiResponse = {
   name: string;
@@ -83,14 +84,19 @@ export function toPharmacyUpdatePayload(
 export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [profile, setProfile] = useState<PharmacyProfile | null>(null);
+  const [pharmacyMessage, setPharmacyMessage] = useState("");
   useEffect(() => {
     async function fetchPharmacy() {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`, { credentials: 'include' });
-        if (!res.ok) {
-          throw new Error("failed to fetch data");
-        }
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`,
+          { credentials: "include" },
+        );
         const data = await res.json();
+        if (!res.ok) {
+          setPharmacyMessage(data.message);
+          return;
+        }
         setProfile(mapPharmacyResponse(data));
       } catch (error) {
         console.log(error);
@@ -98,10 +104,10 @@ export default function PharmacyPage() {
     }
     fetchPharmacy();
   }, []);
-  if (!profile) {
+  if (!profile || pharmacyMessage.length != 0) {
     return (
       <section className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-(--text-caption)">Loading pharmacy...</p>
+        <p className="text-l text-(--text-caption)">{pharmacyMessage}</p>
       </section>
     );
   }
@@ -118,21 +124,24 @@ export default function PharmacyPage() {
     const updatePayload = toPharmacyUpdatePayload(values);
     const updateProfile = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`, {
-          method: "PATCH",
-          credentials: 'include',
-          headers: {
-            "Content-Type": "application/json",
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy`,
+          {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: updatePayload.name,
+              phone: updatePayload.phone_number,
+              city: updatePayload.city,
+              region: updatePayload.region,
+              longitude: updatePayload.longitude,
+              latitude: updatePayload.latitude,
+            }),
           },
-          body: JSON.stringify({
-            name: updatePayload.name,
-            phone: updatePayload.phone_number,
-            city: updatePayload.city,
-            region: updatePayload.region,
-            longitude: updatePayload.longitude,
-            latitude: updatePayload.latitude,
-          }),
-        });
+        );
         if (!res.ok) {
         }
       } catch (err) {
