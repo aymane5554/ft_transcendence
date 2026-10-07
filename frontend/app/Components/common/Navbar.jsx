@@ -30,20 +30,20 @@ export default function NavBar() {
         }
     }
     useEffect(() => {
-        async function  verifyToken()
-        {
-            try
-            {
-                const response = await fetch(`http://localhost:4000/auth/verify-token`,
-                    {credentials: "include"}
-                )
-                setLogged(response.ok)
-            }
-            catch(error)
-            {
-                setLogged(false)
-            }
-        }
+        // async function  verifyToken()
+        // {
+        //     try
+        //     {
+        //         const response = await fetch(`http://localhost:4000/auth/verify-token`,
+        //             {credentials: "include"}
+        //         )
+        //         setLogged(response.ok)
+        //     }
+        //     catch(error)
+        //     {
+        //         setLogged(false)
+        //     }
+        // }
 
 
         function handleClickOutside(e) {

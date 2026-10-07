@@ -7,8 +7,7 @@ import jwt from "jsonwebtoken";
 
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-
-
+import { Redis } from "ioredis";
 const app = express();
 const PORT = 3003;
 
@@ -39,21 +38,74 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-function authMiddleware(req: Request, _res: Response, next: NextFunction) {
+const REDIS_FALLBACK_TIMEOUT_MS = 800;
+
+const redis = new Redis({
+  host: process.env.REDIS_HOST ?? "redis",
+  port: Number(process.env.REDIS_PORT ?? 6379),
+  maxRetriesPerRequest: 1,
+  connectTimeout: 700,
+  enableOfflineQueue: false
+});
+
+redis.on("error", (err) => {
+  console.error("Redis error:", err.message);
+});
+
+const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
+
+// async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
+//   return new Promise<T>((resolve, reject) => {
+//     const timeout = setTimeout(() => {
+//       reject(new Error(message));
+//     }, timeoutMs);
+
+//     promise
+//       .then((value) => {
+//         clearTimeout(timeout);
+//         resolve(value);
+//       })
+//       .catch((error) => {
+//         clearTimeout(timeout);
+//         reject(error);
+//       });
+//   });
+// }
+
+
+
+async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
   try {
     const token = req.cookies.access_token;
 
-    if (!token) {
-      req.user = null;
-      return next();
-    }
 
-    const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
+    if (!token) 
+      throw false;
+
     const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
 
+    let blacklisted = false
+
+    try {
+      const exists = await redis.exists(`blacklist:${token}`);
+      blacklisted = exists === 1;
+    } catch {
+      const result = await prisma.blacklisted_tokens.findFirst({
+        where: {
+          token,
+        },
+      });
+      console.log("Prisma blacklist result:", result);
+
+      blacklisted = result !== null;
+    }
+    if (blacklisted)
+      throw false;
     req.user = payload;
+
     return next();
   } catch {
+    console.log("user not logged");
     req.user = null;
     return next();
   }
