@@ -50,12 +50,7 @@ export default function Login() {
                 return
             }
             setloading(false)
-            if (data.enable_2fa){
-                router.push('/login/2fa')
-                return
-            }
-            set_toast(data.message, 1)
-            router.push('/')
+            data.enable_2fa ? router.push('/login/2fa') : router.push('/')
         } catch(error) {
             setloading(false)
             console.log(error)
