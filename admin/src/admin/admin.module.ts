@@ -7,12 +7,13 @@ import { MailService } from '../mail/mail.service';
 import { readFileSync } from 'fs'
 import { UserCleanService } from '../cron/user.clean.service';
 import { RedisService } from '../redis/redis.service'
+import { GpdrService } from '../gpdr/gpdr.service';
 
 @Module({
 	imports: [
 		JwtModule.register({
-			privateKey: readFileSync('/usr/keys/private-key.pem', 'utf-8'),
-			publicKey: readFileSync('/usr/keys/private-key.pem', 'utf-8'),
+			privateKey: readFileSync('../keys/private-key.pem', 'utf-8'),
+			publicKey: readFileSync('../keys/private-key.pem', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		})
 	],
