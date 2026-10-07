@@ -364,10 +364,11 @@ async def delete_file(id: str, user: dict = Depends(login_required), db: AsyncSe
     return {"detail": "File deleted successfully"}
 
 
-@app.get("/file/{id}")
-async def get_file(id: str, user: dict = Depends(login_required),
+@app.get("/private-file/{id}")
+async def get_private_file(id: str, user: dict = Depends(login_required),
                    db: AsyncSession = Depends(get_db)) -> FileResponse:
     user_id = str(user["user_id"])
+    role = user["role"]
     try:
         file_id = uuid.UUID(id)
     except ValueError:
@@ -382,9 +383,32 @@ async def get_file(id: str, user: dict = Depends(login_required),
     receiver = str(file.receiver_id) if file.receiver_id else None
     if file.file_type == "message" and user_id not in (sender, receiver):
         raise HTTPException(status_code=403, detail="Access denied")
-    if file.file_type == "document" and user_id != sender: 
+    if file.file_type == "document" and (user_id != sender and role != "pharmacy"): 
         raise HTTPException(status_code=403, detail="Access denied")
 
+    full_path = file_path(file.file_type, file.id, file.extension)
+    if not full_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        path=full_path,
+        media_type=file.media_type,
+        filename=file.title,
+        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
+    )
+
+@app.get("/public-file/{id}")
+async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileResponse:
+    try:
+        file_id = uuid.UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid file ID")
+
+    result = await db.execute(select(Files).where(Files.id == file_id))
+    file = result.scalar_one_or_none()
+    if not file:
+        raise HTTPException(status_code=404, detail="File not found")
+    if file.file_type in ("message", "document"):
+        raise HTTPException(status_code=403, detail="Access denied")
     full_path = file_path(file.file_type, file.id, file.extension)
     if not full_path.exists():
         raise HTTPException(status_code=404, detail="File not found")

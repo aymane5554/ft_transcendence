@@ -10,7 +10,7 @@ export function MessageContent({ message }: { message: Message }) {
         return (
             <>
                 <Image
-                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`}
+                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`}
                     alt="Shared"
                     width={500}
                     height={500}
@@ -24,7 +24,7 @@ export function MessageContent({ message }: { message: Message }) {
                         onClick={() => setIsImageMaximized(false)}
                     >
                         <Image
-                            src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`}
+                            src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`}
                             alt="Shared"
                             width={1200}
                             height={1200}
@@ -43,7 +43,7 @@ export function MessageContent({ message }: { message: Message }) {
     else if (message.type === "application")
     {
         return (
-            <a className="text-blue-500 hover:underline" href={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/file/${message.content}`} download target="_blank" rel="noopener noreferrer">
+            <a className="text-blue-500 hover:underline" href={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`} download target="_blank" rel="noopener noreferrer">
                 {message.title ?? "Download File"}
             </a>
         );
