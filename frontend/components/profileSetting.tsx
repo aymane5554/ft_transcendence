@@ -20,7 +20,10 @@ type ProfileSettingProps = {
   initialTwoFactorEnabled: boolean;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
-  onChangePassword?: (currpasword: string, password: string) => Promise<boolean>;
+  onChangePassword?: (
+    currpasword: string,
+    password: string,
+  ) => Promise<boolean>;
 };
 
 export default function ProfileSetting({
@@ -43,6 +46,7 @@ export default function ProfileSetting({
   const [confirmedPassword, setConfirmedPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
+  const [hasOauth, setHasOauth] = useState(false);
   useEffect(() => {
     setIsTwoFactorEnabled(initialTwoFactorEnabled);
   }, [initialTwoFactorEnabled]);
@@ -76,6 +80,23 @@ export default function ProfileSetting({
       set_toast("Unable to connect to the server.", 0);
     }
   };
+  useEffect(() => {
+    const getOauth = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/has_0auth`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          set_toast(data.message, 0);
+          return;
+        }
+        setHasOauth(Boolean(data.hasOauth));
+      } catch (error) {}
+    };
+    getOauth();
+  }, []);
   useEffect(() => {
     if (!open) return;
 
@@ -240,6 +261,7 @@ export default function ProfileSetting({
                   className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100"
                   placeholder="Enter the Current password"
                   autoComplete="current-password"
+                  disabled={hasOauth}
                 />
               </label>
               <label className="block space-y-2">
