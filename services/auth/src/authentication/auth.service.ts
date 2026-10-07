@@ -7,12 +7,23 @@ import { JwtService } from '@nestjs/jwt'
 import { randomBytes } from 'crypto'
 import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
-import * as crypto from 'crypto';
-import { RedisService } from '../redis/redis.service';
+import * as crypto from 'crypto'
+import { RedisService } from '../redis/redis.service'
 
 @Injectable()
 export class AuthService {
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
+
+    private async notifyAnalytics() {
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+    }
 
     async registerUsersService(dto: registerDto) {
         try {
@@ -27,6 +38,7 @@ export class AuthService {
                 role: dto.role,
                 password: hashed_password
             } })
+            // this.notifyAnalytics()
             return { user_id: user.user_id , message: 'user created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
@@ -229,7 +241,7 @@ export class AuthService {
                 sameSite: 'lax',
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/home`)
+            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
             throw new InternalServerErrorException('something went wrong, try again later')
