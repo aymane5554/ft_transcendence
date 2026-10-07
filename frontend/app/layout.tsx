@@ -7,7 +7,7 @@ import { Suspense } from "react"
 export const metadata: Metadata = {
   title: "PHARMINFO",
   description: "PHARMINFO",
-  icons: '@/public/logo.png'
+  icons: '/logo.png'
 };
 
 export default function RootLayout({

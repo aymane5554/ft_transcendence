@@ -21,7 +21,11 @@ export default function PharmacyActions({ pharmacyRequest }: Props) {
           <div className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg hover:bg-emerald-800" onClick={() => { router.push("/dashboard") }}>
             Manage your pharmacy
           </div>
-        ) : (
+        ) : pharmacyRequest === "rejected" ? 
+          <div className="rounded-2xl border border-red-500 bg-red-50 px-6 py-4 font-semibold text-amber-800 shadow-sm">
+            Unfortunatly Your request has been rejected
+          </div>
+        : (
           <button
             onClick={() => setShowPharmacyForm(true)}
             className="rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg"

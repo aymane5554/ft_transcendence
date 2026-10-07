@@ -2,9 +2,17 @@ import "./globals.css";
 import SideBar from '@/components/SideBar';
 import MobileTopBar from "@/components/nav_comps/mobile_top_bar";
 import MobileBottomNav from "@/components/nav_comps/mobile_bottom_nav";
-import { verfyDashboard } from '@/lib/dal';
+import { verfyDashboard } from '@/lib/dashboard_auth_dal';
 import { redirect } from 'next/navigation';
 import { Suspense } from "react";
+import type { Metadata } from "next";
+
+
+export const metadata: Metadata = {
+  title: "PHARMINFO - Dashboard",
+  description: "PHARMINFO - Pharmacy Dashboard",
+  icons: '/logo.png'
+};
 
 
 export default async function dashboardLayout({

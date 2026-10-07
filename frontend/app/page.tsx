@@ -1,12 +1,13 @@
-
 import { getHomeData } from "@/lib/home";
 import PharmacyActions from "@/components/PharmacyActions";
-
+import Errortoast from "@/components/ErrorToast"
 
 export default async function Home() {
-    const {userRole, pharmacyRequest, pharmacyCount} = await getHomeData()
+    const {userRole, pharmacyRequest, pharmacyCount} = await getHomeData();
 
     return (
+        <>
+        <Errortoast />
         <div className="min-h-screen">
             <div className="mx-auto px-6 pb-16 lg:px-8">
                 <div className="pb-6 pt-6">
@@ -213,6 +214,7 @@ export default async function Home() {
                 </div>
             </div>
         </div>
+        </>
     );
 }
 
