@@ -1,5 +1,6 @@
 import { deleteDB, openDB, DBSchema, IDBPDatabase } from "idb";
 import { Message } from "../ui/conversation";
+import { set_toast } from "@/utils/toast";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
@@ -34,6 +35,7 @@ export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
     return await openChatDb();
   } catch (error) {
     console.warn('Chat cache is unavailable; recreating it:', error);
+    set_toast("Chat cache is unavailable", 0);
     await deleteDB('ft_transcendence');
     return await openChatDb();
   }
@@ -56,6 +58,7 @@ export const getConvPrevMessages = async (conv_id: string, last_message_timestam
     return messages.slice(Math.max(0, lastMessageIndex - limit), lastMessageIndex);
   } catch (error) {
     console.warn('Unable to read the chat cache:', error);
+    set_toast("Unable to read cached chat messages", 0);
     return [];
   }
 };
@@ -66,6 +69,7 @@ export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB> | nu
     await db.put('messages', message);
   } catch (error) {
     console.warn('Unable to write to the chat cache:', error);
+    set_toast("Unable to save the chat message", 0);
   }
 };
 
@@ -75,6 +79,7 @@ export const deleteMessageCache = async (messageId: string, db: IDBPDatabase<Cha
     await db.delete('messages', messageId);
   } catch (error) {
     console.warn('Unable to delete the chat message from cache:', error);
+    set_toast("Unable to delete the cached message", 0);
   }
 };
 
@@ -114,6 +119,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     });
     if (!data.ok) {
         console.error("Error fetching pending messages:", data.statusText);
+        set_toast("Unable to load pending messages", 0);
         return;
     }
     const pendingMessages = await data.json();

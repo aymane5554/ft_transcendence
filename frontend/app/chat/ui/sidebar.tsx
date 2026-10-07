@@ -1,6 +1,7 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
+import { set_toast } from "@/utils/toast";
 
 export class ConversationClass {
   constructor(public id: string, public receiverId: string, public senderId: string, public name: string, public rating: number, public status: string, public image: string) {}
@@ -32,6 +33,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
         const data = await response.json();
         if (!Array.isArray(data)) {
           console.error('Invalid response format:', data);
+          set_toast("Unable to load conversations", 0);
           setIsLoading(false);
           return;
         }
@@ -57,6 +59,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
         );
       } catch (error) {
         console.error('Error fetching conversations:', error);
+        set_toast(error instanceof Error ? error.message : "Unable to load conversations", 0);
       } finally {
         setIsLoading(false);
       }

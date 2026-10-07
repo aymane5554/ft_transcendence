@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ConversationClass } from "./sidebar";
+import { set_toast } from "@/utils/toast";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
@@ -29,6 +30,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         const data = await response.json();
         if (!Array.isArray(data)) {
           console.error('Invalid response format:', data);
+          set_toast("Unable to load conversations", 0);
           setIsLoading(false);
           return;
         }
@@ -55,6 +57,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         );
       } catch (error) {
         console.error('Error fetching conversations:', error);
+        set_toast(error instanceof Error ? error.message : "Unable to load conversations", 0);
       } finally {
         setIsLoading(false);
       }

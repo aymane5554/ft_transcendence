@@ -8,6 +8,7 @@ import './chat.css';
 import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage, deleteMessageCache} from "./lib/libcache";
+import { set_toast } from "@/utils/toast";
 
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
@@ -25,6 +26,7 @@ export default function Home() {
   const convRef = useRef<ConversationClass | null>(conversation);
   const dbRef = useRef<any>(null);
   const dbInitRef = useRef(false);
+  const websocketInitRef = useRef(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -32,11 +34,20 @@ export default function Home() {
     dbInitRef.current = true;
 
     async function init() {
-      const res = await fetch(`${API_BASE}/user`, {
-        credentials: 'include',
-      });
+      let res: Response;
+      try {
+        res = await fetch(`${API_BASE}/user`, {
+          credentials: 'include',
+        });
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+        set_toast(error instanceof Error ? error.message : "Failed to load your chat account", 0);
+        setIsLoading(false);
+        return;
+      }
       if (!res.ok) {
         console.error("Failed to fetch user data:", res.statusText);
+        set_toast("Failed to load your chat account", 0);
         setIsLoading(false);
         return;
       }
@@ -52,6 +63,7 @@ export default function Home() {
         await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews);
       } catch (error) {
         console.error("Failed to initialize database and load messages:", error);
+        set_toast(error instanceof Error ? error.message : "Failed to load chat messages", 0);
         await fetchPendingMessages(null, setMessages, messagessRef, setNews);
       } finally {
         setIsLoading(false);
@@ -80,6 +92,9 @@ export default function Home() {
   }, []);
   
   useEffect(() => {
+    if (websocketInitRef.current) return;
+    websocketInitRef.current = true;
+
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let reconnectDelay = 1000;
     let disposed = false;
@@ -92,6 +107,12 @@ export default function Home() {
       socketRef.current = socket;
 
       socket.addEventListener('open', () => {
+        // React may unmount the page while this socket is still connecting.
+        // Closing a CONNECTING socket causes the browser warning reported here.
+        if (disposed) {
+          socket.close(1000, 'Component unmounted');
+          return;
+        }
         reconnectDelay = 1000;
         console.log('Connected to WebSocket server');
       });
@@ -102,6 +123,7 @@ export default function Home() {
           data = JSON.parse(event.data);
         } catch (error) {
           console.error('Invalid WebSocket message:', error);
+          set_toast("Received an invalid chat response", 0);
           return;
         }
       if (data.type === 'chat' || data.type === 'image' || data.type === 'audio' || data.type === 'application') {
@@ -174,8 +196,10 @@ export default function Home() {
         });
         } catch (error) {
           console.error("Error deleting message from cache:", error);
+          set_toast("Failed to delete the message", 0);
         }
       } else if (data.type === 'send_error') {
+        set_toast(data.content || "Failed to send message", 0);
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true, new Date(data.timestamp), false, data.title ?? null);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
@@ -194,6 +218,7 @@ export default function Home() {
         });
       } else if (data.type === 'error') {
         console.error('Error:', data.content);
+        set_toast(data.content || "A chat error occurred", 0);
       } else if (data.type === 'info') {
         console.log('Info:', data.content);
       }
@@ -214,7 +239,10 @@ export default function Home() {
       });
 
       socket.addEventListener('error', (error) => {
-        console.log('WebSocket error:', error);
+        if (!disposed) {
+          console.log('WebSocket error:', error);
+          set_toast("Chat connection error", 0);
+        }
       });
 
       socket.addEventListener('close', (event) => {
@@ -231,10 +259,13 @@ export default function Home() {
 
     return () => {
       disposed = true;
+      websocketInitRef.current = false;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       const socket = socketRef.current;
       socketRef.current = null;
-      if (socket && socket.readyState !== WebSocket.CLOSED) {
+      // Do not call close() while CONNECTING; the open handler handles a late
+      // connection after teardown.
+      if (socket && socket.readyState === WebSocket.OPEN) {
         socket.close(1000, 'Component unmounted');
       }
     };

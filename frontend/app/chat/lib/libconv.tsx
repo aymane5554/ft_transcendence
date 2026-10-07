@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { ConversationClass } from "../ui/sidebar";
 import { Message } from "../ui/conversation";
 import { deleteMessageCache } from "./libcache";
+import { set_toast } from "@/utils/toast";
 
 export const sendMessage = (conversation: ConversationClass, inputMessage: string, socketRef: React.RefObject<WebSocket | null>, setInputMessage: React.Dispatch<React.SetStateAction<string>>) => {
 if (inputMessage.trim() && conversation) {
+    if (socketRef.current?.readyState !== WebSocket.OPEN) {
+        set_toast("Chat connection is unavailable", 0);
+        return;
+    }
     socketRef.current?.send(JSON.stringify({
     type: 'chat',
     content: inputMessage,
@@ -15,8 +20,12 @@ if (inputMessage.trim() && conversation) {
     setInputMessage('');
 }};
 
-export const deleteMessage = async (messageId: string, conversation: ConversationClass, dbRef: any | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, socketRef: React.RefObject<WebSocket>) => {
+export const deleteMessage = async (messageId: string, conversation: ConversationClass, dbRef: any | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, socketRef: React.RefObject<WebSocket | null>) => {
     if (messageId) {
+        if (socketRef.current?.readyState !== WebSocket.OPEN) {
+            set_toast("Chat connection is unavailable", 0);
+            return;
+        }
         try {
         socketRef.current?.send(JSON.stringify({
             type: 'delete_message',
@@ -28,6 +37,7 @@ export const deleteMessage = async (messageId: string, conversation: Conversatio
         }));
         } catch (error) {
             console.error("Error deleting message:", error);
+            set_toast("Failed to delete the message", 0);
         }
     }
 };

@@ -8,6 +8,7 @@ import { addMessage, ChatDB, getConvPrevMessages } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
 import { DashRing } from "./upload_ui";
 import { Uploads } from "./conversation";
+import { set_toast } from "@/utils/toast";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
@@ -116,6 +117,9 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     setIsLoading(false);
                 } else {
                     console.error("Failed to fetch previous messages");
+                    set_toast("Failed to fetch previous messages", 0);
+                    loadingRef.current = false;
+                    setIsLoading(false);
                 }
             }
         })
@@ -147,9 +151,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             }
             cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp,limit, dbRef.current as IDBPDatabase<ChatDB>);
             limit -= cachedMessages.length;
-            for (const msg of cachedMessages) {
-                console.log("cached message:", msg.content, msg.timestamp);
-            }
         }
         fetchCachedMessages()
         .then(() =>{
@@ -204,6 +205,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             })
             .catch(error => {
                 console.error("Error fetching previous messages:", error);
+                set_toast(error instanceof Error ? error.message : "Failed to fetch previous messages", 0);
             });
         });
     }, []);
