@@ -11,7 +11,7 @@ import checkForGoogle from "../controllers/googleSignedIn";
 
 export const usersRouter: Router = express.Router();
 
-usersRouter.get("/:id", getUserById);
+usersRouter.get("/public/:id", getUserById);
 
 //adding middleware for authorization and authentication
 //own profile (getting id from jwt)
