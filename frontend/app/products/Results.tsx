@@ -1,10 +1,9 @@
-"use client";
+"use client"
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import {type Medicament} from "./types/productPageTypes"
 import MedicamentCard from "./MedicamentCard";
 import FiltersDesktop from "./FiltersDesktop";
+import FiltersMobile from "./FiltersMobile";
 
 type ResultsProps = {
   search: string;
@@ -21,69 +20,6 @@ export default function Results({
   locationEmpty,
   region,
 }: ResultsProps) {
-  const sortOptions = [
-    { label: "Price ascending", value: "Price asc", icon: "arrow_upward" },
-    { label: "Price descending", value: "Price desc", icon: "arrow_downward" },
-  ];
-
-  const [showFilterMobile, setShowFilterMobile] = useState(false);
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const filterRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!showFilterMobile) {
-      return;
-    }
-
-    const handleClickOutsideFilter = (event: MouseEvent) => {
-      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
-        setShowFilterMobile(false);
-      }
-    };
-
-    document.addEventListener("click", handleClickOutsideFilter);
-
-    return () => {
-      document.removeEventListener("click", handleClickOutsideFilter);
-    };
-  }, [showFilterMobile]);
-
-  function handleFilter(name: string, value: string, checked: boolean) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (checked) {
-      params.set(name, value);
-    } else {
-      params.delete(name);
-    }
-
-    params.set("page", "1");
-    router.push(`?${params.toString()}`);
-  }
-
-  function handleToggle(name: string, checked: boolean) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (checked) {
-      params.set(name, "true");
-    } else {
-      params.delete(name);
-    }
-
-    params.set("page", "1");
-    router.push(`?${params.toString()}`);
-  }
-
-  function handleSortSelection(value: string) {
-    handleFilter("Sort", value, true);
-    setShowFilterMobile(false);
-  }
-
-  function handleAvailabilityToggle(name: string) {
-    const isActive = searchParams.get(name) === "true";
-    handleToggle(name, !isActive);
-  }
 
   return (
     <>
@@ -103,72 +39,7 @@ export default function Results({
       <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
         <FiltersDesktop isLogged={isLogged}/>
 
-        <div ref={filterRef} className="relative mb-4 overflow-visible md:hidden">
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            <button
-              type="button"
-              onClick={() => setShowFilterMobile((prev) => !prev)}
-              className="whitespace-nowrap rounded-full bg-mist-200 px-5 py-2 text-base font-medium text-gray-700 shadow-sm ring-1 ring-mist-300 inline-flex gap-2 items-center "
-            >
-              <span className="material-symbols-outlined">tune</span>
-              Filters
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAvailabilityToggle("stock")}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("stock") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
-            >
-              <span className="material-symbols-outlined">check</span>
-              In stock
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAvailabilityToggle("verified")}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("verified") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
-            >
-              <span className="material-symbols-outlined">verified</span>
-              Verified
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const params = new URLSearchParams(searchParams.toString());
-                if (searchParams.get("location") === "global") {
-                  params.delete("location");
-                } else {
-                  params.set("location", "global");
-                }
-                params.set("page", "1");
-                router.push(`?${params.toString()}`);
-              }}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("location") === "global" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
-            >
-              <span className="material-symbols-outlined">globe</span>
-              global search
-            </button>
-          </div>
-
-          {showFilterMobile && (
-            <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-mist-300 bg-white shadow-xl">
-              <div className="border-b border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
-                Sort by
-              </div>
-              <div className="divide-y divide-mist-200">
-                {sortOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => handleSortSelection(option.value)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition hover:bg-mist-100 ${searchParams.get("Sort") === option.value ? "bg-mist-100 text-green-900" : "text-gray-700"}`}
-                  >
-                    <span>{option.label}</span>
-                    <span className="material-symbols-outlined text-lg text-green-700">{option.icon}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <FiltersMobile isLogged={isLogged}/>
 
         <div className="flex-1 min-w-0 md:pl-4 lg:pl-10">
           {locationEmpty ? (
