@@ -83,7 +83,13 @@ export class AdminService {
                 user_id : user.user_id,
                 role: user.role
             }
-            const token : string = await this.jwt.signAsync(new_payload)
+            let token: string
+            try {
+                token = await this.jwt.signAsync(new_payload)
+            } catch (error) {
+                console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
+                throw new InternalServerErrorException('something went wrong, try again later')
+            }
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
@@ -92,10 +98,6 @@ export class AdminService {
         } catch (error) {
             if (error instanceof HttpException)
                 throw error
-            if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session, try to login again')
-			}
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -303,7 +305,7 @@ export class AdminService {
 
     async addAdminService(dto: addAdminDto) {
         try {
-            const encrypted_password: string = await bcrypt.hash(dto.password, 10)
+            const hashed_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.create({
                 data: {
                     first_name: dto.firstName,
@@ -313,7 +315,7 @@ export class AdminService {
                     region: dto.region,
                     city: dto.city,
                     role: dto.role,
-                    password: encrypted_password
+                    password: hashed_password
                 }
             })
             return { message: 'Admin created successfully' }
@@ -557,6 +559,26 @@ export class AdminService {
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getAnalyticsService() {
+        const now = new Date()
+
+        const totalUsers = await this.prisma.users.count()
+        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: new Date(now.getFullYear(), now.getMonth(), 1) } } })
+        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
+        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
+
+        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
+        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
+        const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
+        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
+
+        
+        return {
+            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+            totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
         }
     }
 }
