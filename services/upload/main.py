@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, uuid, jwt, logging
 from pathlib import Path
-from models import Files, UsersStorage
+from models import Files, UsersStorage, BlacklistedTokens, Users
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func
@@ -171,26 +171,48 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def parse_uuid(value: object) -> uuid.UUID:
+    try:
+        return value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+    except (AttributeError, TypeError, ValueError) as error:
+        raise ValueError("Invalid UUID") from error
+
+
+async def _authenticate_token(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
+        blacklisted = await db.scalar(
+            select(BlacklistedTokens).where(BlacklistedTokens.token == token)
+        )
+        if blacklisted:
+            raise ValueError("Token has been revoked")
+        try:
+            payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get("user_id")
+            role = payload.get("role")
+            if not user_id or not role:
+                raise ValueError("Invalid token payload")
+            user_uuid = parse_uuid(user_id)
+            database_user = await db.get(Users, user_uuid)
+            if not database_user:
+                raise ValueError("Token is no longer valid")
+            database_role = getattr(database_user.role, "value", database_user.role)
+            if str(database_role) != role:
+                raise ValueError("Invalid token role")
+            return {"user_id": str(user_uuid), "role": role, "_token": token}
+        except jwt.ExpiredSignatureError:
+            raise ValueError("Token has expired") from None
+        except jwt.InvalidTokenError:
+            raise ValueError("Invalid token") from None
+
 
 async def login_required(request: Request):
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Token cookie missing")
-    try:
-        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("user_id")
-        role = payload.get("role")
-        if not user_id or not role:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-        try:
-            user_id = uuid.UUID(str(user_id))
-        except (AttributeError, TypeError, ValueError):
-            raise HTTPException(status_code=401, detail="Invalid token payload") from None
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token has expired")
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    return {"user_id": user_id, "role": role}
+    try:    
+        return await _authenticate_token(token)
+    except ValueError as error:
+        raise HTTPException(status_code=401, detail=str(error)) from error
 
 class FileResposeModel(BaseModel):
     file_id: str
@@ -357,11 +379,12 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     user_id = user["user_id"]
     try:
         file_id = uuid.UUID(id)
+        user_uuid = parse_uuid(user_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     await lock_user_storage(db, user_id)              
-    result = await db.execute(select(Files).where(Files.sender_id == user_id, Files.id == file_id))
+    result = await db.execute(select(Files).where(Files.sender_id == user_uuid, Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
@@ -382,6 +405,7 @@ async def get_private_file(id: str, user: dict = Depends(login_required),
     role = user["role"]
     try:
         file_id = uuid.UUID(id)
+        user_uuid = parse_uuid(user_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
@@ -392,9 +416,9 @@ async def get_private_file(id: str, user: dict = Depends(login_required),
 
     sender = file.sender_id
     receiver = file.receiver_id
-    if file.file_type == "message" and user_id not in (sender, receiver):
+    if file.file_type == "message" and user_uuid not in (sender, receiver):
         raise HTTPException(status_code=403, detail="Access denied")
-    if file.file_type == "document" and (user_id != sender and role != "pharmacy"): 
+    if file.file_type == "document" and (user_uuid != sender and role != "pharmacy"): 
         raise HTTPException(status_code=403, detail="Access denied")
 
     full_path = file_path(file.file_type, file.id, file.extension)
