@@ -1,14 +1,17 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Param, HttpCode } from '@nestjs/common'
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, verifyRejectProductDto, AddProductDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
+        CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto,
+        getProductsParamsDto, verifyRejectProductDto, AddProductDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
+import { AdminGateway } from './admin.gateway'
 
 @Controller('admin')
 export class AdminController {
-    constructor( private adminService: AdminService ) {}
+    constructor( private adminService: AdminService, private adminGateway: AdminGateway ) {}
 
     @Get('/verify-token')
     @UseGuards(AdminJWTGuard)
@@ -115,5 +118,12 @@ export class AdminController {
     @Delete('/delete-product')
     deleteProduct(@Query() dto: deleteIdDto) {
         return this.adminService.deleteProductService(dto.id)
+    }
+
+    @Post('/analytics')
+    getAnalytics(@Headers('send-analytics-key') key: string) {
+        if (key !== `${process.env.SEND_ANALYTICS_KEY}`)
+            throw new ForbiddenException('this action is frobidden')
+        return this.adminGateway.sendAnalytics()
     }
 }
