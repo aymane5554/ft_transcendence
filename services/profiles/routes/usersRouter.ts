@@ -8,6 +8,7 @@ import AuthMiddleware from "../middleware/AuthMiddleware";
 import enable2fa from "../controllers/enable2fa";
 import updatePassword from "../controllers/upatePassword";
 import checkForGoogle from "../controllers/googleSignedIn";
+import isUserLoggedin from "../controllers/isUsrLoggedin";
 
 export const usersRouter: Router = express.Router();
 
@@ -16,6 +17,7 @@ usersRouter.get("/public/:id", getUserById);
 //adding middleware for authorization and authentication
 //own profile (getting id from jwt)
 usersRouter.get("/", AuthMiddleware, getUser);
+usersRouter.get("/user_available", AuthMiddleware, isUserLoggedin);
 
 //update own profile
 usersRouter.patch("/", AuthMiddleware, updateUser);
