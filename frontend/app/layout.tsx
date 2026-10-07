@@ -1,13 +1,14 @@
-import type { Metadata } from "next"
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
-import "./globals.css"
-import { Suspense } from "react"
+import type { Metadata } from "next";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import "./globals.css";
+import { Suspense } from "react";
+import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "PHARMINFO",
   description: "PHARMINFO",
-  icons: '/logo.png'
+  icons: "/logo.png",
 };
 
 export default function RootLayout({
@@ -16,11 +17,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`h-full antialiased`}
-    >
+    <html lang="en" className={`h-full antialiased`}>
       <body className="min-h-full bg-slate-50 text-slate-900 ">
+        <Nav />
         <Suspense>{children}</Suspense>
         <ToastContainer position="top-right" />
       </body>
