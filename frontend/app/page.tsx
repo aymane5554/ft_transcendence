@@ -33,8 +33,8 @@ export default async function Products({ searchParams } : ProductPageProps) {
         redirectParams.set("page", "1");
         redirect(`?${redirectParams.toString()}`);
     }
+
     const cookieStore = await cookies();
-    let isLogged = false;
 
     const query = new URLSearchParams({
         curr_page: String(page),
@@ -55,7 +55,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("location", location);
     }
 
-    let data : any = { results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
+    let data : any = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
 
     try {
         
@@ -77,10 +77,9 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const displayMedicaments = data.results;
     const totalPages = data.totalPages;
     const locationEmpty = data.locationSearchEmpty;
+    const isLogged = data.islogged;
 
-
-    if (totalPages !== 0 && (page < 1 || page > totalPages)) 
-        {
+    if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         const redirectParams = new URLSearchParams(params as any);
         redirectParams.set("page", "1");
 

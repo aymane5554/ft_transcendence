@@ -88,7 +88,7 @@ services:
 
   auth:
     build:
-      context: ../trans_auth/auth/
+      context: ../trans_auth/services/auth/
     image: auth:ft_trans
     container_name: auth
     networks:
@@ -103,7 +103,7 @@ services:
         search-db:
             condition: service_healthy
     volumes:
-        - ./keys:/usr/src/keys:ro
+        - ./keys:/usr/keys:ro
     restart:
         always
 

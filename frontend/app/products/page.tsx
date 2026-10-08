@@ -27,20 +27,14 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const search = getFirst(params.q);
     const page = Number(getFirst(params.page)) || 1;
 
+    if (Number(getFirst(params.page)) !== page)
+    {
+        const redirectParams = new URLSearchParams(params as any);
+        redirectParams.set("page", "1");
+        redirect(`?${redirectParams.toString()}`);
+    }
+
     const cookieStore = await cookies();
-    let isLogged = false;
-    try
-    {
-        isLogged = (await fetch('http://localhost:4000/auth/verify-token', {
-            headers: {
-                cookie: cookieStore.toString(),
-            },
-            cache: 'no-store',})).ok
-    }
-    catch(err)
-    {
-        isLogged = false;
-    }
 
     const query = new URLSearchParams({
         curr_page: String(page),
@@ -61,7 +55,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("location", location);
     }
 
-    let data : any = { results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
+    let data : any = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
 
     try {
         
@@ -77,19 +71,19 @@ export default async function Products({ searchParams } : ProductPageProps) {
             data = await response.json();
         }
     } catch {
-        data = { results: [], totalPages: 0, locationSearchEmpty: true, region: "" };
+        data = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: "" };
     }
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages;
     const locationEmpty = data.locationSearchEmpty;
+    const isLogged = data.islogged;
 
+    if (totalPages !== 0 && (page < 1 || page > totalPages)) {
+        const redirectParams = new URLSearchParams(params as any);
+        redirectParams.set("page", "1");
 
-        if (totalPages !== 0 && (page < 1 || page > totalPages)) {
-            const redirectParams = new URLSearchParams(params as any);
-            redirectParams.set("page", "1");
-
-            redirect(`?${redirectParams.toString()}`);
+        redirect(`?${redirectParams.toString()}`);
     }
 
     return (

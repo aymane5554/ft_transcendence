@@ -42,7 +42,7 @@ const REDIS_FALLBACK_TIMEOUT_MS = 800;
 
 const redis = new Redis({
   host: process.env.REDIS_HOST ?? "redis",
-  port: Number(process.env.REDIS_PORT ?? 6379),
+  port: Number(process.env.REDIS_PORT ?? 6380),
   maxRetriesPerRequest: 1,
   connectTimeout: 700,
   enableOfflineQueue: false
