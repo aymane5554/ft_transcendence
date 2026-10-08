@@ -80,7 +80,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
   const uniqueConversations = Array.from(new Map(filteredConversations.map((conv) => [conv.id, conv])).values());
 
   return (
-    <aside className="flex w-full max-w-[20%] min-w-[280px] flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5">
+    <aside className="flex w-full max-w-[20%] min-w-[280px] overflow-y-auto flex-col border-r border-[#cacaca] bg-[#f8f9fb] p-2.5">
       <h1 className="px-2.5 py-2.5 text-xl font-bold text-slate-800">Conversations</h1>
       <div className="px-2.5 pb-2.5">
         <div className="flex w-full items-center rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 shadow-sm">
