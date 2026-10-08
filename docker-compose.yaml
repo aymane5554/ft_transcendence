@@ -1,6 +1,7 @@
 volumes:
   db:
   uploads:
+  redis_backup:
 
 networks:
   trans:
@@ -41,7 +42,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 3
-      start_period: 10s
     volumes:
       - db:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -54,12 +54,14 @@ services:
       - trans
     env_file:
       - .env
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 3
-      start_period: 10s
+    volumes:
+      - redis_backup:/data
 
   auth:
     build:

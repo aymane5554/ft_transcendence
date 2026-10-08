@@ -38,7 +38,7 @@ export class AuthService {
                 role: dto.role,
                 password: hashed_password
             } })
-            // this.notifyAnalytics()
+            this.notifyAnalytics()
             return { user_id: user.user_id , message: 'user created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
