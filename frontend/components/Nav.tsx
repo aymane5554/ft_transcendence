@@ -19,18 +19,16 @@ const Nav = () => {
 
   return (
     <nav className="border-b border-(--borders) bg-(--background) px-6 lg:px-8">
-      <div className="grid min-h-18 grid-cols-[1fr_minmax(0,22.5rem)_1fr] items-center gap-4">
-        <Link
-          href="/"
-          aria-label="PHARMINFO home"
-          className="shrink-0 justify-self-start"
-        >
-          <SideLogo className="flex items-center justify-center select-none" />
-        </Link>
+      <div className="flex min-h-18 items-center gap-4">
+        <div className="flex flex-1 justify-start">
+          <Link href="/" aria-label="PHARMINFO home" className="shrink-0">
+            <SideLogo className="flex items-center justify-center select-none" />
+          </Link>
+        </div>
 
         <SearchInput className="w-full max-w-90" />
 
-        <div className="flex shrink-0 items-center justify-end gap-2">
+        <div className="flex flex-1 items-center justify-end gap-2">
           <Link
             href="/login"
             className="rounded-[10px] px-3 py-2 text-sm font-semibold text-primary  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
