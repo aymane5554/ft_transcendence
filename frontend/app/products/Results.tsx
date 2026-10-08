@@ -4,6 +4,8 @@ import {type Medicament} from "./types/productPageTypes"
 import MedicamentCard from "./MedicamentCard";
 import FiltersDesktop from "./FiltersDesktop";
 import FiltersMobile from "./FiltersMobile";
+import { useState } from "react"
+import ProductDetails from "./ProductDetails";
 
 type ResultsProps = {
   search: string;
@@ -21,7 +23,8 @@ export default function Results({
   region,
 }: ResultsProps) {
 
-  console.log(displayMedicaments)
+  const [current, setCurrent] = useState<Medicament | null>(null)
+
   return (
     <>
       <div className="hidden md:flex justify-between">
@@ -49,12 +52,18 @@ export default function Results({
             </div>
           ) : (
             displayMedicaments.map((medicament) => (
-              <MedicamentCard key={medicament.id} medicament={medicament}/>
+              <MedicamentCard key={medicament.id} medicament={medicament} current={current} setCurrent={setCurrent}/>
             ))
           )}
+          {
+            current &&
+            <ProductDetails medicament={current} setCurrent={setCurrent}/>
+          }
           <hr className="text-mist-300 mt-10" />
         </div>
+        
       </div>
+      
     </>
   );
 }

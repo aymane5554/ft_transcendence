@@ -54,26 +54,6 @@ redis.on("error", (err) => {
 
 const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
 
-// async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
-//   return new Promise<T>((resolve, reject) => {
-//     const timeout = setTimeout(() => {
-//       reject(new Error(message));
-//     }, timeoutMs);
-
-//     promise
-//       .then((value) => {
-//         clearTimeout(timeout);
-//         resolve(value);
-//       })
-//       .catch((error) => {
-//         clearTimeout(timeout);
-//         reject(error);
-//       });
-//   });
-// }
-
-
-
 async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
   try {
     const token = req.cookies.access_token;
@@ -220,9 +200,16 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
           select: {
             pr_id: true,
             name: true,
+            form: true,
+            dosage: true,
             is_reimbursable: true,
+            base_remboursement: true,
             verified: true,
             ppm_price: true,
+            category: true,
+            manufacturer: true,
+            taux_remboursement: true,
+            amm_number: true,
           },
         },
         pharmacies: {
@@ -247,7 +234,7 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
       locationSearchEmpty,
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(500).json({ error });
   }
 });

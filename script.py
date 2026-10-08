@@ -199,36 +199,72 @@ def main():
             # Numeric values
             # -----------------------------
 
+            # CODE in CSV = amm_number
             amm_number = (
                 int(row["CODE"].strip())
-                if row.get("CODE")
+                if row.get("CODE") and row["CODE"].strip()
                 else None
             )
 
             ppm_price = (
-                float(row["PPV"].strip())
-                if row.get("PPV")
+                float(
+                    row["PPV"]
+                    .strip()
+                    .replace(",", ".")
+                )
+                if row.get("PPV") and row["PPV"].strip()
                 else 0.0
             )
 
             base_remboursement = (
-                float(row["PRIX_BR"].strip())
-                if row.get("PRIX_BR")
+                float(
+                    row["PRIX_BR"]
+                    .strip()
+                    .replace(",", ".")
+                )
+                if row.get("PRIX_BR") and row["PRIX_BR"].strip()
                 else None
             )
+
+            # -----------------------------
+            # Taux remboursement
+            # -----------------------------
+
+            taux_remboursement = None
+
+            if (
+                row.get("TAUX_REMBOURSEMENT")
+                and row["TAUX_REMBOURSEMENT"].strip()
+            ):
+
+                taux = row["TAUX_REMBOURSEMENT"].strip()
+
+                # Remove %
+                taux = taux.replace("%", "")
+
+                # Support both 70.5 and 70,5
+                taux = taux.replace(",", ".")
+
+                try:
+                    taux_remboursement = float(taux.strip())
+
+                except ValueError:
+                    print(
+                        "Invalid TAUX_REMBOURSEMENT:",
+                        row["TAUX_REMBOURSEMENT"]
+                    )
+
+                    taux_remboursement = None
 
 
             # -----------------------------
             # Reimbursable
             # -----------------------------
 
-            is_reimbursable = False
-
-            if (
-                row.get("TAUX_REMBOURSEMENT")
-                and row["TAUX_REMBOURSEMENT"].strip() != "0%"
-            ):
-                is_reimbursable = True
+            is_reimbursable = (
+                taux_remboursement is not None
+                and taux_remboursement > 0
+            )
 
 
             # -----------------------------
@@ -243,14 +279,15 @@ def main():
                     name,
                     row.get("FORME", "").strip() or None,
                     dosage_str,
-                    None,
-                    amm_number,
+                    None,                       # manufacturer
+                    amm_number,                 # CODE
                     ppm_price,
-                    None,
+                    None,                       # tableau
                     is_reimbursable,
-                    None,
+                    None,                       # code_tarif_reference
                     base_remboursement,
-                    True,
+                    taux_remboursement,
+                    True,                       # verified
                     row.get("DCI1", "").strip() or None
                 )
 
@@ -279,6 +316,7 @@ def main():
             is_reimbursable,
             code_tarif_reference,
             base_remboursement,
+            taux_remboursement,
             verified,
             category
         )

@@ -1,11 +1,16 @@
 import {type Medicament} from "./types/productPageTypes"
 
+
 type MedicamentCardProps = {
     medicament: Medicament,
+    current: Medicament | null,
+    setCurrent: React.Dispatch<React.SetStateAction<Medicament | null>>
 }
 
-export default function MedicamentCard({medicament} : MedicamentCardProps )
+export default function MedicamentCard({medicament, current, setCurrent} : MedicamentCardProps )
 {
+
+
     return (
         <div className="flex max-w-full min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-mist-300 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:gap-5 lg:p-6">
             <img
@@ -78,6 +83,11 @@ export default function MedicamentCard({medicament} : MedicamentCardProps )
                         <button
                             type="button"
                             className="flex items-center gap-2 rounded-xl border border-mist-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:border-green-700 hover:text-green-800 sm:text-base"
+                            onClick={() =>{
+                                if (current === medicament)
+                                    return;
+                                setCurrent(medicament);
+                            }}
                         >
                             <span className="material-symbols-outlined text-base sm:text-lg">visibility</span>
                             View details
@@ -96,5 +106,6 @@ export default function MedicamentCard({medicament} : MedicamentCardProps )
                 </div>
             </div>
         </div>
+
     )
 }

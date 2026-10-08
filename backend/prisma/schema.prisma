@@ -106,10 +106,11 @@ model products {
   form                 String?           @db.VarChar
   dosage               String?           @db.VarChar
   manufacturer         String?           @db.VarChar
-  amm_number           BigInt?
+  amm_number           String?           @db.VarChar
   ppm_price            Decimal           @db.Decimal(10, 2)
   tableau              String?           @db.VarChar(1)
   is_reimbursable      Boolean?          @default(false)
+  taux_remboursement   Decimal?          @db.Decimal(5, 2)
   code_tarif_reference String?           @db.VarChar
   base_remboursement   Decimal?          @db.Decimal(10, 2)
   verified             Boolean?          @default(false)
