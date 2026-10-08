@@ -21,6 +21,7 @@ export default function Results({
   region,
 }: ResultsProps) {
 
+  console.log(displayMedicaments)
   return (
     <>
       <div className="hidden md:flex justify-between">

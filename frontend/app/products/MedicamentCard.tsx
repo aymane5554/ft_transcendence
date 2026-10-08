@@ -56,19 +56,22 @@ export default function MedicamentCard({medicament} : MedicamentCardProps )
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap gap-2">
-                        {Number(medicament.quantity ?? 0) < 10 ? (
-                            <div className="rounded-xl bg-red-200 px-3 py-2 text-sm font-medium text-red-900 sm:text-base">
-                                Low stock
-                            </div>
-                        ) : medicament.in_stock ? (
-                            <div className="rounded-xl bg-mist-200 px-3 py-2 text-sm font-medium text-gray-700 sm:text-base">
-                                In stock
-                            </div>
-                        ) : (
+                        {
+                            !medicament.in_stock ? (
                             <div className="rounded-xl bg-red-700 px-3 py-2 text-sm font-medium text-white sm:text-base">
                                 No stock
                             </div>
-                        )}
+                        ) : Number(medicament.quantity ) < 10 ? (
+                            <div className="rounded-xl bg-red-200 px-3 py-2 text-sm font-medium text-red-900 sm:text-base">
+                                Low stock
+                            </div>
+                        ) :
+                        (
+                            <div className="rounded-xl bg-mist-200 px-3 py-2 text-sm font-medium text-gray-700 sm:text-base">
+                                In stock
+                            </div>
+                        )
+                        }
                     </div>
 
                     <div className="flex items-center gap-2 justify-end">
