@@ -2,15 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { set_toast } from "./toast";
 
 type ProfileMenuProps = {
   onLogout?: () => void;
+  userRole?: string;
+  pharmacyRequest?: string;
 };
 
-export default function ProfileMenu({ onLogout }: ProfileMenuProps) {
+export default function ProfileMenu({
+  onLogout,
+  userRole,
+  pharmacyRequest,
+}: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -27,7 +33,6 @@ export default function ProfileMenu({ onLogout }: ProfileMenuProps) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
   return (
     <div ref={menuRef} className="relative shrink-0">
       <button
@@ -66,6 +71,26 @@ export default function ProfileMenu({ onLogout }: ProfileMenuProps) {
           >
             View profile
           </Link>
+          {userRole == "pharmacy" && pharmacyRequest == "accepted" ? (
+            <Link
+              href="/dashboard"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"
+            >
+              Dashboard
+            </Link>
+          ) : null}
+          {userRole == "pharmacy" ? (
+            <Link
+              href="/profile/pharmacy"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"
+            >
+              pharmacy
+            </Link>
+          ) : null}
           <button
             type="button"
             role="menuitem"
