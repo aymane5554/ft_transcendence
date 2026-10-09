@@ -14,24 +14,38 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
         <div className="fixed flex items-center inset-0 z-50 backdrop-blur-sm">
             <div className="m-auto w-full max-w-2xl border bg-white">
                    <div className="flex justify-end">
-                        <span className="material-symbols-outlined !text-3xl text-red-900" onClick={() =>{
+                        <span className="material-symbols-outlined !text-3xl text-red-900  m-1 cursor-pointer" onClick={() =>{
                             setCurrent(null);
                         }}>close</span>
                     </div>
-                <div className="flex gap-2 items-center p-2">
-                    <h3>{medicament.products?.name}</h3>
-                    {medicament.products?.verified &&
-                        <span className="material-symbols-outlined shrink-0 text-base text-green-600 sm:text-lg">
-                            verified
-                        </span>
-                    }
+                <div className="sm:flex sm:justify-between p-2 pt-4 pb-4">
+                    <div className="flex gap-2 items-center">
+                        <h3 className="text-2xl">{medicament.products?.name}</h3>
+                        {medicament.products?.verified &&
+                            <span className="material-symbols-outlined shrink-0 text-base text-green-600 sm:text-lg">
+                                verified
+                            </span>
+                        }
+                    </div>
+                    <div>
+                        {
+                            medicament.products?.is_reimbursable ?
+                            <div className="hidden sm:block bg-green-200 p-2 text-base rounded-2xl">
+                                Reimbursable
+                            </div>
+                            :
+                            <div className="bg-red-200 p-2 text-base rounded-2xl">
+                                Non Reimbursable
+                            </div>
+                        }
+                    </div>
                 </div>
                 <hr />
                 <div>
                     <div className="text-xl p-3 font-bold">
                         Product Details:
                     </div>
-                    <div className="grid sm:grid-cols-2 gap-3 p-2">
+                    <div className="grid sm:grid-cols-2 gap-3 pl-4 p-2">
                         {medicament.products?.form && (
                             <div className="flex flex-col gap-2">
                                 <div className="font-bold">Form </div>
@@ -57,7 +71,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                  <div className="text-xl p-3 font-bold">
                     Pharmacy Details:
                  </div>
-                 <div className="grid sm:grid-cols-2 gap-3 p-2">
+                 <div className="grid sm:grid-cols-2 gap-3 p-2 pl-4 ">
                     {medicament.pharmacies?.name && (
                         <div className="flex flex-col gap-2">
                             <div className="font-bold">Name </div>
@@ -87,13 +101,13 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                  <div className="text-xl p-3 font-bold">
                     Availability:
                  </div>
-                 <div className="grid sm:grid-cols-2 gap-3 p-2">
-                    {medicament.quantity && (
-                            <div className="flex flex-col gap-2">
-                                <div className="font-bold">Quantity </div>
-                                <span>{medicament.quantity} </span>
-                            </div>
-                    )}
+                 <div className="grid sm:grid-cols-2 gap-3 p-2 pl-4">
+                    
+                    <div className="flex flex-col gap-2">
+                        <div className="font-bold">Quantity </div>
+                        <span>{medicament.quantity} </span>
+                    </div>
+                   
                     {medicament.products?.taux_remboursement && (
                             <div className="flex flex-col gap-2">
                                 <div className="font-bold">Taux remboursement </div>
