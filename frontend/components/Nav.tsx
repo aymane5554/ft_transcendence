@@ -4,6 +4,9 @@ import Link from "next/link";
 import SideLogo from "./nav_comps/Logo";
 import SearchInput from "./SearchInput";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { set_toast } from "./toast";
+import ProfileMenu from "./profileMenu";
 
 const authPaths = [
   "/login",
@@ -29,22 +32,56 @@ const Nav = () => {
         <SearchInput className="w-full max-w-90" />
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Link
-            href="/login"
-            className="rounded-[10px] px-3 py-2 text-sm font-semibold text-primary  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-[10px] bg-(--tertiary) px-3 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
-          >
-            Sign up
-          </Link>
+          <ProfileState />
         </div>
       </div>
     </nav>
   );
 };
+
+function ProfileState() {
+  const [userState, setUserState] = useState<string | null>(null);
+  useEffect(() => {
+    const fetchUserState = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/user_available`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+        if (res.ok) {
+          setUserState("authenticated");
+          return;
+        } else {
+          setUserState("guest");
+          return;
+        }
+      } catch (error) {
+        set_toast("something went wrong", 0);
+      }
+    };
+    fetchUserState();
+  }, []);
+  if (!userState) return null;
+  if (userState == "guest") {
+    return (
+      <>
+        <Link
+          href="/login"
+          className="rounded-[10px] px-3 py-2 text-sm font-semibold text-primary  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
+        >
+          Log in
+        </Link>
+        <Link
+          href="/register"
+          className="rounded-[10px] bg-(--tertiary) px-3 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
+        >
+          Sign up
+        </Link>
+      </>
+    );
+  }
+  if (userState == "authenticated") return <ProfileMenu />;
+}
 
 export default Nav;
