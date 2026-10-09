@@ -27,10 +27,10 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             </span>
                         }
                     </div>
-                    <div>
+                    <div className="hidden sm:block">
                         {
                             medicament.products?.is_reimbursable ?
-                            <div className="hidden sm:block bg-green-200 p-2 text-base rounded-2xl">
+                            <div className=" bg-green-200 p-2 text-base rounded-2xl">
                                 Reimbursable
                             </div>
                             :
