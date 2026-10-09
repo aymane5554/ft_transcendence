@@ -14,6 +14,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 import uuid
 import jwt
+import redis.asyncio as redis
 from datetime import datetime, timezone
 import enum
 
@@ -30,6 +31,10 @@ UPLOAD_URL = getenv("UPLOAD_URL_TRANS_NETWORK")
 DATABASE_URL = getenv("DATABASE_CHATAPP_URL")
 PUBLIC_KEY = Path(getenv("PUBLIC_KEY")).read_text() if getenv("PUBLIC_KEY") else None
 ALGORITHM = getenv("ALGORITHM")
+REDIS_HOST = getenv("REDIS_HOST", "redis")
+REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
+
+redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
 
 
 engine = create_async_engine(
@@ -53,12 +58,19 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
-async def _authenticate_token(token: str) -> dict:
-    async with AsyncSessionLocal() as db:
+async def _is_token_blacklisted(db: AsyncSession, token: str) -> bool:
+    try:
+        return bool(await redis_client.exists(f"blacklist:{token}"))
+    except Exception as error:
+        print(f"[REDIS ERROR]: {error}")
         blacklisted = await db.scalar(
             select(BlacklistedTokens).where(BlacklistedTokens.token == token)
         )
-        if blacklisted:
+        return blacklisted is not None
+
+async def _authenticate_token(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
+        if await _is_token_blacklisted(db, token):
             raise ValueError("Token has been revoked")
         try:
             payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
