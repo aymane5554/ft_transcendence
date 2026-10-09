@@ -155,7 +155,7 @@ export default function Exportimportstock({
             <button
               onClick={() => setMode('export')}
               className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                mode === 'export' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                mode === 'export' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
               }`}
             >
               Export
@@ -163,7 +163,7 @@ export default function Exportimportstock({
             <button
               onClick={() => setMode('import')}
               className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                mode === 'import' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                mode === 'import' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
               }`}
             >
               Import
@@ -210,7 +210,7 @@ export default function Exportimportstock({
                           setDropdownOpen(false);
                         }}
                         className={`${inter.className} w-full flex items-center justify-between px-4 py-2.5 text-sm text-left hover:bg-gray-50 transition-colors cursor-pointer ${
-                          opt.value === fileType ? 'text-primary font-semibold' : 'text-gray-700'
+                          opt.value === fileType ? 'text-(--tertiary) font-semibold' : 'text-gray-700'
                         }`}
                       >
                         {opt.label}
@@ -242,7 +242,7 @@ export default function Exportimportstock({
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors ${
-                  dragActive ? 'border-primary bg-second/10' : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+                  dragActive ? 'border-primary bg-(--secondary)/10' : 'border-gray-300 hover:border-gray-400 bg-gray-50'
                 }`}
               >
                 <input
@@ -254,7 +254,7 @@ export default function Exportimportstock({
                 />
                 {file ? (
                   <>
-                    <HiOutlineDocumentText className="text-primary" size={28} />
+                    <HiOutlineDocumentText className="text-(--tertiary)" size={28} />
                     <p className={`${poppins.className} text-sm font-semibold`}>{file.name}</p>
                     <p className={`${inter.className} text-xs text-gray-500`}>
                       {(file.size / 1024).toFixed(1)} KB — click or drop to replace
@@ -284,7 +284,7 @@ export default function Exportimportstock({
           <button
             onClick={() => {ready ? handleDownload(downloadurl) : handleSubmit()}}
             disabled={submitting || (mode === 'import' && !file)}
-            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting ? 'Please wait…' : mode === 'export' ? ready ? 'Download' : 'Export' : 'Import'}
           </button>

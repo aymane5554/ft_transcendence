@@ -276,6 +276,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         ppm_price: '',
         is_reimbursable: false,
         category: '',
+        dosage: ''
     });
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<boolean>(false);
@@ -302,11 +303,6 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         return;
     }
 
-    if (!form.dosage)
-    {
-      form.dosage = undefined;
-    }
-
 
     setSubmitting(true);
     try {
@@ -320,13 +316,14 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
           ppm_price: Number(form.ppm_price),
           base_remboursement: form.base_remboursement ? Number(form.base_remboursement) : null,
           tableau: form.tableau || null,
+          dosage: form.dosage || undefined
         }),
       });
 
       const json = await res.json();
       if (!res.ok)
       {
-        set_toast(json.message, 0);
+        set_toast(json.message || json.error.message || 'Failed to add product.Please try again.', 0);
         return ;
       } 
 
@@ -427,7 +424,6 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <label className="text-xs font-medium uppercase tracking-wide text-gray-600" >Amm Number</label>
             <input
               type="text" 
-              inputMode="numeric" 
               maxLength={13} 
               onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('amm_number', e.target.value)}}
               value={form.amm_number}
@@ -500,7 +496,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting ? 'Please wait…' : "Add Product"}
           </button>

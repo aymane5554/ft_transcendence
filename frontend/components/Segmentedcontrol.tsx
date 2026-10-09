@@ -8,7 +8,7 @@ export default function Segmentedcontrol ({options, selected, setSelected} : { o
                 key={opt}
                 onClick={() => setSelected(opt)}
                 className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    selected === opt ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                    selected === opt ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                 }`}
                 >
                 {opt}

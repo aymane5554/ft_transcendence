@@ -34,9 +34,9 @@ export interface filters{
 }
 
 function getStatus(quantity: number) {
-    if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-tertiary', color: 'text-tertiary' };
+    if (quantity === 0) return { label: 'Out of Stock', dot: 'bg-red-800', color: 'text-red-800' };
     if (quantity <= LOW_STOCK_THRESHOLD) return { label: 'Low Stock', dot: 'bg-yellow-600', color: 'text-yellow-600' };
-    return { label: 'In Stock', dot: 'bg-primary', color: "text-primary" };
+    return { label: 'In Stock', dot: 'bg-(--tertiary)', color: "text-(--tertiary)" };
 }
 
 export default function Listing_products() {
@@ -85,7 +85,18 @@ export default function Listing_products() {
 
     useEffect(() => {
         fetchTbale()
-    }, [page, update, apmodal, search, filterparam]);
+    }, [page, update, apmodal, filterparam]);
+
+    useEffect(() => {
+        const trimed = search.trim();
+
+        if (trimed.length === 1)
+            return;
+
+        const time = setTimeout(() => fetchTbale(), 500);
+
+        return () => { clearTimeout(time) };
+    }, [search]);
 
     const updateQuantity = async (id: string, value: number) => {
         try{
@@ -108,7 +119,7 @@ export default function Listing_products() {
 
             // set_toast("Updated Succesfully", 1);\
             setProducts(prev => prev.map(p => (p.id === id) ? {...p, quantity: value} : p));
-            setTimeout(() => setUpdate(prev => !prev), 500);
+            setUpdate(prev => !prev);
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -136,10 +147,6 @@ export default function Listing_products() {
         }
     };
 
-    const visibleProducts = products?.filter(p =>
-        p.name.toLowerCase().includes(search.toLowerCase())
-    );
-
     return (
         <div className="flex-1 min-h-screen">
             <Template>
@@ -158,9 +165,9 @@ export default function Listing_products() {
                                 value={search}
                                 onChange={(e: any) => setSearch(e.target.value)}
                                 placeholder="Search by product name..."
-                                className="w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-xl max-w-2xl"
+                                className={`w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-2xl max-w-2xl ${poppins.className}`}
                                 />
-                        <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer"
+                        <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--tertiary) hover:border-(--tertiary) transition-colors cursor-pointer"
                             onClick={() => {
                                 setFiltermodal(true);
                             }}
@@ -170,14 +177,14 @@ export default function Listing_products() {
                     </div>
                     <button
                         onClick={() => { setIemodal(true) }}
-                        className="flex items-center gap-2 border border-gray-300 hover:border-primary text-gray-500 bg-white hover:text-primary h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                        className="flex items-center gap-2 border border-gray-300 hover:border-(--tertiary) text-gray-500 bg-white hover:text-(--tertiary) h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <MdOutlineImportExport size={18} />
                         export / import Data
                     </button>
                     <button
                         onClick={() => { setApmodal(true) }}
-                        className="flex items-center gap-2 bg-primary text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                        className="flex items-center gap-2 bg-(--tertiary) text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <HiOutlinePlus size={18} />
                         Add Product
@@ -203,13 +210,13 @@ export default function Listing_products() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ ease: 'easeInOut', duration: 0.4 }}
                                 className="divide-y divide-gray-100">
-                                {visibleProducts?.map(p => {
+                                {products?.map(p => {
                                     const status = getStatus(p.quantity);
                                     return (
                                         <motion.tr initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ease: 'easeInOut', duration: 0.4 }} key={p.id} className="hover:bg-gray-50 transition-colors group">
                                             <td className="py-5 pl-2">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-primary border border-gray-200">
+                                                    <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-(--tertiary) border border-gray-200">
                                                         <HiOutlineArchiveBox size={20} />
                                                     </div>
                                                     <div>
@@ -233,7 +240,7 @@ export default function Listing_products() {
                                                     min={0}
                                                     value={p.quantity}
                                                     onChange={(e) => updateQuantity(p.id, parseInt(e.target.value) || 0)}
-                                                    className="w-20 text-right text-sm bg-transparent border border-gray-300 rounded-md py-1 px-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                                    className="w-20 text-right text-sm bg-transparent border border-gray-300 rounded-md py-1 px-2 focus:border-(--tertiary) focus:ring-1 focus:ring-(--tertiary) outline-none transition-all"
                                                 />
                                             </td>
                                             <td className={`${inter.className} py-5 text-right text-sm`}>
@@ -241,7 +248,7 @@ export default function Listing_products() {
                                             </td>
                                             <td className="py-5 text-center">
                                                 {p.verified
-                                                    ? <HiOutlineCheckCircle className="inline text-primary" size={20} title="Verified by our team" />
+                                                    ? <HiOutlineCheckCircle className="inline text-(--tertiary)" size={20} title="Verified by our team" />
                                                     : <HiOutlineClock className="inline text-orange-600" size={20} title="Unverified — pending review by our team" />
                                                 }
                                             </td>
@@ -256,7 +263,7 @@ export default function Listing_products() {
                                         </motion.tr>
                                     );
                                 })}
-                                {visibleProducts?.length === 0 && (
+                                {products?.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className={`${inter.className} pt-10 pb-7 text-center text-sm text-gray-500`}>
                                             {search ? "No products match your search.": "No product is listed yet"}

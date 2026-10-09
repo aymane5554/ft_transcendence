@@ -165,7 +165,7 @@ export default async function Home() {
                             </p>
 
                             <a
-                                href="#"
+                                href="/chat"
                                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300"
                             >
                                 Chat with pharmacist

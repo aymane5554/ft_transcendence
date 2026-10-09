@@ -5,7 +5,7 @@ export default function SideLogo({ className }: { className: string }) {
   return (
     <div className={className}>
       <Image src={Logo} alt="logo" width={60} height={60} />
-      <p className="flex-1 text-primary font-bold text-2xl ">PHARMINFO</p>
+      <p className="flex-1 text-(--tertiary) font-bold text-2xl ">PHARMINFO</p>
     </div>
   );
 }

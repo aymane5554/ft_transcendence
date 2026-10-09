@@ -66,7 +66,7 @@ export default function ConfirmationModal(
           </button>
           <button
             onClick={handleOk}
-            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-tertiary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-800 text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             Confirm
           </button>

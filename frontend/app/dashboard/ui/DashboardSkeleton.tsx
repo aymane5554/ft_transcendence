@@ -30,7 +30,7 @@ export default function DashboardSkeleton() {
                     </div>
                 </div>
 
-                <div className="bg-second/10 border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-40">
+                <div className="bg-(--secondary)/10 border border-gray-200 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm h-40">
                     <div className="flex items-center justify-between ">
                         <div className="h-6 w-24 bg-gray-200 rounded-md"></div>
                         <div className="h-9 w-9 bg-gray-200 rounded-full"></div>

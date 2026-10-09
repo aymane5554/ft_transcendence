@@ -186,7 +186,7 @@ export default function PharmacyPage() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <button
-                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--primary) px-5 text-sm font-medium text-(--background)"
+                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--secondary) px-5 text-sm font-medium text-(--background)"
                   onClick={() => setIsEditOpen(true)}
                   type="button"
                 >
@@ -305,7 +305,7 @@ function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
-      <h2 className="text-xl font-semibold text-(--text-primary) sm:text-2xl">
+      <h2 className="text-xl font-semibold text-(--text-(--tertiary)) sm:text-2xl">
         {title}
       </h2>
     </div>

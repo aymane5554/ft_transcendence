@@ -1,4 +1,5 @@
 from fastapi import FastAPI, UploadFile, HTTPException, Request, Depends, Body
+from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, uuid, jwt, logging
@@ -159,7 +160,13 @@ async def adjust_storage(db: AsyncSession, user_id: uuid.UUID, delta: int) -> No
         raise HTTPException(413, detail="User storage limit exceeded")
 
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    await engine.dispose()
+    await redis_client.aclose()
+
+app = FastAPI(lifespan=lifespan)
 
 origins = [
     "http://localhost",

@@ -1,4 +1,4 @@
-import "./globals.css";
+import "@/app/globals.css";
 import SideBar from '@/components/SideBar';
 import MobileTopBar from "@/components/nav_comps/mobile_top_bar";
 import MobileBottomNav from "@/components/nav_comps/mobile_bottom_nav";

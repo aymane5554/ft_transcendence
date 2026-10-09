@@ -188,7 +188,7 @@ export default function ProfilePage() {
                 {formatMemberSince(profile.createdAt as string)}
               </p>
               <button
-                className="flex items-center justify-center gap-2 bg-(--primary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
+                className="flex items-center justify-center gap-2 bg-(--secondary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
                 onClick={() => setIsEditOpen(true)}
                 type="button"
               >
@@ -275,7 +275,7 @@ function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
-      <h2 className="text-xl sm:text-2xl font-semibold text-(--text-primary)">
+      <h2 className="text-xl sm:text-2xl font-semibold text-(--text-(--tertiary))">
         {title}
       </h2>
     </div>
