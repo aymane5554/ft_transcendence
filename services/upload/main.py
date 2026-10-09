@@ -2,6 +2,7 @@ from fastapi import FastAPI, UploadFile, HTTPException, Request, Depends, Body
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, uuid, jwt, logging
+import redis.asyncio as redis
 from pathlib import Path
 from models import Files, UsersStorage, BlacklistedTokens, Users
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
@@ -16,6 +17,10 @@ log = logging.getLogger("upload")
 DATABASE_URL = os.getenv("UPLOAD_DB_URL")
 PUBLIC_KEY = Path(getenv("PUBLIC_KEY_UPLOAD")).read_text() if getenv("PUBLIC_KEY_UPLOAD") else None
 ALGORITHM = os.getenv("ALGORITHM")
+REDIS_HOST = getenv("REDIS_HOST", "redis")
+REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
+
+redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
 
 MAX_SIZE = 1 * 1024 * 1024           # 1 MB per file
 STORAGE_MAX_SIZE = 30 * 1024 * 1024   # 30 MB per user
@@ -180,10 +185,15 @@ def parse_uuid(value: object) -> uuid.UUID:
 
 async def _authenticate_token(token: str) -> dict:
     async with AsyncSessionLocal() as db:
-        blacklisted = await db.scalar(
-            select(BlacklistedTokens).where(BlacklistedTokens.token == token)
-        )
-        if blacklisted:
+        try:
+            is_blacklisted = bool(await redis_client.exists(f"blacklist:{token}"))
+        except Exception as error:
+            print(f"[REDIS ERROR]: {error}")
+            blacklisted = await db.scalar(
+                select(BlacklistedTokens).where(BlacklistedTokens.token == token)
+            )
+            is_blacklisted = blacklisted is not None
+        if is_blacklisted:
             raise ValueError("Token has been revoked")
         try:
             payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
