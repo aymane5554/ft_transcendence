@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect, BackgroundTasks
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
@@ -233,29 +233,36 @@ async def store_message(db: AsyncSession,validated_data: Message, user: dict) ->
     await db.refresh(new_message)
     return new_message
 
-async def notify_active_users(user:dict, db: AsyncSession, connections: dict, type: str):
-    user_uuid = parse_uuid(user["user_id"])
-    if user["role"] == "client":
-        statement = select(Conversations).where(Conversations.user_id == user_uuid)
-    else:
-        statement = select(Conversations).where(Conversations.ph_id == user_uuid)
-    conversations = await db.scalars(statement)
-    for row in conversations.all():
+async def notify_active_users(user:dict, type: str):
+    async for db in get_db():
+        user_uuid = parse_uuid(user["user_id"])
         if user["role"] == "client":
-            ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
-            result = await db.execute(ph_statement)
-            pharmacy = result.scalar_one_or_none()
-            if pharmacy:
-                key = str(pharmacy.user_id)
-                await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
+            statement = select(Conversations).where(Conversations.user_id == user_uuid)
         else:
-            user_statement = select(Users).where(Users.user_id == row.user_id)
-            result = await db.execute(user_statement)
-            client = result.scalar_one_or_none()
-            if client:
-                key = str(client.user_id)
-                await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
+            statement = select(Conversations).where(Conversations.ph_id == user_uuid)
+        conversations = await db.scalars(statement)
+        for row in conversations.all():
+            if user["role"] == "client":
+                ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
+                result = await db.execute(ph_statement)
+                pharmacy = result.scalar_one_or_none()
+                if pharmacy:
+                    key = str(pharmacy.user_id)
+                    await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
+            else:
+                user_statement = select(Users).where(Users.user_id == row.user_id)
+                result = await db.execute(user_statement)
+                client = result.scalar_one_or_none()
+                if client:
+                    key = str(client.user_id)
+                    await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
     return
+
+async def notify_active_users_safely(user: dict, type: str):
+    try:
+        await notify_active_users(user, type)
+    except Exception as error:
+        print(f"Error notifying active users for {type}: {error}")
 
 async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
     conv_uuid = parse_uuid(conv_id)
@@ -295,8 +302,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
         return
 
     connections.setdefault(user_id, set()).add(websocket)
-    await notify_active_users(user, db, connections, "user_connected")
-
+    asyncio.create_task(notify_active_users_safely(user, "user_connected"))
     try:
         while True:
             data = await websocket.receive_json()
@@ -409,7 +415,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
         was_last_connection = remove_connection(user_id, websocket)
         if was_last_connection:
             try:
-                await notify_active_users(user, db, connections, "user_disconnected")
+                asyncio.create_task(notify_active_users_safely(user, "user_disconnected"))
             except Exception as e:
                 print(f"Error notifying disconnection for user {user_id}: {e}")
 
