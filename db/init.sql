@@ -156,7 +156,7 @@ CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pha
 
 CREATE TABLE files (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL,
     receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
     title TEXT NOT NULL DEFAULT 'untitled',
     extension TEXT NOT NULL DEFAULT '',
