@@ -131,7 +131,7 @@ export default function Onbroaring() {
                                 type="button"
                                 onClick={() => setrole('client')}
                                 className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'client' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
+                                role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FiUser className="w-4 h-4" />
@@ -141,7 +141,7 @@ export default function Onbroaring() {
                                 type="button"
                                 onClick={() => setrole('pharmacy')}
                                 className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'pharmacy' ? 'bg-white  shadow-sm text-primary' : 'text-gray-500'
+                                role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FaStaffSnake className="w-4 h-4" />

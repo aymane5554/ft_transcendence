@@ -74,7 +74,7 @@ export default function PublicPharmacyProfile() {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
   return (
-    <main className="min-h-screen bg-(--background) text-(--text-primary)">
+    <main className="min-h-screen bg-(--background) text-(--text-(--tertiary))">
       <header className="custom-bottom-border">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link
@@ -95,7 +95,7 @@ export default function PublicPharmacyProfile() {
         <section className="border-b border-(--borders) pb-10">
           <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-5 h-1 w-14 bg-(--primary)" />
+              <div className="mb-5 h-1 w-14 bg-(--secondary)" />
               <h1 className="text-4xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
                 {pharmacy.name}
               </h1>
@@ -107,7 +107,7 @@ export default function PublicPharmacyProfile() {
             <div className="flex flex-wrap gap-3">
               <a
                 href={`tel:${pharmacy.phone}`}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-(--primary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--tertiary)"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-(--secondary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--tertiary)"
               >
                 <Phone size={17} />
                 Call pharmacy
@@ -215,7 +215,7 @@ function Detail({
       <div className="mt-0.5 text-(--text-caption)">{icon}</div>
       <div>
         <p className="text-sm text-(--text-caption)">{label}</p>
-        <p className="mt-1 text-sm font-medium text-(--text-primary)">
+        <p className="mt-1 text-sm font-medium text-(--text-(--tertiary))">
           {value}
         </p>
       </div>
@@ -243,7 +243,7 @@ function NotFoundState() {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-(--secondary) text-(--primary)">
           <HeartPulse size={26} />
         </div>
-        <h1 className="mt-5 text-2xl font-semibold text-(--text-primary)">
+        <h1 className="mt-5 text-2xl font-semibold text-(--text-(--tertiary))">
           Pharmacy not found
         </h1>
         <p className="mt-2 text-sm leading-6 text-(--text-caption)">

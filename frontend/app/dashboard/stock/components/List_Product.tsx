@@ -323,7 +323,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       const json = await res.json();
       if (!res.ok)
       {
-        set_toast(json.message, 0);
+        set_toast(json.message || json.error.message || 'Failed to add product.Please try again.', 0);
         return ;
       } 
 
@@ -496,7 +496,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting ? 'Please wait…' : "Add Product"}
           </button>

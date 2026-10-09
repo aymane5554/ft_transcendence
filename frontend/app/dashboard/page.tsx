@@ -83,7 +83,7 @@ export default function Home() {
             const json = await response.json();
 
             if (!response.ok) {
-                set_toast(json.message, 0);
+                set_toast(json.message || json.error.message || 'failed to fetch data', 0);
                 return;
             }
 
@@ -133,10 +133,10 @@ export default function Home() {
                         onClick={() => { router.push("/dashboard/messages"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
-                            <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>
+                            <span className="text-(--tertiary) bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>
                         </div>
                         <div>
-                            <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{unreadMessages}</p>
+                            <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-(--tertiary)`}>{unreadMessages}</p>
                             <p className={`${inter.className} text-sm text-gray-500 mt-1`}>Unread priority messages</p>
                         </div>
                     </div>
@@ -145,11 +145,11 @@ export default function Home() {
                         onClick={() => { router.push("/dashboard/stock"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Stock Status</h1>
-                            <span className="text-primary bg-gray-100 p-2 rounded-full"><HiOutlineArchiveBox size={20} /></span>
+                            <span className="text-(--tertiary) bg-gray-100 p-2 rounded-full"><HiOutlineArchiveBox size={20} /></span>
                         </div>
                         <div className="flex gap-8">
                             <div>
-                                <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-primary`}>{inStockCount}</p>
+                                <p className={`${poppins.className} text-3xl 2xl:text-4xl font-semibold text-(--tertiary)`}>{inStockCount}</p>
                                 <p className={`${inter.className} text-sm text-gray-500 mt-1`}>In Stock</p>
                             </div>
                             <div>
@@ -159,16 +159,16 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="bg-second/20 border border-second flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                    <div className="bg-(--secondary)/20 border border-(--primary) flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                      onClick={() => { router.push("/dashboard/guard"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Today Guard Duty</h1>
-                            <span className="text-primary bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
+                            <span className="text-(--tertiary) bg-white p-2 rounded-full shadow-sm"><MdSecurity size={20} /></span>
                         </div>
                         <div>
                             <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full mb-2">
-                                <span className={`w-2.5 h-2.5 rounded-full ${isOnGuardToday ? 'bg-primary' : 'bg-gray-300'}`}></span>
-                                <span className={`${poppins.className} text-xs font-semibold text-primary`}>{isOnGuardToday ? 'Active Shift' : 'No Shift'}</span>
+                                <span className={`w-2.5 h-2.5 rounded-full ${isOnGuardToday ? 'bg-(--tertiary)' : 'bg-gray-300'}`}></span>
+                                <span className={`${poppins.className} text-xs font-semibold text-(--tertiary)`}>{isOnGuardToday ? 'Active Shift' : 'No Shift'}</span>
                             </div>
                             <p className={`${poppins.className} text-2xl 2xl:text-3xl font-semibold mt-1`}>{isOnGuardToday ? 'Yes' : 'No'}</p>
                             <p className={`${inter.className} text-sm text-gray-500 mt-1`}>Self-declared duty</p>
@@ -181,7 +181,7 @@ export default function Home() {
                     <div className="bg-white border border-gray-300 w-full rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
                         <div className={`${poppins.className} flex items-center justify-between mb-6`}>
                             <h1 className="text-xl 2xl:text-2xl font-bold">My Stock Snapshot</h1>
-                            <button className="text-primary font-semibold text-sm hover:underline cursor-pointer" onClick={() => {
+                            <button className="text-(--tertiary) font-semibold text-sm hover:underline cursor-pointer" onClick={() => {
                                 router.push("/dashboard/stock")
                             }}>View All</button>
                         </div>
@@ -213,7 +213,7 @@ export default function Home() {
                         <div className="flex flex-col gap-1">
                             {conversations.length > 0 ? conversations.map((c, i) => (
                                 <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-100 hover:shadow-[-5px_0_0_0_#006948] rounded-xl transition-all cursor-pointer border-b border-gray-100 last:border-0">
-                                    <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold ${c.unread ? 'bg-second/30 text-primary' : 'bg-gray-100 text-gray-500'}`}>
+                                    <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold ${c.unread ? 'bg-(--secondary)/30 text-(--tertiary)' : 'bg-gray-100 text-gray-500'}`}>
                                         {c.initials}
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -223,13 +223,13 @@ export default function Home() {
                                         </div>
                                         <p className={`${inter.className} text-xs text-gray-600 truncate`}>{c.preview}</p>
                                     </div>
-                                    <div className={`w-2.5 h-2.5 rounded-full ${c.unread ? 'bg-primary' : 'bg-transparent'}`}></div>
+                                    <div className={`w-2.5 h-2.5 rounded-full ${c.unread ? 'bg-(--tertiary)' : 'bg-transparent'}`}></div>
                                 </div>
                             )) : <div className={`w-full ${inter.className} text-gray-500 h-24 flex justify-center items-center`}>
                                     <p>no messages incoming</p>
                                 </div>}
                         </div>
-                        <button className="mt-4 w-full font-semibold text-sm text-primary bg-second h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer" 
+                        <button className="mt-4 w-full font-semibold text-sm text-(--tertiary) bg-(--secondary) h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer" 
                         onClick={() => { router.push("/dashboard/messages"); }}>
                             View All Messages
                         </button>
@@ -239,19 +239,19 @@ export default function Home() {
                         onClick={() => router.push('/dashboard/schedule')}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Opening Hours</h1>
-                            <span className="text-primary bg-gray-100 p-2 rounded-full">
+                            <span className="text-(--tertiary) bg-gray-100 p-2 rounded-full">
                             <HiOutlineClock size={20} />
                             </span>
                         </div>
 
                         <div>
                             <div className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full mb-2">
-                            <span className={`w-2.5 h-2.5 rounded-full ${status.open ? "bg-primary" : "bg-red-600"}`} />
-                            <span className={`${poppins.className} text-xs font-semibold ${status.open ? "text-primary" : "text-red-700"}`}>
+                            <span className={`w-2.5 h-2.5 rounded-full ${status.open ? "bg-(--tertiary)" : "bg-red-600"}`} />
+                            <span className={`${poppins.className} text-xs font-semibold ${status.open ? "text-(--tertiary)" : "text-red-700"}`}>
                                 {status.open ? "Open now" : "Closed"}
                             </span>
                             </div>
-                            <p className={`${poppins.className} text-2xl 2xl:text-3xl font-semibold text-primary`}>{status.text}</p>
+                            <p className={`${poppins.className} text-2xl 2xl:text-3xl font-semibold text-(--tertiary)`}>{status.text}</p>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 mt-4">

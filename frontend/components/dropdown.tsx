@@ -14,8 +14,8 @@ export default function DropDown({option, selected, setSelected} : { option: str
             <button
             type="button"
             onClick={() => setDropdownOpen((o) => !o)}
-            className={`${inter.className} w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors ${
-                dropdownOpen ? 'ring-2 ring-primary/30 border-primary' : ''
+            className={`${inter.className} w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors ${
+                dropdownOpen ? 'ring-2 ring-(--tertiary)/30 border-(--tertiary)' : ''
             }`}
             >
             <span>{selected}</span>
@@ -45,7 +45,7 @@ export default function DropDown({option, selected, setSelected} : { option: str
                         setDropdownOpen(false);
                     }}
                     className={`${inter.className} w-full flex items-center justify-between px-4 py-2.5 text-sm text-left hover:bg-gray-50 transition-colors cursor-pointer ${
-                        opt === selected ? 'text-primary font-semibold' : 'text-gray-700'
+                        opt === selected ? 'text-(--tertiary) font-semibold' : 'text-gray-700'
                     }`}
                     >
                     {opt}

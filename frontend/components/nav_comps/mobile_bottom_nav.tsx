@@ -28,7 +28,7 @@ export default function MobileBottomNav() {
                         <motion.div
                             whileTap={{ scale: 0.88 }}
                             className={`flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 ease-in-out
-                                ${isActive ? 'bg-primary text-white' : 'text-gray-500'}`}
+                                ${isActive ? 'bg-(--tertiary) text-white' : 'text-gray-500'}`}
                         >
                             <Icon size={20} />
                         </motion.div>
@@ -54,7 +54,7 @@ export default function MobileBottomNav() {
                 }}>
                 <motion.div
                     whileTap={{ scale: 0.88 }}
-                    className="flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-red-500 transition-colors duration-300 ease-in-out"
+                    className="flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-red-700 transition-colors duration-300 ease-in-out"
                 >
                     <LogOut size={20} />
                 </motion.div>

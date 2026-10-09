@@ -93,7 +93,7 @@ export default function Filtermodal({
                 <button
                   onClick={() => setStock_status('in Stock')}
                   className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    stock_status === 'in Stock' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                    stock_status === 'in Stock' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                   }`}
                 >
                   In Stock
@@ -101,7 +101,7 @@ export default function Filtermodal({
                 <button
                   onClick={() => setStock_status('out of Stock')}
                   className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    stock_status === 'out of Stock' ? 'bg-white shadow-sm text-tertiary' : 'text-gray-500'
+                    stock_status === 'out of Stock' ? 'bg-white shadow-sm text-red-800' : 'text-gray-500'
                   }`}
                 >
                   Out of Stock
@@ -109,7 +109,7 @@ export default function Filtermodal({
               </div>
               <div className='flex justify-between px-1'>
                 <label className={`text-sm ${poppins.className} font-semibold`}>Show Unverified Products</label>
-                <button onClick={() => setUnverified(prev => !prev)} className={`${unverified ? 'bg-primary' : 'bg-gray-200'} h-7 w-12 shrink-0 relative rounded-full transition-colors duration-150`}>
+                <button onClick={() => setUnverified(prev => !prev)} className={`${unverified ? 'bg-(--tertiary)' : 'bg-gray-200'} h-7 w-12 shrink-0 relative rounded-full transition-colors duration-150`}>
                   <span className={`absolute rounded-full bg-white w-5 h-5 top-1 transition duration-150 ease-linear left-1 ${unverified ? 'translate-x-5' : 'translate-x-0'}`}></span>{/*how much transition = width − span width − (2 × left-1) */}
                 </button>
               </div>
@@ -130,7 +130,7 @@ export default function Filtermodal({
           </button>
           <button
             onClick={handleSubmit}
-            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             Apply
           </button>
