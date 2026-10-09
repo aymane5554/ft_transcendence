@@ -9,10 +9,11 @@ import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
+import { pdfgeneration } from './gdpr_info_gen'
 
 @Injectable()
 export class AdminService {
-    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
+    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
@@ -449,7 +450,7 @@ export class AdminService {
             const product = await this.prisma.products.create({
                 data: {
                     ...dto,
-                    amm_number: dto.amm_number != null ? BigInt(dto.amm_number) : undefined,
+                    amm_number: dto.amm_number != null ? dto.amm_number : undefined,
                 }
             })
             return {
@@ -579,6 +580,74 @@ export class AdminService {
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
             totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+        }
+    }
+
+    async deleteuser(req: Request)
+    {
+        try
+        {
+            const payload: any = req['user'];
+            if (!payload)
+                throw new InternalServerErrorException('somthing went wrong');
+            
+            const user = await this.prisma.users.findUnique({
+                where: {user_id: payload.user_id }
+            })
+
+            if (!user)
+                throw new NotFoundException('User Not Found');
+    
+            const deletion_date = new Date();
+            deletion_date.setDate(deletion_date.getDate() + 14);
+    
+            const update = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: {
+                    delete_at: deletion_date
+                }
+            })
+    
+            const formated_date  = deletion_date.toLocaleDateString('en-GB', {
+                timeZone: 'UTC',
+                day: 'numeric',
+                month: 'numeric',
+                year: 'numeric',
+            })
+    
+            this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
+        } catch(error) {
+            console.log('[GDPR DELETE REQUEST]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async requestData(req: Request)
+    {
+        try{
+            const payload: any = req['user'];
+            if (!payload)
+                throw new InternalServerErrorException('somthing went wrong');
+            
+            const user = await this.prisma.users.findUnique({
+                where: { user_id: payload.user_id }
+            })
+    
+            if (!user)
+                throw new NotFoundException('User Not Found');
+
+            const buff = await this.pdfgen.gen(user);
+            if (buff)
+            {
+                this.mailer.sendDataExport(user.email, buff);
+            }
+        } catch(error) {
+            console.log('[GDPR PDF GENERATION]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
 }

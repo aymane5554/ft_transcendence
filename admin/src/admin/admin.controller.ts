@@ -8,6 +8,7 @@ import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AdminGateway } from './admin.gateway'
+import { UserJWTGuard } from '../guards/user.jwt.guard'
 
 @Controller('admin')
 export class AdminController {
@@ -125,5 +126,19 @@ export class AdminController {
         if (key !== `${process.env.SEND_ANALYTICS_KEY}`)
             throw new ForbiddenException('this action is frobidden')
         return this.adminGateway.sendAnalytics()
+    }
+
+    @Get('deletereq')
+    @UseGuards(UserJWTGuard)
+    deleteuser(@Req() req: Request)
+    {
+        return this.adminService.deleteuser(req);
+    }
+
+    @Get('request_data')
+    @UseGuards(UserJWTGuard)
+    req_data(@Req() req: Request)
+    {
+        return this.adminService.requestData(req);
     }
 }
