@@ -276,6 +276,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         ppm_price: '',
         is_reimbursable: false,
         category: '',
+        dosage: ''
     });
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<boolean>(false);
@@ -302,11 +303,6 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         return;
     }
 
-    if (!form.dosage)
-    {
-      form.dosage = undefined;
-    }
-
 
     setSubmitting(true);
     try {
@@ -320,6 +316,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
           ppm_price: Number(form.ppm_price),
           base_remboursement: form.base_remboursement ? Number(form.base_remboursement) : null,
           tableau: form.tableau || null,
+          dosage: form.dosage || undefined
         }),
       });
 
@@ -427,7 +424,6 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <label className="text-xs font-medium uppercase tracking-wide text-gray-600" >Amm Number</label>
             <input
               type="text" 
-              inputMode="numeric" 
               maxLength={13} 
               onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('amm_number', e.target.value)}}
               value={form.amm_number}

@@ -9,16 +9,21 @@ import { set_toast } from "./toast";
 import ProfileMenu from "./profileMenu";
 
 const authPaths = [
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/onbroading",
-  "/reset-password",
+  "login",
+  "register",
+  "forgot-password",
+  "onbroading",
+  "reset-password",
+  "dashboard"
 ];
 
 const Nav = () => {
   const pathname = usePathname();
-  if (authPaths.includes(pathname)) return null;
+  const arr = pathname.split("/");
+  for (const e in arr)
+  {
+    if (authPaths.includes(arr[e])) return null;
+  }
 
   return (
     <nav className="border-b border-(--borders) bg-(--background) px-6 lg:px-8">

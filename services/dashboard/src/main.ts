@@ -5,10 +5,6 @@ import { HttpExceptionFilter } from './httpexception.filter';
 import { PrismaExceptionfilter } from './prismaexception.filter';
 const cookieParser = require('cookie-parser');
 
-(BigInt.prototype as any).toJSON = function () {
-  return this.toString();
-};
-
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     
