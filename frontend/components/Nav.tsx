@@ -41,6 +41,8 @@ const Nav = () => {
 
 function ProfileState() {
   const [userState, setUserState] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState("");
+  const [pharmacyRequest, setPharmacyRequest] = useState("");
   useEffect(() => {
     const fetchUserState = async () => {
       try {
@@ -62,6 +64,27 @@ function ProfileState() {
     };
     fetchUserState();
   }, []);
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_HOME_BACKEND}/api/home`,
+          {
+            credentials: "include",
+          },
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          set_toast("error from the navbar", 0);
+          return;
+        }
+        setUserRole(data.userRole);
+        setPharmacyRequest(data.pharmacyRequest);
+        console.log(userRole, pharmacyRequest);
+      } catch {}
+    };
+    fetchHomeData();
+  }, []);
   if (!userState) return null;
   if (userState == "guest") {
     return (
@@ -81,7 +104,10 @@ function ProfileState() {
       </>
     );
   }
-  if (userState == "authenticated") return <ProfileMenu />;
+  if (userState == "authenticated")
+    return (
+      <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} />
+    );
 }
 
 export default Nav;
