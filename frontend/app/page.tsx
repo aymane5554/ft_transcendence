@@ -8,7 +8,7 @@ export default async function Home() {
     return (
         <>
         <Errortoast />
-        <div className="min-h-screen">
+        <div className="flex-1">
             <div className="mx-auto px-6 pb-16 lg:px-8">
                 <div className="pb-6 pt-6">
                     <h1 className="mt-6 text-5xl font-black text-slate-900">

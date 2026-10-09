@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`h-full antialiased`}>
-      <body className="h-screen bg-slate-50 text-slate-900">
+      <body className="h-screen flex flex-col bg-slate-50 text-slate-900">
         <Nav />
         <Suspense>{children}</Suspense>
         <Footer />
