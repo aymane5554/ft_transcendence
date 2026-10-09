@@ -29,9 +29,7 @@ const Nav = () => {
     <nav className="border-b border-(--borders) bg-(--background) px-6 lg:px-8">
       <div className="flex min-h-18 items-center gap-4">
         <div className="flex flex-1 justify-start">
-          <Link href="/" aria-label="PHARMINFO home" className="shrink-0">
-            <SideLogo className="flex items-center justify-center select-none" />
-          </Link>
+          <SideLogo className="flex items-center justify-center select-none" />
         </div>
 
         <SearchInput className="w-full max-w-90" />
