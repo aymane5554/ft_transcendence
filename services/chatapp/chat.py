@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect, BackgroundTasks
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.concurrency import asynccontextmanager
 import asyncio
 import aiohttp
 
@@ -119,7 +120,13 @@ async def get_db():
             await session.rollback()
             raise
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    await engine.dispose()
+    await redis_client.aclose()
+
+app = FastAPI(lifespan=lifespan)
 
 origins = [
     "http://localhost",
