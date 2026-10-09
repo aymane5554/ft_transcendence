@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, HTTPException, Request, Depends, Body
+from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request, Depends, Body
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -470,3 +470,31 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
         filename=file.title,
         headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
     )
+
+@app.delete("/delete-all-user-files")
+async def delete_all_user_files(
+    background_tasks: BackgroundTasks,
+    user: dict = Depends(login_required),
+    db: AsyncSession = Depends(get_db),
+):
+    user_id = user["user_id"]
+    try:
+        user_uuid = parse_uuid(user_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid user ID") from None
+
+    await lock_user_storage(db, user_uuid)              
+    result = await db.execute(select(Files).where(Files.sender_id == user_uuid))
+    files = result.scalars().all()
+    if not files:
+        return {"detail": "No files found for the user"}
+
+    total_freed = sum(f.file_size for f in files)
+    paths = [file_path(file.file_type, file.id, file.extension) for file in files]
+    for file in files:
+        await db.delete(file)
+
+    await adjust_storage(db, user_uuid, -total_freed)          
+    await db.commit()                                 
+    background_tasks.add_task(unlink_all, paths)
+    return {"detail": f"Deleted {len(files)} files and freed {total_freed} bytes of storage"}
