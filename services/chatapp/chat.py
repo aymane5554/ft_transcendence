@@ -654,6 +654,7 @@ class UserResponse(BaseModel):
     email: str
     phone: str
     role: str
+    avatar_id: str | None = None
 
 @app.get("/user")
 async def get_user(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
@@ -669,5 +670,6 @@ async def get_user(user: dict = Depends(login_required), db: AsyncSession = Depe
         last_name=user.last_name,
         email=user.email,
         phone=user.phone,
-        role=user.role
+        role=user.role,
+        avatar_id=str(user.avatar_id) if user.avatar_id else None,
     )

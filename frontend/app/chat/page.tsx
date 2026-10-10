@@ -21,6 +21,7 @@ export type ChatUser = {
   last_name: string;
   email: string;
   phone: string;
+  avatar_id: string | null;
 };
 
 export default function Home() {

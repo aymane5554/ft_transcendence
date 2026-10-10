@@ -29,7 +29,7 @@ export default function MessageComponent({message, index, messages, conversation
         <div key={messageKey} className="group mb-1 flex w-full flex-row-reverse items-end gap-3">
             {
                 (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
-                    <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />):
+                    <Image src={user.avatar_id ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${user.avatar_id}` : '/avatar.jpg'} alt="Avatar" width={50} height={50} unoptimized className="h-10 self-start w-10 shrink-0 rounded-full object-cover" />):
                 (
                     <div className="h-10 self-start w-10 shrink-0 rounded-full object-cover"></div>
                 )
@@ -75,7 +75,7 @@ export default function MessageComponent({message, index, messages, conversation
             {
                 (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000)
                 ? (
-                    <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className=" self-start h-10 w-10 shrink-0 rounded-full object-cover" />
+                    <Image src={conversation.image} alt="Avatar" width={50} height={50} unoptimized className="self-start h-10 w-10 shrink-0 rounded-full object-cover" />
                 )
                 : (
                     <div className="h-10 self-start w-10 shrink-0 rounded-full object-cover"></div>
