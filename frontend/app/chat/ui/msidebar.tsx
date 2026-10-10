@@ -36,7 +36,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         }
         setConversations(
             data.map(
-            (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>
+            (conv: { conv_id: string; user_id: string; ph_id: string; sender_id: string; name: string; status: string, phone: string }) =>
             {
               setStatus((prevStatus) => {
                   const updatedStatus = new Map(prevStatus);
@@ -46,6 +46,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
               return new ConversationClass (
                 conv.conv_id,
                 conv.user_id,
+                conv.ph_id,
                 conv.sender_id,
                 conv.name,
                 5,

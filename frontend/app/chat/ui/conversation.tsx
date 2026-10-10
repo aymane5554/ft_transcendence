@@ -8,6 +8,7 @@ import {DashRing} from "./upload_ui";
 import { ACCEPTED_FILE_TYPES, isAllowedFile } from "../lib/file-validation";
 import { set_toast } from "@/utils/toast";
 import type { ChatUser } from "../page";
+import { Link } from "react-aria-components";
 export class Message {
   constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false, public title: string | null = null) {}
 }
@@ -159,9 +160,9 @@ export default function Conversation({ user, isLoading, socketRef, conversation,
         {
           (user.role !== 'pharmacy') ?
           (
-            <button className="self-center cursor-pointer h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-lg font-medium text-[#0e6245]">
+            <Link href={`/profile/pharmacy/${conversation.phId}`} className="self-center cursor-pointer h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-lg font-medium text-[#0e6245]">
               View Pharmacy
-            </button>
+            </Link>
           ) : (<></>)
         }
       </div>
