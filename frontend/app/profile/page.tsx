@@ -93,9 +93,10 @@ export default function ProfilePage() {
             }),
           },
         );
-        //need to add a toast for errors
+        const data = await updated.json();
         if (!updated.ok) {
-          throw new Error("failed to fetch the api");
+          set_toast(data.message ?? data.error ?? "something went wrong", 0);
+          return;
         }
       } catch (error) {
         console.log(error);
@@ -127,7 +128,6 @@ export default function ProfilePage() {
         set_toast(data.error ?? data.message ?? "cant logout", 0);
         return;
       }
-      set_toast(data.message ?? "login out ...", 1);
     } catch {
       console.log("error while trying to logout");
     }
