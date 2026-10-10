@@ -1,8 +1,8 @@
 import express, { type Router } from "express";
-import SubscribeUser from "../controllers/productSubscribe.ts";
-import UnsubscribeUser from "../controllers/productUnsubscribe.ts";
-import SubscribtionState from "../controllers/subscriptionState.ts";
-import AuthMiddleware from "../middleware/AuthMiddleware.ts";
+import SubscribeUser from "../controllers/productSubscribe";
+import UnsubscribeUser from "../controllers/productUnsubscribe";
+import SubscribtionState from "../controllers/subscriptionState";
+import AuthMiddleware from "../middleware/AuthMiddleware";
 
 const prodRouter: Router = express.Router();
 

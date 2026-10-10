@@ -1,9 +1,9 @@
 import express, { type Router } from "express";
-import getNotifCount from "../controllers/getNotifCount.ts";
-import getNotifications from "../controllers/getNotifications.ts";
-import markAsRead from "../controllers/makeNotifRead.ts";
-import BroadcastNotif from "../controllers/brodcastNotif.ts";
-import AuthMiddleware from "../middleware/AuthMiddleware.ts";
+import getNotifCount from "../controllers/getNotifCount";
+import getNotifications from "../controllers/getNotifications";
+import markAsRead from "../controllers/makeNotifRead";
+import BroadcastNotif from "../controllers/brodcastNotif";
+import AuthMiddleware from "../middleware/AuthMiddleware";
 
 const NotifRouter: Router = express.Router();
 

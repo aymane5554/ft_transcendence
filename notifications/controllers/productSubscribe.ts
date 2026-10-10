@@ -1,6 +1,6 @@
-import { type AuthRequest } from "../middleware/AuthMiddleware.ts";
+import { type AuthRequest } from "../middleware/AuthMiddleware";
 import { type Response } from "express";
-import prisma from "../prisma.ts";
+import prisma from "../prisma";
 
 export default async function SubscribeUser(req: AuthRequest, res: Response) {
   const { prId } = req.params;

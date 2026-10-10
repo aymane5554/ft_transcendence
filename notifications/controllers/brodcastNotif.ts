@@ -1,7 +1,7 @@
-import { type AuthRequest } from "../middleware/AuthMiddleware.ts";
+import { type AuthRequest } from "../middleware/AuthMiddleware";
 import { type Response } from "express";
-import prisma from "../prisma.ts";
-import { getIO } from "../socket.ts";
+import prisma from "../prisma";
+import { getIO } from "../socket";
 
 export default async function BroadcastNotif(req: AuthRequest, res: Response) {
   const { prId, message } = req.body;
