@@ -23,9 +23,27 @@ CREATE TABLE users (
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
-    avatar_id UUID REFERENCES files(id),
+    avatar_id UUID,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
+
+CREATE TABLE files (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL,
+    receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
+    title TEXT NOT NULL DEFAULT 'untitled',
+    extension TEXT NOT NULL DEFAULT '',
+    file_size INTEGER NOT NULL,
+    file_type file_type NOT NULL,
+    media_type TEXT NOT NULL, -- mime_type of file
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE users
+ADD CONSTRAINT users_avatar_id_fkey
+FOREIGN KEY (avatar_id) REFERENCES files(id);
 
 CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
 
@@ -154,16 +172,3 @@ CREATE TABLE users_storage (
     storage_used BIGINT DEFAULT 0
 );
 
-CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
-
-CREATE TABLE files (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL,
-    receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
-    title TEXT NOT NULL DEFAULT 'untitled',
-    extension TEXT NOT NULL DEFAULT '',
-    file_size INTEGER NOT NULL,
-    file_type file_type NOT NULL,
-    media_type TEXT NOT NULL, -- mime_type of the file
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
