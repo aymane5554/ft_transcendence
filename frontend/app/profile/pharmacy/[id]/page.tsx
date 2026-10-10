@@ -75,22 +75,6 @@ export default function PublicPharmacyProfile() {
 
   return (
     <main className="min-h-screen bg-(--background) text-(--text-(--tertiary))">
-      <header className="custom-bottom-border">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link
-            href="/pharmacy"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-(--text-secondary) transition-colors hover:text-(--primary)"
-          >
-            <ArrowLeft size={17} />
-            All pharmacies
-          </Link>
-          <div className="flex items-center gap-2 text-sm font-semibold text-(--tertiary)">
-            <HeartPulse size={19} className="text-(--primary)" />
-            CarePoint
-          </div>
-        </div>
-      </header>
-
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
         <section className="border-b border-(--borders) pb-10">
           <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
