@@ -36,7 +36,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         }
         setConversations(
             data.map(
-            (conv: { conv_id: string; user_id: string; ph_id: string; sender_id: string; name: string; status: string, phone: string }) =>
+            (conv: { conv_id: string; user_id: string; ph_id: string; sender_id: string; name: string; status: string, phone: string; avatar_id: string | null }) =>
             {
               setStatus((prevStatus) => {
                   const updatedStatus = new Map(prevStatus);
@@ -51,7 +51,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
                 conv.name,
                 5,
                 conv.status,
-                'avatar.jpg',
+                conv.avatar_id ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${conv.avatar_id}` : '/avatar.jpg',
               );
             }
         )
@@ -102,7 +102,7 @@ export default function MobileSidebar({ conversation, setConversation, status, s
       ) : (
         uniqueConversations.map((currConversation) => (
           <div key={currConversation.id} className="flex cursor-pointer items-center rounded-lg px-3 py-3" onClick={() => handleConversationClick(currConversation)}>
-            <Image src={`/${currConversation.image}`} alt="Avatar" width={50} height={50} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+            <Image src={currConversation.image} alt="Avatar" width={50} height={50} unoptimized className="h-12 w-12 shrink-0 rounded-full object-cover" />
             <div className="ml-3 flex min-w-0 flex-1 flex-col">
               <div className="flex min-w-0 flex-row items-center justify-between">
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">

@@ -168,7 +168,7 @@ export default function Home() {
               conv_json.name,
               5,
               conv_json.status,
-              'avatar.jpg'
+              conv_json.avatar_id ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${conv_json.avatar_id}` : '/avatar.jpg'
             );
           }
           conversationData().then((res) => {

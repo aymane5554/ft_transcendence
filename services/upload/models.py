@@ -59,6 +59,30 @@ class BlacklistedTokens(Base):
     expires_at: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
 
+class Files(Base):
+    __tablename__ = 'files'
+    __table_args__ = (
+        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], ondelete='SET NULL', name='files_receiver_id_fkey'),
+        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='CASCADE', name='files_sender_id_fkey'),
+        PrimaryKeyConstraint('id', name='files_pkey')
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    sender_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'untitled'::text"))
+    extension: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    file_type: Mapped[FileType] = mapped_column(Enum(FileType, values_callable=lambda cls: [member.value for member in cls], name='file_type'), nullable=False)
+    media_type: Mapped[str] = mapped_column(Text, nullable=False)
+    receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
+
+    receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='files_receiver')
+    sender: Mapped['Users'] = relationship('Users', foreign_keys=[sender_id], back_populates='files_sender')
+    users_avatar: Mapped[list['Users']] = relationship('Users', foreign_keys='[Users.avatar_id]', back_populates='avatar')
+    pharmacies: Mapped[list['Pharmacies']] = relationship('Pharmacies', back_populates='ph_avatar')
+
+
 class Products(Base):
     __tablename__ = 'products'
     __table_args__ = (
@@ -112,6 +136,7 @@ class TemporaryUsers(Base):
 class Users(Base):
     __tablename__ = 'users'
     __table_args__ = (
+        ForeignKeyConstraint(['avatar_id'], ['files.id'], name='users_avatar_id_fkey'),
         PrimaryKeyConstraint('user_id', name='users_pkey'),
         UniqueConstraint('email', name='users_email_key'),
         UniqueConstraint('reset_token', name='users_reset_token_key')
@@ -133,11 +158,13 @@ class Users(Base):
     reset_token: Mapped[Optional[str]] = mapped_column(String)
     reset_token_expire_time: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
+    avatar_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
 
-    conversations_ph: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.ph_id]', back_populates='ph')
-    conversations_user: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.user_id]', back_populates='user')
     files_receiver: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.receiver_id]', back_populates='receiver')
     files_sender: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.sender_id]', back_populates='sender')
+    avatar: Mapped[Optional['Files']] = relationship('Files', foreign_keys=[avatar_id], back_populates='users_avatar')
+    conversations_ph: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.ph_id]', back_populates='ph')
+    conversations_user: Mapped[list['Conversations']] = relationship('Conversations', foreign_keys='[Conversations.user_id]', back_populates='user')
     pharmacies: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', uselist=False, back_populates='user')
     messages_receiver: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.receiver_id]', back_populates='receiver')
     messages_sender: Mapped[list['Messages']] = relationship('Messages', foreign_keys='[Messages.sender_id]', back_populates='sender')
@@ -164,31 +191,10 @@ class Conversations(Base):
     messages: Mapped[list['Messages']] = relationship('Messages', back_populates='conv')
 
 
-class Files(Base):
-    __tablename__ = 'files'
-    __table_args__ = (
-        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], ondelete='SET NULL', name='files_receiver_id_fkey'),
-        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='CASCADE', name='files_sender_id_fkey'),
-        PrimaryKeyConstraint('id', name='files_pkey')
-    )
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
-    sender_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
-    title: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'untitled'::text"))
-    extension: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
-    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
-    file_type: Mapped[FileType] = mapped_column(Enum(FileType, values_callable=lambda cls: [member.value for member in cls], name='file_type'), nullable=False)
-    media_type: Mapped[str] = mapped_column(Text, nullable=False)
-    receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
-    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
-
-    receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='files_receiver')
-    sender: Mapped['Users'] = relationship('Users', foreign_keys=[sender_id], back_populates='files_sender')
-
-
 class Pharmacies(Base):
     __tablename__ = 'pharmacies'
     __table_args__ = (
+        ForeignKeyConstraint(['ph_avatar_id'], ['files.id'], name='pharmacies_ph_avatar_id_fkey'),
         ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='pharmacies_user_id_fkey'),
         PrimaryKeyConstraint('ph_id', name='pharmacies_pkey'),
         UniqueConstraint('inpe', name='pharmacies_inpe_key'),
@@ -210,7 +216,9 @@ class Pharmacies(Base):
     region: Mapped[Optional[str]] = mapped_column(String)
     city: Mapped[Optional[str]] = mapped_column(String)
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
+    ph_avatar_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
 
+    ph_avatar: Mapped[Optional['Files']] = relationship('Files', back_populates='pharmacies')
     user: Mapped[Optional['Users']] = relationship('Users', back_populates='pharmacies')
     listed_products: Mapped[list['ListedProducts']] = relationship('ListedProducts', back_populates='ph')
     pharmacy_guards: Mapped[list['PharmacyGuards']] = relationship('PharmacyGuards', back_populates='ph')

@@ -500,6 +500,7 @@ class OneConversationResponse(BaseModel):
     user_id: str
     ph_id: str
     created_at: str
+    avatar_id: str | None = None
 
 class ConversationRequest(BaseModel):
     user_id: uuid.UUID
@@ -515,7 +516,16 @@ async def create_conversation(conversation: ConversationRequest, user: dict = De
     result = await db.execute(conversation_statement)
     existing_conversation = result.scalar_one_or_none()
     if existing_conversation:
-        return existing_conversation
+        pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == existing_conversation.ph_id)
+        result = await db.execute(pharmacy_statement)
+        pharmacy = result.scalar_one_or_none()
+        return OneConversationResponse(
+            conv_id=str(existing_conversation.conv_id),
+            user_id=str(existing_conversation.user_id),
+            ph_id=str(existing_conversation.ph_id),
+            created_at=existing_conversation.created_at.isoformat(),
+            avatar_id=str(pharmacy.ph_avatar_id) if pharmacy and pharmacy.ph_avatar_id else None,
+        )
     pharmacy_statement = select(Pharmacies).where(Pharmacies.user_id == conversation.ph_id)
     result = await db.execute(pharmacy_statement)
     pharmacy = result.scalar_one_or_none()
@@ -525,7 +535,13 @@ async def create_conversation(conversation: ConversationRequest, user: dict = De
     db.add(new_conversation)
     await db.flush()
     await db.refresh(new_conversation)
-    return new_conversation
+    return OneConversationResponse(
+        conv_id=str(new_conversation.conv_id),
+        user_id=str(new_conversation.user_id),
+        ph_id=str(new_conversation.ph_id),
+        created_at=new_conversation.created_at.isoformat(),
+        avatar_id=str(pharmacy.ph_avatar_id) if pharmacy.ph_avatar_id else None,
+    )
 
 class ConveersationResponse(BaseModel):
     conv_id: str
@@ -535,6 +551,7 @@ class ConveersationResponse(BaseModel):
     name: str
     phone: str
     status: str
+    avatar_id: str | None = None
 
 @app.get("/conversation/{conv_id}", response_model=ConveersationResponse)
 async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
@@ -559,7 +576,8 @@ async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_requir
             sender_id=str(user_id),
             name=pharmacy.name,
             phone=pharmacy.phone,
-            status="online" if str(pharmacy.user_id) in connections else "offline"
+            status="online" if str(pharmacy.user_id) in connections else "offline",
+            avatar_id=str(pharmacy.ph_avatar_id) if pharmacy.ph_avatar_id else None,
         )
     else:
         if str(conversation.ph_id) != user_id:
@@ -577,7 +595,8 @@ async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_requir
             sender_id=str(user_id),
             name=f"{client.first_name} {client.last_name}",
             phone=client.phone,
-            status="online" if str(client.user_id) in connections else "offline"
+            status="online" if str(client.user_id) in connections else "offline",
+            avatar_id=str(client.avatar_id) if client.avatar_id else None,
         )
     return ret
 
@@ -604,7 +623,8 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     sender_id=str(user_id),
                     name=pharmacy.name,
                     phone=pharmacy.phone,
-                    status="online" if str(pharmacy.user_id) in connections else "offline"
+                    status="online" if str(pharmacy.user_id) in connections else "offline",
+                    avatar_id=str(pharmacy.ph_avatar_id) if pharmacy.ph_avatar_id else None,
                 ))
     else:
         ph_statement = select(Pharmacies).where(Pharmacies.user_id == user_uuid)
@@ -622,7 +642,8 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                     sender_id=str(user_id),
                     name=f"{client.first_name} {client.last_name}",
                     phone=client.phone,
-                    status="online" if str(client.user_id) in connections else "offline"
+                    status="online" if str(client.user_id) in connections else "offline",
+                    avatar_id=str(client.avatar_id) if client.avatar_id else None,
                 ))
     return ret
 

@@ -136,7 +136,7 @@ export default function Conversation({ user, isLoading, socketRef, conversation,
   return (
     <div className="flex flex-1 min-h-0 min-w-0 flex-col bg-white">
       <div className="flex flex-row border-b border-[#cacaca] bg-white px-4 py-4 shadow-sm">
-        <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-12 w-12 rounded-md object-cover" />
+        <Image src={conversation.image} alt="Avatar" width={50} height={50} unoptimized className="h-12 w-12 rounded-md object-cover" />
         <div className="ml-3 flex min-w-0 flex-col">
           <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
           {

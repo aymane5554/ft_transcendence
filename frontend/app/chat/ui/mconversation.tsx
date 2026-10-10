@@ -150,7 +150,7 @@ export default function MobileConversation({ user, isLoading, socketRef, convers
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"  onClick={handleBackClick} fill="#1f2937" className="bi bi-arrow-left-short self-center rounded-md mr-2 w-8 h-8 cursor-pointer hover:bg-[#f0f0f0]" viewBox="0 0 16 16">
             <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"/>
           </svg>
-          <Image src="/avatar.jpg" alt="Avatar" width={50} height={50} className="h-12 w-12 rounded-md object-cover" />
+          <Image src={conversation.image} alt="Avatar" width={50} height={50} unoptimized className="h-12 w-12 rounded-md object-cover" />
           <div className="ml-3 flex min-w-0 flex-col">
             <h1 className="text-lg font-semibold text-slate-800">{conversation?.name}</h1>
             {
