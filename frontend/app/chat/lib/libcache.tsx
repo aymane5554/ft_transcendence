@@ -110,7 +110,7 @@ export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) 
   await db.put('messages', message);
 };
 
-export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>) {
+export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>, userId: string) {
     const lastmessage = await getNewestMessage(db);
     const arg = lastmessage ? `?last_message_timestamp=${lastmessage.timestamp}` : '';
     const url = `${API_BASE}/pending${arg}`;
@@ -154,7 +154,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
     setNews((prev)=>{
         const updatedNews = new Map(prev);
         newMessages.forEach((msg: Message) => {
-        if (msg.senderId !== localStorage.getItem('user_id') && !msg.is_read) {
+        if (msg.senderId !== userId && !msg.is_read) {
           const currentCount = updatedNews.get(msg.conv_id) || 0;
           updatedNews.set(msg.conv_id, currentCount + 1);
         }

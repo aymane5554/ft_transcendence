@@ -7,12 +7,14 @@ import MessagesBlock from "./messages_block";
 import ConvLoading from "./conv_loading";
 import { ACCEPTED_FILE_TYPES, isAllowedFile } from "../lib/file-validation";
 import { set_toast } from "@/utils/toast";
+import type { ChatUser } from "../page";
 
 class Uploads {
   constructor(public id: string, public progress: number, public files: FileList) {}
 }
 
-export default function MobileConversation({ isLoading, socketRef, conversation, messages, setMessages, setConversation, status, setNews, dbRef, messagessRef }: {
+export default function MobileConversation({ user, isLoading, socketRef, conversation, messages, setMessages, setConversation, status, setNews, dbRef, messagessRef }: {
+  user: ChatUser | null;
   isLoading: boolean;
   socketRef: React.RefObject<WebSocket | null>; conversation: ConversationClass | null;
   messages: Map<string, Message[]>;
@@ -27,7 +29,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
   const [inputMessage, setInputMessage] = useState<string>('');
   const [uploads, setUploads] = useState<Uploads[]>([]);
 
-  if (!conversation) {
+  if (!conversation || !user) {
     return (
       <></>
     );
@@ -36,7 +38,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
     if (isLoading) return;
-    sendMessage(conversation, inputMessage, socketRef, setInputMessage);
+    sendMessage(conversation, inputMessage, socketRef, setInputMessage, user.user_id);
   };
 
   const handleBackClick = () => {
@@ -131,7 +133,7 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
   const textareaOnKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (isLoading) return;
     if (e.key === 'Enter' && !e.shiftKey) {
-      sendMessage(conversation, inputMessage, socketRef, setInputMessage);
+      sendMessage(conversation, inputMessage, socketRef, setInputMessage, user.user_id);
     }
   }
   const textareaOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -175,14 +177,19 @@ export default function MobileConversation({ isLoading, socketRef, conversation,
             {conversation?.rating.toFixed(1)}
           </span>
         </div>
-        <button className="self-center cursor-pointer w-full h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-md font-medium text-[#0e6245]">
-          View Profile
-        </button>
+        {
+          (user.role !== 'pharmacy') ?
+          (
+            <button className="self-center cursor-pointer w-full h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-md font-medium text-[#0e6245]">
+              View Pharmacy
+            </button>
+          ) : (<></>)
+        }
       </div>
       {isLoading ? (
         <ConvLoading />
       ) : (
-        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef} uploads={uploads} />
+        <MessagesBlock socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef} uploads={uploads} user={user} />
       )}
       <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#cacaca] bg-white p-3">
         <div className="flex flex-1 min-w-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 shadow-sm">
