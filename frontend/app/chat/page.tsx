@@ -14,6 +14,15 @@ import { set_toast } from "@/utils/toast";
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
 
+export type ChatUser = {
+  user_id: string;
+  role: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+};
+
 export default function Home() {
   const [conversation, setConversation] = useState<ConversationClass | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
@@ -28,6 +37,7 @@ export default function Home() {
   const dbInitRef = useRef(false);
   const websocketInitRef = useRef(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<ChatUser | null>(null);
 
   useEffect(() => {
     if (dbInitRef.current) return;
@@ -52,19 +62,14 @@ export default function Home() {
         return;
       }
       const userData = await res.json();
-      localStorage.setItem('user_id', userData.user_id);
-      localStorage.setItem('role', userData.role);
-      localStorage.setItem('user_firstname', userData.first_name);
-      localStorage.setItem('user_lastname', userData.last_name);
-      localStorage.setItem('email', userData.email);
-      localStorage.setItem('phone', userData.phone);
+      setUser(userData);
       try {
         dbRef.current = await db_init();
-        await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews);
+        await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews, userData.user_id);
       } catch (error) {
         console.error("Failed to initialize database and load messages:", error);
         set_toast(error instanceof Error ? error.message : "Failed to load chat messages", 0);
-        await fetchPendingMessages(null, setMessages, messagessRef, setNews);
+        await fetchPendingMessages(null, setMessages, messagessRef, setNews, userData.user_id);
       } finally {
         setIsLoading(false);
       }
@@ -92,7 +97,7 @@ export default function Home() {
   }, []);
   
   useEffect(() => {
-    if (websocketInitRef.current) return;
+    if (!user || websocketInitRef.current) return;
     websocketInitRef.current = true;
 
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -147,7 +152,7 @@ export default function Home() {
               return updatedNews;
             });
         }
-        if (is_new && data.sender_id !== localStorage.getItem('user_id'))
+        if (is_new && data.sender_id !== user.user_id)
         {
           async function conversationData()
           {
@@ -269,7 +274,7 @@ export default function Home() {
         socket.close(1000, 'Component unmounted');
       }
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (conversation) {
@@ -278,7 +283,7 @@ export default function Home() {
           type: 'read',
           content: '',
           conv_id: conversation.id,
-          sender_id: localStorage.getItem('user_id'),
+          sender_id: user?.user_id,
           receiver_id: conversation.receiverId,
         }));
         const unread_messages = messages.get(conversation.id) || [];
@@ -295,14 +300,14 @@ export default function Home() {
         return updatedNews;
       });
     }
-  }, [conversation]);
+  }, [conversation, user]);
 
   return (
     (width >= 768) ? (
       <div className="flex flex-1 w-full overflow-auto bg-[#f8f9fb] text-slate-800">
         <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
-        {conversation ? (
-          <Conversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
+        {conversation && user ? (
+          <Conversation user={user} isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
         ) : (
           <div className="flex flex-1 min-h-0 min-w-0 items-center justify-center p-6">
             <h1 className="text-lg font-semibold text-slate-500">NO CONVERSATION SELECTED</h1>
@@ -311,7 +316,7 @@ export default function Home() {
       </div>
     ) : (
       <div className="flex flex-1 w-full overflow-auto bg-[#f8f9fb] text-slate-800">
-          <MobileConversation isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
+          <MobileConversation user={user} isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
           <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
       </div>
     )

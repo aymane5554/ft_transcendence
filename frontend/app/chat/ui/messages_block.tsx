@@ -9,11 +9,12 @@ import { IDBPDatabase } from "idb/build/entry.js";
 import { DashRing } from "./upload_ui";
 import { Uploads } from "./conversation";
 import { set_toast } from "@/utils/toast";
+import type { ChatUser } from "../page";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
 
-export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef, uploads }:{ 
+export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef, uploads, user }:{ 
     socketRef: React.RefObject<WebSocket | null>;
     conversation: ConversationClass;
     messages: Map<string, Message[]>;
@@ -23,6 +24,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     dbRef: React.RefObject<any | null>;
     messagessRef: React.RefObject<Map<string, Message[]>>;
     uploads : Uploads[];
+    user: ChatUser;
 }) {
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef<boolean>(false);
@@ -217,7 +219,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         }
         {messages.get(conversation.id)?.map((message, index) => {
             return (
-                <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation} dbRef={dbRef} setMessages={setMessages} socketRef={socketRef} />
+                <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation} dbRef={dbRef} setMessages={setMessages} socketRef={socketRef} user={user} />
             );
         })}
         {uploads.length > 0 && (

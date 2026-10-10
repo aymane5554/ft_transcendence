@@ -3,12 +3,13 @@ import { MessageContent } from "./message_content";
 import { Message } from "./conversation";
 import Image from "next/image";
 import { deleteMessage } from "../lib/libconv";
+import type { ChatUser } from "../page";
 
-export default function MessageComponent({message, index, messages, conversation, dbRef, setMessages, socketRef}:
+export default function MessageComponent({message, index, messages, conversation, dbRef, setMessages, socketRef, user}:
     {message: Message, index: number, messages: Map<string, Message[]>,
         conversation: ConversationClass, dbRef: any | null,
         setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>,
-        socketRef: React.RefObject<WebSocket | null>})
+        socketRef: React.RefObject<WebSocket | null>, user: ChatUser})
 {
     const messageKey = `${message.id || 'unknown'}-${index}`;
     return (
@@ -38,7 +39,7 @@ export default function MessageComponent({message, index, messages, conversation
                     <div className="max-w-[95%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                         {
                             (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
-                                <span className="mb-2 block text-right font-semibold">{localStorage.getItem('user_firstname')} {localStorage.getItem('user_lastname')}</span>
+                                <span className="mb-2 block text-right font-semibold">{user.first_name} {user.last_name}</span>
                             ): (<></>)
                         }
                         <MessageContent message={message} />

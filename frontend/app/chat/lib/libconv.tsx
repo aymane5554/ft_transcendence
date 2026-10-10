@@ -4,7 +4,7 @@ import { Message } from "../ui/conversation";
 import { deleteMessageCache } from "./libcache";
 import { set_toast } from "@/utils/toast";
 
-export const sendMessage = (conversation: ConversationClass, inputMessage: string, socketRef: React.RefObject<WebSocket | null>, setInputMessage: React.Dispatch<React.SetStateAction<string>>) => {
+export const sendMessage = (conversation: ConversationClass, inputMessage: string, socketRef: React.RefObject<WebSocket | null>, setInputMessage: React.Dispatch<React.SetStateAction<string>>, userId: string) => {
 if (inputMessage.trim() && conversation) {
     if (socketRef.current?.readyState !== WebSocket.OPEN) {
         set_toast("Chat connection is unavailable", 0);
@@ -14,7 +14,7 @@ if (inputMessage.trim() && conversation) {
     type: 'chat',
     content: inputMessage,
     conv_id: conversation.id,
-    sender_id: localStorage.getItem('user_id'),
+    sender_id: userId,
     receiver_id: conversation.receiverId,
     }));
     setInputMessage('');
