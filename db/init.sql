@@ -110,6 +110,7 @@ CREATE TABLE listed_products(
     in_stock BOOLEAN DEFAULT FALSE,
     quantity INT DEFAULT 0 NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW(),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (ph_id, pr_id)
 );
 
