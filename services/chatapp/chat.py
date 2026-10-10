@@ -530,6 +530,7 @@ async def create_conversation(conversation: ConversationRequest, user: dict = De
 class ConveersationResponse(BaseModel):
     conv_id: str
     user_id: str
+    ph_id: str
     sender_id: str
     name: str
     phone: str
@@ -554,6 +555,7 @@ async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_requir
         ret = ConveersationResponse(
             conv_id=str(conversation.conv_id),
             user_id=str(conversation.ph_id),
+            ph_id=str(pharmacy.ph_id),
             sender_id=str(user_id),
             name=pharmacy.name,
             phone=pharmacy.phone,
@@ -565,9 +567,13 @@ async def get_conversation(conv_id: uuid.UUID, user: dict = Depends(login_requir
         user_statement = select(Users).where(Users.user_id == conversation.user_id)
         result = await db.execute(user_statement)
         client = result.scalar_one_or_none()
+        ph_statement = select(Pharmacies).where(Pharmacies.user_id == conversation.ph_id)
+        result = await db.execute(ph_statement)
+        pharmacy = result.scalar_one_or_none()
         ret = ConveersationResponse(
             conv_id=str(conversation.conv_id),
             user_id=str(conversation.user_id),
+            ph_id=str(pharmacy.ph_id),
             sender_id=str(user_id),
             name=f"{client.first_name} {client.last_name}",
             phone=client.phone,
@@ -594,20 +600,25 @@ async def get_conversations(user: dict = Depends(login_required), db: AsyncSessi
                 ret.append(ConveersationResponse(
                     conv_id=str(row.conv_id),
                     user_id=str(row.ph_id),
+                    ph_id=str(pharmacy.ph_id),
                     sender_id=str(user_id),
                     name=pharmacy.name,
                     phone=pharmacy.phone,
                     status="online" if str(pharmacy.user_id) in connections else "offline"
                 ))
     else:
+        ph_statement = select(Pharmacies).where(Pharmacies.user_id == user_uuid)
+        result = await db.execute(ph_statement)
+        pharmacy = result.scalar_one_or_none()
         for row in conversations.all():
             user_statement = select(Users).where(Users.user_id == row.user_id)
             result = await db.execute(user_statement)
             client = result.scalar_one_or_none()
-            if client:
+            if client and pharmacy:
                 ret.append(ConveersationResponse(
                     conv_id=str(row.conv_id),
                     user_id=str(row.user_id),
+                    ph_id=str(pharmacy.ph_id),
                     sender_id=str(user_id),
                     name=f"{client.first_name} {client.last_name}",
                     phone=client.phone,

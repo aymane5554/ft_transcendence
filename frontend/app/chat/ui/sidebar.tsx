@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { set_toast } from "@/utils/toast";
 
 export class ConversationClass {
-  constructor(public id: string, public receiverId: string, public senderId: string, public name: string, public rating: number, public status: string, public image: string) {}
+  constructor(public id: string, public receiverId: string, public phId: string, public senderId: string, public name: string, public rating: number, public status: string, public image: string) {}
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
@@ -39,7 +39,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
         }
         setConversations(
             data.map(
-            (conv: { conv_id: string; user_id: string; sender_id: string; name: string; status: string, phone: string }) =>
+            (conv: { conv_id: string; user_id: string; ph_id: string; sender_id: string; name: string; status: string, phone: string }) =>
               {
                 setStatus((prevStatus) => {
                   const updatedStatus = new Map(prevStatus);
@@ -49,6 +49,7 @@ export default function Sidebar({ conversation, setConversation, status, setStat
                 return new ConversationClass(
                 conv.conv_id,
                 conv.user_id,
+                conv.ph_id,
                 conv.sender_id,
                 conv.name,
                 5,

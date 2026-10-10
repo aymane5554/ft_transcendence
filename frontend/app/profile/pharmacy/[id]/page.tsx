@@ -74,7 +74,7 @@ export default function PublicPharmacyProfile() {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
   return (
-    <main className="min-h-screen bg-(--background) text-(--text-(--tertiary))">
+    <main className="flex-1 bg-(--background) text-(--text-(--tertiary))">
       <header className="custom-bottom-border">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link

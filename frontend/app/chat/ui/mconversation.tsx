@@ -8,6 +8,7 @@ import ConvLoading from "./conv_loading";
 import { ACCEPTED_FILE_TYPES, isAllowedFile } from "../lib/file-validation";
 import { set_toast } from "@/utils/toast";
 import type { ChatUser } from "../page";
+import { Link } from "react-aria-components";
 
 class Uploads {
   constructor(public id: string, public progress: number, public files: FileList) {}
@@ -180,9 +181,9 @@ export default function MobileConversation({ user, isLoading, socketRef, convers
         {
           (user.role !== 'pharmacy') ?
           (
-            <button className="self-center cursor-pointer w-full h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-md font-medium text-[#0e6245]">
+            <Link href={`/profile/pharmacy/${conversation.phId}`} className="self-center flex flex-col items-center cursor-pointer w-full h-fit ml-auto border-1 border-[#cacaca] rounded-md bg-white px-3 py-1 text-md font-medium text-[#0e6245]">
               View Pharmacy
-            </button>
+            </Link>
           ) : (<></>)
         }
       </div>
