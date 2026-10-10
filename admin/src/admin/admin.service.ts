@@ -10,6 +10,9 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen'
+import { start } from 'repl';
+import { count } from 'rxjs';
+import { days } from '@nestjs/throttler';
 
 @Injectable()
 export class AdminService {
@@ -447,19 +450,13 @@ export class AdminService {
 
     async addProductService(dto: AddProductDto) {
         try {
-            const product = await this.prisma.products.create({
-                data: {
-                    ...dto,
-                    amm_number: dto.amm_number != null ? dto.amm_number : undefined,
-                }
-            })
+            const product = await this.prisma.products.create({data: {...dto,}})
             return {
                 message: 'product added successfully',
                 product: {
                     ...product,
                     ppm_price: product.ppm_price.toNumber(),
                     base_remboursement: product.base_remboursement?.toNumber() ?? null,
-                    amm_number: product.amm_number !== null ? Number(product.amm_number) : null,
                 }
             }
         } catch (error) {
@@ -563,11 +560,62 @@ export class AdminService {
         }
     }
 
+    private async getListedProductsWeekMonth(start: Date, end: Date) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end } },
+            select: { created_at: true } 
+        })
+        const days: {key: string, label: string, count: number}[] = []
+        for (let day =  new Date(start); day < end; day.setDate(day.getDate() + 1)) {
+            days.push({
+                key: day.toDateString(),
+                label: day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', }).replace(' ', '/'),
+                count: 0
+            })
+        }
+        for (const row of rows) {
+            const day = days.find(d => d.key === row.created_at?.toDateString())
+            if (day)
+                day.count++
+        }
+        return days.map(({label, count}) => ({label, count}))
+    }
+
+
+    private async getListedProductsYear(start: Date, end: Date) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end } },
+            select: { created_at: true } 
+        })
+
+        const months: { key: string , label: string, count: number}[] = []
+        for(let day = new Date(start); day < end; day.setDate(day.getDate() + 1)) {
+            months.push({
+                key: `${day.getFullYear()} - ${day.getMonth()}`,
+                label:  day.toLocaleDateString('en-GB', { month: 'short', }),
+                count: 0
+            })
+        }
+        for (const row of rows) {
+            const month = months.find(m => m.key === `${row.created_at?.getFullYear()} - ${row.created_at?.getMonth()}`)
+            if (month)
+                month.count++
+        }
+        return months.map(({label, count}) => ({label, count}))
+    }
+
     async getAnalyticsService() {
         const now = new Date()
+        const thisMonth = new Date(now.getFullYear(), now.getMonth())
+        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
+        const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
+        const yearEnd = new Date(now.getFullYear(), now.getMonth())
 
         const totalUsers = await this.prisma.users.count()
-        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: new Date(now.getFullYear(), now.getMonth(), 1) } } })
+        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
         const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
         const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
 
@@ -576,10 +624,14 @@ export class AdminService {
         const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
         const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
 
-        
+        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd)
+        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd)
+        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd)
+
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
             totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+            weekListedProducts, monthListedProducts, yearListedProducts
         }
     }
 

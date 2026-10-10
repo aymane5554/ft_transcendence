@@ -25,13 +25,16 @@ interface Stats {
     totalSuperadmins: number,
     totalAdmins: number,
     totalClients: number,
-    totalPharmacies: number
+    totalPharmacies: number,
+    weekListedProducts: {label: string, count: number},
+    monthListedProducts: {label: string, count: number},
+    yearListedProducts: {label: string, count: number}
 }
 
 export default function AnalyticsDashboard() {
 
     const [stats, setStats] = useState<Stats | null>(null)
-    const [period, setPeriod] = useState<string | null>(null)
+    const [periodStats, setPeriodStats] = useState<{label: string, count: number} | null>(null)
 
     function onConnect() {
         socket.emit('analytics', (data: any) => { setStats(data) })
@@ -134,18 +137,21 @@ export default function AnalyticsDashboard() {
                             <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                 <button
                                     type="button"
+                                    onClick={() => { setPeriodStats(stats.weekListedProducts) }}
                                     className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
                                 >
                                     week
                                 </button>
                                 <button
                                     type="button"
+                                    onClick={() => { setPeriodStats(stats.monthListedProducts) }}
                                     className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
                                 >
                                     month
                                 </button>
                                 <button
                                     type="button"
+                                    onClick={() => { setPeriodStats(stats.yearListedProducts) }}
                                     className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
                                 >
                                     year

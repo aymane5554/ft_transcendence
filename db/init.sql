@@ -23,6 +23,7 @@ CREATE TABLE users (
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
+    avatar_id UUID REFERENCES(files.sender_id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -40,6 +41,8 @@ CREATE TABLE pharmacies (
     latitude NUMERIC(9,6),
     region VARCHAR,
     city VARCHAR,
+    views INTEGER DEFAULT 0 NOT NULL,
+    ph_avatar_id UUID REFERENCES(files.sender_id),
     status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -60,7 +63,7 @@ CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
 CREATE TABLE pharmacy_guards (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ph_id UUID REFERENCES pharmacies(ph_id),
-    guard_date DATE NOT NULL,
+    guard_date DATE NOT NULL, 
     type guard_type NOT NULL,
     UNIQUE(ph_id, guard_date)
 );
@@ -71,10 +74,11 @@ CREATE TABLE products (
     form VARCHAR,
     dosage VARCHAR,
     manufacturer VARCHAR,
-    amm_number BIGINT,
+    amm_number VARCHAR,
     ppm_price DECIMAL(10, 2) NOT NULL,
     tableau VARCHAR(1),
     is_reimbursable BOOLEAN DEFAULT FALSE,
+    taux_remboursement DECIMAL(5, 2),
     code_tarif_reference VARCHAR,
     base_remboursement DECIMAL(10, 2),
     verified BOOLEAN DEFAULT false,
@@ -99,6 +103,8 @@ CREATE TABLE conversations(
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TYPE MessageType AS ENUM ('chat', 'image', 'audio', 'application', 'delete_request');
+
 CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     conv_id UUID REFERENCES conversations(conv_id),
@@ -106,6 +112,8 @@ CREATE TABLE messages(
     receiver_id UUID REFERENCES users(user_id),
     sender_role VARCHAR,
     msg TEXT NOT NULL,
+    title VARCHAR,
+    msg_type MessageType DEFAULT 'chat',
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -137,6 +145,25 @@ CREATE TABLE notifications (
 CREATE TABLE PublicApi_clients(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     full_name VARCHAR NOT NULL,
-    token VARCHAR NOT NULL,
+    token VARCHAR NOT NULL UNIQUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE users_storage (
+    user_id UUID PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    storage_used BIGINT DEFAULT 0
+);
+
+CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
+
+CREATE TABLE files (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL,
+    receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
+    title TEXT NOT NULL DEFAULT 'untitled',
+    extension TEXT NOT NULL DEFAULT '',
+    file_size INTEGER NOT NULL,
+    file_type file_type NOT NULL,
+    media_type TEXT NOT NULL, -- mime_type of the file
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

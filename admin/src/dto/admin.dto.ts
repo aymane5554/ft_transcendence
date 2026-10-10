@@ -278,8 +278,8 @@ export class AddProductDto {
     @IsOptional() @IsString()
     manufacturer?: string
 
-    @IsOptional() @IsInt() @Min(0)
-    amm_number?: string
+    @IsOptional() @IsString()
+    amm_number!: string
 
     @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
     ppm_price!: number
