@@ -7,7 +7,7 @@ import asyncio
 import aiohttp
 
 from models import BlacklistedTokens, Messages, Users, Conversations, Pharmacies
-from sqlalchemy import select, or_, and_
+from sqlalchemy import select, or_, and_, update
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from os import getenv
@@ -277,11 +277,8 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
     conversation = await db.get(Conversations, conv_uuid)
     if not conversation or user_id not in (conversation.user_id, conversation.ph_id):
         raise PermissionError("Access denied")
-    statement = select(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read == False)
-    result = await db.execute(statement)
-    unread_messages = result.scalars().all()
-    for message in unread_messages:
-        message.is_read = True
+    statement = update(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read.is_(False)).values(is_read=True)
+    await db.execute(statement)
     await db.commit()
 
 async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, token: str):
