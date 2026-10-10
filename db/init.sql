@@ -23,6 +23,7 @@ CREATE TABLE users (
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
+    avatar_id UUID REFERENCES(files.sender_id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -41,6 +42,7 @@ CREATE TABLE pharmacies (
     region VARCHAR,
     city VARCHAR,
     views INTEGER DEFAULT 0 NOT NULL,
+    ph_avatar_id UUID REFERENCES(files.sender_id),
     status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
