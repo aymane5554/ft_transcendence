@@ -131,7 +131,7 @@ export default function Login() {
                     <button className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
                             onClick={() => { window.location.href = `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/google` }}>
                         <FcGoogle className="w-5 h-5" />
-                        Login with Google
+                        Continue with Google
                     </button>
                 </div>
                 <div className="flex flex-row">

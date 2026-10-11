@@ -88,7 +88,7 @@ export default function ProfileMenu({
               onClick={() => setOpen(false)}
               className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"
             >
-              pharmacy
+              pharmacy profile
             </Link>
           ) : null}
           <button

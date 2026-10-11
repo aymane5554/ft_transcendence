@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SideLogo from "./nav_comps/Logo";
 import SearchInput from "./SearchInput";
-import { usePathname } from "next/navigation";
+import { usePathname, redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 import { set_toast } from "./toast";
 import ProfileMenu from "./profileMenu";
@@ -14,30 +14,48 @@ const authPaths = [
   "forgot-password",
   "onbroading",
   "reset-password",
-  "dashboard"
+  "dashboard",
 ];
 
 const Nav = () => {
   const pathname = usePathname();
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [pathname]);
   const arr = pathname.split("/");
-  for (const e in arr)
-  {
-    if (authPaths.includes(arr[e])) return null;
-  }
+  if (arr.some((seg) => authPaths.includes(seg))) return null;
 
   return (
-    <nav className="border-b border-(--borders) bg-(--background) px-6 lg:px-8">
-      <div className="flex min-h-18 items-center gap-4">
+    <nav className="border-b border-(--borders) bg-(--background) px-4 sm:px-6 lg:px-8">
+      <div className="flex min-h-16 items-center gap-2 sm:min-h-18 sm:gap-4">
         <div className="flex flex-1 justify-start">
           <SideLogo className="flex items-center justify-center select-none" />
         </div>
-
-        <SearchInput className="w-full max-w-90" />
-
+        <SearchInput className="hidden w-full max-w-90 md:block" />
         <div className="flex flex-1 items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            aria-label={searchOpen ? "Close search" : "Open search"}
+            aria-expanded={searchOpen}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) md:hidden"
+          >
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[22px]"
+            >
+              {searchOpen ? "close" : "search"}
+            </span>
+          </button>
           <ProfileState />
         </div>
       </div>
+      {searchOpen && (
+        <div id="mobile-search" className="pb-3 md:hidden">
+          <SearchInput id="site-search-mobile" autoFocus />
+        </div>
+      )}
     </nav>
   );
 };
@@ -46,6 +64,7 @@ function ProfileState() {
   const [userState, setUserState] = useState<string | null>(null);
   const [userRole, setUserRole] = useState("");
   const [pharmacyRequest, setPharmacyRequest] = useState("");
+
   useEffect(() => {
     const fetchUserState = async () => {
       try {
@@ -53,28 +72,25 @@ function ProfileState() {
           `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/user_available`,
           { credentials: "include" },
         );
-        const data = await res.json();
         if (res.ok) {
           setUserState("authenticated");
-          return;
         } else {
           setUserState("guest");
-          return;
         }
       } catch (error) {
-        set_toast("something went wrong", 0);
+        setUserState("guest");
+        set_toast("error from the server", 0);
       }
     };
     fetchUserState();
   }, []);
   useEffect(() => {
+    if (userState !== "authenticated") return;
     const fetchHomeData = async () => {
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_HOME_BACKEND}/api/home`,
-          {
-            credentials: "include",
-          },
+          { credentials: "include" },
         );
         const data = await res.json();
         if (!res.ok) {
@@ -83,34 +99,47 @@ function ProfileState() {
         }
         setUserRole(data.userRole);
         setPharmacyRequest(data.pharmacyRequest);
-        console.log(userRole, pharmacyRequest);
       } catch {}
     };
     fetchHomeData();
-  }, []);
+  }, [userState]);
+   async function handleLogout() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          set_toast(data.error ?? data.message ?? "cant logout", 0);
+          return;
+        }
+      } catch {
+        console.log("error while trying to logout");
+      }
+      redirect("/login");
+  }
   if (!userState) return null;
-  if (userState == "guest") {
+  if (userState === "guest") {
     return (
       <>
         <Link
           href="/login"
-          className="rounded-[10px] px-3 py-2 text-sm font-semibold text-primary  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
+          className="whitespace-nowrap rounded-[10px] px-2 py-2 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
         >
           Log in
         </Link>
         <Link
           href="/register"
-          className="rounded-[10px] bg-(--tertiary) px-3 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
+          className="whitespace-nowrap rounded-[10px] bg-(--tertiary) px-3 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) sm:px-4"
         >
           Sign up
         </Link>
       </>
     );
   }
-  if (userState == "authenticated")
-    return (
-      <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} />
-    );
+
+  return <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} onLogout={handleLogout} />;
 }
 
 export default Nav;
