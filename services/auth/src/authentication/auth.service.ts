@@ -131,10 +131,6 @@ export class AuthService {
         } catch (error) {
             if (error instanceof HttpException)
                 throw error
-            if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session, try to login again')
-			}
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -244,6 +240,8 @@ export class AuthService {
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -296,6 +294,8 @@ export class AuthService {
             return response.status(200).json({ message: 'infos updated successfully' })
         } catch(error) {
             console.log('[UPDATE GOOGLE USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
