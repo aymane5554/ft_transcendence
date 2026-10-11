@@ -34,13 +34,31 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
 
   const selectedRegion = moroccoRegions.has(region) ? region : "";
 
+  const cities = moroccoRegions.get(selectedRegion) ?? []
+  const city = searchParams.get("city") ?? "";
+  const selectedCity = cities?.includes(city) ? city : "";
+
   function setSelectedRegion(region: string) {
     if (region !== "" && !moroccoRegions.has(region)) {
         return;
     }
     const params = new URLSearchParams(searchParams.toString());
     params.set("region", region);
+    params.delete("city");
     params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }
+
+
+  function setSelectedCity(city: string)
+  {
+    
+    if (!cities || ( region !== "" && !moroccoRegions.has(region) ) || region === "global")
+      return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("region", region);
+    params.set("city", city);
     router.push(`?${params.toString()}`);
   }
 
@@ -128,7 +146,28 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
           </div>
           <hr />
 
-          <DropDown option={Array.from(moroccoRegions.keys())} selected={selectedRegion} setSelected={setSelectedRegion}/>
+        <div className="">
+          <>
+            <div className="text-sm font-semibold uppercase text-gray-500 pb-3">
+              Select Region
+            </div>
+            <div className="bg-white  rounded-xl ">
+              <DropDown  option={Array.from(moroccoRegions.keys())} selected={selectedRegion} setSelected={setSelectedRegion}/>
+            </div>
+          </>
+          {
+            (selectedRegion !== "" && selectedRegion !=="global" ) &&
+            <>
+              <div className="text-sm font-semibold uppercase text-gray-500 pb-3 pt-3">
+                Select City
+              </div>
+              <div className="bg-white  rounded-xl ">
+                <DropDown option={cities} selected={selectedCity} setSelected={setSelectedCity} />
+              </div>
+            </>
+
+          }
+        </div>
         </div>
     )
 }

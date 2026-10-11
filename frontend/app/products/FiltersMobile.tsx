@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import DropDown from "../Signup/Dropdown";
+import { moroccoRegions } from "../Signup/Regions";
 
 type FiltersProps ={
     isLogged?: boolean ;
@@ -16,6 +18,14 @@ export default function FiltersMobile({isLogged} : FiltersProps)
     const searchParams = useSearchParams();
 
    const router = useRouter(); 
+
+  const region = searchParams.get("region") ?? "";
+
+  const selectedRegion = moroccoRegions.has(region) ? region : "";
+
+  const cities = moroccoRegions.get(selectedRegion) ?? [];
+  const city = searchParams.get("city") ?? "";
+  const selectedCity = cities?.includes(city) ? city : "";
 
   function handleFilter(name: string, value: string, checked: boolean) {
     const params = new URLSearchParams(searchParams.toString());
@@ -39,6 +49,30 @@ export default function FiltersMobile({isLogged} : FiltersProps)
       params.delete(name);
     }
 
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }
+
+  function setSelectedRegion(nextRegion: string) {
+    if (nextRegion !== "" && !moroccoRegions.has(nextRegion)) {
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("region", nextRegion);
+    params.delete("city");
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }
+
+  function setSelectedCity(nextCity: string) {
+    if (!cities || (region !== "" && !moroccoRegions.has(region)) || region === "global") {
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("region", region);
+    params.set("city", nextCity);
     params.set("page", "1");
     router.push(`?${params.toString()}`);
   }
@@ -142,7 +176,7 @@ export default function FiltersMobile({isLogged} : FiltersProps)
           </div>
 
           {showFilterMobile && (
-            <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-mist-300 bg-white shadow-xl">
+            <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-visible rounded-2xl border border-mist-300 bg-white shadow-xl">
               <div className="border-b border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
                 Sort by
               </div>
@@ -159,6 +193,30 @@ export default function FiltersMobile({isLogged} : FiltersProps)
                   </button>
                 ))}
               </div>
+              <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+                Select Region
+              </div>
+              <div className="px-4 py-3">
+                <DropDown
+                  option={Array.from(moroccoRegions.keys())}
+                  selected={selectedRegion}
+                  setSelected={setSelectedRegion}
+                />
+              </div>
+              {selectedRegion !== "" && selectedRegion !== "global" && (
+                <>
+                  <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+                    Select City
+                  </div>
+                  <div className="px-4 py-3 pb-4">
+                    <DropDown
+                      option={cities}
+                      selected={selectedCity}
+                      setSelected={setSelectedCity}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
