@@ -275,6 +275,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         manufacturer: '',
         ppm_price: '',
         is_reimbursable: false,
+        amm_number: '',
         category: '',
         dosage: ''
     });
@@ -316,7 +317,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
           ppm_price: Number(form.ppm_price),
           base_remboursement: form.base_remboursement ? Number(form.base_remboursement) : null,
           tableau: form.tableau || null,
-          dosage: form.dosage || undefined
+          dosage: form.dosage || null
         }),
       });
 
@@ -486,7 +487,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         </label>
       </div>
 
-              <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50">
+        <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50">
           <button
             onClick={onBack}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}

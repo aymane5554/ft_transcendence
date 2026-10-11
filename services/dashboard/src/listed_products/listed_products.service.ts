@@ -1,14 +1,70 @@
-import { Body, Query, NotFoundException, StreamableFile } from '@nestjs/common';
+import { Body, Query, NotFoundException, StreamableFile, BadRequestException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
-import * as fs from 'fs';
 import * as csv from 'fast-csv';
 import { flatten } from 'flat';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
 import * as excel from 'exceljs';
+
+
+const check_ext_type = (content_type: string): (string | null) => {
+    if (content_type == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        return 'xlsx';
+    else if (content_type == 'text/csv; charset=utf-8')
+        return 'csv';
+    return null;
+}
+
+interface RawProduct {
+  name: string;
+  form: string;
+  dosage: string;
+  category: string;
+  ppm_price: string;
+  verified: string;
+  in_stock: string;
+  quantity: string;
+}
+
+interface Product {
+  name: string;
+  form: string;
+  dosage: string;
+  category: string;
+  price: number;
+  verified: boolean;
+  inStock: boolean;
+  quantity: number;
+}
+
+function parse_csv(buff: Buffer) : Promise<Product[]> {
+    return new Promise((resolve, reject) => {
+        const Products: Product[] = [];
+
+        csv.parseString<RawProduct, Product>(buff.toString('utf-8'), {
+            headers: true,
+            trim: true,
+            ignoreEmpty: true
+        })
+        .transform((row: RawProduct): Product => ({
+            name: row.name,
+            form: row.form,
+            dosage: row.dosage,
+            category: row.category,
+            price: Number(row.ppm_price),
+            verified: row.verified === 'true',
+            inStock: row.in_stock === 'true',
+            quantity: parseInt(row.quantity, 10),
+        }))
+        .validate((p: Product) => !Number.isNaN(p.price) && !Number.isNaN(p. quantity))
+        .on('error', reject)
+        .on('data', (p: Product) => Products.push(p))
+        .on('end', () => resolve(Products));
+    })
+}
 
 export interface table_data
 {
@@ -211,10 +267,21 @@ export class ListedProductsService {
         });
         
         const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
+
+        const formatted_row: RawProduct[] = flattend_rows.map(frows => ({
+            name: frows['products.name'],
+            form: frows['products.form'],
+            dosage: frows['products.dosage'],
+            category: frows['products.category'],
+            ppm_price: frows['products.ppm_price'],
+            verified: frows['products.verified'],
+            in_stock: frows['in_stock'],
+            quantity: frows['quantity']
+        }));
         
         if (type == 'csv')
         {
-            const buff = await csv.writeToBuffer(flattend_rows, { headers: true });
+            const buff = await csv.writeToBuffer(formatted_row, { headers: true });
     
             res.set({
                 'Content-Type': 'text/csv; charset=utf-8',
@@ -227,11 +294,11 @@ export class ListedProductsService {
             const workbook = new excel.Workbook();
             const sheet = workbook.addWorksheet('Listed Products');
 
-            const keys = [...new Set(flattend_rows.flatMap((row) => Object.keys(row)))];
+            const keys = [...new Set(formatted_row.flatMap((row) => Object.keys(row)))];
 
             sheet.columns = keys.map((key) => ({ header: key, key: key, width: 20 }));;
 
-            sheet.addRows(flattend_rows);
+            sheet.addRows(formatted_row);
 
             sheet.getRow(1).font = { bold: true };
 
@@ -244,4 +311,42 @@ export class ListedProductsService {
             return new StreamableFile(new Uint8Array(buff));
         }
     }
+
+    // async import_data(req: Request, file_id: string, ext_type: string, id: string)
+    // {
+    //     const access_token = req.cookies['access_token'];
+
+    //     const get_file = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${file_id}`, {
+    //         headers: { Cookie: `access_token=${access_token}` }
+    //     });
+
+    //     if (!get_file.ok)
+    //         throw new NotFoundException('Upload Failed, The File Is Not Found');
+
+    //     const type = get_file.headers.get('Content-type');
+    //     if (!type)
+    //         throw new BadRequestException('file type is not specified');
+        
+    //     const buff = await get_file.arrayBuffer();
+
+    //     if (check_ext_type(type) == 'csv')
+    //     {
+    //         const data : Product[] = await parse_csv(Buffer.from(buff));
+
+    //         const insert = await this.prisma.$transaction([
+
+    //             this.prisma.product
+                
+    //             this.prisma.listed_products.create({
+    //                 data: {
+                        
+    //                 }
+    //             })
+    //         ])
+    //     }
+    //     else if (check_ext_type(type) == 'xlsx')
+    //     {
+
+    //     }
+    // }
 }

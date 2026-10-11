@@ -87,7 +87,7 @@ export default function Exportimportstock({
       if (mode === 'export') {
         set_toast(`Exporting stock as .${fileType}`, 1);
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/export/${fileType}`, { credentials: 'include' })
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/export/${fileType}`, { credentials: 'include' });
 
         if (!res.ok)
         {
@@ -102,9 +102,22 @@ export default function Exportimportstock({
         setReady(true);
         
       } else {
+        set_toast(`Importing ${file?.name}`, 1);
         const formData = new FormData();
         formData.append('file', file as File);
-        set_toast(`Importing ${file?.name}`, 1);
+
+        const upload = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-pharmacy-document`,
+          {
+            credentials: 'include',
+            body: formData,
+            method: 'POST'
+          }
+        )
+        const json = await upload.json();
+        if (!upload.ok)
+          throw new Error();
+        console.log(json);
+        set_toast(`uploaded successefuly`, 1);
       }
       // resetAndClose();
     } catch (err) {
