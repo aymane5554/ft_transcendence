@@ -1,4 +1,5 @@
 export const moroccoRegions = new Map<string, string[]>([
+  ["global", []],
   ["Tanger-Tétouan-Al Hoceïma", [
     "Tanger", "Tétouan", "Al Hoceïma", "Larache", "Chefchaouen", "Ksar El Kébir", "Fnideq", "M'diq"
   ]],

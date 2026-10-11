@@ -2,6 +2,8 @@
 "use client"
 
 import { useRouter, useSearchParams } from "next/navigation";
+import DropDown from "../Signup/Dropdown";
+import { moroccoRegions } from "../Signup/Regions";
 
 type FiltersProps ={
     isLogged?: boolean ;
@@ -28,7 +30,23 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
         router.push(`?${params.toString()}`);
   }
 
+  const region = searchParams.get("region") ?? "";
+
+  const selectedRegion = moroccoRegions.has(region) ? region : "";
+
+  function setSelectedRegion(region: string) {
+    if (region !== "" && !moroccoRegions.has(region)) {
+        return;
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("region", region);
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }
+
+
   function handleToggle(name: string, checked: boolean) {
+    
     const params = new URLSearchParams(searchParams.toString());
 
     if (checked) {
@@ -110,47 +128,7 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
           </div>
           <hr />
 
-          {isLogged && (
-            <>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Search by</h2>
-              <div className="flex items-center gap-4">
-                <input
-                  type="radio"
-                  className="size-5"
-                  id="global"
-                  name="location"
-                  onChange={(event) => handleFilter("location", "global", event.target.checked)}
-                />
-                <label className="text-base sm:text-lg" htmlFor="global">
-                  global search
-                </label>
-              </div>
-              <div className="flex items-center gap-4">
-                <input
-                  type="radio"
-                  className="size-5"
-                  id="region"
-                  name="location"
-                  onChange={(event) => handleFilter("location", "region", event.target.checked)}
-                />
-                <label className="text-base sm:text-lg" htmlFor="region">
-                  region
-                </label>
-              </div>
-              <div className="flex items-center gap-4">
-                <input
-                  type="radio"
-                  className="size-5"
-                  id="city"
-                  name="location"
-                  onChange={(event) => handleFilter("location", "city", event.target.checked)}
-                />
-                <label className="text-base sm:text-lg" htmlFor="city">
-                  city
-                </label>
-              </div>
-            </>
-          )}
+          <DropDown option={Array.from(moroccoRegions.keys())} selected={selectedRegion} setSelected={setSelectedRegion}/>
         </div>
     )
 }

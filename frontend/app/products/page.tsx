@@ -55,6 +55,11 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("location", location);
     }
 
+    const selectedRegion = getFirst(params.region);
+    if (selectedRegion) {
+        query.set("region", selectedRegion);
+    }
+
     let data : any = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
 
     try {
