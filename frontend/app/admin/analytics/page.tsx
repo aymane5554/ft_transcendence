@@ -36,6 +36,7 @@ export default function AnalyticsDashboard() {
     const [stats, setStats] = useState<Stats | null>(null)
     const [periodStats, setPeriodStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
+    const [inStock, setInStock] = useState<boolean>(true)
 
     function onConnect() {
         socket.emit('analytics', (data: any) => {
@@ -110,19 +111,23 @@ export default function AnalyticsDashboard() {
                             <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                 <button
                                     type="button"
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
-                                >
-                                    all
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
+                                    onClick={() => {
+                                        setInStock(true)
+                                    }}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
                                 >
                                     in stock
                                 </button>
                                 <button
                                     type="button"
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
+                                    onClick={() => {
+                                        setInStock(false)
+                                    }}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
                                 >
                                     out of stock
                                 </button>

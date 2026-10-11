@@ -13,7 +13,8 @@ interface propPieInterface {
 }
 
 interface propBarInterface {
-    data: { label: string, total: number }
+    label: string
+    total: number
 }
 
 export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propPieInterface) {
@@ -39,12 +40,12 @@ export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propPie
   )
 }
 
-export function SimpleBarChart(data : propBarInterface[]) {
+export function SimpleBarChart({ periodStats }: { periodStats: propBarInterface[] }) {
     return (
         <BarChart
             style={{ width: '100%', maxWidth: '700px', maxHeight: '70vh', aspectRatio: 1.618 }}
             responsive
-            data={data}
+            data={periodStats}
             margin={{ top: 5, right: 0, left: 0, bottom: 5 }}
         >
             <CartesianGrid />

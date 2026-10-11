@@ -560,9 +560,9 @@ export class AdminService {
         }
     }
 
-    private async getListedProductsWeekMonth(start: Date, end: Date) {
+    private async getListedProductsWeekMonth(start: Date, end: Date, flag: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
-            where: {created_at: { gte: start, lt: end } },
+            where: {created_at: { gte: start, lt: end }, in_stock: true },
             select: { created_at: true } 
         })
         const days: {key: string, label: string, total: number}[] = []
@@ -581,11 +581,10 @@ export class AdminService {
         return days.map(({label, total}) => ({label, total}))
     }
 
-
-    private async getListedProductsYear(start: Date, end: Date) {
+    private async getListedProductsYear(start: Date, end: Date, in_stock: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
-            where: {created_at: { gte: start, lt: end } },
-            select: { created_at: true } 
+            where: {created_at: { gte: start, lt: end }, in_stock},
+            select: { created_at: true }
         })
 
         const months: { key: string , label: string, total: number}[] = []
@@ -602,6 +601,23 @@ export class AdminService {
                 month.total++
         }
         return months.map(({label, total}) => ({label, total}))
+    }
+
+    async getOutOfStockProducts() {
+        const now = new Date()
+
+        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
+        const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
+        const yearEnd = new Date(now.getFullYear(), now.getMonth())
+
+        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd, false)
+        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd, false)
+        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd, false)
+
+        return { weekListedProducts, monthListedProducts, yearListedProducts }
     }
 
     async getAnalyticsService() {
@@ -625,13 +641,9 @@ export class AdminService {
         const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
         const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
 
-        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd)
-        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd)
-        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd)
-
-        console.log('[WEEK PRODUCTS]', weekListedProducts)
-        console.log('[MONTH PRODUCTS]', monthListedProducts)
-        console.log('[YEAR PRODUCTS]', yearListedProducts)
+        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd, true)
+        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd, true)
+        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd, true)
 
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
