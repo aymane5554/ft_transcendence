@@ -264,6 +264,7 @@ export default function ProfilePage() {
         onEditProfile={() => setIsEditOpen(true)}
         initialTwoFactorEnabled={profile.enableTwoFactor}
         onChangePassword={handleChangePassword}
+        onSignOut={handleLogout}
       />
     </section>
   );

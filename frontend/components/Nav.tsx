@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SideLogo from "./nav_comps/Logo";
 import SearchInput from "./SearchInput";
-import { usePathname } from "next/navigation";
+import { usePathname, redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 import { set_toast } from "./toast";
 import ProfileMenu from "./profileMenu";
@@ -103,6 +103,22 @@ function ProfileState() {
     };
     fetchHomeData();
   }, [userState]);
+   async function handleLogout() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          set_toast(data.error ?? data.message ?? "cant logout", 0);
+          return;
+        }
+      } catch {
+        console.log("error while trying to logout");
+      }
+      redirect("/login");
+  }
   if (!userState) return null;
   if (userState === "guest") {
     return (
@@ -123,7 +139,7 @@ function ProfileState() {
     );
   }
 
-  return <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} />;
+  return <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} onLogout={handleLogout} />;
 }
 
 export default Nav;
