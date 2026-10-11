@@ -78,7 +78,8 @@ function ProfileState() {
           setUserState("guest");
         }
       } catch (error) {
-        set_toast("something went wrong", 0);
+        setUserState("guest");
+        set_toast("error from the server", 0);
       }
     };
     fetchUserState();
