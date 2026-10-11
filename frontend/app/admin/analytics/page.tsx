@@ -26,21 +26,28 @@ interface Stats {
     totalAdmins: number,
     totalClients: number,
     totalPharmacies: number,
-    weekListedProducts: {label: string, count: number},
-    monthListedProducts: {label: string, count: number},
-    yearListedProducts: {label: string, count: number}
+    weekListedProducts: {label: string, total: number}[],
+    monthListedProducts: {label: string, total: number}[],
+    yearListedProducts: {label: string, total: number}[]
 }
 
 export default function AnalyticsDashboard() {
 
     const [stats, setStats] = useState<Stats | null>(null)
-    const [periodStats, setPeriodStats] = useState<{label: string, count: number} | null>(null)
+    const [periodStats, setPeriodStats] = useState<{label: string, total: number}[]>([])
+    const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
 
     function onConnect() {
-        socket.emit('analytics', (data: any) => { setStats(data) })
+        socket.emit('analytics', (data: any) => {
+            setStats(data)
+            setPeriodStats(data.yearListedProducts)
+        })
     }
 
-    function onStats(data: any) { setStats(data) }
+    function onStats(data: any) {
+        setStats(data)
+        setPeriodStats(data.yearListedProducts)
+    }
 
     useEffect(() => {
         socket.on('connect', onConnect)
@@ -98,7 +105,7 @@ export default function AnalyticsDashboard() {
             {stats && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
                     <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
-                        <SimpleBarChart />
+                        <SimpleBarChart periodStats={periodStats} />
                         <div className="flex flex-col items-start gap-2 xl:flex-row xl:justify-center xl:gap-5 w-full">
                             <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                 <button
@@ -111,48 +118,49 @@ export default function AnalyticsDashboard() {
                                     type="button"
                                     className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
                                 >
-                                    reimbursable
+                                    in stock
                                 </button>
                                 <button
                                     type="button"
                                     className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
                                 >
-                                    not reimbursable
+                                    out of stock
                                 </button>
                             </div>
                             <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                 <button
                                     type="button"
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
-                                >
-                                    all
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
-                                >
-                                    verified
-                                </button>
-                            </div>
-                            <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                <button
-                                    type="button"
-                                    onClick={() => { setPeriodStats(stats.weekListedProducts) }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
+                                    onClick={() => {
+                                        setPeriodStats(stats.weekListedProducts)
+                                        setPeriodLabel('week')
+                                    }}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
                                 >
                                     week
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => { setPeriodStats(stats.monthListedProducts) }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
+                                    onClick={() => {
+                                        setPeriodStats(stats.monthListedProducts)
+                                        setPeriodLabel('month')
+                                    }}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
                                 >
                                     month
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => { setPeriodStats(stats.yearListedProducts) }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer`}
+                                    onClick={() => {
+                                        setPeriodStats(stats.yearListedProducts)
+                                        setPeriodLabel('year')
+                                    }}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
                                 >
                                     year
                                 </button>

@@ -5,14 +5,18 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 
 const COLORS = ['#2563eb', '#b91c1c', '#16a34a', '#9ca3af']
 
-interface propInterface {
+interface propPieInterface {
     superadmins: number
     admins: number
     pharmacies: number
     clients: number
 }
 
-export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propInterface) {
+interface propBarInterface {
+    data: { label: string, total: number }
+}
+
+export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propPieInterface) {
     const data = [
         { name: 'superadmins', value: superadmins },
         { name: 'admins', value: admins },
@@ -35,22 +39,7 @@ export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propInt
   )
 }
 
-export function SimpleBarChart() {
-    const data = [
-        { label: 'Jan', total: 40},
-        { label: 'Feb', total: 43},
-        { label: 'Mar', total: 40},
-        { label: 'Apr', total: 40},
-        { label: 'May', total: 40},
-        { label: 'Jun', total: 40},
-        { label: 'Jul', total: 12},
-        { label: 'Aug', total: 40},
-        { label: 'Sep', total: 31},
-        { label: 'Oct', total: 40},
-        { label: 'Nov', total: 21},
-        { label: 'Dec', total: 40},
-    ]
-
+export function SimpleBarChart(data : propBarInterface[]) {
     return (
         <BarChart
             style={{ width: '100%', maxWidth: '700px', maxHeight: '70vh', aspectRatio: 1.618 }}

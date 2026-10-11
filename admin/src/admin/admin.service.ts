@@ -565,20 +565,20 @@ export class AdminService {
             where: {created_at: { gte: start, lt: end } },
             select: { created_at: true } 
         })
-        const days: {key: string, label: string, count: number}[] = []
+        const days: {key: string, label: string, total: number}[] = []
         for (let day =  new Date(start); day < end; day.setDate(day.getDate() + 1)) {
             days.push({
                 key: day.toDateString(),
                 label: day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', }).replace(' ', '/'),
-                count: 0
+                total: 0
             })
         }
         for (const row of rows) {
             const day = days.find(d => d.key === row.created_at?.toDateString())
             if (day)
-                day.count++
+                day.total++
         }
-        return days.map(({label, count}) => ({label, count}))
+        return days.map(({label, total}) => ({label, total}))
     }
 
 
@@ -588,25 +588,26 @@ export class AdminService {
             select: { created_at: true } 
         })
 
-        const months: { key: string , label: string, count: number}[] = []
-        for(let day = new Date(start); day < end; day.setDate(day.getDate() + 1)) {
+        const months: { key: string , label: string, total: number}[] = []
+        for(let day = new Date(start); day < end; day.setMonth(day.getMonth() + 1)) {
             months.push({
                 key: `${day.getFullYear()} - ${day.getMonth()}`,
                 label:  day.toLocaleDateString('en-GB', { month: 'short', }),
-                count: 0
+                total: 0
             })
         }
         for (const row of rows) {
             const month = months.find(m => m.key === `${row.created_at?.getFullYear()} - ${row.created_at?.getMonth()}`)
             if (month)
-                month.count++
+                month.total++
         }
-        return months.map(({label, count}) => ({label, count}))
+        return months.map(({label, total}) => ({label, total}))
     }
 
     async getAnalyticsService() {
         const now = new Date()
         const thisMonth = new Date(now.getFullYear(), now.getMonth())
+
         const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
         const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
         const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
@@ -627,6 +628,10 @@ export class AdminService {
         const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd)
         const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd)
         const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd)
+
+        console.log('[WEEK PRODUCTS]', weekListedProducts)
+        console.log('[MONTH PRODUCTS]', monthListedProducts)
+        console.log('[YEAR PRODUCTS]', yearListedProducts)
 
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
