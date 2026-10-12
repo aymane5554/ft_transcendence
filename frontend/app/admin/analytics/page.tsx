@@ -51,8 +51,8 @@ export default function AnalyticsDashboard() {
 
     function onError(error: any) { setToast(error, 0) }
 
-    function getStats() {
-        socket.emit('analytics', {period: periodLabel, inStock}, (data: any) => {
+    function getStats(getStatsPeriod: 'year' | 'month' | 'week', getStatsInStock: boolean) {
+        socket.emit('analytics', {period: getStatsPeriod, inStock: getStatsInStock}, (data: any) => {
             setStats(data)
             setProductsStats(data.listedProductsStats)
         })
@@ -124,9 +124,10 @@ export default function AnalyticsDashboard() {
                                     <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                         <button
                                             type="button"
+                                            disabled={inStock}
                                             onClick={() => {
                                                 setInStock(true)
-                                                getStats()
+                                                getStats(periodLabel, true)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -136,9 +137,10 @@ export default function AnalyticsDashboard() {
                                         </button>
                                         <button
                                             type="button"
+                                            disabled={!inStock}
                                             onClick={() => {
                                                 setInStock(false)
-                                                getStats()
+                                                getStats(periodLabel, false)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -150,9 +152,10 @@ export default function AnalyticsDashboard() {
                                     <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                                         <button
                                             type="button"
+                                            disabled={periodLabel === 'week'}
                                             onClick={() => {
                                                 setPeriodLabel('week')
-                                                getStats()
+                                                getStats('week', inStock)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -162,9 +165,10 @@ export default function AnalyticsDashboard() {
                                         </button>
                                         <button
                                             type="button"
+                                            disabled={periodLabel === 'month'}
                                             onClick={() => {
                                                 setPeriodLabel('month')
-                                                getStats()
+                                                getStats('month', inStock)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -174,9 +178,10 @@ export default function AnalyticsDashboard() {
                                         </button>
                                         <button
                                             type="button"
+                                            disabled={periodLabel === 'year'}
                                             onClick={() => {
                                                 setPeriodLabel('year')
-                                                getStats()
+                                                getStats('year', inStock)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
