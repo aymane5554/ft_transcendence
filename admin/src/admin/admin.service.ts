@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, AddProductDto, verifyRejectProductDto, deleteIdDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, AddProductDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto } from '../dto/admin.dto'
 import { pharmacies, products, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -13,6 +13,7 @@ import { pdfgeneration } from './gdpr_info_gen'
 import { start } from 'repl';
 import { count } from 'rxjs';
 import { days } from '@nestjs/throttler';
+import { WsException } from '@nestjs/websockets'
 
 @Injectable()
 export class AdminService {
@@ -560,9 +561,9 @@ export class AdminService {
         }
     }
 
-    private async getListedProductsWeekMonth(start: Date, end: Date, flag: boolean) {
+    private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
-            where: {created_at: { gte: start, lt: end }, in_stock: true },
+            where: {created_at: { gte: start, lt: end }, in_stock },
             select: { created_at: true } 
         })
         const days: {key: string, label: string, total: number}[] = []
@@ -620,7 +621,8 @@ export class AdminService {
         return { weekListedProducts, monthListedProducts, yearListedProducts }
     }
 
-    async getAnalyticsService() {
+    async getAnalyticsService(dto: listedProductsBarDto) {
+
         const now = new Date()
         const thisMonth = new Date(now.getFullYear(), now.getMonth())
 
@@ -641,14 +643,18 @@ export class AdminService {
         const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
         const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
 
-        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd, true)
-        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd, true)
-        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd, true)
+        let listedProductsStats: { label: string, total: number }[] = []
+        if (dto.period === 'week')
+            listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+        else if (dto.period === 'month')
+            listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
+        else if (dto.period === 'year')
+            listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
 
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
             totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
-            weekListedProducts, monthListedProducts, yearListedProducts
+            listedProductsStats
         }
     }
 

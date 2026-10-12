@@ -10,10 +10,9 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({
     stopAtFirstError: true,
     exceptionFactory: (errors) => {
-      const first_error = errors[0]
-      const constraints = first_error.constraints || {}
-      const first_message = Object.values(constraints)[0] || 'validation failed'
-      return new BadRequestException(first_message)
+      const constraints = errors[0].constraints || {}
+      const message = Object.values(constraints)[0] || 'validation failed'
+      return new BadRequestException(message)
     }
   }))
   app.enableCors({

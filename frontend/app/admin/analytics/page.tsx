@@ -26,37 +26,48 @@ interface Stats {
     totalAdmins: number,
     totalClients: number,
     totalPharmacies: number,
-    weekListedProducts: {label: string, total: number}[],
-    monthListedProducts: {label: string, total: number}[],
-    yearListedProducts: {label: string, total: number}[]
+    listedProductsStats: {label: string, total: number}[]
 }
 
 export default function AnalyticsDashboard() {
-
     const [stats, setStats] = useState<Stats | null>(null)
-    const [periodStats, setPeriodStats] = useState<{label: string, total: number}[]>([])
+    const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
     const [inStock, setInStock] = useState<boolean>(true)
 
     function onConnect() {
-        socket.emit('analytics', (data: any) => {
+        socket.emit('analytics', {period: periodLabel, inStock}, (data: any) => {
             setStats(data)
-            setPeriodStats(data.yearListedProducts)
+            setProductsStats(data.listedProductsStats)
         })
     }
 
     function onStats(data: any) {
         setStats(data)
-        setPeriodStats(data.yearListedProducts)
+        setProductsStats(data.listedProductsStats)
+        setInStock(true)
+        setPeriodLabel('year')
+    }
+
+    function onError(error: any) { setToast(error, 0) }
+
+    function getStats() {
+        socket.emit('analytics', {period: periodLabel, inStock}, (data: any) => {
+            setStats(data)
+            setProductsStats(data.listedProductsStats)
+        })
     }
 
     useEffect(() => {
         socket.on('connect', onConnect)
         socket.on('data', onStats)
+        socket.on('exception', onError)
         socket.connect()
 
         return () => {
             socket.off('connect')
+            socket.off('data')
+            socket.off('exception')
             socket.disconnect()
         }
     }, [])
@@ -106,71 +117,77 @@ export default function AnalyticsDashboard() {
             {stats && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
                     <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
-                        <SimpleBarChart periodStats={periodStats} />
-                        <div className="flex flex-col items-start gap-2 xl:flex-row xl:justify-center xl:gap-5 w-full">
-                            <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setInStock(true)
-                                    }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                        inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                    }`}
-                                >
-                                    in stock
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setInStock(false)
-                                    }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                        !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                    }`}
-                                >
-                                    out of stock
-                                </button>
-                            </div>
-                            <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setPeriodStats(stats.weekListedProducts)
-                                        setPeriodLabel('week')
-                                    }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                        periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                    }`}
-                                >
-                                    week
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setPeriodStats(stats.monthListedProducts)
-                                        setPeriodLabel('month')
-                                    }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                        periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                    }`}
-                                >
-                                    month
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setPeriodStats(stats.yearListedProducts)
-                                        setPeriodLabel('year')
-                                    }}
-                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                        periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                    }`}
-                                >
-                                    year
-                                </button>
-                            </div>
-                        </div>
+                        {productsStats && (
+                            <>
+                                <SimpleBarChart periodStats={productsStats} />
+                                <div className="flex flex-col items-start gap-2 xl:flex-row xl:justify-center xl:gap-5 w-full">
+                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setInStock(true)
+                                                getStats()
+                                            }}
+                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            in stock
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setInStock(false)
+                                                getStats()
+                                            }}
+                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            out of stock
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setPeriodLabel('week')
+                                                getStats()
+                                            }}
+                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            week
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setPeriodLabel('month')
+                                                getStats()
+                                            }}
+                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            month
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setPeriodLabel('year')
+                                                getStats()
+                                            }}
+                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            year
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                     <div className="flex justify-center items-center shadow-sm border-2 border-gray-300 rounded-2xl">
                         <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients}/>

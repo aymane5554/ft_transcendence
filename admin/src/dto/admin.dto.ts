@@ -302,3 +302,11 @@ export class AddProductDto {
     @IsOptional() @IsString()
     category?: string
 }
+
+export class listedProductsBarDto {
+    @IsIn(['week', 'month', 'year'])
+    period !: 'week' | 'month' | 'year'
+
+    @IsBoolean()
+    inStock !: boolean
+}
