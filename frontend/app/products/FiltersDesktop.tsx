@@ -149,7 +149,7 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
         <div className="">
           <>
             <div className="text-sm font-semibold uppercase text-gray-500 pb-3">
-              Select Region
+              Region
             </div>
             <div className="bg-white  rounded-xl ">
               <DropDown  option={Array.from(moroccoRegions.keys())} selected={selectedRegion} setSelected={setSelectedRegion}/>
@@ -159,7 +159,7 @@ export default function FiltersDesktop({isLogged} : FiltersProps)
             (selectedRegion !== "" && selectedRegion !=="global" ) &&
             <>
               <div className="text-sm font-semibold uppercase text-gray-500 pb-3 pt-3">
-                Select City
+                City
               </div>
               <div className="bg-white  rounded-xl ">
                 <DropDown option={cities} selected={selectedCity} setSelected={setSelectedCity} />

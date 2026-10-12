@@ -194,7 +194,7 @@ export default function FiltersMobile({isLogged} : FiltersProps)
                 ))}
               </div>
               <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
-                Select Region
+                Region
               </div>
               <div className="px-4 py-3">
                 <DropDown
@@ -206,7 +206,7 @@ export default function FiltersMobile({isLogged} : FiltersProps)
               {selectedRegion !== "" && selectedRegion !== "global" && (
                 <>
                   <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
-                    Select City
+                    City
                   </div>
                   <div className="px-4 py-3 pb-4">
                     <DropDown

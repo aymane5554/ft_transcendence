@@ -94,22 +94,10 @@ async function authMiddleware(req: Request, _res: Response, next: NextFunction) 
 
 app.get("/products", authMiddleware, async (req: Request, res: Response) => {
   try {
-    let city: string | null = null;
-    let region: string | null = null;
+
     let locationSearchEmpty = false;
 
-    if (req.user) {
-      const user = await prisma.users.findUnique({
-        where: {
-          user_id: req.user.user_id,
-        },
-      });
-
-      if (user) {
-        city = user.city;
-        region = user.region;
-      }
-    }
+   
     const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput => {
       const sortValue = Array.isArray(sort) ? sort[0] : sort;
 
@@ -135,6 +123,11 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
     const verified =getFirst(rawData.verified)  === "true" ? true : undefined;
     const stock = getFirst(rawData.in_stock) === "true" ? true : undefined;
     const search = String(getFirst(rawData.search) ?? "").trim();
+   
+    const region = getFirst(rawData.region) ;
+    const city = getFirst(rawData.city);
+
+    console.log(city, region);
 
     const requestedLocation = getFirst(rawData.location);
     const location: LocationScope  =

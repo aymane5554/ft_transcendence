@@ -39,7 +39,9 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
-        Sort: getFirst(params.Sort)
+        Sort: getFirst(params.Sort),
+        city: getFirst(params.city),
+        region: getFirst(params.region),
     });
 
     if (params.stock === "true") {
@@ -50,11 +52,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("verified", "true");
     }
 
-    const location = getFirst(params.location);
-    if (location === "city" || location === "region" || location === "global") {
-        query.set("location", location);
-    }
-
+    
     let data : any = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
 
     try {
