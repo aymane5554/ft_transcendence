@@ -30,16 +30,23 @@ export class ListedProductsController {
 
     @Patch(":id")
     @HttpCode(HttpStatus.OK)
-    UpdateListedProduct(@Param('id') id: string, @Body() body: UpdateListedProduct_dto)
+    UpdateListedProduct(@Param('id') id: string, @Body() body: UpdateListedProduct_dto, @currentUser('ph_id') ph_id: string)
     {
-        return this.ListedProductsService.UpdateListedProduct(id, body);
+        return this.ListedProductsService.UpdateListedProduct(id, body, ph_id);
     }
 
     @Delete(":id")
     @HttpCode(HttpStatus.NO_CONTENT)
-    unlistProduct(@Param("id") id :string)
+    unlistProduct(@Param("id") id :string, @currentUser('ph_id') ph_id: string)
     {
-        return this.ListedProductsService.unlistProduct(id);
+        return this.ListedProductsService.unlistProduct(id, ph_id);
+    }
+
+    @Delete("")
+    @HttpCode(HttpStatus.NO_CONTENT)
+    delete_all(@currentUser('ph_id') id: string)
+    {
+        return this.ListedProductsService.delete_all(id);
     }
 
     @Get('export/:type')

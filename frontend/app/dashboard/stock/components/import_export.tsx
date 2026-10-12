@@ -91,7 +91,7 @@ export default function Exportimportstock({
 
         if (!res.ok)
         {
-          set_toast('export failed', 1);
+          set_toast('export failed', 0);
           setSubmitting(false);
           return ;
         }

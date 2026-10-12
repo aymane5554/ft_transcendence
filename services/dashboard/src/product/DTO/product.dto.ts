@@ -36,7 +36,7 @@ export class products_dto
     is_reimbursable?: boolean = false;
 
     @IsOptional()
-    @Transform(({value}) => { value.toString() })
+    @Transform(({value}) => { if (value) value.toString() })
     @IsString()
     amm_number?: string | null;
     

@@ -307,17 +307,17 @@ export class ListedProductsService {
     }
 
     //pharmacy id from token
-    async UpdateListedProduct(id: string, body: UpdateListedProduct_dto): Promise<listed_products>
+    async UpdateListedProduct(id: string, body: UpdateListedProduct_dto, ph_id: string): Promise<listed_products>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: id }
+            where: { id: id, ph_id: ph_id }
         });
 
         if (!lp_check)
             throw new NotFoundException("The Product Is Not Listed");
 
         const update = await this.prisma.listed_products.update({
-            where: { id: id },
+            where: { id: id, ph_id: ph_id },
             data: {
                 quantity: body.quantity,
                 in_stock: body.quantity > 0 ? true : false,
@@ -328,10 +328,10 @@ export class ListedProductsService {
         return update;
     }
 
-    async unlistProduct(id: string) : Promise<{}>
+    async unlistProduct(id: string, ph_id: string) : Promise<{}>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: id}
+            where: { id: id, ph_id: ph_id }
         });
 
         if (!lp_check)
@@ -339,7 +339,8 @@ export class ListedProductsService {
 
         await this.prisma.listed_products.delete({
             where: {
-                id: id
+                id: id,
+                ph_id: ph_id
             }
         })
 
@@ -482,5 +483,14 @@ export class ListedProductsService {
 
             await this.insert_data(data, ph_id);
         }
+    }
+
+    async delete_all(id: string)
+    {
+        const query = await this.prisma.listed_products.deleteMany({
+            where: {ph_id: id}
+        });
+
+        return {};
     }
 }

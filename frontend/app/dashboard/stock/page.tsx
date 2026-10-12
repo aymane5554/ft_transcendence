@@ -51,6 +51,7 @@ export default function Listing_products() {
     const [filterparam, setFilterparam] = useState<filters>({ sortby: "Name", sortorder: "Ascending", unverfied: true})
     const [confirmmodal, setConfirmmodal] = useState<boolean>(false);
     const [deleteid, setDeleteid] = useState<string>('');
+    const [confirmclear, setConfirmclear] = useState<boolean>(false);
 
     const fetchTbale = async () => {
         try{
@@ -69,7 +70,7 @@ export default function Listing_products() {
             if (!response.ok)
             {
                 const err_message = data.error.message || "Somthing Went Wrong"
-                set_toast(data.error.message, 0);
+                set_toast(err_message, 0);
                 return ;
             }
 
@@ -127,6 +128,23 @@ export default function Listing_products() {
         }
     };
 
+    const clearListedProducts = async (id: string) => {
+        try{
+            const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {method: 'DELETE', credentials: 'include'});
+            if (!response.ok)
+            {
+                const json = await response.json();
+                set_toast(json.error.message, 0);
+                return ;
+            }
+            setUpdate(prev => !prev);
+        }catch (err: any)
+        {
+            set_toast("Somthing Went Wrong", 0);
+            console.log(err.message);
+        }
+    }
+
     const removeProduct = async (id: string) => {
         try{
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/${id}`, {method: 'DELETE', credentials: 'include'});
@@ -139,7 +157,6 @@ export default function Listing_products() {
             setUpdate(prev => !prev);
             if (page >= totalpages)
                 setPage(prev => prev - 1 ? prev - 1: prev);
-            // set_toast('The Product Got Unlisted Succesufly', 1);
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
@@ -155,10 +172,10 @@ export default function Listing_products() {
                 <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
                 <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid} message="Please confirm the deletion of the selected product"/>
+                <ConfirmationModal confirmmodal={confirmclear} setConfirmmodal={setConfirmclear} func={clearListedProducts} id={'-1'} setId={setDeleteid} message="Please confirm the deletion of all listed products"/>
 
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 min-[3840px]:px-32 mb-6">
-                    <div className="flex items-center gap-4 w-full md:w-auto flex-1">
-                        {/* <SearchBar value={search} onChange={(e: any) => setSearch(e.target.value)} placeholder="Search medications..." /> */}
+                <div className="flex flex-col md:flex-row md:items-center flex-wrap justify-between gap-4 px-6 min-[3840px]:px-32 mb-6">
+                    <div className="flex items-center gap-4 w-full md:w-auto flex-1 min-w-80">
                             <input
                                 autoFocus
                                 type="text"
@@ -175,9 +192,8 @@ export default function Listing_products() {
                             <IoFilterSharp size={20} />
                         </button>
                     </div>
-                    {/*TODO: handle bulk delete*/}
                     <button
-                        onClick={() => { }}
+                        onClick={() => {setConfirmclear(true)}}
                         className="flex items-center gap-2 border border-red-800 bg-red-800 text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-80 transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <HiOutlineTrash size={18} />
