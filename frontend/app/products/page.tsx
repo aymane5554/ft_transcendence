@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Results from "./Results";
 
-const medicamentsPerPage = 5;
-
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
 
@@ -39,6 +37,8 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
+        city: getFirst(params.city),
+        region: getFirst(params.region),
         Sort: getFirst(params.Sort)
     });
 
@@ -50,17 +50,13 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("verified", "true");
     }
 
-    const location = getFirst(params.location);
-    if (location === "city" || location === "region" || location === "global") {
-        query.set("location", location);
-    }
 
     const selectedRegion = getFirst(params.region);
     if (selectedRegion) {
         query.set("region", selectedRegion);
     }
 
-    let data : any = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: ""};
+    let data : any = {results: [], totalPages: 0};
 
     try {
         
@@ -75,14 +71,16 @@ export default async function Products({ searchParams } : ProductPageProps) {
         if (response.ok) {
             data = await response.json();
         }
+        
     } catch {
-        data = {islogged: false, results: [], totalPages: 0, locationSearchEmpty: true, region: "" };
+        data = { results: [], totalPages: 0 };
     }
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages;
-    const locationEmpty = data.locationSearchEmpty;
-    const isLogged = data.islogged;
+    const medicamentsPerPage = data.medicamentsPerPage;
+
+   
 
     if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         const redirectParams = new URLSearchParams(params as any);
@@ -93,18 +91,10 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     return (
         <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
-            {totalPages === 0 && !locationEmpty ? 
-                <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
-                    No medicaments found for "{search}"
-                </div>
-            :
             <>
                 <Results
-                    region={data.region}
                     search={search}
                     displayMedicaments={displayMedicaments}
-                    isLogged={isLogged}
-                    locationEmpty={locationEmpty}
                 />
 
                 <Pagination
@@ -115,7 +105,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
                 />
             </>
 
-        }
 
         </div>
     );

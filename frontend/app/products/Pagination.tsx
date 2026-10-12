@@ -25,7 +25,7 @@ function buildPageHref(searchParams: SearchParams = {}, page: number) {
 
 export default function Pagination({ totalPages, currentPage, searchParams }: PaginationProps) {
   if (totalPages <= 1) {
-    return null;
+    return ;
   }
 
   const visiblePages: number[] = [];

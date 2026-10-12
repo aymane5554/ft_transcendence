@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Results from "./products/Results";
 
-const medicamentsPerPage = 5;
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
@@ -74,8 +73,9 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages;
-    const locationEmpty = data.locationSearchEmpty;
-    const isLogged = data.islogged;
+    const medicamentsPerPage = data.medicamentsPerPage;
+
+    console.log(medicamentsPerPage);
 
     if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         const redirectParams = new URLSearchParams(params as any);
@@ -86,18 +86,11 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     return (
         <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
-            {totalPages === 0 && !locationEmpty ? 
-                <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
-                    No medicaments found for "{search}"
-                </div>
-            :
+            
             <>
                 <Results
-                    region={data.region}
                     search={search}
                     displayMedicaments={displayMedicaments}
-                    isLogged={isLogged}
-                    locationEmpty={locationEmpty}
                 />
 
                 <Pagination
@@ -107,8 +100,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
                     searchParams={params}
                 />
             </>
-
-        }
 
         </div>
     );

@@ -5,11 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import DropDown from "../Signup/Dropdown";
 import { moroccoRegions } from "../Signup/Regions";
 
-type FiltersProps ={
-    isLogged?: boolean ;
-}
 
-export default function FiltersMobile({isLogged} : FiltersProps)
+
+export default function FiltersMobile()
 {
     const [showFilterMobile, setShowFilterMobile] = useState(false);
   
@@ -149,30 +147,6 @@ export default function FiltersMobile({isLogged} : FiltersProps)
               <span className="material-symbols-outlined">verified</span>
               Verified
             </button>
-            {
-                isLogged &&
-                locationOptions.map((location) => (
-                        <button
-                            key={location.value}
-                            type="button"
-                            onClick={() => {
-                                const params = new URLSearchParams(searchParams.toString());
-                                if (searchParams.get("location") === location.value) {
-                                params.delete("location");
-                                } else {
-                                params.set("location", location.value);
-                                }
-                                params.set("page", "1");
-                                router.push(`?${params.toString()}`);
-                            }}
-                            className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("location") === location.value ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
-                            >
-                            <span className="material-symbols-outlined">{location.icon}</span>
-                            {location.label}
-                            </button>
-                    )    
-                )
-            }
           </div>
 
           {showFilterMobile && (

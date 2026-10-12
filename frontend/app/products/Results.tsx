@@ -10,21 +10,16 @@ import ProductDetails from "./ProductDetails";
 type ResultsProps = {
   search: string;
   displayMedicaments: Medicament[];
-  isLogged?: boolean;
-  locationEmpty?: boolean;
-  region?: string;
 };
 
 export default function Results({
   search,
   displayMedicaments,
-  isLogged,
-  locationEmpty,
-  region,
 }: ResultsProps) {
 
   const [current, setCurrent] = useState<Medicament | null>(null)
 
+   console.log(displayMedicaments)
   return (
     <>
       <div className="hidden md:flex justify-between">
@@ -32,23 +27,15 @@ export default function Results({
           {search.length > 0 ? <>Results for {search}</> : <>All results</>}
         </h1>
       </div>
-
-      {isLogged && (
-        <div className="hidden md:flex content-center gap-2 px-2 py-4 text-gray-500 sm:px-4">
-          <span className="material-symbols-outlined">location_on</span>
-          <div className="text-base sm:text-xl">in {region}</div>
-        </div>
-      )}
-
       <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
-        <FiltersDesktop isLogged={isLogged}/>
+        <FiltersDesktop />
 
-        <FiltersMobile isLogged={isLogged}/>
+        <FiltersMobile />
 
         <div className="flex-1 min-w-0 md:pl-4 lg:pl-10">
-          {locationEmpty ? (
+          {displayMedicaments.length === 0 ? (
             <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
-              No medicaments found in your area enable global search
+              No medicaments found 
             </div>
           ) : (
             displayMedicaments.map((medicament) => (

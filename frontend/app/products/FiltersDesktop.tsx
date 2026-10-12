@@ -5,12 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import DropDown from "../Signup/Dropdown";
 import { moroccoRegions } from "../Signup/Regions";
 
-type FiltersProps ={
-    isLogged?: boolean ;
-}
 
-
-export default function FiltersDesktop({isLogged} : FiltersProps)
+export default function FiltersDesktop()
 {
 
     const searchParams = useSearchParams();

@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { Redis } from "ioredis";
+import { equal } from "assert";
 const app = express();
 const PORT = 3003;
 
@@ -38,6 +39,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+const medicamentsPerPage = 5;
 const REDIS_FALLBACK_TIMEOUT_MS = 800;
 
 const redis = new Redis({
@@ -54,50 +56,45 @@ redis.on("error", (err) => {
 
 const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
 
-async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
+// async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
+//   try {
+//     const token = req.cookies.access_token;
+
+//     if (!token) 
+//       throw false;
+
+//     const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
+
+//     let blacklisted = false
+
+//     try {
+//       const exists = await redis.exists(`blacklist:${token}`);
+//       blacklisted = exists === 1;
+//     } catch {
+//       const result = await prisma.blacklisted_tokens.findFirst({
+//         where: {
+//           token,
+//         },
+//       });
+//       console.log("Prisma blacklist result:", result);
+
+//       blacklisted = result !== null;
+//     }
+//     if (blacklisted)
+//       throw false;
+//     req.user = payload;
+
+//     return next();
+//   } catch {
+//     console.log("user not logged");
+//     req.user = null;
+//     return next();
+//   }
+// }
+
+
+app.get("/products", async (req: Request, res: Response) => {
   try {
-    const token = req.cookies.access_token;
-
-
-    if (!token) 
-      throw false;
-
-    const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
-
-    let blacklisted = false
-
-    try {
-      const exists = await redis.exists(`blacklist:${token}`);
-      blacklisted = exists === 1;
-    } catch {
-      const result = await prisma.blacklisted_tokens.findFirst({
-        where: {
-          token,
-        },
-      });
-      console.log("Prisma blacklist result:", result);
-
-      blacklisted = result !== null;
-    }
-    if (blacklisted)
-      throw false;
-    req.user = payload;
-
-    return next();
-  } catch {
-    console.log("user not logged");
-    req.user = null;
-    return next();
-  }
-}
-
-
-app.get("/products", authMiddleware, async (req: Request, res: Response) => {
-  try {
-
-    let locationSearchEmpty = false;
-
-   
     const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput => {
       const sortValue = Array.isArray(sort) ? sort[0] : sort;
 
@@ -124,17 +121,12 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
     const stock = getFirst(rawData.in_stock) === "true" ? true : undefined;
     const search = String(getFirst(rawData.search) ?? "").trim();
    
-    const region = getFirst(rawData.region) ;
-    const city = getFirst(rawData.city);
+    const regionData = getFirst(rawData.region) ;
+    const cityData = getFirst(rawData.city);
 
-    console.log(city, region);
-
-    const requestedLocation = getFirst(rawData.location);
-    const location: LocationScope  =
-      requestedLocation === "city" ||
-      requestedLocation === "region" 
-        ? requestedLocation
-        : "global";
+    const region = regionData !== 'global' ? regionData : undefined;
+    const city = regionData !== 'global' ? cityData : undefined;
+    
 
     const where: Record<string, any> = {
       OR: [
@@ -159,73 +151,60 @@ app.get("/products", authMiddleware, async (req: Request, res: Response) => {
 
     if (stock !== undefined)
       where.in_stock = stock
-    if (verified !== undefined)
+
     if (verified !== undefined) {
       where.OR[0].products.verified = verified;
       where.OR[1].products.verified = verified;
   } 
-    const medicamentsPerPage = 5;
+  
+  where.pharmacies = {
+      ...(region ? { region: { equals: region, mode: "insensitive" } } : {}),
+      ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
+    };
+  const totalMedicaments = await prisma.listed_products.count({ where });
+  const totalPages = Math.ceil(totalMedicaments / medicamentsPerPage);
+  const page = Number(rawData.curr_page) || 1;
 
-    let totalMedicaments = await prisma.listed_products.count({ where });
-
-    if (totalMedicaments > 0 && (city || region) && location !== "global") {
-      
-      if (location == "city")
-        where.pharmacies = {city : {equals: city, mode: "insensitive"}}
-      else if (location  === "region")
-        where.pharmacies = {region  : {equals: region, mode: "insensitive"}}
-      totalMedicaments = await prisma.listed_products.count({ where });
-      if (totalMedicaments === 0) {
-        locationSearchEmpty = true;
-      }
-    }
-
-    const totalPages = Math.ceil(totalMedicaments / medicamentsPerPage);
-    const page = Number(rawData.curr_page) || 1;
-
-    const results = await prisma.listed_products.findMany({
-      where,
-      skip: (page - 1) * medicamentsPerPage,
-      take: medicamentsPerPage,
-      orderBy: filter(rawData.Sort),
-      include: {
-        products: {
-          select: {
-            pr_id: true,
-            name: true,
-            form: true,
-            dosage: true,
-            is_reimbursable: true,
-            base_remboursement: true,
-            verified: true,
-            ppm_price: true,
-            category: true,
-            manufacturer: true,
-            taux_remboursement: true,
-            amm_number: true,
-          },
-        },
-        pharmacies: {
-          select: {
-            ph_id: true,
-            name: true,
-            phone: true,
-            city: true,
-            region: true,
-          },
+  const results = await prisma.listed_products.findMany({
+    where,
+    skip: (page - 1) * medicamentsPerPage,
+    take: medicamentsPerPage,
+    orderBy: filter(rawData.Sort),
+    include: {
+      products: {
+        select: {
+          pr_id: true,
+          name: true,
+          form: true,
+          dosage: true,
+          is_reimbursable: true,
+          base_remboursement: true,
+          verified: true,
+          ppm_price: true,
+          category: true,
+          manufacturer: true,
+          taux_remboursement: true,
+          amm_number: true,
         },
       },
-    });
-
-    return res.status(200).json({
-      islogged: !!req.user,
-      city,
-      region,
-      results,
-      totalPages,
-      medicamentsPerPage,
-      locationSearchEmpty,
-    });
+      pharmacies: {
+        select: {
+          ph_id: true,
+          name: true,
+          phone: true,
+          city: true,
+          region: true,
+        },
+      },
+    },
+  });
+  const locationSearchEmpty = false;
+  return res.status(200).json({
+    results,
+    totalPages,
+    medicamentsPerPage,
+    locationSearchEmpty,
+  });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error });
