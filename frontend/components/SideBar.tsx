@@ -24,7 +24,7 @@ export default function SideBar()
                     whileHover={{ scale: 1.10, x: 4 }}
                     whileTap={{ scale: 0.97 }}
                     className={`flex justify-start items-center rounded-xl
-                    w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-tertiary gap-2
+                    w-3/4 p-4 min-h-16 text-m text-gray-600 hover:bg-red-800 gap-2
                     hover:text-white transition-colors duration-300 ease-in-out mt-auto mb-10 font-bold
                     cursor-pointer `}
                     onClick={async () =>{

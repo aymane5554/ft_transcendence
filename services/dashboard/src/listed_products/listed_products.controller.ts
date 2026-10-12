@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Patch, Body, Param, Query, HttpStatus, HttpCode, Delete, Res } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Query, HttpStatus, HttpCode, Delete, Res, Req } from '@nestjs/common';
 import { ListedProductsService } from './listed_products.service'
 import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { currentUser } from '../Decorators/jwtPayload.decorator';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
 
 @Controller('listed_products')
 export class ListedProductsController {
@@ -47,5 +47,12 @@ export class ListedProductsController {
     exportcsv(@Res({ passthrough: true }) res: Response, @Param() param: exportdto, @currentUser('ph_id') id: string)
     {
         return this.ListedProductsService.exportfile(res, param.type, id);
+    }
+
+    @Get('import/:id')
+    @HttpCode(HttpStatus.OK)
+    import(@Req() req: Request, @Param('id') id: string, @currentUser('ph_id') ph_id: string)
+    {
+        return this.ListedProductsService.import_data(req, id, ph_id);
     }
 }

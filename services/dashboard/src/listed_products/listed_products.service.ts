@@ -1,7 +1,7 @@
 import { Body, Query, NotFoundException, StreamableFile, BadRequestException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
+import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as csv from 'fast-csv';
@@ -40,6 +40,41 @@ interface Product {
   quantity: number;
 }
 
+const REQUIRED_HEADERS = [
+  'name', 'form', 'dosage', 'category',
+  'ppm_price', 'verified', 'in_stock', 'quantity',
+];
+
+function product_error(p: Product): string | null {
+  if (!p.name) return 'name is empty';
+  if (!Number.isFinite(p.price) || p.price < 0) return 'ppm_price must be a non-negative number';
+  if (!Number.isInteger(p.quantity) || p.quantity < 0) return 'quantity must be a non-negative integer';
+  return null;
+}
+
+function to_number(v: any): number {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') return Number(v.replace(/["'\s]/g, ''));
+  return NaN;
+}
+
+function to_bool(v: any): boolean {
+  if (typeof v === 'boolean') return v;
+  return String(v).trim().toLowerCase() === 'true';
+}
+
+function to_str(v: any): string {
+  return v == null ? '' : String(v).trim();
+}
+
+function is_valid_product(p: Product): boolean {
+  return (
+    typeof p.name === 'string' && p.name.trim() !== '' &&
+    Number.isFinite(p.price) && p.price >= 0 &&
+    Number.isInteger(p.quantity) && p.quantity >= 0
+  );
+}
+
 function parse_csv(buff: Buffer) : Promise<Product[]> {
     return new Promise((resolve, reject) => {
         const Products: Product[] = [];
@@ -48,6 +83,12 @@ function parse_csv(buff: Buffer) : Promise<Product[]> {
             headers: true,
             trim: true,
             ignoreEmpty: true
+        })
+        .on('headers', (headers: string[]) => {
+            const found = headers.map(h => h.trim());
+            const missing = REQUIRED_HEADERS.filter(h => !found.includes(h));
+            if (missing.length)
+                reject(new BadRequestException(`Missing required columns: ${missing.join(', ')}`));
         })
         .transform((row: RawProduct): Product => ({
             name: row.name,
@@ -59,10 +100,72 @@ function parse_csv(buff: Buffer) : Promise<Product[]> {
             inStock: row.in_stock === 'true',
             quantity: parseInt(row.quantity, 10),
         }))
-        .validate((p: Product) => !Number.isNaN(p.price) && !Number.isNaN(p. quantity))
+        .validate(is_valid_product)
+        .on('data-invalid', (_row, rowNumber) =>
+            reject(new BadRequestException(`Invalid data at row ${rowNumber}`)))
         .on('error', reject)
         .on('data', (p: Product) => Products.push(p))
         .on('end', () => resolve(Products));
+    })
+}
+
+function parse_xlsx(buff: ArrayBuffer) : Promise<(Product | undefined)[]>
+{
+    return new Promise(async (resolve, reject) => {
+        try{
+            const workbook = new excel.Workbook();
+
+            await workbook.xlsx.load(buff);
+
+            const sheet = workbook.getWorksheet(1);
+
+            if (!sheet)
+                return reject(new BadRequestException('Worksheet not found'));
+
+            const values = sheet.getSheetValues();
+
+            if (!values || values.length < 2)
+                return resolve([]);
+
+            const found = ((values[1] as any[]) ?? [])
+                .slice(1)
+                .map(h => String(h ?? '').trim());
+
+            const headersOk =
+                found.length >= REQUIRED_HEADERS.length &&
+                REQUIRED_HEADERS.every((h, i) => found[i] === h);
+
+            if (!headersOk)
+                return reject(new BadRequestException(
+                    `Invalid headers. Expected in order: ${REQUIRED_HEADERS.join(', ')}`));
+
+            const products: (Product | undefined)[] = values.map((row, idx) => {
+                if (idx <= 1) return;
+
+               return {
+                    name: to_str(row?.[1]),
+                    form: to_str(row?.[2]),
+                    dosage: to_str(row?.[3]),
+                    category: to_str(row?.[4]),
+                    price: to_number(row?.[5]),
+                    verified: to_bool(row?.[6]),
+                    inStock: to_bool(row?.[7]),
+                    quantity: to_number(row?.[8]),
+                }
+            }).filter((p) => p !== undefined);
+
+            for (let i = 0; i < products.length; i++) {
+                const err = product_error(products[i] as Product);
+                if (err)
+                    return reject(new BadRequestException(`Row ${i + 2}: ${err}`));
+            }
+
+            resolve(products);
+
+        } catch (err: any)
+        {
+            reject(err);
+        }
     })
 }
 
@@ -269,14 +372,14 @@ export class ListedProductsService {
         const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
 
         const formatted_row: RawProduct[] = flattend_rows.map(frows => ({
-            name: frows['products.name'],
-            form: frows['products.form'],
-            dosage: frows['products.dosage'],
-            category: frows['products.category'],
-            ppm_price: frows['products.ppm_price'],
-            verified: frows['products.verified'],
-            in_stock: frows['in_stock'],
-            quantity: frows['quantity']
+            name: frows.products.name,
+            form: frows.products.form,
+            dosage: frows.products.dosage,
+            category: frows.products.category,
+            ppm_price: frows.products.ppm_price,
+            verified: frows.products.verified,
+            in_stock: frows.in_stock,
+            quantity: frows.quantity
         }));
         
         if (type == 'csv')
@@ -312,41 +415,72 @@ export class ListedProductsService {
         }
     }
 
-    // async import_data(req: Request, file_id: string, ext_type: string, id: string)
-    // {
-    //     const access_token = req.cookies['access_token'];
+    async insert_data(products: (Product | undefined)[], ph_id: string)
+    {
+        const exist_product = await this.prisma.products.findMany({
+            where: { name: { in: products.map(p => ( p?.name )).filter((name): name is string => !!name) }}
+        })
 
-    //     const get_file = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${file_id}`, {
-    //         headers: { Cookie: `access_token=${access_token}` }
-    //     });
+        const insert = exist_product.map(ep => ({
+            pr_id : ep.pr_id,
+            quantity: products.find(p => p?.name === ep.name)?.quantity,
+            inStock: products.find(p => p?.name === ep.name)?.inStock,
+        }));
 
-    //     if (!get_file.ok)
-    //         throw new NotFoundException('Upload Failed, The File Is Not Found');
+        await this.prisma.$transaction(
+            insert.map((item) => 
+                this.prisma.listed_products.upsert({
+                    where: {
+                        ph_id_pr_id: {
+                        ph_id: ph_id,
+                        pr_id: item.pr_id,
+                    }},
+                    create:
+                    {
+                        ph_id: ph_id,
+                        pr_id: item.pr_id,
+                        quantity: item.quantity ?? undefined,
+                        in_stock: item.inStock
+                    },
+                    update:
+                    {
+                        quantity: item.quantity ?? undefined,
+                        in_stock: item.inStock
+                    }
+                })
+            )
+        )
+    }
 
-    //     const type = get_file.headers.get('Content-type');
-    //     if (!type)
-    //         throw new BadRequestException('file type is not specified');
+    async import_data(req: Request, file_id: string, ph_id: string)
+    {
+        const access_token = req.cookies['access_token'];
+
+        const get_file = await fetch(`http://upload:9000/private-file/${file_id}`, {
+            headers: { Cookie: `access_token=${access_token}` }
+        });
+
+        if (!get_file.ok)
+            throw new NotFoundException('Upload Failed, The File Is Not Found');
+
+        const type = get_file.headers.get('Content-type');
+        if (!type)
+            throw new BadRequestException('file type is not specified');
         
-    //     const buff = await get_file.arrayBuffer();
+        const buff = await get_file.arrayBuffer();
 
-    //     if (check_ext_type(type) == 'csv')
-    //     {
-    //         const data : Product[] = await parse_csv(Buffer.from(buff));
+        if (check_ext_type(type) == 'csv')
+        {
+            const data : Product[] = await parse_csv(Buffer.from(buff));
 
-    //         const insert = await this.prisma.$transaction([
+            await this.insert_data(data, ph_id);
+        }
+        else if (check_ext_type(type) == 'xlsx')
+        {
+            const data : (Product | undefined)[] = await parse_xlsx(buff);
 
-    //             this.prisma.product
-                
-    //             this.prisma.listed_products.create({
-    //                 data: {
-                        
-    //                 }
-    //             })
-    //         ])
-    //     }
-    //     else if (check_ext_type(type) == 'xlsx')
-    //     {
 
-    //     }
-    // }
+            await this.insert_data(data, ph_id);
+        }
+    }
 }

@@ -105,8 +105,8 @@ CREATE TABLE products (
 
 CREATE TABLE listed_products(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    ph_id UUID REFERENCES pharmacies(ph_id),
-    pr_id UUID REFERENCES products(pr_id) ON DELETE CASCADE,
+    ph_id UUID REFERENCES pharmacies(ph_id) NOT NULL,
+    pr_id UUID REFERENCES products(pr_id) ON DELETE CASCADE NOT NULL,
     in_stock BOOLEAN DEFAULT FALSE,
     quantity INT DEFAULT 0 NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW(),

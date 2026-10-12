@@ -85,7 +85,7 @@ export default function Listing_products() {
 
     useEffect(() => {
         fetchTbale()
-    }, [page, update, apmodal, filterparam]);
+    }, [page, update, apmodal, filterparam, iemodal]);
 
     useEffect(() => {
         const trimed = search.trim();
@@ -175,9 +175,17 @@ export default function Listing_products() {
                             <IoFilterSharp size={20} />
                         </button>
                     </div>
+                    {/*TODO: handle bulk delete*/}
+                    <button
+                        onClick={() => { }}
+                        className="flex items-center gap-2 border border-red-800 bg-red-800 text-white h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-80 transition-opacity whitespace-nowrap cursor-pointer"
+                    >
+                        <HiOutlineTrash size={18} />
+                        Clear Listed Products
+                    </button>
                     <button
                         onClick={() => { setIemodal(true) }}
-                        className="flex items-center gap-2 border border-gray-300 hover:border-(--tertiary) text-gray-500 bg-white hover:text-(--tertiary) h-12 px-6 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                        className="flex items-center gap-2 border border-gray-300 hover:border-(--tertiary) text-gray-500 bg-white hover:text-(--tertiary) h-12 px-6 rounded-xl font-semibold text-sm transition-opacity whitespace-nowrap cursor-pointer"
                     >
                         <MdOutlineImportExport size={18} />
                         export / import Data

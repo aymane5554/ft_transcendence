@@ -10,7 +10,7 @@ import {
   HiArrowDown,
   HiCheck,
 } from 'react-icons/hi2';
-import { Download } from 'lucide-react';
+import { PiWarningCircleBold } from "react-icons/pi";
 
 const fileTypeOptions = [
   { value: 'xlsx', label: 'Excel (.xlsx)' },
@@ -112,12 +112,21 @@ export default function Exportimportstock({
             body: formData,
             method: 'POST'
           }
-        )
+        );
+
         const json = await upload.json();
         if (!upload.ok)
           throw new Error();
         console.log(json);
-        set_toast(`uploaded successefuly`, 1);
+
+
+        const importreq = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/import/${json.file_id}`, { credentials: 'include' })
+
+        if (!importreq.ok)
+          throw new Error();
+
+        set_toast(`${file?.name} has been imported`, 1);
+        resetAndClose();
       }
       // resetAndClose();
     } catch (err) {
@@ -164,6 +173,12 @@ export default function Exportimportstock({
         </div>
 
         <div className="flex flex-col gap-6 px-6 2xl:px-8 py-6 overflow-visible">
+          {mode === 'import' && 
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex gap-2 items-center">
+                <PiWarningCircleBold />
+                Products that are not available in our database will not be imported.
+              </p>
+          }
           <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
             <button
               onClick={() => setMode('export')}
