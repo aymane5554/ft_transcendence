@@ -10,10 +10,8 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen'
-import { start } from 'repl';
-import { count } from 'rxjs';
-import { days } from '@nestjs/throttler';
 import { WsException } from '@nestjs/websockets'
+import { count } from 'console'
 
 @Injectable()
 export class AdminService {
@@ -622,7 +620,6 @@ export class AdminService {
     }
 
     async getAnalyticsService(dto: listedProductsBarDto) {
-
         const now = new Date()
         const thisMonth = new Date(now.getFullYear(), now.getMonth())
 
@@ -651,10 +648,29 @@ export class AdminService {
         else if (dto.period === 'year')
             listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
 
+        const tmpRegions = await this.prisma.pharmacies.groupBy({
+            by: ["region"],
+            where: { status: 'accepted' },
+            _count: { _all: true },
+            orderBy: { _count: { region: 'desc' } }, // sort the region groups by pharmacy count, highest first
+            take: 5,
+        })
+        const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) )
+        
+        const tmpCities = await this.prisma.pharmacies.groupBy({
+            by: ["city"],
+            where: { status: 'accepted', region: dto.region },
+            _count: { _all: true },
+            orderBy: { _count: { city: 'desc' } } // sort the city groups by pharmacy count, highest first
+        })
+        const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+        console.log(cities)
+        
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
             totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
-            listedProductsStats
+            listedProductsStats,
+            regions, cities
         }
     }
 

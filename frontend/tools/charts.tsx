@@ -2,7 +2,6 @@
 import { PieChart, Pie, Cell, Legend, ResponsiveContainer } from 'recharts'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 
-
 const COLORS = ['#2563eb', '#b91c1c', '#16a34a', '#9ca3af']
 
 interface propPieInterface {
@@ -52,7 +51,25 @@ export function SimpleBarChart({ periodStats }: { periodStats: propBarInterface[
             <XAxis dataKey="label" tick={{ fontSize: 8 }} />
             <YAxis width="auto" tick={{ fontSize: 8 }} />
             <Tooltip />
-            <Bar dataKey="total" fill="#22c55e" barSize={10} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="total" fill="#22c55e" barSize={10} radius={[3, 3, 0, 0]} isAnimationActive={true} />
+        </BarChart>
+    )
+}
+
+export function HorizontalBarChart({ periodStats }: { periodStats: propBarInterface[] }) {
+    return (
+        <BarChart
+            style={{ width: '100%', maxWidth: '700px', maxHeight: '70vh', aspectRatio: 1.618 }}
+            responsive
+            layout='vertical'
+            data={periodStats}
+            margin={{ top: 5, right: 0, left: 0, bottom: 5 }}
+        >
+            <CartesianGrid />
+            <XAxis type="number" tick={{ fontSize: 8 }} />
+            <YAxis type="category" dataKey="label" width="auto" tick={{ fontSize: 8 }} />
+            <Tooltip />
+            <Bar dataKey="total" fill="#22c55e" barSize={10} radius={[3, 3, 0, 0]} isAnimationActive={true} />
         </BarChart>
     )
 }

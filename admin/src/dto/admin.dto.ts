@@ -305,8 +305,11 @@ export class AddProductDto {
 
 export class listedProductsBarDto {
     @IsIn(['week', 'month', 'year'])
-    period !: 'week' | 'month' | 'year'
+    period!: 'week' | 'month' | 'year'
 
-    @IsBoolean()
-    inStock !: boolean
+    @IsBoolean({ message: 'in stock must be a boolean' })
+    inStock!: boolean
+
+    @IsString({ message: 'region must be a string' })
+    region!: string
 }

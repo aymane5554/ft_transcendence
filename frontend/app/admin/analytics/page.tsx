@@ -12,10 +12,14 @@ import { HiOutlineClock } from "react-icons/hi2";
 import { FaCheck } from "react-icons/fa";
 import { FiUser } from "react-icons/fi";
 import { MdOutlineCalendarMonth } from "react-icons/md";
-import { FaStaffSnake } from "react-icons/fa6"
 import { motion } from "framer-motion"
 import { socket } from "@/tools/socket"
-import { SimpleBarChart, AnalyticsPie } from "@/tools/charts";
+import { SimpleBarChart, AnalyticsPie, HorizontalBarChart } from "@/tools/charts";
+import { FaStaffSnake, FaBriefcaseMedical } from "react-icons/fa6";
+import { FiUsers } from "react-icons/fi";
+import { PiRankingBold } from "react-icons/pi";
+import DropDown from "@/components/Dropdown"
+import { moroccoRegions } from "@/tools/regions"
 
 interface Stats {
     totalUsers: number,
@@ -26,7 +30,6 @@ interface Stats {
     totalAdmins: number,
     totalClients: number,
     totalPharmacies: number,
-    listedProductsStats: {label: string, total: number}[]
 }
 
 export default function AnalyticsDashboard() {
@@ -34,29 +37,46 @@ export default function AnalyticsDashboard() {
     const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
     const [inStock, setInStock] = useState<boolean>(true)
+    const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
+    const [topRegions, setTopRegions] = useState<{label: string, total: number}[]>([])
+    const [cities, setCities] = useState<{label: string, total: number}[]>([])
 
     function onConnect() {
-        socket.emit('analytics', {period: periodLabel, inStock}, (data: any) => {
+        socket.emit('analytics', {period: periodLabel, inStock, region}, (data: any) => {
             setStats(data)
             setProductsStats(data.listedProductsStats)
+            setTopRegions(data.regions)
+            setCities(data.cities)
         })
     }
 
     function onStats(data: any) {
         setStats(data)
         setProductsStats(data.listedProductsStats)
+        setTopRegions(data.regions)
+        setCities(data.cities)
         setInStock(true)
         setPeriodLabel('year')
+        setRegion('Tanger-Tetouan-Al Hoceima')
     }
 
     function onError(error: any) { setToast(error, 0) }
 
-    function getStats(getStatsPeriod: 'year' | 'month' | 'week', getStatsInStock: boolean) {
-        socket.emit('analytics', {period: getStatsPeriod, inStock: getStatsInStock}, (data: any) => {
-            setStats(data)
-            setProductsStats(data.listedProductsStats)
-        })
+    function getStats(getStatsPeriod: 'year' | 'month' | 'week', getStatsInStock: boolean, getStatsRegion: string) {
+        socket.emit('analytics', {period: getStatsPeriod, inStock: getStatsInStock, region: getStatsRegion},
+            (data: any) => {
+                setStats(data)
+                setProductsStats(data.listedProductsStats)
+                setTopRegions(data.regions)
+                setCities(data.cities)
+            }
+        )
     }
+
+    useEffect(() => {
+        console.log(region)
+        getStats(periodLabel, inStock, region)
+    }, [region])
 
     useEffect(() => {
         socket.on('connect', onConnect)
@@ -73,7 +93,7 @@ export default function AnalyticsDashboard() {
     }, [])
 
     return (
-        <div className={`w-full min-h-screen bg-[#F8F9FA] ${inter.className}`}>
+        <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
             <div className="mx-5 grid grid-cols-1 lg:grid-cols-4 gap-5">
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
@@ -115,10 +135,14 @@ export default function AnalyticsDashboard() {
             </div>
             {/* graph doesnt appear when the fetch fail, needs to be handled */}
             {stats && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
-                    <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
+                <>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
                         {productsStats && (
-                            <>
+                            <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
+                                <div className="flex items-center gap-2 self-start mb-5">
+                                    <FaBriefcaseMedical className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                    <p className="text-xl lg:text-2xl">listed Products added</p>
+                                </div>
                                 <SimpleBarChart periodStats={productsStats} />
                                 <div className="flex flex-col items-start gap-2 xl:flex-row xl:justify-center xl:gap-5 w-full">
                                     <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
@@ -127,7 +151,7 @@ export default function AnalyticsDashboard() {
                                             disabled={inStock}
                                             onClick={() => {
                                                 setInStock(true)
-                                                getStats(periodLabel, true)
+                                                getStats(periodLabel, true, region)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -140,7 +164,7 @@ export default function AnalyticsDashboard() {
                                             disabled={!inStock}
                                             onClick={() => {
                                                 setInStock(false)
-                                                getStats(periodLabel, false)
+                                                getStats(periodLabel, false, region)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -155,7 +179,7 @@ export default function AnalyticsDashboard() {
                                             disabled={periodLabel === 'week'}
                                             onClick={() => {
                                                 setPeriodLabel('week')
-                                                getStats('week', inStock)
+                                                getStats('week', inStock, region)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -168,7 +192,7 @@ export default function AnalyticsDashboard() {
                                             disabled={periodLabel === 'month'}
                                             onClick={() => {
                                                 setPeriodLabel('month')
-                                                getStats('month', inStock)
+                                                getStats('month', inStock, region)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -181,7 +205,7 @@ export default function AnalyticsDashboard() {
                                             disabled={periodLabel === 'year'}
                                             onClick={() => {
                                                 setPeriodLabel('year')
-                                                getStats('year', inStock)
+                                                getStats('year', inStock, region)
                                             }}
                                             className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                 periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
@@ -191,13 +215,38 @@ export default function AnalyticsDashboard() {
                                         </button>
                                     </div>
                                 </div>
-                            </>
+                            </div>
                         )}
+                        <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
+                            <div className="flex items-center gap-2 self-start mb-5">
+                                <FiUsers className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                <p className="text-xl lg:text-2xl">Users roles</p>
+                            </div>
+                            <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients} />
+                        </div>
                     </div>
-                    <div className="flex justify-center items-center shadow-sm border-2 border-gray-300 rounded-2xl">
-                        <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients}/>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5 mx-5">
+                        <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
+                            <div className="flex items-center gap-2 self-start mb-5 w-full">
+                                <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                <p className="text-xl lg:text-2xl">regions with most pharamices</p>
+                            </div>
+                            <HorizontalBarChart periodStats={topRegions} />
+                        </div>
+                        <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
+                            <div className="flex items-center gap-2 justify-between w-full mb-5">
+                                <div className="flex items-center gap-2">
+                                    <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                    <p className="text-xl lg:text-2xl">number of pharmacies by city</p>
+                                </div>
+                                <div className="w-30 xl:w-56 2xl:w-70 shrink-0">
+                                    <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion}/>
+                                </div>
+                            </div>
+                            <HorizontalBarChart periodStats={cities} />
+                        </div>
                     </div>
-                </div>
+                </>
             )}
         </div>
     )

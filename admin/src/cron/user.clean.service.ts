@@ -16,6 +16,11 @@ export class UserCleanService {
                     }
                 }
             })
+            await fetch( `${process.env.NEXT_PUBLIC_UPLOAD_URL}/delete-all-user-files`, {
+                    method: "DELETE",
+                    credentials: "include"
+                },
+            );
             console.log('users deleted')
         } catch(error) {
             console.log(error)

@@ -12,12 +12,12 @@ export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer() server!: Server
     
     handleConnection(client: Socket) {
-        console.log('client', client.id,'connected')
+        // console.log('client', client.id,'connected')
         client.join('admins')
     }
     
     handleDisconnect(client: Socket) {
-        console.log('client', client.id, 'disconnected')
+        // console.log('client', client.id, 'disconnected')
     }
     
     @UsePipes(new ValidationPipe({
@@ -36,7 +36,7 @@ export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     async sendAnalytics() {
-        const data = await this.adminService.getAnalyticsService({period: 'year', inStock: true})
+        const data = await this.adminService.getAnalyticsService({period: 'year', inStock: true, region: 'Tanger-Tetouan-Al Hoceima'})
         this.server.to('admins').emit('data', data)
     }
 }
