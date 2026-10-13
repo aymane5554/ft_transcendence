@@ -245,7 +245,7 @@ export default function AdminsDashboard() {
                                             <input
                                                 className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                                 type="text"
-                                                placeholder='John'
+                                                placeholder='Fatima Ezzahra'
                                                 onChange={(e) => setFirstname(e.target.value)}
                                             />
                                         </div>
@@ -257,7 +257,7 @@ export default function AdminsDashboard() {
                                             <input
                                                 className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                                 type="text"
-                                                placeholder='Doe'
+                                                placeholder='El Mansouri'
                                                 onChange={(e) => setLastname(e.target.value)}
                                             />
                                         </div>
