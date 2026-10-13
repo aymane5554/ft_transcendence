@@ -21,7 +21,7 @@ export default function MobileBottomNav() {
         >
             {nls.map(l => {
                 const Icon = l.icon;
-                const isActive = l.href === '/dashboard/' ? pathname === '/dashboard/' : pathname.startsWith(l.href);
+                const isActive = l.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(l.href);
 
                 return (
                     <Link key={l.name} href={l.href} aria-label={l.name} className="flex-1 flex justify-center">
