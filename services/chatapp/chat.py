@@ -503,7 +503,6 @@ class OneConversationResponse(BaseModel):
     avatar_id: str | None = None
 
 class ConversationRequest(BaseModel):
-    user_id: uuid.UUID
     ph_id: uuid.UUID
 
 @app.post("/conversation", response_model=OneConversationResponse)
