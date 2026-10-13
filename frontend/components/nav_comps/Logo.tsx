@@ -9,8 +9,8 @@ export default function SideLogo({ className }: { className: string }) {
         <Image
           src={Logo}
           alt="logo"
-          width={50}
-          height={50}
+          width={45}
+          height={45}
           className="h-10 w-10 sm:h-12.5 sm:w-12.5"
         />
         <p className="text-lg font-bold text-(--tertiary) max-[400px]:hidden sm:text-xl">

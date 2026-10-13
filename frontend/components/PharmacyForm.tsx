@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { moroccoRegions } from "@/tools/regions";
-import DropDown from "./dropdown";
+import DropDown from "./Dropdown";
 
 const emptyPharmacyForm = {
     name: "",

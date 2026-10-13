@@ -4,7 +4,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import { Suspense } from "react";
 import Nav from "@/components/Nav";
-import Footer from "@/components/footer";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "PHARMINFO",
