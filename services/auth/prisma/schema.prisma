@@ -35,14 +35,14 @@ model conversations {
 
 model listed_products {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id            String?            @db.Uuid
-  pr_id            String?            @db.Uuid
+  ph_id            String             @db.Uuid
+  pr_id            String             @db.Uuid
   in_stock         Boolean?           @default(false)
   quantity         Int                @default(0)
   updated_at       DateTime?          @default(now()) @db.Timestamptz(6)
   created_at       DateTime?          @default(now()) @db.Timestamptz(6)
-  pharmacies       pharmacies?        @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-  products         products?          @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  pharmacies       pharmacies         @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  products         products           @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
   notifications    notifications[]
   product_watchers product_watchers[]
 

@@ -28,13 +28,14 @@ model conversations {
 
 model listed_products {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id            String?            @db.Uuid
-  pr_id            String?            @db.Uuid
+  ph_id            String             @db.Uuid
+  pr_id            String             @db.Uuid
   in_stock         Boolean?           @default(false)
   quantity         Int                @default(0)
   updated_at       DateTime?          @default(now()) @db.Timestamptz(6)
-  pharmacies       pharmacies?        @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-  products         products?          @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  created_at       DateTime?          @default(now()) @db.Timestamptz(6)
+  pharmacies       pharmacies         @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  products         products           @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
   notifications    notifications[]
   product_watchers product_watchers[]
 
@@ -70,9 +71,11 @@ model pharmacies {
   region                  String?                   @db.VarChar
   city                    String?                   @db.VarChar
   views                   Int                       @default(0)
+  ph_avatar_id            String?                   @db.Uuid
   status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
+  files                   files?                    @relation(fields: [ph_avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   pharmacy_guards         pharmacy_guards[]
   pharmacy_standard_hours pharmacy_standard_hours[]
@@ -143,6 +146,7 @@ model users {
   password                                   String?            @db.VarChar
   reset_token                                String?            @unique @db.VarChar
   reset_token_expire_time                    DateTime?          @db.Timestamptz(6)
+  avatar_id                                  String?            @db.Uuid
   created_at                                 DateTime?          @default(now()) @db.Timestamptz(6)
   conversations_conversations_ph_idTousers   conversations[]    @relation("conversations_ph_idTousers")
   conversations_conversations_user_idTousers conversations[]    @relation("conversations_user_idTousers")
@@ -153,6 +157,7 @@ model users {
   notifications                              notifications[]
   pharmacies                                 pharmacies?
   product_watchers                           product_watchers[]
+  files_users_avatar_idTofiles               files?             @relation("users_avatar_idTofiles", fields: [avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_storage                              users_storage?
 }
 
@@ -185,17 +190,19 @@ model publicapi_clients {
 }
 
 model files {
-  id                             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sender_id                      String    @db.Uuid
-  receiver_id                    String?   @db.Uuid
-  title                          String    @default("untitled")
-  extension                      String    @default("")
+  id                             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sender_id                      String       @db.Uuid
+  receiver_id                    String?      @db.Uuid
+  title                          String       @default("untitled")
+  extension                      String       @default("")
   file_size                      Int
   file_type                      file_type
   media_type                     String
-  created_at                     DateTime? @default(now()) @db.Timestamp(6)
-  users_files_receiver_idTousers users?    @relation("files_receiver_idTousers", fields: [receiver_id], references: [user_id], onUpdate: NoAction)
-  users_files_sender_idTousers   users     @relation("files_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  created_at                     DateTime?    @default(now()) @db.Timestamp(6)
+  users_files_receiver_idTousers users?       @relation("files_receiver_idTousers", fields: [receiver_id], references: [user_id], onUpdate: NoAction)
+  users_files_sender_idTousers   users        @relation("files_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: SetNull, onUpdate: NoAction)
+  pharmacies                     pharmacies[]
+  users_users_avatar_idTofiles   users[]      @relation("users_avatar_idTofiles")
 }
 
 model users_storage {
