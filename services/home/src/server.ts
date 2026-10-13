@@ -137,6 +137,8 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
     const patente = String(rawData.patente ?? "").trim();
     const inpe = String(rawData.inpe ?? "").trim();
 
+    const avatarId = typeof rawData.avatar_id === "string" ? rawData.avatar_id : null;
+
 
     const errors: Record<string, string> = {};
 
@@ -201,6 +203,7 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
         latitude: new Prisma.Decimal(latitude.toFixed(6)),
         longitude: new Prisma.Decimal(longitude.toFixed(6)),
         user_id: userId,
+        ph_avatar_id: avatarId ?? undefined,
       },
     });
 

@@ -40,6 +40,9 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
     const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
     const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
     const [isSubmittingPharmacy, setIsSubmittingPharmacy] = useState(false)
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+    const [avatarFile, setAvatarFile] = useState<File | null>(null)
+    const [uploadedAvatarId, setUploadedAvatarId] = useState<string | null>(null)
     
     const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
     const [region, setRegion] = useState<string>(regions[0])
@@ -54,8 +57,59 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
     function resetPharmacyForm()
     {
         setPharmacyForm(emptyPharmacyForm)
+        setAvatarFile(null)
+        setAvatarPreview(null)
+        setUploadedAvatarId(null)
         setPharmacyErrors({});
         setPharmacySubmitError("");
+    }
+
+    async function deleteUploadedFile(fileId: string | null)
+    {
+        if (!fileId) return;
+
+        try {
+            const uploadUrl = process.env.NEXT_PUBLIC_UPLOAD_URL ?? "http://localhost:9000";
+            await fetch(`${uploadUrl}/file/${fileId}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+
+        } catch {
+        }
+    }
+
+    useEffect(() => {
+        return () => {
+            if (avatarPreview?.startsWith("blob:")) {
+                URL.revokeObjectURL(avatarPreview);
+            }
+        };
+    }, [avatarPreview]);
+
+    function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>)
+    {
+        const file = event.target.files?.[0];
+        if (!file) {
+            setAvatarFile(null);
+            setAvatarPreview(null);
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            setPharmacySubmitError("Please upload a valid image file.");
+            return;
+        }
+
+        setAvatarFile(file);
+        setPharmacySubmitError("");
+        const previewUrl = URL.createObjectURL(file);
+        setAvatarPreview((currentPreview) => {
+            if (currentPreview?.startsWith("blob:")) {
+                URL.revokeObjectURL(currentPreview);
+            }
+            return previewUrl;
+        });
     }
 
     function validatePharmacyErrors ()  : PharmacyFormErrors
@@ -70,9 +124,6 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
         const patente = pharmacyForm.patente.trim() || "";
         const rc = pharmacyForm.rc?.trim() || "";
         const inpe = pharmacyForm.inpe?.trim() || "";
-
-
-
 
         if (!name) 
             errors.name = "Pharmacy name is required";
@@ -111,6 +162,36 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
         return (errors);
     }
 
+    async function sendFileUpload(): Promise<string | null>
+    {
+        if (!avatarFile)
+            return null;
+
+        const formData = new FormData();
+        formData.append("file", avatarFile);
+
+        try {
+            const uploadRes = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL ?? "http://localhost:9000"}/upload-pharmacy-picture`, {
+                method: "POST",
+                credentials: "include",
+                body: formData,
+            });
+
+            const uploaded = await uploadRes.json();
+            if (!uploadRes.ok) {
+                console.error("Pharmacy avatar upload failed:", uploaded);
+                setPharmacySubmitError(uploaded.detail || "Failed to upload pharmacy image.");
+                return null;
+            }
+
+            return uploaded.file_id ?? null;
+        } catch (error) {
+            console.error("Pharmacy avatar upload error:", error);
+            setPharmacySubmitError("Failed to upload pharmacy image.");
+            return null;
+        }
+    }
+
     async function handlePharmacySubmit(event : React.SubmitEvent<HTMLFormElement>)
     {
         event.preventDefault();
@@ -122,7 +203,20 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
 
         setIsSubmittingPharmacy(true);
         setPharmacySubmitError("");
+
+        let uploadedFileId: string | null = uploadedAvatarId;
+
         try{
+            if (avatarFile) {
+                uploadedFileId = await sendFileUpload();
+                if (!uploadedFileId) {
+                    setIsSubmittingPharmacy(false);
+                    setPharmacySubmitError("Failed to upload your image")
+                    return;
+                }
+                setUploadedAvatarId(uploadedFileId);
+            }
+
             const response = await fetch("http://localhost:3002/api/pharmacies", {
                 method: "POST",
                 headers: {
@@ -138,11 +232,17 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                     patente: pharmacyForm.patente.trim(),
                     inpe: pharmacyForm.inpe.trim(),
                     rc: pharmacyForm.rc.trim(),
+                    avatar_id: uploadedFileId,
                 }),
             });
             const data = await response.json();
             if (!response.ok)
             {
+                if (uploadedFileId) {
+                    await deleteUploadedFile(uploadedFileId);
+                    setUploadedAvatarId(null);
+                }
+
                 if (data.errors && Object.keys(data.errors).length > 0)
                 {
                     setPharmacyErrors(data.errors)
@@ -172,7 +272,10 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
             router.refresh();
         }
         catch (error) {
-            console.error("Failed to list pharmacy:", error);
+            if (uploadedFileId) {
+                await deleteUploadedFile(uploadedFileId);
+                setUploadedAvatarId(null);
+            }
             setPharmacySubmitError("Something went wrong while submitting your pharmacy.");
         } finally {
             setIsSubmittingPharmacy(false);
@@ -208,95 +311,139 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                     </div>
 
                     <form onSubmit={handlePharmacySubmit } className="mt-6 space-y-5">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="name">Pharmacy name</label>
-                                <input
-                                    id="name"
-                                    name="name"
-                                    value={pharmacyForm.name}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="CareLink Pharmacy"
-                                />
-                                {pharmacyErrors.name && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.name}</p>}
-                            </div>
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="patente">Patente</label>
-                                <input
-                                    id="patente"
-                                    name="patente"
-                                    value={pharmacyForm.patente}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="Enter your Patente number"
-                                />
-                                {pharmacyErrors.patente && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.patente}</p>}
-                            </div>
 
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="rc">Rc</label>
-                                <input
-                                    id="rc"
-                                    name="rc"
-                                    value={pharmacyForm.rc}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="Enter your rc number"
-                                />
-                                {pharmacyErrors.rc && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.rc}</p>}
-                            </div>
+                        <div >
+                            <div className="pt-3 pb-3 p-2 bg-mist-100 rounded-2xl">
+                                <h3 className="pt-1 font-bold text-xl tracking-wide pb-3">
+                                    Administrative Information
+                                </h3>
+                                <div className="grid gap-4 md:grid-cols-2 p-2">
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="patente">Patente</label>
+                                        <input
+                                            id="patente"
+                                            name="patente"
+                                            value={pharmacyForm.patente}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="Enter your Patente number"
+                                        />
+                                        {pharmacyErrors.patente && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.patente}</p>}
+                                    </div>
 
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="inpe">Inpe</label>
-                                <input
-                                    id="inpe"
-                                    name="inpe"
-                                    value={pharmacyForm.inpe}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="Enter your Patente number"
-                                />
-                                {pharmacyErrors.inpe && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.inpe}</p>}
-                            </div>
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
-                                <input
-                                    id="phone"
-                                    name="phone"
-                                    value={pharmacyForm.phone}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="+212 5xx xxx xxx"
-                                />
-                                {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
-                            </div>
+                                    <div >
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="rc">Rc</label>
+                                        <input
+                                            id="rc"
+                                            name="rc"
+                                            value={pharmacyForm.rc}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="Enter your rc number"
+                                        />
+                                        {pharmacyErrors.rc && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.rc}</p>}
+                                    </div>
 
-
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
-                                <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
-                                {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
+                                    <div className="md:col-span-2">
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="inpe">Inpe</label>
+                                        <input
+                                            id="inpe"
+                                            name="inpe"
+                                            value={pharmacyForm.inpe}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="Enter your INPE number"
+                                        />
+                                        {pharmacyErrors.inpe && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.inpe}</p>}
+                                    </div>
+                                </div>
                             </div>
                             
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
-                                <DropDown option={cities} selected={city} setSelected={setCity} />
-                                {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
+                            <div className="pt-5 pb-5 p-2 border border-mist-300 mt-4 rounded-2xl ">
+                                <h3 className="font-bold text-xl tracking-wide pb-3">Personnal Information</h3>
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <div className="sm:col-span-2 justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                                        <div className="flex items-center gap-3">
+                                            <div className="relative">
+                                                <div className="h-16 w-16 overflow-hidden rounded-full border-4 border-white ">
+                                                    {avatarPreview && (
+                                                        <img src={avatarPreview} alt="Pharmacy avatar preview" className="h-full w-full object-cover" />
+                                                    ) }
+                                                </div>
+
+                                                <label
+                                                    htmlFor="pharmacy-avatar"
+                                                    className="absolute -bottom-1 -right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-emerald-700 text-white  hover:bg-emerald-800"
+                                                >
+                                                    <input
+                                                        id="pharmacy-avatar"
+                                                        type="file"
+                                                        accept="image/*"
+                                                        onChange={handleAvatarChange}
+                                                        className="hidden"
+                                                    />
+                                                    <span className="material-symbols-outlined !text-sm">add_a_photo</span>
+                                                </label>
+                                            </div>
+                                            
+                                            <p className="text-sm font-semibold text-slate-700">Profile photo</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="sm:col-span-2">
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="name">Pharmacy name</label>
+                                        <input
+                                            id="name"
+                                            name="name"
+                                            value={pharmacyForm.name}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="CareLink Pharmacy"
+                                        />
+                                        {pharmacyErrors.name && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.name}</p>}
+                                    </div>
+                                    
+                                    <div >
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
+                                        <input
+                                            id="phone"
+                                            name="phone"
+                                            value={pharmacyForm.phone}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="+212 5xx xxx xxx"
+                                        />
+                                        {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
+                                    </div>
+                                    <div >
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="link">Google map Link</label>
+                                        <input
+                                            id="link"
+                                            name="link"
+                                            value={pharmacyForm.link}
+                                            onChange={handlePharmacyFormChange}
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                            placeholder="https://maps.app.goo.gl/******"
+                                        />
+                                        {pharmacyErrors.link && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.link}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
+                                        <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
+                                        {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
+                                        <DropDown option={cities} selected={city} setSelected={setCity} />
+                                        {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
+                                    </div>
+                                    
+                                    
+                                </div>
                             </div>
                             
-                            <div className="sm:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="link">Google map Link</label>
-                                <input
-                                    id="link"
-                                    name="link"
-                                    value={pharmacyForm.link}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="https://maps.app.goo.gl/******"
-                                />
-                                {pharmacyErrors.link && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.link}</p>}
-                            </div>
                         </div>
 
                         {pharmacySubmitError && (
