@@ -5,6 +5,11 @@ import http, { type Server } from "http";
 import NotifRouter from "./routes/notificationsRoute";
 import cookieParser from "cookie-parser";
 import { initSocket } from "./socket";
+import * as dotenv from "dotenv";
+
+dotenv.config();
+
+const PORT = process.env.PORT_NOTIF || 4040;
 
 const app = express();
 app.use(
@@ -20,6 +25,6 @@ const httpServer: Server = http.createServer(app);
 initSocket(httpServer);
 app.use("/notifications", NotifRouter);
 
-httpServer.listen(4040, () => {
+httpServer.listen(PORT, () => {
   console.log("server is running on port 4040");
 });
