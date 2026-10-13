@@ -2,7 +2,7 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
-import DropDown from '../../../../components/dropdown';
+import DropDown from '../../../../components/Dropdown';
 import { filters } from '../page';
 import Segmentedcontrol from '../../../../components/Segmentedcontrol'
 

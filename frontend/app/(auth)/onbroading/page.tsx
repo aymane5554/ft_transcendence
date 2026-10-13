@@ -6,7 +6,7 @@ import { FiUser, FiArrowRight, FiPhone, FiLoader, FiAlertCircle } from "react-ic
 import { poppins, inter } from '@/app/fonts'
 import { set_toast } from '../../../utils/toast'
 import { moroccoRegions } from "@/tools/regions"
-import DropDown from "@/components/dropdown"
+import DropDown from "@/components/Dropdown"
 import { FaStaffSnake } from "react-icons/fa6";
 
 export default function Onbroaring() {

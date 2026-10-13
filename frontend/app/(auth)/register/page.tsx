@@ -9,7 +9,7 @@ import SideLogo from '@/components/nav_comps/Logo'
 import { set_toast } from '@/utils/toast' 
 import { poppins, inter } from "../../../tools/fonts"
 import { FaStaffSnake } from "react-icons/fa6";
-import DropDown from "@/components/dropdown"
+import DropDown from "@/components/Dropdown"
 import { moroccoRegions } from "@/tools/regions"
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
