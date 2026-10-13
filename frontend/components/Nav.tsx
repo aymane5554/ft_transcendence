@@ -7,6 +7,7 @@ import { usePathname, redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 import { set_toast } from "./toast";
 import ProfileMenu from "./profileMenu";
+import Notif from "./Notif";
 
 const authPaths = [
   "login",
@@ -48,6 +49,7 @@ const Nav = () => {
               {searchOpen ? "close" : "search"}
             </span>
           </button>
+          <Notif/>
           <ProfileState />
         </div>
       </div>
