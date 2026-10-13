@@ -2,7 +2,6 @@
   "name": "notifications",
   "version": "1.0.0",
   "description": "notifications service",
-  "type": "module",
   "scripts": {
     "dev": "tsx watch index.ts",
     "build": "tsc",
