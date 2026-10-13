@@ -107,20 +107,20 @@ services:
     restart:
         always
 
-  redis:
-    image: redis:8.8
-    container_name: redis
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - ../trans_auth/.env
-    ports:
-      - "6380:6380"
-    command: ["redis-server", "--port", "6380"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "-p", "6380", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+  # redis:
+  #   image: redis:8.8
+  #   container_name: redis
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - ../trans_auth/.env
+  #   ports:
+  #     - "6380:6380"
+  #   command: ["redis-server", "--port", "6380"]
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "-p", "6380", "ping"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
