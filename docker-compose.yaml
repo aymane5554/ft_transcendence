@@ -156,7 +156,27 @@ services:
       - ./keys:/usr/keys:ro
     restart:
       always
-  
+
+  notifications:
+    build:
+      context: ./services/notifications
+      dockerfile: dockerfile
+    image: notifications:ft_trans
+    container_name: notifications
+    networks:
+      - trans
+    ports:
+      - "4040:4040"
+    env_file:
+      - ./.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/usr/keys:ro
+    restart:
+      always
+
   chatapp:
     build:
       context: ./services/chatapp
