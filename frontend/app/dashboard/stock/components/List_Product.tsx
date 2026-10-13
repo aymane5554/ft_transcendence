@@ -275,6 +275,8 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         manufacturer: '',
         ppm_price: '',
         is_reimbursable: false,
+        base_remboursement: '',
+        tableau: '',
         amm_number: '',
         category: '',
         dosage: ''

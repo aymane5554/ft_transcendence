@@ -102,7 +102,6 @@ export default function Exportimportstock({
         setReady(true);
         
       } else {
-        set_toast(`Importing ${file?.name}`, 1);
         const formData = new FormData();
         formData.append('file', file as File);
 
