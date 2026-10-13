@@ -68,6 +68,38 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+async function resolveCoordinates(
+  googleMapUrl: string
+): Promise<[number, number] | null> {
+  if (!googleMapUrl) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(googleMapUrl, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    });
+
+    const finalUrl = response.url;
+
+    const matching = finalUrl.match(
+      /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/
+    );
+
+    if (matching) {
+      const latitude = Number(matching[1]);
+      const longitude = Number(matching[2]);
+
+      return [latitude, longitude];
+    }
+
+    return null;
+  } catch (error) {
+    return null;
+  }
+}
+
 app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, res: Response) => {
   try {
     const userRole = req.user?.role;
@@ -84,40 +116,6 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
       });
     }
 
-    const rawData = (req.body ?? {}) as Record<string, unknown>;
-    const name = String(rawData.name ?? "").trim();
-    const phone = String(rawData.phone ?? "").trim();
-    const city = String(rawData.city ?? "").trim();
-    const region = String(rawData.region ?? "").trim();
-    const latitudeInput = rawData.latitude;
-    const longitudeInput = rawData.longitude;
-    const latitude = Number(latitudeInput);
-    const longitude = Number(longitudeInput);
-    const errors: Record<string, string> = {};
-
-    if (!name) errors.name = "Pharmacy name is required";
-    if (!phone) errors.phone = "Phone number is required";
-    else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) errors.phone = "invalid phone number";
-    if (!city) errors.city = "City is required";
-    if (!region) errors.region = "Region is required";
-    if (latitudeInput === undefined || latitudeInput === null || latitudeInput === "") {
-      errors.latitude = "Latitude is required";
-    } else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
-      errors.latitude = "Latitude need to be between -90 and 90";
-    }
-    if (longitudeInput === undefined || longitudeInput === null || longitudeInput === "") {
-      errors.longitude = "Longitude is required";
-    } else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-      errors.longitude = "Longitude must be between -180 and 180.";
-    }
-
-    if (Object.keys(errors).length > 0) {
-      return res.status(400).json({
-        message: "Validation failed.",
-        errors,
-      });
-    }
-
     const existingPharmacy = await prisma.pharmacies.findUnique({
       where: { user_id: userId },
     });
@@ -128,12 +126,78 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
       });
     }
 
+    const rawData = (req.body ?? {}) as Record<string, unknown>;
+    const name = String(rawData.name ?? "").trim();
+    const phone = String(rawData.phone ?? "").trim();
+    const city = String(rawData.city ?? "").trim();
+    const region = String(rawData.region ?? "").trim();
+
+    const link = String(rawData.link ?? "").trim();
+    const rc = String(rawData.rc ?? "").trim();
+    const patente = String(rawData.patente ?? "").trim();
+    const inpe = String(rawData.inpe ?? "").trim();
+
+
+    const errors: Record<string, string> = {};
+
+    if (!name) errors.name = "Pharmacy name is required";
+    if (!phone) errors.phone = "Phone number is required";
+    else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) errors.phone = "invalid phone number";
+    if (!city) errors.city = "City is required";
+    if (!region) errors.region = "Region is required";
+    if (!rc)  errors.rc = "Rc is required";
+    if (!patente) errors.patente = "patente is required";
+    if (!inpe) errors.inpe = "inpe is required";
+    if (!link) errors.link = "Google map link is required"
+    else 
+    {
+      try 
+      {
+        const linkUrl = new URL(link);
+        const isGoogleMapsLink =
+            linkUrl.hostname === "maps.app.goo.gl" ||
+            (linkUrl.hostname.endsWith("google.com") && linkUrl.pathname.startsWith("/maps")) ||
+            (linkUrl.hostname === "goo.gl" && linkUrl.pathname.startsWith("/maps"));
+
+        if (!isGoogleMapsLink)
+            errors.link = "Please enter a valid Google Maps link";  
+          console.log(linkUrl);
+      } catch {
+        errors.link = "Please enter a valid Google Maps link";
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({
+        message: "Validation failed.",
+        errors,
+      });
+    }
+
+    const coordinates = await resolveCoordinates(link);
+
+    if (!coordinates) {
+      return res.status(400).json({
+        message: "Could not extract coordinates from Google Maps link",
+        errors: {
+          link: "Unable to resolve coordinates from this link",
+        },
+      });
+    }
+
+    const [latitude, longitude] = coordinates;
+
+
+
     const pharmacy = await prisma.pharmacies.create({
       data: {
         name,
         phone,
         city,
         region,
+        inpe,
+        rc,
+        patente,
         latitude: new Prisma.Decimal(latitude.toFixed(6)),
         longitude: new Prisma.Decimal(longitude.toFixed(6)),
         user_id: userId,

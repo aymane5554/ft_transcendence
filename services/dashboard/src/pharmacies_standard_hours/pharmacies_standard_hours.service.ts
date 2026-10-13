@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { workingHoursWeek_dto } from './DTO/psh.dto';
-import { pharmacy_standard_hours } from '@prisma/client';
+import { guard_type, pharmacy_standard_hours } from '@prisma/client';
 
 export interface formated_pharmacy_standard_hours
 {
@@ -123,5 +123,102 @@ export class PharmaciesStandardHoursService {
         )
 
         return result;
+    }
+
+    async todayworkinghours(id: string)
+    {
+        const today_num = new Date().getDay() - 1;
+        const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
+            where: { ph_id: id, day_of_week: today_num },
+            select:
+            {
+                morning_open: true,
+                morning_close: true,
+                evening_open: true,
+                evening_close: true
+            }
+        });
+
+        const todayshedule = (schedule ? {
+            ...schedule,
+            morning_open: schedule.morning_open ? toMilitaryTime(schedule.morning_open) : schedule.morning_open,
+            morning_close: schedule.morning_close ? toMilitaryTime(schedule.morning_close) : schedule.morning_close,
+            evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
+            evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
+        } : null)
+
+        return {todayshedule};
+    }
+
+    async openpharmaciesnow(city: string)
+    {
+        const checkdayornight = (militarytime: string): boolean => {
+            const hour = parseInt(militarytime.slice(0, 2), 10);
+            if (hour >= 6 && hour < 20)
+                return true;
+            return false;
+        }
+        const formatTime = (time: string): Date => {
+            return new Date(`1970-01-01T${time}:00.000Z`);
+        };
+
+        const current_date = new Date();
+        const today = current_date.getDay();
+        let todaynum = -1;
+        const current_hour = current_date.toLocaleTimeString('en-US',{
+            timeZone: 'Africa/Casablanca',
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        const isDaytime = checkdayornight(current_hour); 
+        if ((today >= 1 && today <= 5))
+            todaynum = today - 1;
+        else
+            todaynum = -1;
+        const data = this.prisma.pharmacies.findMany({
+            where: {
+                city,
+                status: 'accepted',
+                OR: [
+                    ...(todaynum !== -1 ? [{
+                        pharmacy_standard_hours: {
+                            some: {
+                                day_of_week: todaynum,
+                                OR: [
+                                    { morning_open: { lte: formatTime(current_hour) },
+                                        morning_close: { gte: formatTime(current_hour) } },
+                                    { evening_open: { lte: formatTime(current_hour) },
+                                        evening_close: { gte: formatTime(current_hour) } }
+                                ]
+                            }
+                        }
+                    }] : []),
+                    {
+                        pharmacy_guards: {
+                            some: {
+                                guard_date: current_date,
+                                OR: [
+                                    { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
+                                    { type: guard_type.HEURES }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            select: {
+                ph_id: true,
+                created_at: true,
+                name: true,
+                phone: true,
+                latitude: true,
+                longitude: true,
+                city: true,
+                region: true,
+            }
+        });
+
+        return data;
     }
 }

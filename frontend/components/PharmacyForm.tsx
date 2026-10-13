@@ -1,25 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import { moroccoRegions } from "@/tools/regions";
+import DropDown from "./dropdown";
 
 const emptyPharmacyForm = {
     name: "",
+    inpe: "",
+    rc: "",
+    patente: "",
     phone: "",
     city: "",
     region: "",
-    latitude: "",
-    longitude: "",
+    link: "",
+
 };
 
 type PharmacyFormErrors = {
     name?: string,
+    inpe?: string,
+    rc?: string,
+    patente?: string,
     phone?: string,
     city?: string,
     region?: string,
-    latitude?: string,
-    longitude?: string
+    link?: string,
 }
 
 type PharmacyFormProps = {
@@ -33,6 +40,16 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
     const [pharmacyForm, setPharmacyForm] = useState(emptyPharmacyForm)
     const [pharmacySubmitError, setPharmacySubmitError ] = useState("")
     const [isSubmittingPharmacy, setIsSubmittingPharmacy] = useState(false)
+    
+    const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
+    const [region, setRegion] = useState<string>(regions[0])
+    const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
+    const [city, setCity] = useState<string>(cities[0])
+
+    useEffect(() => {
+        setCity(cities[0])
+        setCities(moroccoRegions.get(region)!)
+    }, [region, cities])
 
     function resetPharmacyForm()
     {
@@ -46,13 +63,16 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
         const errors : PharmacyFormErrors = {};
         const name = pharmacyForm.name.trim() ||  "";
         const phone = pharmacyForm.phone.trim() || "";
-        const city = pharmacyForm.city.trim() || "";
-        const region = pharmacyForm.region.trim() || "";
-        const latitudeRaw = pharmacyForm.latitude.trim() || "";
-        const longitudeRaw = pharmacyForm.longitude.trim() || "";
+        const selectedCity = city.trim() || "";
+        const selectedRegion = region.trim() || "";
+        const link = pharmacyForm.link.trim() || "";
 
-        const latitude = Number(latitudeRaw);
-        const longitude = Number(longitudeRaw);
+        const patente = pharmacyForm.patente.trim() || "";
+        const rc = pharmacyForm.rc?.trim() || "";
+        const inpe = pharmacyForm.inpe?.trim() || "";
+
+
+
 
         if (!name) 
             errors.name = "Pharmacy name is required";
@@ -60,18 +80,34 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
             errors.phone = "Phone number is required";
         else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) 
             errors.phone = "invalid phone number"
-        if (!city)
+        if (!selectedCity)
             errors.city = "City is required"
-        if (!region)
+        if (!patente)
+            errors.patente = "Patente is required"
+        if (!rc)
+            errors.rc = "Rc is required"
+        if (!inpe)
+            errors.inpe = "Inpe is required"
+
+        if (!selectedRegion)
             errors.region = "Region is required"
-        if (!latitudeRaw)
-            errors.latitude = "Latitude is required"
-        else if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
-            errors.latitude = "Latitude need to be between -90 and 90";
-        if (!longitudeRaw)
-            errors.longitude = "Logtitude is required";
-        else if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) 
-            errors.longitude = "Longitude must be between -180 and 180."; 
+        if (!link)
+            errors.link = "Google map link is required"
+        else {
+            try {
+                const linkUrl = new URL(link);
+                const isGoogleMapsLink =
+                    linkUrl.hostname === "maps.app.goo.gl" ||
+                    (linkUrl.hostname.endsWith("google.com") && linkUrl.pathname.startsWith("/maps")) ||
+                    (linkUrl.hostname === "goo.gl" && linkUrl.pathname.startsWith("/maps"));
+
+                if (!isGoogleMapsLink)
+                    errors.link = "Please enter a valid Google Maps link";
+            } catch {
+                errors.link = "Please enter a valid Google Maps link";
+            }
+        }
+
         return (errors);
     }
 
@@ -96,10 +132,12 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                 body: JSON.stringify({
                     name: pharmacyForm.name.trim(),
                     phone: pharmacyForm.phone.trim(),
-                    city: pharmacyForm.city.trim(),
-                    region: pharmacyForm.region.trim(),
-                    latitude: Number(pharmacyForm.latitude),
-                    longitude: Number(pharmacyForm.longitude),
+                    city: city.trim(),
+                    region: region.trim(),
+                    link: pharmacyForm.link.trim(),
+                    patente: pharmacyForm.patente.trim(),
+                    inpe: pharmacyForm.inpe.trim(),
+                    rc: pharmacyForm.rc.trim(),
                 }),
             });
             const data = await response.json();
@@ -183,8 +221,45 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                                 />
                                 {pharmacyErrors.name && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.name}</p>}
                             </div>
+                            <div className="sm:col-span-2">
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="patente">Patente</label>
+                                <input
+                                    id="patente"
+                                    name="patente"
+                                    value={pharmacyForm.patente}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                    placeholder="Enter your Patente number"
+                                />
+                                {pharmacyErrors.patente && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.patente}</p>}
+                            </div>
 
-                            <div>
+                            <div className="sm:col-span-2">
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="rc">Rc</label>
+                                <input
+                                    id="rc"
+                                    name="rc"
+                                    value={pharmacyForm.rc}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                    placeholder="Enter your rc number"
+                                />
+                                {pharmacyErrors.rc && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.rc}</p>}
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="inpe">Inpe</label>
+                                <input
+                                    id="inpe"
+                                    name="inpe"
+                                    value={pharmacyForm.inpe}
+                                    onChange={handlePharmacyFormChange}
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
+                                    placeholder="Enter your Patente number"
+                                />
+                                {pharmacyErrors.inpe && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.inpe}</p>}
+                            </div>
+                            <div className="sm:col-span-2">
                                 <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
                                 <input
                                     id="phone"
@@ -197,60 +272,30 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
                                 {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
                             </div>
 
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
-                                <input
-                                    id="city"
-                                    name="city"
-                                    value={pharmacyForm.city}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
-                                    placeholder="Casablanca"
-                                />
-                                {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
-                            </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="region">Region</label>
-                                <input
-                                    id="region"                                
-                                    name="region"
-                                    value={pharmacyForm.region}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="Grand Casablanca"
-                                />
+                                <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
+                                <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
                                 {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
                             </div>
-
+                            
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="latitude">Latitude</label>
-                                <input
-                                    id="latitude"
-                                    type="number"
-                                    step="any"
-                                    name="latitude"
-                                    value={pharmacyForm.latitude}
-                                    onChange={handlePharmacyFormChange}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="33.5731"
-                                />
-                                {pharmacyErrors.latitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.latitude}</p>}
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
+                                <DropDown option={cities} selected={city} setSelected={setCity} />
+                                {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
                             </div>
-
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="longitude">Longitude</label>
+                            
+                            <div className="sm:col-span-2">
+                                <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="link">Google map Link</label>
                                 <input
-                                    type="number"
-                                    step="any"
-                                    name="longitude"
-                                    id="longitude"
-                                    value={pharmacyForm.longitude}
+                                    id="link"
+                                    name="link"
+                                    value={pharmacyForm.link}
                                     onChange={handlePharmacyFormChange}
                                     className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                    placeholder="-7.5898"
+                                    placeholder="https://maps.app.goo.gl/******"
                                 />
-                                {pharmacyErrors.longitude && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.longitude}</p>}
+                                {pharmacyErrors.link && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.link}</p>}
                             </div>
                         </div>
 
