@@ -18,3 +18,4 @@ services/home/node_modules
 services/home/dist
 services/profiles/node_modules
 services/profiles/dist
+register.py

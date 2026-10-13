@@ -225,8 +225,6 @@ export class AuthService {
                     throw new InternalServerErrorException('something went wrong, try again later')
                 }
             }
-            if (user.password)
-                throw new UnauthorizedException('email or password incorrect')
             const payload = {
                 user_id : user.user_id,
                 role: user.role
@@ -304,17 +302,17 @@ export class AuthService {
         try {
             const access_token: string | null = request.cookies.access_token
             if (access_token) {
-                response.clearCookie('access_token')
                 const decoded_payload = this.jwt.decode(access_token)
                 if (decoded_payload && decoded_payload.exp) {
                     await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
-                    await this.prisma.blacklisted_tokens.create({     
+                    await this.prisma.blacklisted_tokens.create({
                         data: {
                             token: access_token,
                             expires_at: new Date(decoded_payload.exp * 1000)
                         }
                     })
                 }
+                response.clearCookie('access_token')
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
