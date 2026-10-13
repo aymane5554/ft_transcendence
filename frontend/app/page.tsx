@@ -68,7 +68,7 @@ export default async function Home() {
                     ].map((stat) => (
                         <div
                             key={stat.label}
-                            className="bg-white p-6 shadow-sm"
+                            className="bg-white p-6 shadow-sm rounded-2xl"
                         >
                             <p className="text-3xl font-black text-slate-900">
                                 {stat.value}
@@ -175,7 +175,7 @@ export default async function Home() {
                             </a>
                         </div>
 
-                        <div className="rounded-3xl bg-emerald-600 p-6 text-white shadow-lg shadow-emerald-200 md:col-span-2">
+                        <div className="rounded-3xl bg-emerald-600 p-6 text-white shadow-lg md:col-span-2">
                             <div className="flex items-start justify-between gap-4">
                                 <div>
                                     <p className="text-sm uppercase text-emerald-100">
@@ -187,7 +187,7 @@ export default async function Home() {
                                     </h3>
                                 </div>
 
-                                <span className="material-symbols-outlined !text-4xl text-emerald-100">
+                                <span className="material-symbols-outlined text-4xl! text-emerald-100">
                                     medical_services
                                 </span>
                             </div>
