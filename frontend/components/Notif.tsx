@@ -5,8 +5,10 @@ import { socket } from "@/lib/socket";
 const Notif = () => {
   const [isConnected, setIsConnected] = useState(false);
   useEffect(() => {
-    const onConnect = () => setIsConnected(true);
-    socket.on("connection", onConnect);
+    socket.on("connect", () => {
+      setIsConnected(true);
+    });
+    socket.connect();
   }, []);
   return (
     <div>
