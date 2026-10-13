@@ -20,5 +20,21 @@ export class PharmaciesStandardHoursController {
     {
         return this.PharmaciesStandardHoursService.UpsertPharmacyWorkingHours(id, body);
     }
+
+
+    @Get('/today_working_hours')
+    @HttpCode(HttpStatus.OK)
+    async todayworkinghours(@currentUser('ph_id') id: string)
+    {
+        return this.PharmaciesStandardHoursService.todayworkinghours(id);
+    }
+
+
+    @Get('open_pharmacies_now/:city')
+    @HttpCode(HttpStatus.OK)
+    open_pharmacies_now(@Param('city') city: string)
+    {
+        return this.PharmaciesStandardHoursService.openpharmaciesnow(city);
+    }
 }
 

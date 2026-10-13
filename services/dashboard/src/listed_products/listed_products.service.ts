@@ -1,4 +1,4 @@
-import { Body, Query, NotFoundException, StreamableFile, BadRequestException } from '@nestjs/common';
+import { Body, Query, NotFoundException, StreamableFile, BadRequestException, HttpException, InternalServerErrorException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
@@ -10,13 +10,27 @@ import type { Response, Request } from 'express';
 import * as excel from 'exceljs';
 
 
-const check_ext_type = (content_type: string): (string | null) => {
-    if (content_type == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+const check_ext_type = (content_type: string | null): 'csv' | 'xlsx' | null => {
+    const t = (content_type ?? '').trim().toLowerCase();
+
+    if (
+        t.startsWith('application/vnd.openxmlformats-officedocument.spreadsheetml') ||
+        t.startsWith('application/vnd.ms-excel.sheet.macroenabled') ||
+        t.startsWith('application/vnd.ms-excel')
+    )
         return 'xlsx';
-    else if (content_type == 'text/csv; charset=utf-8')
+
+    if (
+        t.startsWith('text/csv') ||
+        t.startsWith('text/x-csv') ||
+        t.startsWith('application/csv') ||
+        t.startsWith('application/x-csv') ||
+        t.startsWith('text/plain')
+    )
         return 'csv';
+
     return null;
-}
+};
 
 interface RawProduct {
   name: string;
@@ -136,8 +150,7 @@ function parse_xlsx(buff: ArrayBuffer) : Promise<(Product | undefined)[]>
                 REQUIRED_HEADERS.every((h, i) => found[i] === h);
 
             if (!headersOk)
-                return reject(new BadRequestException(
-                    `Invalid headers. Expected in order: ${REQUIRED_HEADERS.join(', ')}`));
+                return reject(new BadRequestException(`Invalid headers. Expected in order: ${REQUIRED_HEADERS.join(', ')}`));
 
             const products: (Product | undefined)[] = values.map((row, idx) => {
                 if (idx <= 1) return;
@@ -468,19 +481,37 @@ export class ListedProductsService {
         
         const buff = await get_file.arrayBuffer();
 
-        if (check_ext_type(type) == 'csv')
+        const delete_file = await fetch(`http://upload:9000/private-file/${file_id}`, {
+            headers: { Cookie: `access_token=${access_token}`},
+            method: 'DELETE'
+        })
+
+        console.log('content-type:', JSON.stringify(type), '->', check_ext_type(type));
+
+        try{
+            if (check_ext_type(type) == 'csv')
+            {
+                const data : Product[] = await parse_csv(Buffer.from(buff));
+    
+                await this.insert_data(data, ph_id);
+            }
+            else if (check_ext_type(type) == 'xlsx')
+            {
+                const data : (Product | undefined)[] = await parse_xlsx(buff);
+    
+    
+                await this.insert_data(data, ph_id);
+            }
+            else
+                throw new BadRequestException('Invalid File Type');
+        }catch (err: any)
         {
-            const data : Product[] = await parse_csv(Buffer.from(buff));
-
-            await this.insert_data(data, ph_id);
+            console.log("[import shi]" + err.message)
+            if (err instanceof HttpException)
+                throw err;
+            throw new InternalServerErrorException("Somthing Went Wrong, Please try again");
         }
-        else if (check_ext_type(type) == 'xlsx')
-        {
-            const data : (Product | undefined)[] = await parse_xlsx(buff);
 
-
-            await this.insert_data(data, ph_id);
-        }
     }
 
     async delete_all(id: string)

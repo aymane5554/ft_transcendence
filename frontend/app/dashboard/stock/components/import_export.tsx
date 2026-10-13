@@ -7,7 +7,6 @@ import {
   HiOutlineCloudArrowUp,
   HiOutlineDocumentText,
   HiChevronDown,
-  HiArrowDown,
   HiCheck,
 } from 'react-icons/hi2';
 import { PiWarningCircleBold } from "react-icons/pi";
@@ -115,14 +114,21 @@ export default function Exportimportstock({
 
         const json = await upload.json();
         if (!upload.ok)
-          throw new Error();
-        console.log(json);
+        {
+          set_toast(json.error.message || 'Couldn\'t Your files Import The File', 0);
+          return;
+        }
 
 
         const importreq = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/import/${json.file_id}`, { credentials: 'include' })
 
         if (!importreq.ok)
-          throw new Error();
+        {
+          const res = await importreq.json();
+          console.log(res);
+          set_toast(res.error.message || 'Couldn\'t Import Your File', 0);
+          return;
+        }
 
         set_toast(`${file?.name} has been imported`, 1);
         resetAndClose();

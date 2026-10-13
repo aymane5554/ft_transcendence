@@ -445,7 +445,7 @@ async def get_private_file(id: str, user: dict = Depends(login_required),
         path=full_path,
         media_type=file.media_type,
         filename=file.title,
-        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
+        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Content-Type": file.media_type},
     )
 
 @app.get("/public-file/{id}")
@@ -468,7 +468,7 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
         path=full_path,
         media_type=file.media_type,
         filename=file.title,
-        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
+        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Content-Type": file.media_type},
     )
 
 @app.delete("/delete-all-user-files")
