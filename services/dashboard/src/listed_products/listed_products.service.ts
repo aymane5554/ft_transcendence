@@ -369,18 +369,16 @@ export class ListedProductsService {
                     name: 'asc'
                 }}
         });
-        
-        const flattend_rows = rows.map(row => (flatten(row) as Record<string, any>));
 
-        const formatted_row: RawProduct[] = flattend_rows.map(frows => ({
-            name: frows.products.name,
-            form: frows.products.form,
-            dosage: frows.products.dosage,
-            category: frows.products.category,
-            ppm_price: frows.products.ppm_price,
-            verified: frows.products.verified,
-            in_stock: frows.in_stock,
-            quantity: frows.quantity
+        const formatted_row = rows.map(row => ({
+            name: row.products?.name ?? '',
+            form: row.products?.form ?? '',
+            dosage: row.products?.dosage ?? '',
+            category: row.products?.category ?? '',
+            ppm_price: row.products?.ppm_price ?? '',
+            verified: row.products?.verified ?? '',
+            in_stock: row.in_stock ?? '',
+            quantity: row.quantity ?? '',
         }));
         
         if (type == 'csv')

@@ -28,13 +28,14 @@ model conversations {
 
 model listed_products {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id            String?            @db.Uuid
-  pr_id            String?            @db.Uuid
+  ph_id            String             @db.Uuid
+  pr_id            String             @db.Uuid
   in_stock         Boolean?           @default(false)
   quantity         Int                @default(0)
   updated_at       DateTime?          @default(now()) @db.Timestamptz(6)
-  pharmacies       pharmacies?        @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-  products         products?          @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  created_at       DateTime?          @default(now()) @db.Timestamptz(6)
+  pharmacies       pharmacies         @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  products         products           @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
   notifications    notifications[]
   product_watchers product_watchers[]
 
@@ -48,6 +49,8 @@ model messages {
   receiver_id                       String?        @db.Uuid
   sender_role                       String?        @db.VarChar
   msg                               String
+  title                             String?        @db.VarChar
+  msg_type                          messagetype?   @default(chat)
   is_read                           Boolean?       @default(false)
   created_at                        DateTime?      @default(now()) @db.Timestamptz(6)
   conversations                     conversations? @relation(fields: [conv_id], references: [conv_id], onDelete: NoAction, onUpdate: NoAction)
@@ -68,9 +71,11 @@ model pharmacies {
   region                  String?                   @db.VarChar
   city                    String?                   @db.VarChar
   views                   Int                       @default(0)
+  ph_avatar_id            String?                   @db.Uuid
   status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
+  files                   files?                    @relation(fields: [ph_avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   pharmacy_guards         pharmacy_guards[]
   pharmacy_standard_hours pharmacy_standard_hours[]
@@ -106,10 +111,11 @@ model products {
   form                 String?           @db.VarChar
   dosage               String?           @db.VarChar
   manufacturer         String?           @db.VarChar
-  amm_number           BigInt?
+  amm_number           String?           @db.VarChar
   ppm_price            Decimal           @db.Decimal(10, 2)
   tableau              String?           @db.VarChar(1)
   is_reimbursable      Boolean?          @default(false)
+  taux_remboursement   Decimal?          @db.Decimal(5, 2)
   code_tarif_reference String?           @db.VarChar
   base_remboursement   Decimal?          @db.Decimal(10, 2)
   verified             Boolean?          @default(false)
@@ -130,21 +136,29 @@ model users {
   last_name                                  String             @db.VarChar
   phone                                      String             @db.VarChar
   email                                      String             @unique @db.VarChar
+  city                                       String             @db.VarChar
+  region                                     String             @db.VarChar
   role                                       role               @default(client)
   enable_2fa                                 Boolean?           @default(false)
   code_2fa                                   String?            @db.VarChar
+  delete_at                                  DateTime?          @db.Timestamptz(6)
+  deleted_by_admin                           Boolean?           @default(false)
   password                                   String?            @db.VarChar
   reset_token                                String?            @unique @db.VarChar
   reset_token_expire_time                    DateTime?          @db.Timestamptz(6)
-  access_token_version                       Int?               @default(0)
+  avatar_id                                  String?            @db.Uuid
   created_at                                 DateTime?          @default(now()) @db.Timestamptz(6)
   conversations_conversations_ph_idTousers   conversations[]    @relation("conversations_ph_idTousers")
   conversations_conversations_user_idTousers conversations[]    @relation("conversations_user_idTousers")
+  files_files_receiver_idTousers             files[]            @relation("files_receiver_idTousers")
+  files_files_sender_idTousers               files[]            @relation("files_sender_idTousers")
   messages_messages_receiver_idTousers       messages[]         @relation("messages_receiver_idTousers")
   messages_messages_sender_idTousers         messages[]         @relation("messages_sender_idTousers")
   notifications                              notifications[]
   pharmacies                                 pharmacies?
   product_watchers                           product_watchers[]
+  files_users_avatar_idTofiles               files?             @relation("users_avatar_idTofiles", fields: [avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_storage                              users_storage?
 }
 
 model notifications {
@@ -168,6 +182,35 @@ model product_watchers {
   @@unique([user_id, lpr_id])
 }
 
+model files {
+  id                             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sender_id                      String       @db.Uuid
+  receiver_id                    String?      @db.Uuid
+  title                          String       @default("untitled")
+  extension                      String       @default("")
+  file_size                      Int
+  file_type                      file_type
+  media_type                     String
+  created_at                     DateTime?    @default(now()) @db.Timestamp(6)
+  users_files_receiver_idTousers users?       @relation("files_receiver_idTousers", fields: [receiver_id], references: [user_id], onUpdate: NoAction)
+  users_files_sender_idTousers   users        @relation("files_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: SetNull, onUpdate: NoAction)
+  pharmacies                     pharmacies[]
+  users_users_avatar_idTofiles   users[]      @relation("users_avatar_idTofiles")
+}
+
+model publicapi_clients {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name  String    @db.VarChar
+  token      String    @unique @db.VarChar
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+model users_storage {
+  user_id      String  @id @db.Uuid
+  storage_used BigInt? @default(0)
+  users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
 enum guard_type {
   JOUR
   NUIT
@@ -185,4 +228,20 @@ enum status {
   pending
   accepted
   rejected
+}
+
+enum file_type {
+  profile
+  product
+  message
+  document
+  pharmacy
+}
+
+enum messagetype {
+  chat
+  image
+  audio
+  application
+  delete_request
 }
