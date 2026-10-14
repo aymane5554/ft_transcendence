@@ -194,3 +194,27 @@ services:
         condition: service_healthy
     volumes:
       - ./keys:/usr/src/keys:ro
+
+  search:
+      build:
+        context: ./services/search
+
+      container_name: backend_search
+
+      restart: unless-stopped
+
+      networks:
+        - trans
+
+      ports:
+        - "3003:3003"
+
+      env_file:
+        - ./.env
+
+      depends_on:
+        db:
+          condition: service_healthy
+
+      volumes:
+        - ./keys:/app/keys:ro

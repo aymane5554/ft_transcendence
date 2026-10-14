@@ -16,6 +16,8 @@ services/Public-api/dist
 keys/
 services/home/node_modules
 services/home/dist
+services/search/node_modules
+services/search/dist
 services/profiles/node_modules
 services/profiles/dist
 register.py

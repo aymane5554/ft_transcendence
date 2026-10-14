@@ -1,0 +1,242 @@
+import "dotenv/config";
+import fs from "fs";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import express, { type NextFunction, type Request, type Response } from "express";
+import jwt from "jsonwebtoken";
+
+import { Prisma } from "../generated/prisma/client.js";
+import { prisma } from "../lib/prisma.js";
+import { Redis } from "ioredis";
+import { equal } from "assert";
+const app = express();
+const PORT = 3003;
+
+type QueryElement = string | string[] | undefined
+type LocationScope = "city" | "region" | "global";
+
+type JwtUser = {
+  user_id?: string;
+  role?: string;
+  iat?: number;
+  exp?: number;
+};
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: JwtUser | null;
+    }
+  }
+}
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
+app.use(express.json());
+app.use(cookieParser());
+
+const medicamentsPerPage = 5;
+const REDIS_FALLBACK_TIMEOUT_MS = 800;
+
+const redis = new Redis({
+  host: process.env.REDIS_HOST ?? "redis",
+  port: Number(process.env.REDIS_PORT ?? 6380),
+  maxRetriesPerRequest: 1,
+  connectTimeout: 700,
+  enableOfflineQueue: false
+});
+
+redis.on("error", (err) => {
+  console.error("Redis error:", err.message);
+});
+
+const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
+
+// async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
+//   try {
+//     const token = req.cookies.access_token;
+
+//     if (!token) 
+//       throw false;
+
+//     const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
+
+//     let blacklisted = false
+
+//     try {
+//       const exists = await redis.exists(`blacklist:${token}`);
+//       blacklisted = exists === 1;
+//     } catch {
+//       const result = await prisma.blacklisted_tokens.findFirst({
+//         where: {
+//           token,
+//         },
+//       });
+//       console.log("Prisma blacklist result:", result);
+
+//       blacklisted = result !== null;
+//     }
+//     if (blacklisted)
+//       throw false;
+//     req.user = payload;
+
+//     return next();
+//   } catch {
+//     console.log("user not logged");
+//     req.user = null;
+//     return next();
+//   }
+// }
+
+
+app.get("/products", async (req: Request, res: Response) => {
+  try {
+    const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput => {
+      const sortValue = Array.isArray(sort) ? sort[0] : sort;
+
+      if (sortValue === "Price asc") {
+        return { products: { ppm_price: Prisma.SortOrder.asc } };
+      }
+
+      if (sortValue === "Price desc") {
+        return { products: { ppm_price: Prisma.SortOrder.desc } };
+      }
+
+      return { pr_id: Prisma.SortOrder.asc };
+   };
+
+    function getFirst(element : QueryElement) : string | undefined
+    {
+      if (Array.isArray(element))
+        return  element[0] ??  undefined;
+      return element ?? undefined
+    }
+
+    const rawData = (req.query ?? {}) as Record<string, string | string[] | undefined>;
+    const verified =getFirst(rawData.verified)  === "true" ? true : undefined;
+    const stock = getFirst(rawData.in_stock) === "true" ? true : undefined;
+    const search = String(getFirst(rawData.search) ?? "").trim();
+   
+    const regionData = getFirst(rawData.region) ;
+    const cityData = getFirst(rawData.city);
+
+    const region = regionData !== 'global' ? regionData : undefined;
+    const city = regionData !== 'global' ? cityData : undefined;
+    
+
+    const where: Record<string, any> = {
+      OR: [
+        {
+          products: {
+            name: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+        {
+          products: {
+            category: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+      ],
+    };
+
+    if (stock !== undefined)
+      where.in_stock = stock
+
+    if (verified !== undefined) {
+      where.OR[0].products.verified = verified;
+      where.OR[1].products.verified = verified;
+  } 
+  
+  where.pharmacies = {
+      ...(region ? { region: { equals: region, mode: "insensitive" } } : {}),
+      ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
+    };
+  const totalMedicaments = await prisma.listed_products.count({ where });
+  const totalPages = Math.ceil(totalMedicaments / medicamentsPerPage);
+  const page = Number(rawData.curr_page) || 1;
+
+  const results = await prisma.listed_products.findMany({
+    where,
+    skip: (page - 1) * medicamentsPerPage,
+    take: medicamentsPerPage,
+    orderBy: filter(rawData.Sort),
+    include: {
+      products: {
+        select: {
+          pr_id: true,
+          name: true,
+          form: true,
+          dosage: true,
+          is_reimbursable: true,
+          base_remboursement: true,
+          verified: true,
+          ppm_price: true,
+          category: true,
+          manufacturer: true,
+          taux_remboursement: true,
+          amm_number: true,
+        },
+      },
+      pharmacies: {
+        select: {
+          ph_id: true,
+          name: true,
+          phone: true,
+          city: true,
+          region: true,
+        },
+      },
+    },
+  });
+  const locationSearchEmpty = false;
+  return res.status(200).json({
+    results,
+    totalPages,
+    medicamentsPerPage,
+    locationSearchEmpty,
+  });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error });
+  }
+});
+
+app.get("/search", async (req: Request, res: Response) => {
+  try {
+    const searchVal = String(req.query.q ?? "");
+
+    const results = await prisma.products.findMany({
+      where: {
+        name: {
+          contains: searchVal,
+          mode: "insensitive",
+        },
+      },
+      select: {
+        pr_id: true,
+        name: true,
+        ppm_price: true,
+        verified: true,
+      },
+      take: 5,
+    });
+
+    return res.json(results);
+  } catch (error) {
+    return res.status(500).json({ error });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`listening in port : ${PORT}`);
+});

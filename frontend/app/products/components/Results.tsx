@@ -1,0 +1,56 @@
+"use client"
+
+import {type Medicament} from "../types/productPageTypes"
+import MedicamentCard from "./MedicamentCard";
+import FiltersDesktop from "./FiltersDesktop";
+import FiltersMobile from "./FiltersMobile";
+import { useState } from "react"
+import ProductDetails from "./ProductDetails";
+
+type ResultsProps = {
+  search: string;
+  displayMedicaments: Medicament[];
+};
+
+export default function Results({
+  search,
+  displayMedicaments,
+}: ResultsProps) {
+
+  const [current, setCurrent] = useState<Medicament | null>(null)
+
+   console.log(displayMedicaments)
+  return (
+    <>
+      <div className="hidden md:flex justify-between">
+        <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
+          {search.length > 0 ? <>Results for {search}</> : <>All results</>}
+        </h1>
+      </div>
+      <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
+        <FiltersDesktop />
+
+        <FiltersMobile />
+
+        <div className="flex-1 min-w-0 md:pl-4 lg:pl-10">
+          {displayMedicaments.length === 0 ? (
+            <div className="mt-8 rounded-xl border border-mist-300 bg-gray-50 p-6 text-xl text-gray-600">
+              No medicaments found 
+            </div>
+          ) : (
+            displayMedicaments.map((medicament) => (
+              <MedicamentCard key={medicament.id} medicament={medicament} current={current} setCurrent={setCurrent}/>
+            ))
+          )}
+          {
+            current &&
+            <ProductDetails medicament={current} setCurrent={setCurrent}/>
+          }
+          <hr className="text-mist-300 mt-10" />
+        </div>
+        
+      </div>
+      
+    </>
+  );
+}
