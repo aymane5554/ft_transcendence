@@ -140,7 +140,7 @@ export default async function Home() {
                             </p>
 
                             <a
-                                href="#"
+                                href="/open_pharmacies"
                                 className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-700"
                             >
                                 Explore map

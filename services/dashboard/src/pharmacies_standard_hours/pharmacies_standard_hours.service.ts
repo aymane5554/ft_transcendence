@@ -216,6 +216,9 @@ export class PharmaciesStandardHoursService {
                 longitude: true,
                 city: true,
                 region: true,
+                pharmacy_standard_hours: {
+                    
+                }
             }
         });
 
