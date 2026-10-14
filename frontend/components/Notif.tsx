@@ -64,31 +64,33 @@ const Notif = () => {
     };
   }, []);
   return (
-    <div ref={menuRef} className="relative px-3 sm:px-5">
+    <div ref={menuRef} className="relative px-1 sm:px-5">
       <button
         type="button"
         aria-label="Notifications"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center justify-center p-2"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-(--tertiary) transition-colors hover:bg-(--secondary)/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
       >
         <Bell size={24} className="cursor-pointer" />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-[20rem] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
-          <div className="border-b border-gray-200 px-4 py-3 font-semibold">
+        <div className="fixed left-1/2 top-16 z-50 mt-2 w-[calc(100vw-1rem)] max-w-80 -translate-x-1/2 overflow-hidden rounded-lg border border-(--borders) bg-(--background) text-(--text-primary) shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-none sm:translate-x-0">
+          <div className="border-b border-(--borders) px-3 py-3 font-semibold text-(--tertiary) sm:px-4">
             Notifications
           </div>
 
-          <ul className="max-h-[15vh] divide-y divide-gray-100 overflow-y-scroll">
+          <ul className="max-h-[40vh] divide-y divide-(--borders) overflow-y-auto">
             {sampleNotifications.map((n) => (
-              <li key={n.id} className="px-4 py-3">
-                <p className="text-sm font-medium text-gray-900">{n.title}</p>
-                <p className="wrap-break-word text-sm text-gray-600">
+              <li key={n.id} className="min-w-0 px-3 py-3 sm:px-4">
+                <p className="wrap-break-word text-sm font-medium text-(--text-primary)">
+                  {n.title}
+                </p>
+                <p className="wrap-break-word text-sm text-(--text-secondary)">
                   {n.message}
                 </p>
-                <span className="text-xs text-gray-400">{n.time}</span>
+                <span className="text-xs text-(--text-caption)">{n.time}</span>
               </li>
             ))}
           </ul>
