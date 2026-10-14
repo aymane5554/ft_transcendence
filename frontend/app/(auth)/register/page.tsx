@@ -96,7 +96,7 @@ export default function Register() {
                                     <input
                                         className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                         type="text" 
-                                        placeholder='Fatima Ezzahra'
+                                        placeholder='Mohamed'
                                         onChange={(e) => setfirstname(e.target.value)}
                                     />
                                 </div>
@@ -108,7 +108,7 @@ export default function Register() {
                                     <input
                                         className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
                                         type="text" 
-                                        placeholder='El Mansouri'
+                                        placeholder='Mansouri'
                                         onChange={(e) => setlastname(e.target.value)}
                                     />
                                 </div>

@@ -13,6 +13,7 @@ services/dashboard/node_modules
 services/dashboard/dist
 services/Public-api/node_modules
 services/Public-api/dist
+services/notifications/node_modules
 keys/
 services/home/node_modules
 services/home/dist
