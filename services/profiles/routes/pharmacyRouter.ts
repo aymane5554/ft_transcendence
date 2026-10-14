@@ -1,3 +1,4 @@
+clear
 import express, { type Request, type Response, type Router } from "express";
 import AuthMiddleware from "../middleware/AuthMiddleware";
 import getPharmacy from "../controllers/getPharmacy";
