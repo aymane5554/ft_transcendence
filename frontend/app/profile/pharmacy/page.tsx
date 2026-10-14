@@ -17,6 +17,13 @@ import {
 } from "lucide-react";
 import { set_toast } from "@/lib/toast";
 import { redirect } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import {
+  Map,
+  MapControls,
+  MapMarker,
+  MarkerContent,
+} from "@/components/ui/map";
 
 export type PharmacyApiResponse = {
   name: string;
@@ -249,14 +256,23 @@ export default function PharmacyPage() {
               icon={<MapPin size={20} />}
               title="Pharmacy Location"
             />
-            <div className="mt-5 overflow-hidden rounded-lg border border-(--borders)">
-              <iframe
-                title={`Map showing ${profile.name}`}
-                src={`https://www.google.com/maps?q=${profile.latitude},${profile.longitude}&z=15&output=embed`}
-                className="h-72 w-full border-0 sm:h-80"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+            <div className="mt-5 h-64 overflow-hidden rounded-lg border border-(--borders) sm:h-80">
+              <Card className="h-full w-full rounded-none p-0">
+                <Map
+                  className="h-full w-full"
+                  center={[profile.longitude, profile.latitude]}
+                  zoom={14}
+                  theme="light"
+                >
+                  <MapControls />
+                  <MapMarker
+                    longitude={profile.longitude}
+                    latitude={profile.latitude}
+                  >
+                    <MarkerContent />
+                  </MapMarker>
+                </Map>
+              </Card>
             </div>
             <p className="mt-3 text-sm text-(--text-caption)">
               {profile.city}, {profile.region}
