@@ -3,6 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import {
+  Map,
+  MapControls,
+  MapMarker,
+  MarkerContent,
+} from "@/components/ui/map";
 import {
   ArrowLeft,
   CalendarDays,
@@ -36,7 +43,8 @@ export default function PublicPharmacyProfile() {
     async function fetchPharmacy() {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy/${encodeURIComponent(params.id)}`, { credentials : 'include' }
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy/${encodeURIComponent(params.id)}`,
+          { credentials: "include" },
         );
         if (!response.ok) throw new Error("Pharmacy not found");
         setPharmacy(await response.json());
@@ -162,15 +170,24 @@ export default function PublicPharmacyProfile() {
                 Directions <ExternalLink size={15} />
               </a>
             </div>
-            <div className="mt-6 overflow-hidden rounded-lg border border-(--borders)">
+            <div className="mt-6 h-64 overflow-hidden rounded-lg border border-(--borders) sm:h-80">
               {hasLocation ? (
-                <iframe
-                  title={`Map showing ${pharmacy.name}`}
-                  src={`https://www.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
-                  className="h-72 w-full border-0 sm:h-80"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                <Card className="h-full w-full rounded-none p-0">
+                  <Map
+                    className="h-full w-full"
+                    center={[longitude, latitude]}
+                    zoom={14}
+                    theme="light"
+                  >
+                    <MapControls />
+                    <MapMarker
+                      longitude={longitude}
+                      latitude={latitude}
+                    >
+                      <MarkerContent />
+                    </MapMarker>
+                  </Map>
+                </Card>
               ) : (
                 <div className="flex h-72 items-center justify-center px-8 text-center text-sm text-(--text-caption) sm:h-80">
                   Map coordinates are not available for this pharmacy.
@@ -178,6 +195,11 @@ export default function PublicPharmacyProfile() {
               )}
             </div>
             <p className="mt-3 text-sm text-(--text-caption)">{address}</p>
+            {hasLocation && (
+              <p className="mt-1 text-xs text-(--text-caption)">
+                Coordinates: {latitude}, {longitude}
+              </p>
+            )}
           </section>
         </div>
       </div>

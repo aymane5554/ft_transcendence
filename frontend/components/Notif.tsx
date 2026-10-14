@@ -81,7 +81,7 @@ const Notif = () => {
             Notifications
           </div>
 
-          <ul className="max-h-[15vh] divide-y divide-gray-100 overflow-scroll">
+          <ul className="max-h-[15vh] divide-y divide-gray-100 overflow-y-scroll">
             {sampleNotifications.map((n) => (
               <li key={n.id} className="px-4 py-3">
                 <p className="text-sm font-medium text-gray-900">{n.title}</p>
