@@ -2,7 +2,6 @@ import { type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import jwt from "jsonwebtoken";
 import prisma from "../prisma";
-import * as path from 'path';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -11,11 +10,10 @@ export interface AuthRequest extends Request {
   };
 }
 
-interface payloadtype extends jwt.JwtPayload
-{
-  user_id: string,
-  role: string
-};
+interface payloadtype extends jwt.JwtPayload {
+  user_id: string;
+  role: string;
+}
 
 export default async function AuthMiddleware(
   req: AuthRequest,
@@ -35,20 +33,9 @@ export default async function AuthMiddleware(
     if (!u_id) {
       return res.status(400).json({ message: "invalid token" });
     }
-    //TODO CHECK IF USER EXIST IN DB, AND W10 CHECK IF THE TOKE IS IN BLACKLISTED TABLE
-    const user = await prisma.users.findUnique({
-      where: { user_id: u_id },
-      select: {
-        role: true,
-      },
-    });
-    if (!user) {
-      res.json({ message: "user do not exist" });
-      return;
-    }
     req.user = {
       id: u_id,
-      role: user.role as string,
+      role: tokenPayload.role,
     };
     next();
   } catch (err) {
