@@ -1,5 +1,5 @@
 .env
-backend/.env
+services/search/.env
 frontend/node_modules
 frontend/.next
 backend/node_modules
