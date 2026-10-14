@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import SideLogo from "./nav_comps/Logo";
-import SearchInput from "./SearchInput";
+import SearchBar from "./Searchbar";
 import { usePathname, redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 import { set_toast } from "./toast";
@@ -33,7 +33,7 @@ const Nav = () => {
         <div className="flex flex-1 justify-start">
           <SideLogo className="flex items-center justify-center select-none" />
         </div>
-        <SearchInput className="hidden w-full max-w-90 md:block" />
+        <SearchBar className="hidden w-full max-w-90 md:block" />
         <div className="flex flex-1 items-center justify-end gap-2">
           <button
             type="button"
@@ -54,7 +54,7 @@ const Nav = () => {
       </div>
       {searchOpen && (
         <div id="mobile-search" className="pb-3 md:hidden">
-          <SearchInput id="site-search-mobile" autoFocus />
+          <SearchBar autoFocus />
         </div>
       )}
     </nav>
