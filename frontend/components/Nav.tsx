@@ -49,7 +49,6 @@ const Nav = () => {
               {searchOpen ? "close" : "search"}
             </span>
           </button>
-          <Notif/>
           <ProfileState />
         </div>
       </div>
@@ -105,21 +104,21 @@ function ProfileState() {
     };
     fetchHomeData();
   }, [userState]);
-   async function handleLogout() {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`,
-          { credentials: "include" },
-        );
-        const data = await res.json();
-        if (!res.ok) {
-          set_toast(data.error ?? data.message ?? "cant logout", 0);
-          return;
-        }
-      } catch {
-        console.log("error while trying to logout");
+  async function handleLogout() {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/logout`,
+        { credentials: "include" },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        set_toast(data.error ?? data.message ?? "cant logout", 0);
+        return;
       }
-      redirect("/login");
+    } catch {
+      console.log("error while trying to logout");
+    }
+    redirect("/login");
   }
   if (!userState) return null;
   if (userState === "guest") {
@@ -141,7 +140,16 @@ function ProfileState() {
     );
   }
 
-  return <ProfileMenu pharmacyRequest={pharmacyRequest} userRole={userRole} onLogout={handleLogout} />;
+  return (
+    <>
+      <Notif />
+      <ProfileMenu
+        pharmacyRequest={pharmacyRequest}
+        userRole={userRole}
+        onLogout={handleLogout}
+      />
+    </>
+  );
 }
 
 export default Nav;
