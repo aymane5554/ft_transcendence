@@ -14,7 +14,7 @@ import { FiUser } from "react-icons/fi";
 import { MdOutlineCalendarMonth } from "react-icons/md";
 import { motion } from "framer-motion"
 import { socket } from "@/tools/socket"
-import { SimpleBarChart, AnalyticsPie, HorizontalBarChart } from "@/tools/charts";
+import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/tools/charts";
 import { FaStaffSnake, FaBriefcaseMedical } from "react-icons/fa6";
 import { FiUsers } from "react-icons/fi";
 import { PiRankingBold } from "react-icons/pi";
@@ -92,16 +92,19 @@ export default function AnalyticsDashboard() {
         }
     }, [])
 
+    console.log(topRegions)
+    console.log(cities)
+
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
             <div className="mx-5 grid grid-cols-1 lg:grid-cols-4 gap-5">
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
-                    <div className="flex items-center gap-2">
-                        <FiUser className="w-6 h-6 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                    <div className="flex items-center justify-between gap-2">
                         <p>Total users</p>
+                        <FiUser className="w-8 h-8 shrink-0 text-green-700 rounded-lg p-2 bg-green-100" />
                     </div>
-                    <div className="flex items-center mt-auto pt-5">
+                    <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
                             { stats ? stats.totalUsers.toString() : '—' }
                         </p>
@@ -109,11 +112,11 @@ export default function AnalyticsDashboard() {
                     </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
-                    <div className="flex items-center gap-2">
-                        <FaCheck className="w-6 h-6 shrink-0 text-green-600 rounded-4xl p-0.5" />
+                    <div className="flex items-center justify-between gap-2">
                         <p>pharmacies accepted</p>
+                        <FaCheck className="w-8 h-8 shrink-0 text-green-700 rounded-lg p-2 bg-green-100" />
                     </div>
-                    <div className="flex items-center mt-auto pt-5">
+                    <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
                             { stats ? stats.totalAcceptedPharmacies.toString() : '—' }
                         </p>
@@ -121,11 +124,11 @@ export default function AnalyticsDashboard() {
                     </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
-                    <div className="flex items-center gap-2">
-                        <HiOutlineClock className="w-6 h-6 shrink-0 text-orange-500 rounded-4xl p-0.5" />
+                    <div className="flex items-center justify-between gap-2">
                         <p>Pharmacies pending</p>
+                        <HiOutlineClock className="w-8 h-8 shrink-0 text-green-700 rounded-lg p-2 bg-green-100" />
                     </div>
-                    <div className="flex items-center mt-auto pt-5">
+                    <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
                             { stats ? stats.totalPendingPharmacies.toString() : '—' }
                         </p>
@@ -133,11 +136,11 @@ export default function AnalyticsDashboard() {
                     </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
-                    <div className="flex items-center gap-2">
-                        <MdOutlineCalendarMonth className="w-6 h-6 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                    <div className="flex items-center justify-between gap-2">
                         <p>Users this month</p>
+                        <MdOutlineCalendarMonth className="w-8 h-8 shrink-0 text-green-700 rounded-lg p-2 bg-green-100" />
                     </div>
-                    <div className="flex items-center mt-auto pt-5">
+                    <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
                             { stats ? stats.usersThisMonth.toString() : '—' }
                         </p>
@@ -151,111 +154,157 @@ export default function AnalyticsDashboard() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
                         {productsStats && (
                             <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
-                                <div className="flex items-center gap-2 self-start mb-5">
-                                    <FaBriefcaseMedical className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                    <p className="text-xl lg:text-2xl">listed Products added</p>
+                                <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
+                                    <div className="flex items-center gap-2">
+                                        <FaBriefcaseMedical className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                        <p className="text-xl lg:text-xl">listed Products added</p>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                            <button
+                                                type="button"
+                                                disabled={inStock}
+                                                onClick={() => {
+                                                    setInStock(true)
+                                                    getStats(periodLabel, true, region)
+                                                }}
+                                                className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                    inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                }`}
+                                            >
+                                                in stock
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={!inStock}
+                                                onClick={() => {
+                                                    setInStock(false)
+                                                    getStats(periodLabel, false, region)
+                                                }}
+                                                className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                    !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                }`}
+                                            >
+                                                out of stock
+                                            </button>
+                                        </div>
+                                        <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                            <button
+                                                type="button"
+                                                disabled={periodLabel === 'week'}
+                                                onClick={() => {
+                                                    setPeriodLabel('week')
+                                                    getStats('week', inStock, region)
+                                                }}
+                                                className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                    periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                }`}
+                                            >
+                                                week
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={periodLabel === 'month'}
+                                                onClick={() => {
+                                                    setPeriodLabel('month')
+                                                    getStats('month', inStock, region)
+                                                }}
+                                                className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                    periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                }`}
+                                            >
+                                                month
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={periodLabel === 'year'}
+                                                onClick={() => {
+                                                    setPeriodLabel('year')
+                                                    getStats('year', inStock, region)
+                                                }}
+                                                className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                    periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                }`}
+                                            >
+                                                year
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <SimpleBarChart periodStats={productsStats} />
-                                <div className="flex flex-col items-start gap-2 xl:flex-row xl:justify-center xl:gap-5 w-full">
-                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                        <button
-                                            type="button"
-                                            disabled={inStock}
-                                            onClick={() => {
-                                                setInStock(true)
-                                                getStats(periodLabel, true, region)
-                                            }}
-                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            in stock
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={!inStock}
-                                            onClick={() => {
-                                                setInStock(false)
-                                                getStats(periodLabel, false, region)
-                                            }}
-                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            out of stock
-                                        </button>
-                                    </div>
-                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'week'}
-                                            onClick={() => {
-                                                setPeriodLabel('week')
-                                                getStats('week', inStock, region)
-                                            }}
-                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            week
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'month'}
-                                            onClick={() => {
-                                                setPeriodLabel('month')
-                                                getStats('month', inStock, region)
-                                            }}
-                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            month
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'year'}
-                                            onClick={() => {
-                                                setPeriodLabel('year')
-                                                getStats('year', inStock, region)
-                                            }}
-                                            className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            year
-                                        </button>
-                                    </div>
+                                <div className="mt-auto w-full">
+                                    <SimpleBarChart periodStats={productsStats} />
                                 </div>
                             </div>
                         )}
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
                             <div className="flex items-center gap-2 self-start mb-5">
                                 <FiUsers className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                <p className="text-xl lg:text-2xl">Users roles</p>
+                                <p className="text-xl lg:text-xl">Users roles</p>
                             </div>
                             <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients} />
+                            <div className="self-start w-full">
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center gap-2">
+                                        <div className="bg-[#bfc1c7] w-3 h-3 rounded-4xl"></div>
+                                        <p>Clients</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xl font-bold">{stats.totalClients}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center gap-2">
+                                        <div className="bg-[#059669] w-3 h-3 rounded-4xl"></div>
+                                        <p>Pharmacies</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xl font-bold">{stats.totalPharmacies}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center gap-2">
+                                        <div className="bg-[#81f5b9] w-3 h-3 rounded-4xl"></div>
+                                        <p>Admins</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xl font-bold">{stats.totalAdmins}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center gap-2">
+                                        <div className="bg-[#064E3B] w-3 h-3 rounded-4xl"></div>
+                                        <p>Superadmins</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xl font-bold">{stats.totalSuperadmins}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5 mx-5">
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
                             <div className="flex items-center gap-2 self-start mb-5 w-full">
                                 <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                <p className="text-xl lg:text-2xl">regions with most pharamices</p>
+                                <p className="text-xl lg:text-xl">regions with most pharamices</p>
                             </div>
-                            <HorizontalBarChart periodStats={topRegions} />
+                            <div className="mt-auto w-full">
+                                <HorizontalBar periodStats={topRegions} />
+                            </div>
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
-                            <div className="flex items-center gap-2 justify-between w-full mb-5">
+                            <div className="flex flex-wrap items-center gap-2 justify-between w-full mb-5">
                                 <div className="flex items-center gap-2">
                                     <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                    <p className="text-xl lg:text-2xl">number of pharmacies by city</p>
+                                    <p className="text-xl lg:text-xl">number of pharmacies by city</p>
                                 </div>
-                                <div className="w-30 xl:w-56 2xl:w-70 shrink-0">
+                                <div className="w-70 shrink-0">
                                     <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion}/>
                                 </div>
                             </div>
-                            <HorizontalBarChart periodStats={cities} />
+                            <div className="mt-auto w-full">
+                                <HorizontalBar periodStats={cities} />
+                            </div>
                         </div>
                     </div>
                 </>

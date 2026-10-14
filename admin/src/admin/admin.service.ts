@@ -17,6 +17,17 @@ import { count } from 'console'
 export class AdminService {
     constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
 
+    private async notifyAnalytics() {
+        try {
+            await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+    }
+
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
         return { message: 'token is valid', role: requestUser.role }
@@ -321,6 +332,7 @@ export class AdminService {
                     password: hashed_password
                 }
             })
+            this.notifyAnalytics()
             return { message: 'Admin created successfully' }
         } catch(error) {
             console.log('[ADD ADMINS ERROR]', error)
@@ -651,21 +663,17 @@ export class AdminService {
         const tmpRegions = await this.prisma.pharmacies.groupBy({
             by: ["region"],
             where: { status: 'accepted' },
-            _count: { _all: true },
-            orderBy: { _count: { region: 'desc' } }, // sort the region groups by pharmacy count, highest first
-            take: 5,
+            _count: { _all: true }
         })
-        const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) )
+        const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
         
         const tmpCities = await this.prisma.pharmacies.groupBy({
             by: ["city"],
             where: { status: 'accepted', region: dto.region },
-            _count: { _all: true },
-            orderBy: { _count: { city: 'desc' } } // sort the city groups by pharmacy count, highest first
+            _count: { _all: true }
         })
         const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
-        console.log(cities)
-        
+
         return {
             totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
             totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
