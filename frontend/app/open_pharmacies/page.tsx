@@ -1,10 +1,15 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { Map, MapControls } from "@/components/ui/map";
+import { Map, MapControls,
+            MapMarker,
+            MarkerContent,
+            MarkerLabel,
+            MarkerPopup, } from "@/components/ui/map";
 import { Card } from "@/components/ui/card";
-import { poppins, inter } from "../fonts";
-import { LiaDirectionsSolid } from "react-icons/lia";
+import { poppins } from "../fonts";
+import PharmacyCard from "@/components/Pharmacy_card";
+
 
 export interface UserLocation {
     city: string | null;
@@ -60,7 +65,7 @@ export default function open_pharmacies()
             );
             
             if (!res.ok) {
-                throw new Error(`Reverse geocoding failed: ${res.status}`);
+                throw new Error(`geocoding failed: ${res.status}`);
             }
             
             const data: NominatimResponse = await res.json();
@@ -92,27 +97,27 @@ export default function open_pharmacies()
     return(
         <div className="flex flex-col md:flex-row h-[calc(100dvh-72px)] overflow-hidden">
         <aside className="min-h-0 flex-1 md:flex-none h-full w-full md:w-100 shrink-0 overflow-y-auto border-t md:border-t-0 md:border-r bg-white p-4 md:p-6 max-h-full">
-            <h1 className="text-xl md:text-2xl font-bold">Open pharmacies Now</h1>
+            <h1 className="text-xl md:text-2xl font-bold">Open pharmacies</h1>
             <p className="mt-1 text-sm text-gray-500">
             {scity ? `Near ${scity}` : "Finding your location…"}
             </p>
-
-            <div className={`border-gray-200 border rounded-2xl px-3 py-3 flex flex-col gap-3 my-5`}>
-                <div>
-                    <h2 className={`${poppins.className} text-lg`}>Pharmacy Name</h2>
-                    <p className={`ml-2 text-(--tertiary) -mt-1 ${inter.className} flex gap-1 items-center`}><span className=" text-(--tertiary) text-xl">•</span>closes in 2h00min</p>
-                </div>
-                <div className="flex gap-2 items-center">
-                    <button className="flex-1 py-2 px-4 bg-(--tertiary) text-white rounded-xl cursor-pointer hover:opacity-80">Profile</button>
-                    <button className="flex-1 py-2 px-4 bg-white text-(--tertiary) rounded-xl border-(--tertiary) border cursor-pointer hover:opacity-80 flex items-center justify-center gap-1">
-                        <LiaDirectionsSolid />Directions</button>
-                </div>
+            <div className="flex flex-col gap-2 mt-4">
+                <PharmacyCard />
             </div>
         </aside>
  
       {fetching && (<Card suppressHydrationWarning className="order-first md:order-last h-[45%] md:h-full w-full md:w-auto md:flex-1 overflow-hidden rounded-none border-0 p-0">
         <Map center={[ll?.longitude ?? 0, ll?.latitude ?? 0]} zoom={11} theme="light">
           <MapControls />
+          <MapMarker key={1} longitude={ll?.longitude ?? 0} latitude={ll?.latitude ?? 0}>
+            <MarkerContent>
+                <div className="size-5 cursor-pointer rounded-full border-2 border-white bg-(--tertiary) shadow-lg transition-transform hover:scale-110" />
+                <MarkerLabel position="bottom">Pharmacie Centrale</MarkerLabel>
+            </MarkerContent>
+            <MarkerPopup className="p-0 w-72 outline-none focus:outline-none focus-visible:outline-none">
+                <PharmacyCard />
+            </MarkerPopup>
+          </MapMarker>
         </Map>
       </Card>)}
     </div>
