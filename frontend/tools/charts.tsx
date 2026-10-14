@@ -42,16 +42,16 @@ export function AnalyticsPie({superadmins ,admins, pharmacies, clients}: propPie
 export function SimpleBarChart({ periodStats }: { periodStats: propBarInterface[] }) {
     return (
         <BarChart
-            style={{ width: '100%', maxWidth: '700px', maxHeight: '70vh', aspectRatio: 1.618 }}
+            style={{ width: '100%', height: '100%'}}
             responsive
             data={periodStats}
             margin={{ top: 5, right: 0, left: 0, bottom: 5 }}
         >
-            <CartesianGrid />
+            <CartesianGrid vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 8 }} />
             <YAxis width="auto" tick={{ fontSize: 8 }} />
-            <Tooltip />
-            <Bar dataKey="total" fill="#22c55e" barSize={10} radius={[3, 3, 0, 0]} isAnimationActive={true} />
+            <Tooltip cursor={false} />
+            <Bar dataKey="total" fill="#059669" barSize={20} radius={[6, 6, 0, 0]} activeBar={{ fill: '#064E3B' }} isAnimationActive={true} />
         </BarChart>
     )
 }

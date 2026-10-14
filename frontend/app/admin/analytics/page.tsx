@@ -101,36 +101,48 @@ export default function AnalyticsDashboard() {
                         <FiUser className="w-6 h-6 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                         <p>Total users</p>
                     </div>
-                    <p className="font-extrabold text-xl break-all mt-auto pt-3">
-                        { stats ? stats.totalUsers.toString() + ' Users' : '—' }
-                    </p>
+                    <div className="flex items-center mt-auto pt-5">
+                        <p className="font-extrabold text-4xl break-all">
+                            { stats ? stats.totalUsers.toString() : '—' }
+                        </p>
+                        <p className="pt-3">Users</p>
+                    </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
                     <div className="flex items-center gap-2">
                         <FaCheck className="w-6 h-6 shrink-0 text-green-600 rounded-4xl p-0.5" />
                         <p>pharmacies accepted</p>
                     </div>
-                    <p className="font-extrabold text-xl break-all mt-auto pt-3">
-                        { stats ? stats.totalAcceptedPharmacies.toString() + ' Pharmacies' : '—' }
-                    </p>
+                    <div className="flex items-center mt-auto pt-5">
+                        <p className="font-extrabold text-4xl break-all">
+                            { stats ? stats.totalAcceptedPharmacies.toString() : '—' }
+                        </p>
+                        <p className="pt-3">Pharmacies</p>
+                    </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
                     <div className="flex items-center gap-2">
                         <HiOutlineClock className="w-6 h-6 shrink-0 text-orange-500 rounded-4xl p-0.5" />
                         <p>Pharmacies pending</p>
                     </div>
-                    <p className="font-extrabold text-xl break-all mt-auto pt-3">
-                        { stats ? stats.totalPendingPharmacies.toString() + ' Pharmacies' : '—' }
-                    </p>
+                    <div className="flex items-center mt-auto pt-5">
+                        <p className="font-extrabold text-4xl break-all">
+                            { stats ? stats.totalPendingPharmacies.toString() : '—' }
+                        </p>
+                        <p className="pt-3">Pharmacies</p>
+                    </div>
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
                     <div className="flex items-center gap-2">
                         <MdOutlineCalendarMonth className="w-6 h-6 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                         <p>Users this month</p>
                     </div>
-                    <p className="font-extrabold text-xl break-all mt-auto pt-3">
-                        { stats ? stats.usersThisMonth.toString() + ' Users' : '—' }
-                    </p>
+                    <div className="flex items-center mt-auto pt-5">
+                        <p className="font-extrabold text-4xl break-all">
+                            { stats ? stats.usersThisMonth.toString() : '—' }
+                        </p>
+                        <p className="pt-3">Users</p>
+                    </div>
                 </div>
             </div>
             {/* graph doesnt appear when the fetch fail, needs to be handled */}
