@@ -166,7 +166,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">payments</span>
                                     <div className="flex flex-col gap-2">
                                         <div className="font-bold text-mist-500">Base remboursement</div>
-                                        <span>{medicament.products.base_remboursement} %</span>      
+                                        <span>{medicament.products.base_remboursement} dh</span>      
                                     </div>
                                 </div>
                         )}
@@ -175,7 +175,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">attach_money</span>
                                     <div className="flex flex-col gap-2">
                                         <div className="font-bold text-mist-500">PPM price</div>
-                                        <span>{medicament.products.ppm_price} %</span>      
+                                        <span>{medicament.products.ppm_price} dh</span>      
                                     </div>
                                 </div>
                         )}
