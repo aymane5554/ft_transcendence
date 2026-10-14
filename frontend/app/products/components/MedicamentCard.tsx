@@ -93,15 +93,15 @@ export default function MedicamentCard({medicament, current, setCurrent} : Medic
                             View details
                         </button>
 
-                        {!medicament.in_stock && (
-                            <button
-                                type="button"
-                                aria-label="Notify me"
-                                className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 hover:text-red-700"
-                            >
-                                <span className="material-symbols-outlined text-lg sm:text-xl">notification_add</span>
-                            </button>
-                        )}
+                        
+                        <button
+                            type="button"
+                            aria-label="Notify me"
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 hover:text-red-700"
+                        >
+                            <span className="material-symbols-outlined text-lg sm:text-xl">notification_add</span>
+                        </button>
+                        
                     </div>
                 </div>
             </div>

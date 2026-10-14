@@ -73,7 +73,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">pill</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">sell </div>
+                                    <div className="font-bold text-mist-500">dosage </div>
                                     <span>{medicament.products.dosage}</span>
                                     
                                 </div>
