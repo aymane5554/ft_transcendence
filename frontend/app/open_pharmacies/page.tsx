@@ -90,7 +90,6 @@ export default function open_pharmacies()
     useEffect(() => { getCity() }, []);
 
     return(
-        // Mobile: map on top, list below. Desktop (md+): list on the left, map on the right.
         <div className="flex flex-col md:flex-row h-[calc(100dvh-72px)] overflow-hidden">
         <aside className="min-h-0 flex-1 md:flex-none h-full w-full md:w-100 shrink-0 overflow-y-auto border-t md:border-t-0 md:border-r bg-white p-4 md:p-6 max-h-full">
             <h1 className="text-xl md:text-2xl font-bold">Open pharmacies Now</h1>
