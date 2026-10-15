@@ -68,11 +68,45 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+function extractCoordinates(candidateUrl: string): [number, number] | null {
+  if (!candidateUrl) {
+    return null;
+  }
+
+  const decodedUrl = decodeURIComponent(candidateUrl);
+
+  const patterns = [
+    /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+    /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+    /[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = candidateUrl.match(pattern) ?? decodedUrl.match(pattern);
+
+    if (match) {
+      const latitude = Number(match[1]);
+      const longitude = Number(match[2]);
+
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        return [latitude, longitude];
+      }
+    }
+  }
+
+  return null;
+}
+
 async function resolveCoordinates(
   googleMapUrl: string
 ): Promise<[number, number] | null> {
   if (!googleMapUrl) {
     return null;
+  }
+
+  const directCoordinates = extractCoordinates(googleMapUrl);
+  if (directCoordinates) {
+    return directCoordinates;
   }
 
   try {
@@ -81,20 +115,7 @@ async function resolveCoordinates(
       signal: AbortSignal.timeout(10000),
     });
 
-    const finalUrl = response.url;
-
-    const matching = finalUrl.match(
-      /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/
-    );
-
-    if (matching) {
-      const latitude = Number(matching[1]);
-      const longitude = Number(matching[2]);
-
-      return [latitude, longitude];
-    }
-
-    return null;
+    return extractCoordinates(response.url);
   } catch (error) {
     return null;
   }
