@@ -90,7 +90,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
     }
 
     return (
-        <div className="min-h-screen mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
+        <div className="mx-auto w-full max-w-[1440px] px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
             <>
                 <Results
                     search={search}
