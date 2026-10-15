@@ -29,7 +29,7 @@ export default async function BroadcastNotif(req: AuthRequest, res: Response) {
     });
     const io = getIO();
     for (const n of created) {
-      io.to(`user:${n.user_id}`).emit("notification", {
+      io.to(`user: ${n.user_id}`).emit("notification", {
         id: n.id,
         message: message,
         lpr_id: n.lpr_id,
