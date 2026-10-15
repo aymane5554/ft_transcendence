@@ -192,6 +192,16 @@ export default function Register() {
                             </button>
                         </div>
                     </div>
+                    <span className="text-xs text-gray-400">
+                        By signing up, you agree to our{' '}
+                        <Link href="/terms-of-use" className="text-green-800 font-bold cursor-pointer hover:underline">
+                            Terms of Use
+                        </Link>{' '}
+                        and{' '}
+                        <Link href="#" className="text-green-800 font-bold cursor-pointer hover:underline">
+                            Privacy Policy
+                        </Link>.
+                    </span>
                     <button 
                         onClick={register_handler}
                         className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
