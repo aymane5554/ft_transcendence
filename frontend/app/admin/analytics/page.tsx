@@ -14,7 +14,7 @@ import { FiUser } from "react-icons/fi";
 import { MdOutlineCalendarMonth } from "react-icons/md";
 import { motion } from "framer-motion"
 import { socket } from "@/tools/socket"
-import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/tools/charts";
+import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/components/charts";
 import { FaStaffSnake, FaBriefcaseMedical } from "react-icons/fa6";
 import { FiUsers } from "react-icons/fi";
 import { PiRankingBold } from "react-icons/pi";
