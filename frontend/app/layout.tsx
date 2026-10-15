@@ -25,7 +25,7 @@ export default function RootLayout({
     <html lang="en" className={cn("h-full", "antialiased", "font-sans", inter.variable)}>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Nav />
-        <main className="flex-1">
+        <main className="flex-1 relative">
           <Suspense>{children}</Suspense>
         </main>
         <Footer />
