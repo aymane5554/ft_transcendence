@@ -150,7 +150,7 @@ export class PharmaciesStandardHoursService {
         return {todayshedule};
     }
 
-    async openpharmaciesnow(city: string)
+    async openpharmaciesnow(city: string, user_id: string)
     {
         const checkdayornight = (militarytime: string): boolean => {
             const hour = parseInt(militarytime.slice(0, 2), 10);
@@ -163,20 +163,37 @@ export class PharmaciesStandardHoursService {
         };
 
         const current_date = new Date();
-        const today = current_date.getDay();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        const today = guard_date.getUTCDay();
         let todaynum = -1;
+
         const current_hour = current_date.toLocaleTimeString('en-US',{
             timeZone: 'Africa/Casablanca',
-            hour12: false,
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
         });
-        const isDaytime = checkdayornight(current_hour); 
+
+        const isDaytime = checkdayornight(current_hour);
+
         if ((today >= 1 && today <= 5))
             todaynum = today - 1;
         else
             todaynum = -1;
-        const data = this.prisma.pharmacies.findMany({
+
+        const user = await this.prisma.users.findUnique({
+            where: { user_id: user_id },
+            select: {
+                city: true,
+            }
+        })
+        
+
+        const data = await this.prisma.pharmacies.findMany({
             where: {
                 city,
                 status: 'accepted',
@@ -197,7 +214,7 @@ export class PharmaciesStandardHoursService {
                     {
                         pharmacy_guards: {
                             some: {
-                                guard_date: current_date,
+                                guard_date: guard_date,
                                 OR: [
                                     { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
                                     { type: guard_type.HEURES }
@@ -217,11 +234,38 @@ export class PharmaciesStandardHoursService {
                 city: true,
                 region: true,
                 pharmacy_standard_hours: {
-                    
+                    where: { day_of_week: todaynum },
+                    select:
+                    {
+                        morning_open: true,
+                        morning_close: true,
+                        evening_open: true,
+                        evening_close: true
+                    }
+                },
+                pharmacy_guards: {
+                    where: { guard_date: guard_date},
+                    select: {
+                        guard_date: true,
+                        type: true,
+                    }
                 }
             }
         });
 
-        return data;
+        const formatted = data.map((d) => ({
+            ...d,
+            pharmacy_standard_hours: d.pharmacy_standard_hours.map(p => ({
+                morning_open: p.morning_open ? toMilitaryTime(p.morning_open) : null,
+                morning_close: p.morning_close ? toMilitaryTime(p.morning_close) : null,
+                evening_open: p.evening_open ? toMilitaryTime(p.evening_open) : null,
+                evening_close: p.evening_close ? toMilitaryTime(p.evening_close) : null
+            }))
+        }))
+
+        return {
+            user_city: user?.city,
+            data: formatted
+        };
     }
 }

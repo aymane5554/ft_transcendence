@@ -22,3 +22,4 @@ services/search/dist
 services/profiles/node_modules
 services/profiles/dist
 register.py
+pharmacy-seed/

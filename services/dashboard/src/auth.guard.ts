@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService, TokenExpiredError } from "@nestjs/jwt";
 import { PrismaService } from "./prisma/prisma.service";
+import type { Request } from "express";
 
 @Injectable()
 export class authGuard implements CanActivate
@@ -9,7 +10,8 @@ export class authGuard implements CanActivate
 
     async canActivate(context: ExecutionContext): Promise<boolean>
     {
-        const token = context.switchToHttp().getRequest().cookies['access_token'];
+        const token = context.switchToHttp().getRequest<Request>().cookies['access_token'];
+        const url = context.switchToHttp().getRequest<Request>().originalUrl;
 
         if (!token)
             throw new UnauthorizedException();
@@ -24,39 +26,22 @@ export class authGuard implements CanActivate
             if (checkblacklist)
                 throw new UnauthorizedException('Token revoked');
 
-            const user = await this.prisma.users.findUnique({
-                where: { user_id: payload.user_id },
-                select: {
-                    user_id: true,
-                    role: true
-                }
-            });
-            if (!user)
+            if (!url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now'))
             {
-                const addtobalcklist = await this.prisma.blacklisted_tokens.create({
-                    data: {
-                        token: token,
-                        expires_at: new Date(payload.exp * 1000)
-                    }
+                if (payload.role != 'pharmacy')
+                    throw new ForbiddenException('Pharmacy access only');
+                const pharmacyData = await this.prisma.pharmacies.findUnique({
+                    where: {user_id: payload.user_id}
                 })
-                
-                throw new UnauthorizedException('token revoked');
+                if (!pharmacyData)
+                    throw new ForbiddenException('Pharmacy is not created yet');
+                if (pharmacyData.status === 'pending')
+                    throw new ForbiddenException('Your pharmacy approval is awaiting confirmation');
+                if (pharmacyData.status === 'rejected')
+                    throw new ForbiddenException('Unfortunatly your pharmacy has been rejected');
+                payload.ph_id = pharmacyData.ph_id;
             }
-            if (user.role != 'pharmacy')
-                throw new ForbiddenException('Pharmacy access only');
                 
-
-            const pharmacyData = await this.prisma.pharmacies.findUnique({
-                where: {user_id: user.user_id}
-            })
-            if (!pharmacyData)
-                throw new ForbiddenException('Pharmacy is not created yet');
-            if (pharmacyData.status === 'pending')
-                throw new ForbiddenException('Your pharmacy approval is awaiting confirmation');
-            if (pharmacyData.status === 'rejected')
-                throw new ForbiddenException('Unfortunatly your pharmacy has been rejected');
-            payload.ph_id = pharmacyData.ph_id;
-
 
             context.switchToHttp().getRequest().user = payload;
 
