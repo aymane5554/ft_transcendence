@@ -22,3 +22,5 @@ services/search/dist
 services/profiles/node_modules
 services/profiles/dist
 register.py
+ref-des-medicaments-cnops-2014.csv
+script.py
