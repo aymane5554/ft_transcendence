@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { moroccoRegions } from "@/tools/regions";
@@ -31,8 +31,9 @@ type PharmacyFormErrors = {
 
 type PharmacyFormProps = {
   setShowPharmacyForm: React.Dispatch<React.SetStateAction<boolean>>;
+  showPharmacyForm: boolean;
 };
-export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
+export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : PharmacyFormProps)
 {
     const router = useRouter();
 
@@ -49,10 +50,37 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
 
+    const formRef = useRef<HTMLDivElement | null>(null);
+
     useEffect(() => {
         setCity(cities[0])
         setCities(moroccoRegions.get(region)!)
     }, [region, cities])
+
+
+    useEffect(
+        () => {
+            if (!showPharmacyForm)
+                return;
+
+
+            document.addEventListener("click", (e) => {
+                if (formRef.current && !formRef.current.contains(e.target as Node))
+                {
+                    setShowPharmacyForm(false);
+                }
+            } )
+            return () => {
+                document.removeEventListener("click", (e) => {
+                if (formRef.current && !formRef.current.contains(e.target as Node))
+                {
+                    setShowPharmacyForm(false);
+                    
+                }
+            } )
+            }
+        }, [showPharmacyForm]);
+
 
     function resetPharmacyForm()
     {
@@ -290,12 +318,12 @@ export default function PharmacyForm({setShowPharmacyForm } : PharmacyFormProps)
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
-                <div className="w-full max-w-2xl rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-300/30">
+        <div className="fixed inset-0 z-50 flex justify-center  p-4 py-8 backdrop-blur-sm ">
+                <div ref={formRef} className="w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-emerald-700">Pharmacy profile</p>
-                            <h2 className="mt-2 text-3xl font-black tracking-[-0.05em] text-slate-900">List your pharmacy</h2>
+                            <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Pharmacy profile</p>
+                            <h2 className="mt-2 text-3xl font-black tracking-wide text-slate-900">List your pharmacy</h2>
                         </div>
                         <button
                             type="button"

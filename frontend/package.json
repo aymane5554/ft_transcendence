@@ -46,7 +46,7 @@
     "@types/react-dom": "^19",
     "autoprefixer": "^10.5.2",
     "eslint": "^9",
-    "eslint-config-next": "^14.2.35",
+    "eslint-config-next": "^16.3.8",
     "idb": "^8.0.4",
     "postcss": "^8.5.16",
     "tailwindcss": "^4.3.2",
