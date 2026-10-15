@@ -1,5 +1,5 @@
 export type Medicament ={
-  id?: string | number;
+  id?: string;
   products?: {
     name?: string;
     manufacturer?: string;
