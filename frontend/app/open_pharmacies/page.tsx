@@ -1,5 +1,4 @@
 'use client';
-
 import { useEffect, useState } from "react";
 import { PillBottle } from "lucide-react";
 import { Map, MapControls,
@@ -38,13 +37,12 @@ export interface pharmacies
     region: string | null;
     pharmacy_guards: {
         guard_date: Date;
-        type: guard_type;
+        type: any;
     }[];
 }
 
 interface data
 {
-    user_city: string;
     data: pharmacies[];
 }
 
@@ -86,6 +84,7 @@ export default function open_pharmacies()
     });
     const [fetching, setFetching] = useState<boolean>(false)
     const [pharmacies, setPharmacies] = useState<pharmacies[] | null>(null);
+    const [selected, setSelected] = useState<string | null>(null);
 
     function getPosition(): Promise<GeolocationPosition> {
         return new Promise<GeolocationPosition>((resolve, reject) => {
@@ -195,7 +194,9 @@ export default function open_pharmacies()
                         ))
                     ) : pharmacies && pharmacies.length > 0 ? (
                         pharmacies.map((pharmacy) => (
-                            <PharmacyCard key={pharmacy.ph_id} pharmacy={pharmacy} />
+                            <PharmacyCard key={pharmacy.ph_id} pharmacy={pharmacy} onHover={(ishover) => {setSelected( ishover ? pharmacy.ph_id : null)}}
+                            className={`${selected === pharmacy.ph_id ? "border-(--primary) ring-1 ring-(--primary) shadow-sm scale-105"
+                                : "border-gray-200"} transition-all duration-200`}/>
                         ))
                     ) : (
                         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center">
@@ -236,7 +237,8 @@ export default function open_pharmacies()
                     suppressHydrationWarning
                     className="order-first md:order-last h-[45%] md:h-full w-full md:w-auto md:flex-1 overflow-hidden rounded-none border-0 p-0"
                 >
-                    <Map center={[ll?.longitude ?? 0, ll?.latitude ?? 0]} zoom={12} theme="light">
+                <Map center={[ll?.longitude ?? 0, ll?.latitude ?? 0]} zoom={12} 
+                    maxBounds={[[ll?.longitude - 0.20, ll?.latitude - 0.20], [ll?.longitude + 0.20, ll?.latitude + 0.20]]} theme="light">
                         <MapControls />
                         <MapMarker key={1} longitude={ll.longitude} latitude={ll.latitude}>
                             <MarkerContent>
@@ -252,7 +254,8 @@ export default function open_pharmacies()
                                 latitude={pharmacy?.latitude ?? 0}
                             >
                                 <MarkerContent>
-                                    <div className="cursor-pointer text-(--primary) drop-shadow-md transition-transform hover:scale-160" >
+                                    <div className={`cursor-pointer text-(--primary) drop-shadow-md transition-transform hover:scale-160 ${selected == pharmacy.ph_id ? "scale-160" : ""}`}
+                                        onMouseEnter={() => setSelected(pharmacy.ph_id)}onMouseLeave={() => setSelected(null)}>
                                         <TbMapPinPlus className="size-8 fill-(--secondary) stroke-(--primary) stroke-2"/>
                                     </div>
                                     <MarkerLabel position="bottom" className="font-bold">
@@ -260,7 +263,7 @@ export default function open_pharmacies()
                                     </MarkerLabel>
                                 </MarkerContent>
                                 <MarkerPopup className="p-0 w-72 outline-none focus:outline-none focus-visible:outline-none">
-                                    <PharmacyCard key={pharmacy.ph_id} pharmacy={pharmacy} />
+                                    <PharmacyCard key={pharmacy.ph_id} pharmacy={pharmacy}/>
                                 </MarkerPopup>
                             </MapMarker>
                         ))}

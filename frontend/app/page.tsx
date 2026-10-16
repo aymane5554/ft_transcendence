@@ -10,7 +10,7 @@ export default async function Home() {
         <Errortoast />
         <div className="flex-1">
             <div className="mx-auto px-6 pb-16 lg:px-8">
-                <div className="pb-6 pt-6">
+                <div className="pb-6 pt-6 sm:bg-[url('/background.jpeg')] sm:h-[500px] sm:bg-center sm:bg-no-repeat sm:bg-cover">
                     <h1 className="mt-6 text-5xl font-black text-slate-900">
                         Instant access to
                         <span className="mt-2 block text-emerald-600">

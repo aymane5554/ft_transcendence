@@ -13,6 +13,9 @@ export class authGuard implements CanActivate
         const token = context.switchToHttp().getRequest<Request>().cookies['access_token'];
         const url = context.switchToHttp().getRequest<Request>().originalUrl;
 
+        if (url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now'))
+            return true;
+
         if (!token)
             throw new UnauthorizedException();
 
@@ -26,21 +29,19 @@ export class authGuard implements CanActivate
             if (checkblacklist)
                 throw new UnauthorizedException('Token revoked');
 
-            if (!url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now'))
-            {
-                if (payload.role != 'pharmacy')
-                    throw new ForbiddenException('Pharmacy access only');
-                const pharmacyData = await this.prisma.pharmacies.findUnique({
-                    where: {user_id: payload.user_id}
-                })
-                if (!pharmacyData)
-                    throw new ForbiddenException('Pharmacy is not created yet');
-                if (pharmacyData.status === 'pending')
-                    throw new ForbiddenException('Your pharmacy approval is awaiting confirmation');
-                if (pharmacyData.status === 'rejected')
-                    throw new ForbiddenException('Unfortunatly your pharmacy has been rejected');
-                payload.ph_id = pharmacyData.ph_id;
-            }
+
+            if (payload.role != 'pharmacy')
+                throw new ForbiddenException('Pharmacy access only');
+            const pharmacyData = await this.prisma.pharmacies.findUnique({
+                where: {user_id: payload.user_id}
+            })
+            if (!pharmacyData)
+                throw new ForbiddenException('Pharmacy is not created yet');
+            if (pharmacyData.status === 'pending')
+                throw new ForbiddenException('Your pharmacy approval is awaiting confirmation');
+            if (pharmacyData.status === 'rejected')
+                throw new ForbiddenException('Unfortunatly your pharmacy has been rejected');
+            payload.ph_id = pharmacyData.ph_id;
                 
 
             context.switchToHttp().getRequest().user = payload;
