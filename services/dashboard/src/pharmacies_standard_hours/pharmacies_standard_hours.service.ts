@@ -127,6 +127,13 @@ export class PharmaciesStandardHoursService {
 
     async todayworkinghours(id: string)
     {
+        const pharmacy = await this.prisma.pharmacies.findUnique({
+            where: { ph_id: id }
+        })
+
+        if (!pharmacy)
+            throw new NotFoundException('Pharmacy Not Found');
+
         const today_num = new Date().getUTCDay() - 1;
         const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
             where: { ph_id: id, day_of_week: today_num },

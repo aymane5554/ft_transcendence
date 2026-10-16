@@ -22,9 +22,9 @@ export class PharmaciesStandardHoursController {
     }
 
 
-    @Get('/today_working_hours')
+    @Get('/today_working_hours/:id')
     @HttpCode(HttpStatus.OK)
-    async todayworkinghours(@currentUser('ph_id') id: string)
+    async todayworkinghours(@Param('id') id: string)
     {
         return this.PharmaciesStandardHoursService.todayworkinghours(id);
     }

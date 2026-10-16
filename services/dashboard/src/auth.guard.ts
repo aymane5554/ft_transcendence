@@ -13,7 +13,8 @@ export class authGuard implements CanActivate
         const token = context.switchToHttp().getRequest<Request>().cookies['access_token'];
         const url = context.switchToHttp().getRequest<Request>().originalUrl;
 
-        if (url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now'))
+        if (url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now')
+            || url.includes('/dashboard/pharmacies_standard_hours/today_working_hours'))
             return true;
 
         if (!token)
