@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import { useEffect, useState } from 'react'
-import '../globals.css'
+import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import { set_toast } from "@/components/toast"
@@ -167,7 +167,7 @@ export default function AnalyticsDashboard() {
                                                     getStats(periodLabel, true, region)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                    inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                                 }`}
                                             >
                                                 in stock
@@ -180,7 +180,7 @@ export default function AnalyticsDashboard() {
                                                     getStats(periodLabel, false, region)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    !inStock ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                    !inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                                 }`}
                                             >
                                                 out of stock

@@ -318,7 +318,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/45 px-4 py-4 backdrop-blur-sm sm:items-center sm:py-8">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/45 px-4 py-4 backdrop-blur-sm sm:items-center sm:py-8">
             <div ref={formRef} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:max-h-[85vh]">
                     <div className="flex items-start justify-between gap-4">
                         <div>
@@ -331,7 +331,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                 setShowPharmacyForm(false);
                                 resetPharmacyForm();
                             }}
-                            className="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700"
+                            className="rounded-full text-red-500 hover:border-red-800"
                             aria-label="Close pharmacy form"
                         >
                             <span className="material-symbols-outlined !text-2xl">close</span>

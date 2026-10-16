@@ -10,8 +10,6 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen'
-import { WsException } from '@nestjs/websockets'
-import { count } from 'console'
 
 @Injectable()
 export class AdminService {
@@ -30,7 +28,7 @@ export class AdminService {
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        return { message: 'token is valid', role: requestUser.role, id: requestUser.user_id }
+        return { message: 'token is valid', role: requestUser.role, id: requestUser.user_id, email: requestUser.email }
     }
 
     async loginAdminService(dto: loginDto, response: Response) {

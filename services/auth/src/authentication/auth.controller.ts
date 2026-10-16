@@ -6,6 +6,7 @@ import { JWTGuard } from '../guards/jwt.guard'
 import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('auth')
 export class AuthController {
@@ -14,35 +15,48 @@ export class AuthController {
 	@Get('/verify-token')
 	@UseGuards(JWTGuard)
 	verifyToken() { return { message: 'token valid' } }
-
-	@Get('/verify-onbroading-token')
-	@UseGuards(OnbroadingJWTGuard)
-	vrifyOnbroadingToken() { return { message: 'token valid' } }
-
-	@Get('/verify-reset-password-token')
-	resetPasswordToken(@Query('token') token: string) {
-		return this.authService.resetPasswordTokenService(token)
-	}
-
-	@Post('/login')
-	loginUser(@Body() dto: loginDto, @Res() response: Response){
-		return this.authService.loginUsersService(dto, response)
-	}
-
+	
 	@Post('/register')
 	@HttpCode(201)
 	registerUser(@Body() dto:registerDto) {
 		return this.authService.registerUsersService(dto)
 	}
-
-	@Post('/forgot-password')
-	forgetPassword(@Body() dto:forgotPasswordDto) {
-		return this.authService.forgetPasswordService(dto)
+	
+	@Post('/login')
+	loginUser(@Body() dto: loginDto, @Res() response: Response){
+		return this.authService.loginUsersService(dto, response)
 	}
+	
+	@Get('/verify-2fa-token')
+	@UseGuards(JWT2faGuard)
+	verify2faToken() {
+		return { message: 'token valid' }
+	}
+	
+	@Post('/verify-2fa-code')
+	@UseGuards(JWT2faGuard)
+	verify2faCode(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
+		return this.authService.verify2faCodeService(dto, request, response)
+	}
+
+	@Get('/verify-onbroading-token')
+	@UseGuards(OnbroadingJWTGuard)
+	vrifyOnbroadingToken() { return { message: 'token valid' } }
 
 	@Patch('/onbroading')
 	updateGoogleUser(@Body() dto: updateGoogleUserDto, @Req() request: Request, @Res() response: Response) {
 		return this.authService.updateGoogleUserService(dto, request, response)
+	}
+
+	@Post('/forgot-password')
+	@UseGuards(ThrottlerGuard)
+	forgetPassword(@Body() dto:forgotPasswordDto) {
+		return this.authService.forgetPasswordService(dto)
+	}
+
+	@Get('/verify-reset-password-token')
+	resetPasswordToken(@Query('token') token: string) {
+		return this.authService.resetPasswordTokenService(token)
 	}
 
 	@Patch('/reset-password')
@@ -65,15 +79,4 @@ export class AuthController {
 		return this.authService.logoutUserService(request, response)
 	}
 
-	@Get('/verify-2fa-token')
-	@UseGuards(JWT2faGuard)
-	verify2faToken() {
-		return { message: 'token valid' }
-	}
-
-	@Post('/verify-2fa-code')
-	@UseGuards(JWT2faGuard)
-	verify2faCode(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
-		return this.authService.verify2faCodeService(dto, request, response)
-	}
 }

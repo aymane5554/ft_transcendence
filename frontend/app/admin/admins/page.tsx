@@ -3,13 +3,12 @@
 import DashTile from "../../../components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
-import '../globals.css'
+import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import "react-datepicker/dist/react-datepicker.css"
 import { FiUser, FiMail, FiPhone, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import { motion } from "framer-motion";
-import { FaArrowRightLong } from "react-icons/fa6";
 import { TbTrash } from "react-icons/tb";
 import { MdSystemUpdateAlt } from "react-icons/md";
 import { MdOutlinePersonAddAlt1 } from "react-icons/md";
@@ -18,6 +17,7 @@ import DropDown from "@/components/Dropdown"
 import { set_toast } from "@/components/toast";
 import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
+import Segmentedcontrol from "@/components/Segmentedcontrol";
 
 interface Admins {
     user_id: string,
@@ -33,20 +33,21 @@ export default function AdminsDashboard() {
     const router = useRouter()
 
     const [admins, setAdmins] = useState<Admins[]>([])
-
+    
     const [pageLoading, setPageLoading] = useState<boolean>(true)
-    const [emailFilled, setEmailFilled] = useState<boolean>(false)
     const [addAdminOpen, setAddAdminOpen] = useState<boolean>(false)
     const [adminDelete, setAdminDelete] = useState<Admins | null>(null)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
     
-    const [updatedEmailLoading, setUpdatedEmailLoading] = useState<boolean>(false)
+    const [updateLoading, setUpdateLoading] = useState<boolean>(false)
+    const [choice, setChoice] = useState<'email' | 'password'>('email')
+    const [selectedRole, setSelectedRole] = useState<string>('all')
+
     const [updatedEmail, setUpdatedEmail] = useState<string>('')
     const [updatedEmailPassword, setUpdatedEmailPassword] = useState<string>('')
     const [showUpdatedEmailPassword, setShowUpdatedEmailPassword] = useState(false);
-
-    const [changePasswordLoading, setChangePasswordLoading] = useState<boolean>(false)
+    
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -69,7 +70,8 @@ export default function AdminsDashboard() {
     
     const [requestUserRole, setRequestUserRole] = useState<'admin' | 'superadmin'>('admin')
     const [requestUserId, setRequestUserId] = useState<string>('')
-
+    const thisAdmin = admins.find(u => u.user_id === requestUserId)
+    
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
     }, [region])
@@ -138,7 +140,7 @@ export default function AdminsDashboard() {
 
     async function updateEmail() {
         try {
-            setUpdatedEmailLoading(true)
+            setUpdateLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-admin-password`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
@@ -151,17 +153,16 @@ export default function AdminsDashboard() {
                 return
             }
             set_toast(data.message, 1)
-            setEmailFilled(false)
         } catch(error) {
 
         } finally {
-            setUpdatedEmailLoading(false)
+            setUpdateLoading(false)
         }
     }
 
     async function changePassword() {
         try {
-            setChangePasswordLoading(true)
+            setUpdateLoading(true)
             if (newPassword === confirmPassword) {
                 set_toast("passwords don't match", 0)
                 return
@@ -184,7 +185,7 @@ export default function AdminsDashboard() {
         } catch(error) {
 
         } finally {
-            setChangePasswordLoading(false)
+            setUpdateLoading(false)
         }
     }
 
@@ -289,7 +290,7 @@ export default function AdminsDashboard() {
                                         onChange={(e) => setEmail(e.target.value)}
                                     />
                                 </div>
-                                <div className="flex gap-3 w-full">
+                                <div className="flex flex-col sm:flex-row gap-3 w-full">
                                     <div className="flex flex-col gap-1.5 flex-1">
                                         <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
                                         <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
@@ -411,32 +412,52 @@ export default function AdminsDashboard() {
                 </motion.div>
             )}
             <DashTile title="Admins Managment" desc="manage admins, change your password" />
-            <div className="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 px-6">
-                <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm flex flex-col max-h-175 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-200">
-                        <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Admins</h2>
+            <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
+                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col max-h-175 overflow-hidden xl:col-span-3">
+                    <div className="flex justify-between px-6 py-4 border-b border-gray-200">
+                        <h2 className={`text-lg font-bold text-(--tertiary)  ${poppins.className}`}>Admins</h2>
+                        <Segmentedcontrol options={['all', 'admin', 'superadmin']} selected={selectedRole} setSelected={setSelectedRole} />
                     </div>
                     <div className="relative flex-1 overflow-x-auto">
-                        <table className={`w-full transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
+                        <table className={`w-full text-left transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
+                            <thead className="bg-gray-100">
+                                <tr>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>email</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
+                                    {
+                                        requestUserRole === 'superadmin' ?
+                                            <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                        :
+                                            <></>
+                                    }
+                                </tr>
+                            </thead>
                             <tbody className={`${tableLoading ? 'blur' : ''}`}>
                                 { admins.length > 0 ?
                                     admins.map((admin) => (
                                         <tr key={admin.user_id}>
-                                            <td className="px-6 py-3 text-left">
-                                                <p className="text-sm font-medium text-gray-900">{admin.first_name} {admin.last_name}</p>
+                                            <td className="px-6 py-3">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
+                                                        {admin.first_name[0] + admin.last_name[0]}
+                                                    </div>
+                                                    <p className="text-sm font-medium text-gray-900">{admin.first_name} {admin.last_name}</p>
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-3 text-left">
+                                            <td className="px-6 py-3">
                                                 <p className="text-xs text-gray-500">{admin.email}</p>
                                             </td>
-                                            <td className="px-6 py-3 text-left">
+                                            <td className="px-6 py-3">
                                                 <p className="text-xs text-gray-500">{admin.phone}</p>
                                             </td>
-                                            <td className="px-6 py-3 text-center">
+                                            <td className="px-6 py-3">
                                                 {
                                                     admin.role === 'superadmin' ?
-                                                        <p className="text-xs font-bold text-blue-500">{admin.role}</p>
+                                                        <p className="font-bold text-center text-white bg-[#064E3B] rounded-2xl w-30">{admin.role}</p>
                                                     :
-                                                        <p className="text-xs font-bold text-red-500">{admin.role}</p>
+                                                        <p className="font-bold text-center text-[#064E3B] bg-[#81f5b9] rounded-2xl w-30">{admin.role}</p>
                                                 }
                                             </td>
                                             {
@@ -470,49 +491,147 @@ export default function AdminsDashboard() {
                     </div>
                     {
                         requestUserRole === 'superadmin' ?
-                            <button className="w-full text-2xl bg-gray-100 py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
+                            <button className="w-full text-2xl bg-white py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
                                 +
                             </button>
                             :
                             <></>
                     }
                 </div>
-                <div className="flex flex-col gap-6">
-                    <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm">
-                        <div className="px-6 py-4 border-b border-gray-200">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Update Email</h2>
+                <div className="flex flex-col gap-6 xl:col-span-2">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                        <div className="px-6 py-4">
+                            <div className="flex items-center gap-2">
+                                { thisAdmin ?
+                                    <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
+                                        {thisAdmin.first_name[0] + thisAdmin.last_name[0]}
+                                    </div>
+                                    :
+                                    <></>
+                                }
+                                <div>
+                                    <h2 className={`text-lg font-bold text-(--tertiary) ${poppins.className}`}>My account</h2>
+                                    <p className="text-gray-500">{thisAdmin ? thisAdmin.email : '—'}</p>
+                                </div>
+                            </div>
                         </div>
-                        <div className="p-6 flex flex-col gap-4">
-                            {!emailFilled ?
-                                <>
+                        <div className="w-full px-6">
+                            <div className="flex items-center bg-gray-100 rounded-xl p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setChoice('email')}
+                                    className={`${poppins.className} flex-1 py-3 rounded-xl font-semibold transition-colors cursor-pointer ${
+                                        choice === 'email' ? 'bg-(--tertiary) shadow-sm text-white' : 'text-gray-500'
+                                    }`}
+                                >
+                                    Email
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setChoice('password')}
+                                    className={`${poppins.className} flex-1 py-3 rounded-xl font-semibold transition-colors cursor-pointer ${
+                                        choice ==='password' ? 'bg-(--tertiary) shadow-sm text-white' : 'text-gray-500'
+                                    }`}
+                                >
+                                    Password
+                                </button>
+                            </div>
+                        </div>
+                        {
+                            choice === 'password' ?
+                                <div className="p-6 flex flex-col gap-4">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Current Password</label>
+                                        <div className="relative flex items-center">
+                                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
+                                            <input
+                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                value={currentPassword}
+                                                type={!showCurrentPassword ? "password" : "text"}
+                                                placeholder='••••••••'
+                                                onChange={(e) => setCurrentPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
+                                            >
+                                                {showCurrentPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+                                        <div className="relative flex items-center">
+                                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
+                                            <input
+                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                value={newPassword}
+                                                type={!showNewPassword ? "password" : "text"}
+                                                placeholder='••••••••'
+                                                onChange={(e) => setNewPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowNewPassword(!showNewPassword)}
+                                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
+                                            >
+                                                {showNewPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Confirm New Password</label>
+                                        <div className="relative flex items-center">
+                                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
+                                            <input
+                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                value={confirmPassword}
+                                                type={!showConfirmPassword ? "password" : "text"}
+                                                placeholder='••••••••'
+                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
+                                            >
+                                                {showConfirmPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={changePassword}
+                                        disabled={updateLoading}
+                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:bg-green-800 rounded-lg cursor-pointer">
+                                        Update
+                                        {!updateLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
+                                    </button>
+                                </div>
+                            :
+                                <div className="p-6 flex flex-col gap-4">
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 mb-2">New Email</label>
                                         <div className="relative flex items-center">
                                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
                                                 placeholder='name@example.com'
+                                                value={updatedEmail}
                                                 onChange={(e) => setUpdatedEmail(e.target.value)}
                                             />
                                         </div>
                                     </div>
-                                    <div className="flex justify-end">
-                                        <button
-                                            onClick={() => setEmailFilled(true)}
-                                            className="flex items-center justify-center gap-2 px-5 py-2 text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg cursor-pointer">
-                                            Next
-                                            <FaArrowRightLong className="w-4 h-4"/>
-                                        </button>
-                                    </div>
-                                </>
-                                :
-                                <>
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Enter Password</label>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                value={updatedEmailPassword}
                                                 type={!showUpdatedEmailPassword ? "password" : "text"}
                                                 placeholder='••••••••'
                                                 onChange={(e) => setUpdatedEmailPassword(e.target.value)}
@@ -526,102 +645,15 @@ export default function AdminsDashboard() {
                                             </button>
                                         </div>
                                     </div>
-                                    <div className="flex justify-end gap-2">
-                                        <button
-                                        onClick={() => {setEmailFilled(false)}}
-                                        className="flex items-center justify-center gap-2 px-5 py-2 text-black font-bold hover:bg-gray-200 rounded-lg cursor-pointer">
-                                            Back
-                                        </button>
-                                        <button
-                                            onClick={updateEmail}
-                                            disabled={updatedEmailLoading}
-                                            className="flex items-center justify-center gap-2 px-5 py-2 text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg cursor-pointer">
-                                            Update
-                                            {!updatedEmailLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                        </button>
-                                    </div>
-                                </>
-                            }
-                        </div>
-                    </div>
-                    <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm">
-                        <div className="px-6 py-4 border-b border-gray-200">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Change Password</h2>
-                        </div>
-                        <div className="p-6 flex flex-col gap-4">
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Current Password</label>
-                                <div className="relative flex items-center">
-                                    <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
-                                    <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
-                                        value={currentPassword}
-                                        type={!showCurrentPassword ? "password" : "text"}
-                                        placeholder='••••••••'
-                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                    />
                                     <button
-                                        type="button"
-                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                                        className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
-                                    >
-                                        {showCurrentPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+                                        onClick={updateEmail}
+                                        disabled={updateLoading}
+                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:bg-green-800 rounded-lg cursor-pointer">
+                                        Update
+                                        {!updateLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                     </button>
                                 </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
-                                <div className="relative flex items-center">
-                                    <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
-                                    <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
-                                        value={newPassword}
-                                        type={!showNewPassword ? "password" : "text"}
-                                        placeholder='••••••••'
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowNewPassword(!showNewPassword)}
-                                        className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
-                                    >
-                                        {showNewPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Confirm New Password</label>
-                                <div className="relative flex items-center">
-                                    <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
-                                    <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
-                                        value={confirmPassword}
-                                        type={!showConfirmPassword ? "password" : "text"}
-                                        placeholder='••••••••'
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
-                                    >
-                                        {showConfirmPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end">
-                                <button
-                                    onClick={changePassword}
-                                    disabled={changePasswordLoading}
-                                    className="flex items-center justify-center gap-2 px-5 py-2 text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg cursor-pointer">
-                                    Update
-                                    {!changePasswordLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                </button>
-                            </div>
-                        </div>
+                        }
                     </div>
                 </div>
             </div>

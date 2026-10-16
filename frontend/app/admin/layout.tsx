@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import "@/app/globals.css";
 import SideBar from '@/components/SideBar';
 import MobileTopBar from "@/components/nav_comps/mobile_top_bar";

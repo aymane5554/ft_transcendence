@@ -11,7 +11,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
         return null;
     return(
         <div
-            className="fixed overflow-y-auto flex items-center inset-0 z-50 backdrop-blur-sm p-8"
+            className="fixed overflow-y-auto overscroll-contain flex items-center inset-0 z-50 backdrop-blur-sm p-8"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     setCurrent(null);

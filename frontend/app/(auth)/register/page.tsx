@@ -83,9 +83,6 @@ export default function Register() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="flex flex-col gap-4 w-full">
-                    <div className="text-center">
-                        <p className="mt-2 text-sm text-gray-600">join our clinical network for efficient healthcare management.</p>
-                    </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Name */}
                         <div className="flex gap-3 w-full">
@@ -125,7 +122,7 @@ export default function Register() {
                                 onChange={(e) => {setphonenumber(e.target.value)}}
                             />
                         </div>
-                        <div className="flex gap-3 w-full">
+                        <div className="flex flex-col sm:flex-row gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
                                 <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
                                 <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
