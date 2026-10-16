@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
-import '../globals.css'
+import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
 import { poppins, inter } from "../ui/fonts"
