@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { redirect, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import {
@@ -16,9 +16,11 @@ import {
   ExternalLink,
   HeartPulse,
   MapPin,
+  MessageCircle,
   Phone,
   Route,
 } from "lucide-react";
+import { set_toast } from "@/lib/toast";
 
 type Pharmacy = {
   name: string;
@@ -58,6 +60,29 @@ export default function PublicPharmacyProfile() {
     fetchPharmacy();
   }, [params.id]);
 
+  async function HandleConversation() {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_CHAT_BACKEND}/conversation`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ph_id: params.id }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        set_toast(data.message ?? data.error ?? data.detail, 0);
+        return;
+      }
+      //should redirect
+    } catch (err) {
+      console.log(err);
+    }
+  }
   if (isLoading) return <LoadingState />;
   if (hasError || !pharmacy) return <NotFoundState />;
 
@@ -97,20 +122,13 @@ export default function PublicPharmacyProfile() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a
-                href={`tel:${pharmacy.phone}`}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-(--secondary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--tertiary)"
+              <button
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-(--tertiary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--secondary)"
+                onClick={HandleConversation}
               >
-                <Phone size={17} />
-                Call pharmacy
-              </a>
-              <Link
-                href="/pharmacy"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-(--primary) px-5 text-sm font-semibold text-(--primary) hover:bg-(--secondary)"
-              >
-                <ArrowLeft size={16} />
-                Directory
-              </Link>
+                <MessageCircle size={17} />
+                Contact Pharmacy
+              </button>
             </div>
           </div>
         </section>
@@ -180,10 +198,7 @@ export default function PublicPharmacyProfile() {
                     theme="light"
                   >
                     <MapControls />
-                    <MapMarker
-                      longitude={longitude}
-                      latitude={latitude}
-                    >
+                    <MapMarker longitude={longitude} latitude={latitude}>
                       <MarkerContent />
                     </MapMarker>
                   </Map>
