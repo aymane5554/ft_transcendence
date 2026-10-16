@@ -54,7 +54,8 @@ services:
       - trans
     env_file:
       - .env
-    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    command:
+      ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     volumes:
       - redis_backup:/data
 
@@ -64,7 +65,7 @@ services:
       dockerfile: dockerfile
     image: auth:ft_trans
     container_name: auth
-    restart: 'always'
+    restart: "always"
     networks:
       - trans
     env_file:
@@ -75,7 +76,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-        - ./keys:/usr/keys:ro
+      - ./keys:/usr/keys:ro
 
   dashboard:
     build:
@@ -93,8 +94,7 @@ services:
         condition: service_healthy
     volumes:
       - ./keys:/usr/keys:ro
-    restart:
-      always
+    restart: always
 
   public-api:
     build:
@@ -129,7 +129,7 @@ services:
         condition: service_healthy
     volumes:
       - ./keys:/app/keys:ro
-    
+
   profiles:
     build:
       context: ./services/profiles
@@ -147,8 +147,7 @@ services:
         condition: service_healthy
     volumes:
       - ./keys:/usr/keys:ro
-    restart:
-      always
+    restart: always
 
   notifications:
     build:
@@ -167,8 +166,7 @@ services:
         condition: service_healthy
     volumes:
       - ./keys:/usr/keys:ro
-    restart:
-      always
+    restart: always
 
   chatapp:
     build:
@@ -189,25 +187,26 @@ services:
       - ./keys:/usr/src/keys:ro
 
   search:
-      build:
-        context: ./services/search
-      container_name: backend_search
-      restart: unless-stopped
-      networks:
-        - trans
-      ports:
-        - "3003:3003"
-      env_file:
-        - ./.env
-      depends_on:
-        db:
-          condition: service_healthy
-      volumes:
-        - ./keys:/app/keys:ro
+    build:
+      context: ./services/search
+    container_name: backend_search
+    restart: unless-stopped
+    networks:
+      - trans
+    ports:
+      - "3003:3003"
+    env_file:
+      - ./.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./keys:/app/keys:ro
 
   admin:
     build:
       context: ./services/admin/
+      dockerfile: dockerfile
     image: admin:trans
     container_name: admin
     restart: always
