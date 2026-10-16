@@ -3,7 +3,7 @@
 import DashTile from "../../../components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
-import '../globals.css'
+import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import "react-datepicker/dist/react-datepicker.css"
@@ -18,6 +18,7 @@ import DropDown from "@/components/Dropdown"
 import { set_toast } from "@/components/toast";
 import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
+import Segmentedcontrol from "@/components/Segmentedcontrol"
 
 interface Admins {
     user_id: string,
@@ -46,6 +47,7 @@ export default function AdminsDashboard() {
     const [updatedEmailPassword, setUpdatedEmailPassword] = useState<string>('')
     const [showUpdatedEmailPassword, setShowUpdatedEmailPassword] = useState(false);
 
+    const [choice, setChoice] = useState<string>('email')
     const [changePasswordLoading, setChangePasswordLoading] = useState<boolean>(false)
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -411,8 +413,8 @@ export default function AdminsDashboard() {
                 </motion.div>
             )}
             <DashTile title="Admins Managment" desc="manage admins, change your password" />
-            <div className="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 px-6">
-                <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm flex flex-col max-h-175 overflow-hidden">
+            <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
+                <div className="bg-white rounded-4xl border border-gray-200 shadow-sm flex flex-col max-h-175 overflow-hidden xl:col-span-3">
                     <div className="px-6 py-4 border-b border-gray-200">
                         <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Admins</h2>
                     </div>
@@ -434,9 +436,9 @@ export default function AdminsDashboard() {
                                             <td className="px-6 py-3 text-center">
                                                 {
                                                     admin.role === 'superadmin' ?
-                                                        <p className="text-xs font-bold text-blue-500">{admin.role}</p>
+                                                        <p className="font-bold text-white bg-[#064E3B] rounded-2xl w-30">{admin.role}</p>
                                                     :
-                                                        <p className="text-xs font-bold text-red-500">{admin.role}</p>
+                                                        <p className="font-bold text-[#81f5b9] bg-[#064E3B] rounded-2xl w-30">{admin.role}</p>
                                                 }
                                             </td>
                                             {
@@ -470,83 +472,39 @@ export default function AdminsDashboard() {
                     </div>
                     {
                         requestUserRole === 'superadmin' ?
-                            <button className="w-full text-2xl bg-gray-100 py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
+                            <button className="w-full text-2xl bg-white py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
                                 +
                             </button>
                             :
                             <></>
                     }
                 </div>
-                <div className="flex flex-col gap-6">
-                    <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm">
+                <div className="flex flex-col gap-6 xl:col-span-2">
+                    <div className="bg-white rounded-4xl border border-gray-200 shadow-sm">
                         <div className="px-6 py-4 border-b border-gray-200">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Update Email</h2>
+                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>My Account</h2>
                         </div>
-                        <div className="p-6 flex flex-col gap-4">
-                            {!emailFilled ?
-                                <>
-                                    <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">New Email</label>
-                                        <div className="relative flex items-center">
-                                            <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
-                                            <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
-                                                placeholder='name@example.com'
-                                                onChange={(e) => setUpdatedEmail(e.target.value)}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="flex justify-end">
-                                        <button
-                                            onClick={() => setEmailFilled(true)}
-                                            className="flex items-center justify-center gap-2 px-5 py-2 text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg cursor-pointer">
-                                            Next
-                                            <FaArrowRightLong className="w-4 h-4"/>
-                                        </button>
-                                    </div>
-                                </>
-                                :
-                                <>
-                                    <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Enter Password</label>
-                                        <div className="relative flex items-center">
-                                            <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
-                                            <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
-                                                type={!showUpdatedEmailPassword ? "password" : "text"}
-                                                placeholder='••••••••'
-                                                onChange={(e) => setUpdatedEmailPassword(e.target.value)}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowUpdatedEmailPassword(!showUpdatedEmailPassword)}
-                                                className="absolute right-3 flex items-center text-gray-400 hover:text-green-700 transition-colors focus:outline-none cursor-pointer"
-                                            >
-                                                {showUpdatedEmailPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="flex justify-end gap-2">
-                                        <button
-                                        onClick={() => {setEmailFilled(false)}}
-                                        className="flex items-center justify-center gap-2 px-5 py-2 text-black font-bold hover:bg-gray-200 rounded-lg cursor-pointer">
-                                            Back
-                                        </button>
-                                        <button
-                                            onClick={updateEmail}
-                                            disabled={updatedEmailLoading}
-                                            className="flex items-center justify-center gap-2 px-5 py-2 text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg cursor-pointer">
-                                            Update
-                                            {!updatedEmailLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                        </button>
-                                    </div>
-                                </>
-                            }
-                        </div>
-                    </div>
-                    <div className="bg-gray-100 rounded-4xl border border-gray-200 shadow-sm">
-                        <div className="px-6 py-4 border-b border-gray-200">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Change Password</h2>
+                        <div className="flex items-center justify-center w-full">
+                            <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setChoice('email')}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        choice === 'email' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
+                                >
+                                    Email
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setChoice('password')}
+                                    className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                        choice ==='password' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                    }`}
+                                >
+                                    Password
+                                </button>
+                            </div>
                         </div>
                         <div className="p-6 flex flex-col gap-4">
                             <div>
@@ -554,7 +512,7 @@ export default function AdminsDashboard() {
                                 <div className="relative flex items-center">
                                     <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                     <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                        className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
                                         value={currentPassword}
                                         type={!showCurrentPassword ? "password" : "text"}
                                         placeholder='••••••••'
@@ -575,7 +533,7 @@ export default function AdminsDashboard() {
                                 <div className="relative flex items-center">
                                     <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                     <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                        className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
                                         value={newPassword}
                                         type={!showNewPassword ? "password" : "text"}
                                         placeholder='••••••••'
@@ -596,7 +554,7 @@ export default function AdminsDashboard() {
                                 <div className="relative flex items-center">
                                     <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                     <input
-                                        className='py-3 pr-10 pl-10 text-sm text-black bg-gray-50 outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                        className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
                                         value={confirmPassword}
                                         type={!showConfirmPassword ? "password" : "text"}
                                         placeholder='••••••••'

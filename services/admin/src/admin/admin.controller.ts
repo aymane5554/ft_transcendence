@@ -53,12 +53,6 @@ export class AdminController {
         return this.adminService.getPharamaciesService(dto)
     }
 
-    //needs to be removed when finished
-    @Post('/pharmacies')
-    register(@Body() dto: CreatePharmacyDto) {
-        return this.adminService.registerPharmacy(dto);
-    }
-
     @Patch('/accept-reject-pharmacy')
     @UseGuards(AdminJWTGuard)
     acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
@@ -103,12 +97,6 @@ export class AdminController {
     @UseGuards(AdminJWTGuard)
     logoutAdmin(@Req() request:Request, @Res() response: Response) {
         return this.adminService.logoutAdminService(request, response)
-    }
-
-    //needs to be removed when finished
-    @Post('products')
-    async addProduct(@Body() dto: AddProductDto) {
-        return this.adminService.addProductService(dto)
     }
 
     @Get('/products')

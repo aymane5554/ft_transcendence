@@ -125,7 +125,7 @@ export default function Register() {
                                 onChange={(e) => {setphonenumber(e.target.value)}}
                             />
                         </div>
-                        <div className="flex gap-3 w-full">
+                        <div className="flex flex-col sm:flex-row gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
                                 <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
                                 <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />

@@ -7,9 +7,15 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { RedisService } from '../redis/redis.service'
 import { GoogleStrategy } from '../strategy/google.strategy'
+import { throttle } from 'rxjs';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
 	imports: [
+		ThrottlerModule.forRoot({
+			throttlers: [{ ttl: 60000, limit: 3 }],
+			errorMessage: 'too many attempts, try again in 1 minute'
+		}),
 		JwtModule.register({
 			privateKey: readFileSync('/usr/keys/private-key.pem', 'utf-8'),
 			publicKey: readFileSync('/usr/keys/public-key.pem', 'utf-8'),
