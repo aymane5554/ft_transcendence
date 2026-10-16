@@ -250,12 +250,13 @@ function Detail({
 
 function LoadingState() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-(--background) px-6">
-      <div className="text-center">
-        <div className="mx-auto h-10 w-10 animate-pulse rounded-xl bg-(--secondary)" />
-        <p className="mt-4 text-sm text-(--text-caption)">
-          Loading pharmacy profile...
-        </p>
+    <main className="min-h-screen bg-(--background) px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="custom-border h-32 animate-pulse bg-white" />
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.15fr]">
+          <div className="custom-border h-80 animate-pulse bg-white" />
+          <div className="custom-border h-80 animate-pulse bg-white" />
+        </div>
       </div>
     </main>
   );
@@ -265,7 +266,7 @@ function NotFoundState() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-(--background) px-6">
       <div className="max-w-sm text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-(--secondary) text-(--primary)">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-900 text-white">
           <HeartPulse size={26} />
         </div>
         <h1 className="mt-5 text-2xl font-semibold text-(--text-(--tertiary))">

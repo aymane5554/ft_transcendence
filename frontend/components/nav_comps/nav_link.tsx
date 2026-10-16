@@ -20,7 +20,7 @@ export default function NavLink({
             <motion.div
                 whileHover={{ scale: 1.10, x: 4 }}
                 whileTap={{ scale: 0.97 }}
-                className={`flex justify-start items-center rounded-xl p-4 min-h-16 text-gray-600 hover:bg-[#85f8c4] gap-2 text-l hover:text-(--tertiary) transition-colors duration-300 ease-in-out font-bold`}
+                className={`flex justify-start items-center rounded-xl p-4 min-h-16 text-gray-600 hover:bg-emerald-100 gap-2 text-l hover:text-emerald-900 transition-colors duration-300 ease-in-out font-bold`}
             >
                 <Icon className='mr-5' size={22} />
                 <span>{name}</span>

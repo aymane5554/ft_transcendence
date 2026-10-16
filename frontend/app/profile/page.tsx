@@ -186,7 +186,7 @@ export default function ProfilePage() {
                 {formatMemberSince(profile.createdAt as string)}
               </p>
               <button
-                className="flex items-center justify-center gap-2 bg-(--secondary) text-(--background) h-10 px-5 rounded-lg text-sm font-medium cursor-pointer"
+                className="flex items-center justify-center gap-2 bg-emerald-900 text-white h-10 px-5 rounded-lg text-sm font-medium cursor-pointer hover:bg-emerald-800"
                 onClick={() => setIsEditOpen(true)}
                 type="button"
               >

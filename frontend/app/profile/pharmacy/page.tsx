@@ -180,7 +180,7 @@ export default function PharmacyPage() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
         <div className="custom-border flex w-full flex-col items-center justify-between gap-6 p-4 sm:flex-row sm:p-6">
           <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-(--secondary) text-(--primary) sm:h-30 sm:w-30">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white sm:h-30 sm:w-30">
               <Building2 size={56} strokeWidth={1.5} />
             </div>
             <div className="flex flex-col items-center gap-2 sm:items-start">
@@ -192,7 +192,7 @@ export default function PharmacyPage() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <button
-                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--secondary) px-5 text-sm font-medium text-(--background)"
+                  className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-900 px-5 text-sm font-medium text-white hover:bg-emerald-800"
                   onClick={() => setIsEditOpen(true)}
                   type="button"
                 >
