@@ -13,7 +13,9 @@ const authPaths = [
   "forgot-password",
   "onbroading",
   "reset-password",
-  "dashboard"
+  "dashboard",
+  "login-admin",
+  "admin"
 ];
 
 const date = new Date();

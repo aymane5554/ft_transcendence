@@ -8,24 +8,24 @@ networks:
     driver: bridge
 
 services:
-  upload:
-    build:
-      context: ./services/upload
-      dockerfile: dockerfile
-    container_name: upload_service
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "8080:9000"
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - uploads:/app/uploads
-      - ./keys:/usr/src/keys:ro
+  # upload:
+  #   build:
+  #     context: ./services/upload
+  #     dockerfile: dockerfile
+  #   container_name: upload_service
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "8080:9000"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - uploads:/app/uploads
+  #     - ./keys:/usr/src/keys:ro
 
   db:
     image: postgres:15
@@ -55,11 +55,6 @@ services:
     env_file:
       - .env
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
     volumes:
       - redis_backup:/data
 
@@ -79,142 +74,151 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     volumes:
         - ./keys:/usr/keys:ro
 
-  dashboard:
-    build:
-      context: ./services/dashboard/
-    image: dashboard:ft_trans
-    container_name: dashboard
-    networks:
-      - trans
-    ports:
-      - "9000:9000"
-    env_file:
-      - ./.env
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./keys:/usr/keys:ro
-    restart:
-      always
+  # dashboard:
+  #   build:
+  #     context: ./services/dashboard/
+  #   image: dashboard:ft_trans
+  #   container_name: dashboard
+  #   networks:
+  #     - trans
+  #   ports:
+  #     - "9000:9000"
+  #   env_file:
+  #     - ./.env
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./keys:/usr/keys:ro
+  #   restart:
+  #     always
 
-  public-api:
-    build:
-      context: ./services/Public-api
-      dockerfile: dockerfile
-    container_name: Public-api
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "6543:6543"
-    depends_on:
-      db:
-        condition: service_healthy
+  # public-api:
+  #   build:
+  #     context: ./services/Public-api
+  #     dockerfile: dockerfile
+  #   container_name: Public-api
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "6543:6543"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
 
-  home:
-    build:
-      context: ./services/home
-    image: home:ft_trans
-    container_name: home
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - .env
-    ports:
-      - "3002:3002"
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./keys:/app/keys:ro
+  # home:
+  #   build:
+  #     context: ./services/home
+  #   image: home:ft_trans
+  #   container_name: home
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "3002:3002"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./keys:/app/keys:ro
     
-  profiles:
-    build:
-      context: ./services/profiles
-      dockerfile: dockerfile
-    image: profiles:ft_trans
-    container_name: profiles
-    networks:
-      - trans
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./.env
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./keys:/usr/keys:ro
-    restart:
-      always
+  # profiles:
+  #   build:
+  #     context: ./services/profiles
+  #     dockerfile: dockerfile
+  #   image: profiles:ft_trans
+  #   container_name: profiles
+  #   networks:
+  #     - trans
+  #   ports:
+  #     - "8000:8000"
+  #   env_file:
+  #     - ./.env
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./keys:/usr/keys:ro
+  #   restart:
+  #     always
 
-  notifications:
-    build:
-      context: ./services/notifications
-      dockerfile: dockerfile
-    image: notifications:ft_trans
-    container_name: notifications
-    networks:
-      - trans
-    ports:
-      - "4040:4040"
-    env_file:
-      - ./.env
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./keys:/usr/keys:ro
-    restart:
-      always
+  # notifications:
+  #   build:
+  #     context: ./services/notifications
+  #     dockerfile: dockerfile
+  #   image: notifications:ft_trans
+  #   container_name: notifications
+  #   networks:
+  #     - trans
+  #   ports:
+  #     - "4040:4040"
+  #   env_file:
+  #     - ./.env
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./keys:/usr/keys:ro
+  #   restart:
+  #     always
 
-  chatapp:
+  # chatapp:
+  #   build:
+  #     context: ./services/chatapp
+  #     dockerfile: Dockerfile
+  #   container_name: chatapp
+  #   restart: always
+  #   networks:
+  #     - trans
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "9090:9000"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./keys:/usr/src/keys:ro
+
+  # search:
+  #     build:
+  #       context: ./services/search
+  #     container_name: backend_search
+  #     restart: unless-stopped
+  #     networks:
+  #       - trans
+  #     ports:
+  #       - "3003:3003"
+  #     env_file:
+  #       - ./.env
+  #     depends_on:
+  #       db:
+  #         condition: service_healthy
+  #     volumes:
+  #       - ./keys:/app/keys:ro
+
+  admin:
     build:
-      context: ./services/chatapp
-      dockerfile: Dockerfile
-    container_name: chatapp
+      context: ./services/admin/
+    image: admin:trans
+    container_name: admin
     restart: always
     networks:
       - trans
     env_file:
-      - .env
+      - ./.env
     ports:
-      - "9090:9000"
+      - "4500:4500"
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/src/keys:ro
-
-  search:
-      build:
-        context: ./services/search
-
-      container_name: backend_search
-
-      restart: unless-stopped
-
-      networks:
-        - trans
-
-      ports:
-        - "3003:3003"
-
-      env_file:
-        - ./.env
-
-      depends_on:
-        db:
-          condition: service_healthy
-
-      volumes:
-        - ./keys:/app/keys:ro
+      - ./keys:/usr/keys:ro

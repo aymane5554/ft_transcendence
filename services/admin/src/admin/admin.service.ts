@@ -1,0 +1,758 @@
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import { PrismaService } from '../prisma/prisma.service'
+import type { Response, Request } from 'express'
+import { MailService } from '../mail/mail.service'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, AddProductDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto } from '../dto/admin.dto'
+import { pharmacies, products, users } from '@prisma/client'
+import * as bcrypt from 'bcrypt'
+import { JwtService } from '@nestjs/jwt'
+import * as crypto from 'crypto';
+import { Prisma } from '@prisma/client';
+import { RedisService } from '../redis/redis.service';
+import { pdfgeneration } from './gdpr_info_gen'
+import { WsException } from '@nestjs/websockets'
+import { count } from 'console'
+
+@Injectable()
+export class AdminService {
+    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
+
+    private async notifyAnalytics() {
+        try {
+            await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+    }
+
+    async verifyTokenService(request: Request) {
+        const requestUser: any = request['user']
+        return { message: 'token is valid', role: requestUser.role, id: requestUser.user_id }
+    }
+
+    async loginAdminService(dto: loginDto, response: Response) {
+        try {
+            const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
+            if (!user || !user.password)
+                throw new UnauthorizedException('email or password incorrect')
+            if (user.delete_at && user.deleted_by_admin)
+                throw new UnauthorizedException('email or password incorrect')
+            if (user.delete_at && !user.deleted_by_admin)
+                await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
+            const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('email or password incorrect')
+            if (user.role !== 'admin' && user.role !== 'superadmin')
+                throw new UnauthorizedException('email or password incorrect')
+            const code: number = crypto.randomInt(100000, 999999)
+            const updatedUser: users | null = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: { code_2fa: code.toString() }
+            })
+            if (!updatedUser || !updatedUser.code_2fa)
+                throw ''
+            await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
+            const payload = { user_id: user.user_id }
+            let token: string
+            try {
+                token = await this.jwt.signAsync(payload)
+            } catch {
+                throw new InternalServerErrorException('something went wrong, try again later')
+            }
+            response.cookie('token_2fa', token, {
+                httpOnly: true,
+                maxAge: 5 * 60 * 1000
+            })
+            return response.status(200).json('logged in successfully')
+        } catch(error) {
+            console.log('[LOGIN ADMIN ERROR]', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
+        try {
+            const token2fa = request.cookies.token_2fa
+            const requestUser: any = request['user']
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!user)
+                throw new UnauthorizedException('invalid or expired session, try to login again')
+            if (user.code_2fa !== dto.code)
+                throw new BadRequestException('verification code invalid')
+            await this.redis.set(`blacklist:${token2fa}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: token2fa,
+                    expires_at: new Date(requestUser.exp * 1000)
+                }
+            })
+            response.clearCookie('token_2fa')
+            await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
+            const new_payload = {
+                user_id : user.user_id,
+                role: user.role
+            }
+            let token: string
+            try {
+                token = await this.jwt.signAsync(new_payload)
+            } catch (error) {
+                console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
+                throw new InternalServerErrorException('something went wrong, try again later')
+            }
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'user logged successfully' })
+        } catch (error) {
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getUsersService(dto: getUsersParamsDto) {
+        try {
+            let currentPage: number = Number(dto.page)
+            const whereFilters: any = { role: dto.role }
+            const limit: number = 10
+            if (dto.search) {
+                const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
+                if (searchContainsNumbers)
+                    whereFilters.phone = { contains: dto.search, mode: 'insensitive' }
+                else {
+                    whereFilters.OR = [
+                        { first_name: { contains: dto.search, mode: 'insensitive' } },
+                        { last_name: { contains: dto.search, mode: 'insensitive' } },
+                        { email: { contains: dto.search, mode: 'insensitive' } }
+                    ]
+                }
+            }
+            if (dto.startDate && dto.endDate) {
+                const startDate: Date = new Date(dto.startDate)
+                const endDate: Date = new Date(dto.endDate)
+                endDate.setHours(23, 59, 59, 999)
+                if (endDate < startDate)
+                    throw new BadRequestException('the end date can\'t be before the start date')
+                whereFilters.created_at = { gte: startDate, lte: endDate }
+            }
+            else if (dto.startDate)
+                whereFilters.created_at = { gte: new Date(dto.startDate) }
+            else if (dto.endDate)
+                whereFilters.created_at = { lte: new Date(dto.endDate) }
+            const [totalUsers, users] = await this.prisma.$transaction([
+                this.prisma.users.count({ where: whereFilters }),
+                this.prisma.users.findMany({
+                    select: {
+                        user_id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        role: true,
+                        created_at: true,
+                        delete_at: true
+                    },
+                    where: whereFilters,
+                    orderBy: { created_at: dto.orderby },
+                    skip: (currentPage - 1) * limit,
+                    take: limit
+                })
+            ])
+            const totalPages = Math.ceil(totalUsers / limit)
+            return { users, metadata: { totalPages } }
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async deleteUserService(user_id: string, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
+            if (!user)
+                throw new NotFoundException('user not found')
+            if (user.user_id !== requestUser.user_id)
+                throw new ForbiddenException('user can\'t delete theirselfs')
+            await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: {
+                    deleted_by_admin: true,
+                    delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
+                }
+            })
+            return { message: 'User deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE USER ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getPharamaciesService(dto: getPharmaciesParamsDto) {
+        try {
+            let currentPage: number = Number(dto.page)
+            const limit: number = 10
+            const whereFilters: any = { status: dto.status, region: dto.region, city: dto.city }
+            if (dto.search) {
+                const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
+                if (searchContainsNumbers)
+                    whereFilters.users = { phone: { contains: dto.search, mode: 'insensitive' } }
+                else {
+                    whereFilters.OR = [
+                        { name: { contains: dto.search, mode: 'insensitive' } },
+                        { users: {
+                            OR: [
+                                { first_name: { contains: dto.search, mode: 'insensitive' } },
+                                { last_name: { contains: dto.search, mode: 'insensitive' } }
+                            ]
+                        } }
+                    ]
+                }
+            }
+            if (dto.startDate && dto.endDate) {
+                const startDate: Date = new Date(dto.startDate)
+                const endDate: Date = new Date(dto.endDate)
+                endDate.setHours(23, 59, 59, 999)
+                if (endDate < startDate)
+                    throw new BadRequestException('the end date can\'t be before the start date')
+                whereFilters.created_at = { gte: startDate, lte: endDate }
+            }
+            else if (dto.startDate)
+                whereFilters.created_at = { gte: new Date(dto.startDate) }
+            else if (dto.endDate)
+                whereFilters.created_at = { lte: new Date(dto.endDate) }
+            const [totalPharmacies, pharmacies] = await this.prisma.$transaction([
+                this.prisma.pharmacies.count({ where: whereFilters }),
+                this.prisma.pharmacies.findMany({
+                    select: {
+                        ph_id: true,
+                        name: true,
+                        city: true,
+                        region: true,
+                        phone: true,
+                        longitude: true,
+                        latitude: true,
+                        status: true,
+                        created_at: true,
+                        users: { select: { first_name: true, last_name: true, email: true } }
+                    },
+                    where: whereFilters,
+                    orderBy: { created_at: dto.orderby },
+                    skip: (currentPage - 1) * limit,
+                    take: limit
+                })
+            ])
+            const totalPages = Math.ceil(totalPharmacies / limit)
+            return { pharmacies, metadata: { totalPages } }
+        } catch(error) {
+            console.log('[GET PHARMACIES ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
+        try {
+            if (dto.status === 'rejected') {
+                await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
+                this.mailer.sendRejectEmail(dto.email, dto.message)
+                return { message: 'pharmacy rejected' }
+            }
+            await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
+            this.mailer.sendAcceptEmail(dto.email)
+            return { message: 'pharmacy accepted' }
+        } catch(error) {
+            console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async deletePharmacyService(ph_id: string) {
+        try {
+            const pharmacy: pharmacies | null = await this.prisma.pharmacies.findUnique({ where: { ph_id } })
+            if (!pharmacy)
+                throw new NotFoundException('pharmacy not found')
+            await this.prisma.pharmacies.delete({ where: { ph_id } })
+            return { message: 'pharmacy deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE PHARMACY ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+    
+    async getAdminsService() {
+        try {
+            const admins = await this.prisma.users.findMany({
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    email: true,
+                    phone: true,
+                    role: true
+                },
+                where: {
+                    role: {
+                        in: ['superadmin', 'admin']
+                    },
+                    delete_at: null
+                }
+            })
+            return { admins }
+        } catch(error) {
+            console.log('[GET ADMINS ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async addAdminService(dto: addAdminDto) {
+        try {
+            const hashed_password: string = await bcrypt.hash(dto.password, 10)
+            await this.prisma.users.create({
+                data: {
+                    first_name: dto.firstName,
+                    last_name: dto.lastName,
+                    email: dto.email,
+                    phone: dto.phone_number,
+                    region: dto.region,
+                    city: dto.city,
+                    role: dto.role,
+                    password: hashed_password
+                }
+            })
+            this.notifyAnalytics()
+            return { message: 'Admin created successfully' }
+        } catch(error) {
+            console.log('[ADD ADMINS ERROR]', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code == 'P2002')
+                    throw new ConflictException('email already in use')
+            }
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async updateAdminEmailService(dto: updateAdminEmailDto, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            if (!admin.password)
+                throw new UnauthorizedException('password incorrect')
+            const passwordCheck: boolean = await bcrypt.compare(dto.emailPassword, admin.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('password incorrect')
+            await this.prisma.users.update({
+                where: { user_id: requestUser.user_id },
+                data: { email: dto.email }
+            })
+            return { message: 'email updated successfully' }
+        } catch(error) {
+            console.log('[UPDATE ADMIN EMAIL ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async updateAdminPasswordService(dto: updateAdminPasswordDto, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            if (!admin.password)
+                throw new UnauthorizedException('password incorrect')
+            const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword, admin.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('password incorrect')
+            await this.prisma.users.update({
+                where: { user_id: requestUser.user_id },
+                data: { password: dto.newPassword }
+            })
+            return { message: 'password changed successfully' }
+        } catch(error) {
+            console.log('[UPDATE ADMIN password ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+    
+    async deleteAdminService(id: string, request: Request) {
+        try {
+            const requestUser: any = request['user']
+            const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: id } })
+            if (!admin)
+                throw new NotFoundException('user not found')
+            if (admin.user_id === requestUser.user_id)
+                throw new ForbiddenException('admin can\'t delete theirselfs')
+            await this.prisma.users.update({
+                where: { user_id: admin.user_id },
+                data: {
+                    deleted_by_admin: true,
+                    delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
+                }
+            })
+            return { message: 'User deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE USER ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async registerPharmacy(dto: CreatePharmacyDto) {
+    try {
+        const pharmacy = await this.prisma.pharmacies.create({
+        data: {
+            name: dto.name,
+            phone: dto.phone,
+            inpe: dto.inpe,
+            rc: dto.rc,
+            patente: dto.patente,
+            longitude: dto.longitude,
+            latitude: dto.latitude,
+            region: dto.region,
+            city: dto.city,
+            user_id: dto.user_id,
+        },
+        });
+        return pharmacy;
+    } catch (error) {
+        console.log('[REGISTER PHARMACY ERROR]', error)
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const field = (error.meta?.target as string[])?.join(', ');
+        throw new ConflictException(`${field} already in use`);
+        }
+        throw new InternalServerErrorException('failed to register pharmacy');
+    }
+    }
+
+    async logoutAdminService(request: Request, response: Response) {
+        try {
+            const access_token: string | null = request.cookies.access_token
+            if (access_token) {
+                response.clearCookie('access_token')
+                const decoded_payload = this.jwt.decode(access_token)
+                if (decoded_payload && decoded_payload.exp) {
+                    await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
+                    await this.prisma.blacklisted_tokens.create({     
+                        data: {
+                            token: access_token,
+                            expires_at: new Date(decoded_payload.exp * 1000)
+                        }
+                    })
+                }
+            }
+            return response.status(200).json({ message: 'logged out successfully' })
+        } catch(error) {
+            console.log('[LOGOUT USER ERROR]: ', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async addProductService(dto: AddProductDto) {
+        try {
+            const product = await this.prisma.products.create({data: {...dto,}})
+            return {
+                message: 'product added successfully',
+                product: {
+                    ...product,
+                    ppm_price: product.ppm_price.toNumber(),
+                    base_remboursement: product.base_remboursement?.toNumber() ?? null,
+                }
+            }
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                throw new ConflictException('a product with this name already exists')
+            }
+            console.log('[ADD PRODUCT ERROR]', error)
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async getProductsService(dto: getProductsParamsDto) {
+        try {
+            let currentPage: number = Number(dto.page)
+            const whereFilters: any = {}
+            const limit: number = 10
+            if (dto.search)
+                whereFilters.name = { contains: dto.search, mode: 'insensitive' }
+            if (dto.verify)
+                whereFilters.verified = dto.verify === 'Yes'
+            if (dto.isReimbursable)
+                whereFilters.is_reimbursable = dto.isReimbursable === 'Yes'
+            if (dto.ppmEndPrice && dto.ppmStartPrice) {
+                const ppmStartPrice = Number(dto.ppmStartPrice)
+                const ppmEndPrice = Number(dto.ppmEndPrice)
+                if (ppmEndPrice < ppmStartPrice)
+                    throw new BadRequestException('ppm end price can\'t be less ppm start price')
+                whereFilters.ppm_price = { gte: dto.ppmStartPrice, lte: dto.ppmEndPrice }
+            }
+            else if (dto.ppmStartPrice)
+                whereFilters.ppm_price = { gte: Number(dto.ppmStartPrice) }
+            else if (dto.ppmEndPrice)
+                whereFilters.ppm_price = { lte: Number(dto.ppmEndPrice) }
+            const [totalProducts, tmpProducts] = await this.prisma.$transaction([
+                this.prisma.products.count({ where: whereFilters }),
+                this.prisma.products.findMany({
+                    select: {
+                        pr_id: true,
+                        name: true,
+                        form: true,
+                        dosage: true,
+                        manufacturer: true,
+                        amm_number: true,
+                        ppm_price: true,
+                        tableau: true,
+                        is_reimbursable: true,
+                        code_tarif_reference: true,
+                        base_remboursement: true,
+                        verified: true,
+                        category: true
+                    },
+                    where: whereFilters,
+                    skip: (currentPage - 1) * limit,
+                    take: limit
+                })
+            ])
+            const products = tmpProducts.map(product => ({
+                ...product,
+                ppm_price: product.ppm_price.toNumber(),
+                base_remboursement: product.base_remboursement?.toNumber(),
+                amm_number: product.amm_number !== null ? Number(product.amm_number) : null
+            }))
+            const totalPages = Math.ceil(totalProducts / limit)
+            return { products, metadata: { totalPages } }
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async verifyRejectProductService(dto: verifyRejectProductDto) {
+        try{
+            if (!dto.verify) {
+                await this.prisma.products.delete({ where: { pr_id: dto.pr_id } })
+                return { message: 'product rejected' }
+            }
+            await this.prisma.products.update({ where: { pr_id: dto.pr_id }, data: { verified: true } })
+            return { message: 'product verified' }
+        } catch(error) {
+            console.log('[GET USERS ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async deleteProductService(pr_id: string) {
+        try {
+            const product: products | null = await this.prisma.products.findUnique({ where: { pr_id } })
+            if (!product)
+                throw new NotFoundException('product not found')
+            await this.prisma.products.delete({ where: { pr_id } })
+            return { message: 'product deleted successfully' }
+        } catch(error) {
+            console.log('[DELETE PRODUCT ERROR]:', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end }, in_stock },
+            select: { created_at: true } 
+        })
+        const days: {key: string, label: string, total: number}[] = []
+        for (let day =  new Date(start); day < end; day.setDate(day.getDate() + 1)) {
+            days.push({
+                key: day.toDateString(),
+                label: day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', }).replace(' ', '/'),
+                total: 0
+            })
+        }
+        for (const row of rows) {
+            const day = days.find(d => d.key === row.created_at?.toDateString())
+            if (day)
+                day.total++
+        }
+        return days.map(({label, total}) => ({label, total}))
+    }
+
+    private async getListedProductsYear(start: Date, end: Date, in_stock: boolean) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end }, in_stock},
+            select: { created_at: true }
+        })
+
+        const months: { key: string , label: string, total: number}[] = []
+        for(let day = new Date(start); day < end; day.setMonth(day.getMonth() + 1)) {
+            months.push({
+                key: `${day.getFullYear()} - ${day.getMonth()}`,
+                label:  day.toLocaleDateString('en-GB', { month: 'short', }),
+                total: 0
+            })
+        }
+        for (const row of rows) {
+            const month = months.find(m => m.key === `${row.created_at?.getFullYear()} - ${row.created_at?.getMonth()}`)
+            if (month)
+                month.total++
+        }
+        return months.map(({label, total}) => ({label, total}))
+    }
+
+    async getOutOfStockProducts() {
+        const now = new Date()
+
+        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
+        const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
+        const yearEnd = new Date(now.getFullYear(), now.getMonth())
+
+        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd, false)
+        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd, false)
+        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd, false)
+
+        return { weekListedProducts, monthListedProducts, yearListedProducts }
+    }
+
+    async getAnalyticsService(dto: listedProductsBarDto) {
+        const now = new Date()
+        const thisMonth = new Date(now.getFullYear(), now.getMonth())
+
+        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
+        const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
+        const yearEnd = new Date(now.getFullYear(), now.getMonth())
+
+        const totalUsers = await this.prisma.users.count()
+        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
+        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
+        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
+
+        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
+        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
+        const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
+        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
+
+        let listedProductsStats: { label: string, total: number }[] = []
+        if (dto.period === 'week')
+            listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+        else if (dto.period === 'month')
+            listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
+        else if (dto.period === 'year')
+            listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
+
+        const tmpRegions = await this.prisma.pharmacies.groupBy({
+            by: ["region"],
+            where: { status: 'accepted' },
+            _count: { _all: true }
+        })
+        const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
+        
+        const tmpCities = await this.prisma.pharmacies.groupBy({
+            by: ["city"],
+            where: { status: 'accepted', region: dto.region },
+            _count: { _all: true }
+        })
+        const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+
+        return {
+            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+            totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+            listedProductsStats,
+            regions, cities
+        }
+    }
+
+    async deleteuser(req: Request)
+    {
+        try
+        {
+            const payload: any = req['user'];
+            if (!payload)
+                throw new InternalServerErrorException('somthing went wrong');
+            
+            const user = await this.prisma.users.findUnique({
+                where: {user_id: payload.user_id }
+            })
+
+            if (!user)
+                throw new NotFoundException('User Not Found');
+    
+            const deletion_date = new Date();
+            deletion_date.setDate(deletion_date.getDate() + 14);
+    
+            const update = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: {
+                    delete_at: deletion_date
+                }
+            })
+    
+            const formated_date  = deletion_date.toLocaleDateString('en-GB', {
+                timeZone: 'UTC',
+                day: 'numeric',
+                month: 'numeric',
+                year: 'numeric',
+            })
+    
+            this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
+        } catch(error) {
+            console.log('[GDPR DELETE REQUEST]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+
+    async requestData(req: Request)
+    {
+        try{
+            const payload: any = req['user'];
+            if (!payload)
+                throw new InternalServerErrorException('somthing went wrong');
+            
+            const user = await this.prisma.users.findUnique({
+                where: { user_id: payload.user_id }
+            })
+    
+            if (!user)
+                throw new NotFoundException('User Not Found');
+
+            const buff = await this.pdfgen.gen(user);
+            if (buff)
+            {
+                this.mailer.sendDataExport(user.email, buff);
+            }
+        } catch(error) {
+            console.log('[GDPR PDF GENERATION]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('something went wrong, try again later')
+        }
+    }
+}

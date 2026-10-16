@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+@theme {
+  --color-primary: #006948;
+  --color-second: #85F8C4;
+  --color-tertiary: #914441;
+  --shadow-left-primary: -15px 0 20px -5px #006948;
+}
+
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+} */
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Add this to your globals.css file */
+
+/* 1. Makes the hover state green */
+.react-datepicker__day:hover {
+    background-color: #43A047 !important; /* Tailwind green-600 */
+    color: white !important;
+}
+
+/* 2. Makes the currently selected day green */
+.react-datepicker__day--selected, 
+.react-datepicker__day--keyboard-selected {
+    background-color: #388E3C !important; /* Tailwind green-700 */
+    color: white !important;
+}

@@ -4,20 +4,36 @@ import Logo from './nav_comps/Logo';
 import { motion } from 'framer-motion';
 import { poppins } from '../app/fonts';
 import { LogOut } from 'lucide-react';
-import { nls } from './nav_comps/nls';
-import { useRouter } from 'next/navigation';
+import { nls, nls_type } from './nav_comps/nls';
+import { useRouter, usePathname } from 'next/navigation';
 import { set_toast } from '@/lib/toast';
+import { useEffect, useState } from 'react';
+import { admin_nls } from '@/app/admin/ui/nav_comps/nls';
 
+
+const Paths = [
+  "admin"
+];
 
 export default function SideBar()
 {
     const router = useRouter();
+    const path = usePathname();
+    const [links, setLinks] = useState<nls_type[]>(nls)
+
+    useEffect(() => {
+        const arr = path.split("/");
+        if (arr.some((seg) => Paths.includes(seg))){
+            setLinks(admin_nls);
+        }
+    }, [])
+
 
     return (
         <nav className={`hidden md:flex bg-[#F3F4F5] h-screen sticky top-0 w-75 md:flex-col justify-center items-center ${poppins.className}`}>
             <Logo className="flex items-center justify-center h-25 my-5 -ml-5" />
             <div className='flex flex-1 flex-col items-center justify-center min-w-full gap-4.5 mt-2'>
-                {nls.map(l => (
+                {links.map(l => (
                     <NavLink key={l.name} name={l.name} icon={l.icon} link={l.href} />
                 ))}
                 <motion.button

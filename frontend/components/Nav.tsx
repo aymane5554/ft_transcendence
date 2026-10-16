@@ -16,6 +16,8 @@ const authPaths = [
   "onbroading",
   "reset-password",
   "dashboard",
+  "login-admin",
+  "admin"
 ];
 
 const Nav = () => {
