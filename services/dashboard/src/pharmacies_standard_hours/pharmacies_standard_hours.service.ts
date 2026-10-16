@@ -150,7 +150,7 @@ export class PharmaciesStandardHoursService {
         return {todayshedule};
     }
 
-    async openpharmaciesnow(city: string, user_id: string)
+    async openpharmaciesnow(city: string)
     {
         const checkdayornight = (militarytime: string): boolean => {
             const hour = parseInt(militarytime.slice(0, 2), 10);
@@ -184,13 +184,6 @@ export class PharmaciesStandardHoursService {
             todaynum = today - 1;
         else
             todaynum = -1;
-
-        const user = await this.prisma.users.findUnique({
-            where: { user_id: user_id },
-            select: {
-                city: true,
-            }
-        })
         
 
         const data = await this.prisma.pharmacies.findMany({
@@ -264,7 +257,6 @@ export class PharmaciesStandardHoursService {
         }))
 
         return {
-            user_city: user?.city,
             data: formatted
         };
     }

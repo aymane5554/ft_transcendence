@@ -4,9 +4,9 @@ import Link from "next/link";
 import { pharmacies } from "@/app/open_pharmacies/page";
 
 
-export default function PharmacyCard({pharmacy}: {pharmacy: pharmacies}) {
+export default function PharmacyCard({pharmacy, className, onHover}: {pharmacy: pharmacies, className?: string, onHover?: (isHovered: boolean) => void;}) {
   return (
-    <div className="flex w-full flex-col border border-gray-200 rounded-2xl">
+    <div className={`flex w-full flex-col border border-gray-200 rounded-2xl ${className}`} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
       <div className="flex flex-col gap-2 px-4 pt-4 pr-8">
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-medium text-green-700">
