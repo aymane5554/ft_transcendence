@@ -1,4 +1,3 @@
-import { div } from "framer-motion/client";
 import {type Medicament} from "../types/productPageTypes"
 
 type ProductDetailsProps = {
@@ -7,11 +6,18 @@ type ProductDetailsProps = {
 }
 export default function ProductDetails({medicament, setCurrent} : ProductDetailsProps)
 {
-    console.log(medicament)
+    
     if (medicament === null)
-        return;
+        return null;
     return(
-        <div className="fixed flex items-center inset-0 z-50 backdrop-blur-sm">
+        <div
+            className="fixed overflow-y-auto flex items-center inset-0 z-50 backdrop-blur-sm p-8"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                    setCurrent(null);
+                }
+            }}
+        >
             <div className="m-auto w-full max-w-2xl border border-mist-300 rounded-2xl bg-white">
                    <div className="flex justify-end">
                         <span className="material-symbols-outlined !text-3xl text-red-900  m-1 cursor-pointer" onClick={() =>{

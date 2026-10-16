@@ -32,9 +32,9 @@ export class PharmaciesStandardHoursController {
 
     @Get('open_pharmacies_now/:city')
     @HttpCode(HttpStatus.OK)
-    open_pharmacies_now(@Param('city') city: string)
+    open_pharmacies_now(@Param('city') city: string, @currentUser('user_id') id: string)
     {
-        return this.PharmaciesStandardHoursService.openpharmaciesnow(city);
+        return this.PharmaciesStandardHoursService.openpharmaciesnow(city, id);
     }
 }
 

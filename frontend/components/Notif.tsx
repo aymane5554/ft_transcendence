@@ -1,45 +1,91 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import { socket } from "@/lib/socket";
 import { Bell } from "lucide-react";
 
-const sampleNotifications = [
-  {
-    id: 1,
-    title: "New product added",
-    message: "Doliprane 1000mg is now available.",
-    time: "2 min ago",
-  },
-  {
-    id: 2,
-    title: "Low stock",
-    message: "Only 3 units of Vitamin C Serum left.",
-    time: "1 h ago",
-  },
-  {
-    id: 3,
-    title: "Out of stock",
-    message: "Hand Sanitizer 500ml is sold out.",
-    time: "Yesterday",
-  },
-  {
-    id: 4,
-    title: "Out of stock",
-    message: "Hand Sanitizer 500ml is sold out.",
-    time: "Yesterday",
-  },
-  {
-    id: 5,
-    title: "Out of stock",
-    message: "Hand Sanitizer 500ml is sold out.",
-    time: "Yesterday",
-  },
-];
+type Notification = {
+  id: string;
+  message: string;
+  created_at: string;
+  is_read: boolean;
+  lpr_id: string | null;
+};
+
+type NotificationsResponse = {
+  notif: Notification[];
+  nextCursor: string | null;
+};
+
+type LiveNotification = Pick<Notification, "id" | "message" | "lpr_id">;
+
+const NOTIFICATIONS_URL =
+  process.env.NEXT_PUBLIC_NOTIF_URL ?? "http://localhost:4040";
 
 const Notif = () => {
-  const [isConnected, setIsConnected] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  async function fetchNotifications(cursor?: string | null) {
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+    const response = await fetch(`${NOTIFICATIONS_URL}/notifications${query}`, {
+      credentials: "include",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message ?? "Unable to load notifications.");
+    }
+
+    return data as NotificationsResponse;
+  }
+
+  async function loadNotifications() {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await fetchNotifications();
+      setNotifications(data.notif);
+      setNextCursor(data.nextCursor);
+      setHasLoaded(true);
+    } catch (loadError) {
+      const message =
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load notifications.";
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function loadMoreNotifications() {
+    if (!nextCursor || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    setError(null);
+    try {
+      const data = await fetchNotifications(nextCursor);
+      setNotifications((current) => [...current, ...data.notif]);
+      setNextCursor(data.nextCursor);
+    } catch (loadError) {
+      const message =
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load more notifications.";
+      setError(message);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }
+
   function handleClickOutside(e: MouseEvent) {
     if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
       setIsOpen(false);
@@ -51,18 +97,36 @@ const Notif = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
   useEffect(() => {
-    socket.on("connect", () => {
-      setIsConnected(true);
-    });
+    if (isOpen && !hasLoaded) {
+      void loadNotifications();
+    }
+  }, [hasLoaded, isOpen]);
+
+  useEffect(() => {
+    const handleLiveNotification = (notification: LiveNotification) => {
+      const incoming: Notification = {
+        ...notification,
+        created_at: new Date().toISOString(),
+        is_read: false,
+      };
+
+      setNotifications((current) => [
+        incoming,
+        ...current.filter((item) => item.id !== incoming.id),
+      ]);
+    };
+
+    socket.on("notification", handleLiveNotification);
     socket.connect();
+
     return () => {
-      socket.off("connect", () => {
-        setIsConnected(false);
-      });
+      socket.off("notification", handleLiveNotification);
       socket.disconnect();
     };
   }, []);
+
   return (
     <div ref={menuRef} className="relative px-1 sm:px-5">
       <button
@@ -82,18 +146,51 @@ const Notif = () => {
           </div>
 
           <ul className="max-h-[40vh] divide-y divide-(--borders) overflow-y-auto">
-            {sampleNotifications.map((n) => (
-              <li key={n.id} className="min-w-0 px-3 py-3 sm:px-4">
-                <p className="wrap-break-word text-sm font-medium text-(--text-primary)">
-                  {n.title}
+            {isLoading && (
+              <li className="px-3 py-4 text-sm text-(--text-secondary) sm:px-4">
+                Loading notifications...
+              </li>
+            )}
+
+            {!isLoading && error && (
+              <li className="px-3 py-4 text-sm text-red-600 sm:px-4">
+                {error}
+              </li>
+            )}
+
+            {!isLoading && !error && notifications.length === 0 && (
+              <li className="px-3 py-4 text-sm text-(--text-secondary) sm:px-4">
+                No notifications yet.
+              </li>
+            )}
+
+            {notifications.map((notification) => (
+              <li
+                key={notification.id}
+                className={`min-w-0 px-3 py-3 sm:px-4 ${
+                  notification.is_read ? "" : "bg-(--secondary)/10"
+                }`}
+              >
+                <p className="wrap-break-word text-sm text-(--text-primary)">
+                  {notification.message}
                 </p>
-                <p className="wrap-break-word text-sm text-(--text-secondary)">
-                  {n.message}
-                </p>
-                <span className="text-xs text-(--text-caption)">{n.time}</span>
+                <span className="text-xs text-(--text-caption)">
+                  {new Date(notification.created_at).toLocaleString()}
+                </span>
               </li>
             ))}
           </ul>
+
+          {nextCursor && (
+            <button
+              type="button"
+              onClick={() => void loadMoreNotifications()}
+              disabled={isLoadingMore}
+              className="w-full border-t border-(--borders) px-3 py-3 text-sm font-medium text-(--tertiary) hover:bg-(--secondary)/20 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+            >
+              {isLoadingMore ? "Loading..." : "Load more"}
+            </button>
+          )}
         </div>
       )}
     </div>

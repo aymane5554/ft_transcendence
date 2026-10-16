@@ -24,19 +24,28 @@ export class OpenPharmaciesService {
         };
 
         const current_date = new Date();
-        const today = current_date.getDay();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        const today = guard_date.getUTCDay();
         let todaynum = -1;
+
         const current_hour = current_date.toLocaleTimeString('en-US',{
             timeZone: 'Africa/Casablanca',
-            hour12: false,
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
         });
-        const isDaytime = checkdayornight(current_hour); 
+
+        const isDaytime = checkdayornight(current_hour);
+
         if ((today >= 1 && today <= 5))
             todaynum = today - 1;
         else
             todaynum = -1;
+
         const data = this.prisma.pharmacies.findMany({
             where: {
                 status: 'accepted',
@@ -57,7 +66,7 @@ export class OpenPharmaciesService {
                     {
                         pharmacy_guards: {
                             some: {
-                                guard_date: current_date,
+                                guard_date: guard_date,
                                 OR: [
                                     { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
                                     { type: guard_type.HEURES }
@@ -100,19 +109,28 @@ export class OpenPharmaciesService {
         };
 
         const current_date = new Date();
-        const today = current_date.getDay();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        const today = guard_date.getUTCDay();
         let todaynum = -1;
+
         const current_hour = current_date.toLocaleTimeString('en-US',{
             timeZone: 'Africa/Casablanca',
-            hour12: false,
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
         });
-        const isDaytime = checkdayornight(current_hour); 
+
+        const isDaytime = checkdayornight(current_hour);
+
         if ((today >= 1 && today <= 5))
             todaynum = today - 1;
         else
             todaynum = -1;
+
         const data = this.prisma.pharmacies.findMany({
             where: {
                 city,
@@ -134,7 +152,7 @@ export class OpenPharmaciesService {
                     {
                         pharmacy_guards: {
                             some: {
-                                guard_date: current_date,
+                                guard_date: guard_date,
                                 OR: [
                                     { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
                                     { type: guard_type.HEURES }
@@ -176,19 +194,28 @@ export class OpenPharmaciesService {
         };
 
         const current_date = new Date();
-        const today = current_date.getDay();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        const today = guard_date.getUTCDay();
         let todaynum = -1;
+
         const current_hour = current_date.toLocaleTimeString('en-US',{
             timeZone: 'Africa/Casablanca',
-            hour12: false,
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
         });
-        const isDaytime = checkdayornight(current_hour); 
+
+        const isDaytime = checkdayornight(current_hour);
+
         if ((today >= 1 && today <= 5))
             todaynum = today - 1;
         else
             todaynum = -1;
+
         const data = this.prisma.pharmacies.findMany({
             where: {
                 region,
@@ -210,7 +237,7 @@ export class OpenPharmaciesService {
                     {
                         pharmacy_guards: {
                             some: {
-                                guard_date: current_date,
+                                guard_date: guard_date,
                                 OR: [
                                     { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
                                     { type: guard_type.HEURES }

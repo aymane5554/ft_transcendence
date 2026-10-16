@@ -1,111 +1,145 @@
-import {type Medicament} from "../types/productPageTypes"
-
+import { useEffect, useState } from "react";
+import { type Medicament } from "../types/productPageTypes";
+import { getSubscriptionState, subscribe, unsubscribe } from "@/lib/notif";
 
 type MedicamentCardProps = {
-    medicament: Medicament,
-    current: Medicament | null,
-    setCurrent: React.Dispatch<React.SetStateAction<Medicament | null>>
-}
+  medicament: Medicament;
+  current: Medicament | null;
+  setCurrent: React.Dispatch<React.SetStateAction<Medicament | null>>;
+};
 
-export default function MedicamentCard({medicament, current, setCurrent} : MedicamentCardProps )
-{
+const unsubscribed_style =
+  "flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 hover:text-red-700";
 
+const subscribed_style =
+  "flex h-10 w-10 items-center justify-center rounded-xl border border-green-200 bg-green-50 text-green-600 hover:border-green-300 hover:bg-green-100 hover:text-green-700";
 
-    return (
-        <div className="flex max-w-full min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-mist-300 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:gap-5 lg:p-6 mb-3">
-            <img
-                src="/pic.jpg"
-                alt=""
-                className="h-40 w-full rounded-lg object-cover sm:h-44 lg:h-40 lg:w-40 lg:flex-none"
-            />
+export default function MedicamentCard({
+  medicament,
+  current,
+  setCurrent,
+}: MedicamentCardProps) {
+  const [subState, setSubState] = useState(false);
+  useEffect(() => {
+    const getSubState = async function () {
+      try {
+        if (!medicament.id) return;
+        const data = await getSubscriptionState(medicament.id);
+        setSubState(Boolean(data.watching));
+      } catch {}
+    };
+    getSubState();
+  }, []);
+  async function HandleSubscription() {
+    if (!medicament.id) return;
+    try {
+      if (subState) {
+        const data = await unsubscribe(medicament.id);
+        setSubState(Boolean(data.watching));
+        return;
+      } else {
+        const data = await subscribe(medicament.id);
+        setSubState(Boolean(data.watching));
+        return;
+      }
+    } catch {}
+  }
+  return (
+    <div className="flex max-w-full min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-mist-300 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:gap-5 lg:p-6 mb-3">
+      <img
+        src="/pic.jpg"
+        alt=""
+        className="h-40 w-full rounded-lg object-cover sm:h-44 lg:h-40 lg:w-40 lg:flex-none"
+      />
 
-            <div className="min-w-0 flex-1">
-                <div>
-                    <div >
-                        <div className="flex min-w-0 items-center gap-2">
-                            <h3 className="min-w-0 break-words text-xl font-semibold sm:text-2xl lg:text-3xl">
-                                {medicament.products?.name}
-                            </h3>
-                            {medicament.products?.verified && (
-                                <span className="material-symbols-outlined shrink-0 text-base text-green-600 sm:text-lg">
-                                    verified
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="flex flex-col gap-2 pb-3 pt-3 text-base sm:text-lg xl:flex-row xl:items-center xl:gap-6">
-                            <div className="flex min-w-0 items-center gap-2">
-                                <span className="material-symbols-outlined shrink-0 text-xl text-gray-700 sm:text-2xl">
-                                    local_pharmacy
-                                </span>
-                                <h3 className="min-w-0 break-words text-sm sm:text-base">{medicament.pharmacies?.name}</h3>
-                            </div>
-
-                            <div className="flex min-w-0 items-center gap-2">
-                                <span className="material-symbols-outlined shrink-0 text-xl text-green-600 sm:text-2xl">
-                                    location_on
-                                </span>
-                                <div className="min-w-0 break-words text-sm sm:text-base">{medicament.pharmacies?.city}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div className="pt-1 flex justify-end">
-                    <h1 className="text-xl font-bold text-green-900 sm:text-2xl ">
-                        {medicament.products?.ppm_price} Dhs
-                    </h1>
-                </div>
-
-                <hr className="my-4 border-mist-300" />
-
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex flex-wrap gap-2">
-                        {
-                            !medicament.in_stock ? (
-                            <div className="rounded-xl bg-red-700 px-3 py-2 text-sm font-medium text-white sm:text-base">
-                                No stock
-                            </div>
-                        ) : Number(medicament.quantity ) < 10 ? (
-                            <div className="rounded-xl bg-red-200 px-3 py-2 text-sm font-medium text-red-900 sm:text-base">
-                                Low stock
-                            </div>
-                        ) :
-                        (
-                            <div className="rounded-xl bg-mist-200 px-3 py-2 text-sm font-medium text-gray-700 sm:text-base">
-                                In stock
-                            </div>
-                        )
-                        }
-                    </div>
-
-                    <div className="flex items-center gap-2 justify-end">
-                        <button
-                            type="button"
-                            className="flex items-center gap-2 rounded-xl border border-mist-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:border-green-700 hover:text-green-800 sm:text-base"
-                            onClick={() =>{
-                                if (current === medicament)
-                                    return;
-                                setCurrent(medicament);
-                            }}
-                        >
-                            <span className="material-symbols-outlined text-base sm:text-lg">visibility</span>
-                            View details
-                        </button>
-
-                        
-                        <button
-                            type="button"
-                            aria-label="Notify me"
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 hover:text-red-700"
-                        >
-                            <span className="material-symbols-outlined text-lg sm:text-xl">notification_add</span>
-                        </button>
-                        
-                    </div>
-                </div>
+      <div className="min-w-0 flex-1">
+        <div>
+          <div>
+            <div className="flex min-w-0 items-center gap-2">
+              <h3 className="min-w-0 break-words text-xl font-semibold sm:text-2xl lg:text-3xl">
+                {medicament.products?.name}
+              </h3>
+              {medicament.products?.verified && (
+                <span className="material-symbols-outlined shrink-0 text-base text-green-600 sm:text-lg">
+                  verified
+                </span>
+              )}
             </div>
+
+            <div className="flex flex-col gap-2 pb-3 pt-3 text-base sm:text-lg xl:flex-row xl:items-center xl:gap-6">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="material-symbols-outlined shrink-0 text-xl text-gray-700 sm:text-2xl">
+                  local_pharmacy
+                </span>
+                <h3 className="min-w-0 break-words text-sm sm:text-base">
+                  {medicament.pharmacies?.name}
+                </h3>
+              </div>
+
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="material-symbols-outlined shrink-0 text-xl text-green-600 sm:text-2xl">
+                  location_on
+                </span>
+                <div className="min-w-0 break-words text-sm sm:text-base">
+                  {medicament.pharmacies?.city}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="pt-1 flex justify-end">
+          <h1 className="text-xl font-bold text-green-900 sm:text-2xl ">
+            {medicament.products?.ppm_price} Dhs
+          </h1>
         </div>
 
-    )
+        <hr className="my-4 border-mist-300" />
+
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {!medicament.in_stock ? (
+              <div className="rounded-xl bg-red-700 px-3 py-2 text-sm font-medium text-white sm:text-base">
+                No stock
+              </div>
+            ) : Number(medicament.quantity) < 10 ? (
+              <div className="rounded-xl bg-red-200 px-3 py-2 text-sm font-medium text-red-900 sm:text-base">
+                Low stock
+              </div>
+            ) : (
+              <div className="rounded-xl bg-mist-200 px-3 py-2 text-sm font-medium text-gray-700 sm:text-base">
+                In stock
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 justify-end">
+            <button
+              type="button"
+              className="flex items-center gap-2 rounded-xl border border-mist-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:border-green-700 hover:text-green-800 sm:text-base"
+              onClick={() => {
+                if (current === medicament) return;
+                setCurrent(medicament);
+              }}
+            >
+              <span className="material-symbols-outlined text-base sm:text-lg">
+                visibility
+              </span>
+              View details
+            </button>
+
+            <button
+              type="button"
+              aria-label={subState ? "subscribed" : "Notify me"}
+              className={subState ? subscribed_style : unsubscribed_style}
+              onClick={HandleSubscription}
+            >
+              <span className="material-symbols-outlined text-lg sm:text-xl">
+                {subState ? "notifications_active" : "notification_add"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
