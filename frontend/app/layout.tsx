@@ -7,6 +7,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/toast";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -29,7 +30,7 @@ export default function RootLayout({
           <Suspense>{children}</Suspense>
         </main>
         <Footer />
-        <ToastContainer position="top-right" />
+        <Toaster />
       </body>
     </html>
   );
