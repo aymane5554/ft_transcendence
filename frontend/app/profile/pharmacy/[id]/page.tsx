@@ -21,6 +21,7 @@ import {
   Route,
 } from "lucide-react";
 import { set_toast } from "@/lib/toast";
+import { useRouter } from "next/navigation";
 
 type Pharmacy = {
   name: string;
@@ -30,10 +31,11 @@ type Pharmacy = {
   city: string | null;
   region: string | null;
   created_at: string | null;
-  users: { first_name: string; last_name: string } | null;
+  users: { first_name: string; last_name: string; user_id: string } | null;
 };
 
 export default function PublicPharmacyProfile() {
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const [pharmacy, setPharmacy] = useState<Pharmacy | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +64,7 @@ export default function PublicPharmacyProfile() {
 
   async function HandleConversation() {
     try {
+      if (!pharmacy?.users) return;
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_CHAT_BACKEND}/conversation`,
         {
@@ -70,7 +73,7 @@ export default function PublicPharmacyProfile() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ ph_id: params.id }),
+          body: JSON.stringify({ ph_id: pharmacy?.users.user_id }),
         },
       );
       const data = await res.json();
@@ -78,7 +81,8 @@ export default function PublicPharmacyProfile() {
         set_toast(data.message ?? data.error ?? data.detail, 0);
         return;
       }
-      //should redirect
+      router.push(`/chat?conversation=${encodeURIComponent(data.conv_id)}`);
+      set_toast("ts passed", 1);
     } catch (err) {
       console.log(err);
     }
