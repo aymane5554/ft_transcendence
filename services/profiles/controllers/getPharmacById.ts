@@ -16,6 +16,7 @@ export default async function getPharmacyById(req: Request, res: Response) {
         created_at: true,
         users: {
           select: {
+            user_id: true,
             first_name: true,
             last_name: true,
           },
