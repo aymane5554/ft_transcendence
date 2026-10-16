@@ -1,9 +1,10 @@
 import { poppins } from "@/app/fonts";
 import { LiaDirectionsSolid, LiaPhoneSolid } from "react-icons/lia";
 import Link from "next/link";
+import { pharmacies } from "@/app/open_pharmacies/page";
 
 
-export default function PharmacyCard() {
+export default function PharmacyCard({pharmacy}: {pharmacy: pharmacies}) {
   return (
     <div className="flex w-full flex-col border border-gray-200 rounded-2xl">
       <div className="flex flex-col gap-2 px-4 pt-4 pr-8">
@@ -14,7 +15,7 @@ export default function PharmacyCard() {
         </div>
 
         <h3 className={`${poppins.className} text-lg font-semibold`}>
-          Pharmacie Centrale
+          {pharmacy?.name}
         </h3>
 
         <p className={`${poppins.className} flex items-center gap-1 text-sm text-(--tertiary)`}>
@@ -33,20 +34,20 @@ export default function PharmacyCard() {
         <span className="flex flex-col leading-tight">
           <span className="text-[11px] text-gray-500">Phone</span>
           <span className={`${poppins.className} text-sm font-medium text-gray-900`}>
-            05 23 49 00 00
+            {pharmacy?.phone}
           </span>
         </span>
       </a>
 
       <div className="mt-4 flex items-center gap-2 border-t border-gray-100 p-4">
         <Link
-          href="/pharmacies/1"
+          href={`/profile/pharmacy/${pharmacy.ph_id}`}
           className="flex-1 rounded-xl bg-(--tertiary) px-3 py-2 text-center text-sm font-medium text-white transition hover:opacity-80"
         >
           Profile
         </Link>
         <a
-          href="https://www.google.com/maps/dir/?api=1&destination=32.88,-6.91"
+          href={`https://www.google.com/maps/dir/?api=1&destination=${pharmacy?.latitude},${pharmacy?.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-(--tertiary) bg-white px-3 py-2 text-sm font-medium text-(--tertiary) transition hover:opacity-80"
