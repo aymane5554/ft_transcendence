@@ -90,12 +90,12 @@ export default function AnalyticsDashboard() {
         }
     }, [])
 
-    console.log(topRegions)
-    console.log(cities)
-
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
+            <div className="flex items-center justify-end mx-5 my-5">
+                <button className="bg-white border border-gray-500 hover:opacity-80 px-5 py-1.5 rounded-xl text-sm text-gray-500 cursor-pointer ">Export CSV</button>
+            </div>
             <div className="mx-5 grid grid-cols-1 lg:grid-cols-4 gap-5">
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
                     <div className="flex items-center justify-between gap-2">
@@ -195,7 +195,7 @@ export default function AnalyticsDashboard() {
                                                     getStats('week', inStock, region)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'week' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                    periodLabel === 'week' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                                 }`}
                                             >
                                                 week
@@ -208,7 +208,7 @@ export default function AnalyticsDashboard() {
                                                     getStats('month', inStock, region)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'month' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                    periodLabel === 'month' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                                 }`}
                                             >
                                                 month
@@ -221,7 +221,7 @@ export default function AnalyticsDashboard() {
                                                     getStats('year', inStock, region)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'year' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                                    periodLabel === 'year' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                                 }`}
                                             >
                                                 year

@@ -112,45 +112,10 @@ export class acceptRejectPharmacyDto {
 	message?: string
 }
 
-export class CreatePharmacyDto {
-  @IsString()
-  name!: string;
-
-  @IsString()
-  @Matches(/^[0-9+ ]{9,15}$/, { message: 'invalid phone format' })
-  phone!: string;
-
-  @IsOptional()
-  @IsString()
-  inpe?: string;
-
-  @IsOptional()
-  @IsString()
-  rc?: string;
-
-  @IsOptional()
-  @IsString()
-  patente?: string;
-
-  @IsOptional()
-  @IsNumber()
-  longitude?: number;
-
-  @IsOptional()
-  @IsNumber()
-  latitude?: number;
-
-  @IsOptional()
-  @IsString()
-  region?: string;
-
-  @IsOptional()
-  @IsString()
-  city?: string;
-
-  @IsOptional()
-  @IsUUID()
-  user_id?: string; // owner, if linked at registration time
+export class getAdminsDto {
+    @IsOptional()
+    @IsIn(['admin', 'superadmin'], { message: 'role must be admin or superadmin' })
+    role?: 'admin' | 'superadmin'
 }
 
 export class addAdminDto {
@@ -262,45 +227,6 @@ export class verifyRejectProductDto {
 	@IsNotEmpty({ message: 'pr_id must not be empty' })
 	@IsUUID('4', { message: 'pr_id is not a valid UUID' })
 	pr_id!: string
-}
-
-export class AddProductDto {
-    @IsString()
-    @IsNotEmpty()
-    name!: string
-
-    @IsOptional() @IsString()
-    form?: string
-
-    @IsOptional() @IsString()
-    dosage?: string
-
-    @IsOptional() @IsString()
-    manufacturer?: string
-
-    @IsOptional() @IsString()
-    amm_number!: string
-
-    @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
-    ppm_price!: number
-
-    @IsOptional() @IsString() @Length(1, 1)
-    tableau?: string
-
-    @IsOptional() @IsBoolean()
-    is_reimbursable?: boolean
-
-    @IsOptional() @IsString()
-    code_tarif_reference?: string
-
-    @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
-    base_remboursement?: number
-
-    @IsOptional() @IsBoolean()
-    verified?: boolean
-
-    @IsOptional() @IsString()
-    category?: string
 }
 
 export class listedProductsBarDto {

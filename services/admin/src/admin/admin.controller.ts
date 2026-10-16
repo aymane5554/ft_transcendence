@@ -2,8 +2,9 @@ import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete,
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
-        CreatePharmacyDto, deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto,
-        getProductsParamsDto, verifyRejectProductDto, AddProductDto } from '../dto/admin.dto'
+        deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto,
+        getProductsParamsDto, verifyRejectProductDto, 
+        getAdminsDto} from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -67,7 +68,7 @@ export class AdminController {
 
     @Get('/admins')
     @UseGuards(AdminJWTGuard)
-    getAdmins() { return this.adminService.getAdminsService() }
+    getAdmins(@Query() dto: getAdminsDto) { return this.adminService.getAdminsService(dto) }
 
     @Post('/add-admin')
     @UseGuards(SuperadminJWTGuard)

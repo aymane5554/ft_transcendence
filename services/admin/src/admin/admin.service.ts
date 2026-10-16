@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import type { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, CreatePharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, AddProductDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto, getAdminsDto } from '../dto/admin.dto'
 import { pharmacies, products, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -10,6 +10,7 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen'
+import { first } from 'rxjs';
 
 @Injectable()
 export class AdminService {
@@ -28,7 +29,14 @@ export class AdminService {
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        return { message: 'token is valid', role: requestUser.role, id: requestUser.user_id, email: requestUser.email }
+        return { 
+            message: 'token is valid',
+            role: requestUser.role,
+            id: requestUser.user_id,
+            email: requestUser.email,
+            first_name: requestUser.first_name,
+            last_name: requestUser.last_name
+        }
     }
 
     async loginAdminService(dto: loginDto, response: Response) {
@@ -93,7 +101,10 @@ export class AdminService {
             await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
             const new_payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                email: user.email,
+                first_name: user.first_name,
+                last_name: user.last_name
             }
             let token: string
             try {
@@ -293,8 +304,17 @@ export class AdminService {
         }
     }
     
-    async getAdminsService() {
+    async getAdminsService(dto: getAdminsDto) {
         try {
+            let whereFilters
+            if (dto.role)
+                whereFilters = { role: dto.role }
+            else
+                whereFilters = {
+                    role: {
+                        in: ['superadmin', 'admin']
+                    }
+                }
             const admins = await this.prisma.users.findMany({
                 select: {
                     user_id: true,
@@ -304,12 +324,7 @@ export class AdminService {
                     phone: true,
                     role: true
                 },
-                where: {
-                    role: {
-                        in: ['superadmin', 'admin']
-                    },
-                    delete_at: null
-                }
+                where: whereFilters
             })
             return { admins }
         } catch(error) {
@@ -413,33 +428,6 @@ export class AdminService {
         }
     }
 
-    async registerPharmacy(dto: CreatePharmacyDto) {
-    try {
-        const pharmacy = await this.prisma.pharmacies.create({
-        data: {
-            name: dto.name,
-            phone: dto.phone,
-            inpe: dto.inpe,
-            rc: dto.rc,
-            patente: dto.patente,
-            longitude: dto.longitude,
-            latitude: dto.latitude,
-            region: dto.region,
-            city: dto.city,
-            user_id: dto.user_id,
-        },
-        });
-        return pharmacy;
-    } catch (error) {
-        console.log('[REGISTER PHARMACY ERROR]', error)
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        const field = (error.meta?.target as string[])?.join(', ');
-        throw new ConflictException(`${field} already in use`);
-        }
-        throw new InternalServerErrorException('failed to register pharmacy');
-    }
-    }
-
     async logoutAdminService(request: Request, response: Response) {
         try {
             const access_token: string | null = request.cookies.access_token
@@ -459,26 +447,6 @@ export class AdminService {
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
-            throw new InternalServerErrorException('something went wrong, try again later')
-        }
-    }
-
-    async addProductService(dto: AddProductDto) {
-        try {
-            const product = await this.prisma.products.create({data: {...dto,}})
-            return {
-                message: 'product added successfully',
-                product: {
-                    ...product,
-                    ppm_price: product.ppm_price.toNumber(),
-                    base_remboursement: product.base_remboursement?.toNumber() ?? null,
-                }
-            }
-        } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-                throw new ConflictException('a product with this name already exists')
-            }
-            console.log('[ADD PRODUCT ERROR]', error)
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }

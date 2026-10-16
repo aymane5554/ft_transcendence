@@ -70,8 +70,10 @@ export default function AdminsDashboard() {
     
     const [requestUserRole, setRequestUserRole] = useState<'admin' | 'superadmin'>('admin')
     const [requestUserId, setRequestUserId] = useState<string>('')
-    const thisAdmin = admins.find(u => u.user_id === requestUserId)
-    
+    const [requestUserEmail, setRequestUserEmail] = useState<string>('')
+    const [requestUserFirstname, setRequestUserFirstname] = useState<string>('')
+    const [requestUserLastname, setRequestUserLastname] = useState<string>('')
+
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
     }, [region])
@@ -79,6 +81,10 @@ export default function AdminsDashboard() {
     useEffect(() => {
         setCity(cities[0])
     }, [cities])
+
+    useEffect(() => {
+        fetchAdmins()
+    }, [selectedRole])
 
     useEffect(() => {
         async function verifyToken() {
@@ -91,6 +97,9 @@ export default function AdminsDashboard() {
                 }
                 setRequestUserRole(data.role)
                 setRequestUserId(data.id)
+                setRequestUserEmail(data.email)
+                setRequestUserFirstname(data.first_name)
+                setRequestUserLastname(data.last_name)
                 fetchAdmins()
                 return true
             } catch {}
@@ -101,7 +110,10 @@ export default function AdminsDashboard() {
     async function fetchAdmins() {
         try {
             setTableLoading(true)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admins`, { credentials: 'include' })
+            const params = new URLSearchParams()
+            if (selectedRole !== 'all')
+                params.append('role', selectedRole)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admins?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
                 set_toast(data.message, 0)
@@ -413,7 +425,7 @@ export default function AdminsDashboard() {
             )}
             <DashTile title="Admins Managment" desc="manage admins, change your password" />
             <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col max-h-175 overflow-hidden xl:col-span-3">
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col h-160 max-h-175 overflow-hidden xl:col-span-3">
                     <div className="flex justify-between px-6 py-4 border-b border-gray-200">
                         <h2 className={`text-lg font-bold text-(--tertiary)  ${poppins.className}`}>Admins</h2>
                         <Segmentedcontrol options={['all', 'admin', 'superadmin']} selected={selectedRole} setSelected={setSelectedRole} />
@@ -499,19 +511,20 @@ export default function AdminsDashboard() {
                     }
                 </div>
                 <div className="flex flex-col gap-6 xl:col-span-2">
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
                         <div className="px-6 py-4">
                             <div className="flex items-center gap-2">
-                                { thisAdmin ?
-                                    <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
-                                        {thisAdmin.first_name[0] + thisAdmin.last_name[0]}
-                                    </div>
-                                    :
-                                    <></>
-                                }
+                                <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
+                                    {
+                                        requestUserFirstname && requestUserLastname ?
+                                            requestUserFirstname[0] + requestUserLastname[0]
+                                        :
+                                            '—'
+                                    }
+                                </div>
                                 <div>
                                     <h2 className={`text-lg font-bold text-(--tertiary) ${poppins.className}`}>My account</h2>
-                                    <p className="text-gray-500">{thisAdmin ? thisAdmin.email : '—'}</p>
+                                    <p className="text-gray-500">{requestUserEmail}</p>
                                 </div>
                             </div>
                         </div>
@@ -606,7 +619,7 @@ export default function AdminsDashboard() {
                                     <button
                                         onClick={changePassword}
                                         disabled={updateLoading}
-                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:bg-green-800 rounded-lg cursor-pointer">
+                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg cursor-pointer">
                                         Update
                                         {!updateLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                     </button>
@@ -648,7 +661,7 @@ export default function AdminsDashboard() {
                                     <button
                                         onClick={updateEmail}
                                         disabled={updateLoading}
-                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:bg-green-800 rounded-lg cursor-pointer">
+                                        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg cursor-pointer">
                                         Update
                                         {!updateLoading ? <MdSystemUpdateAlt className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                     </button>

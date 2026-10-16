@@ -16,10 +16,11 @@ import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
 import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
 import { MdOutlineFactory, MdOutlineCategory, MdOutlineMedication } from "react-icons/md"
 import { IoMdPhotos } from "react-icons/io";
+import { p } from "framer-motion/client";
 
 interface Products {
     pr_id: string
@@ -162,7 +163,7 @@ export default function ProductsDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -241,7 +242,7 @@ export default function ProductsDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -425,7 +426,7 @@ export default function ProductsDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -475,47 +476,62 @@ export default function ProductsDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-4xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-fixed min-w-200 text-center border-collapse">
-                        <thead className="border-b border-gray-200">
+                    <table className="w-full table-fixed min-w-200 text-left border-collapse">
+                        <thead className="border-b border-gray-200 bg-gray-100">
                             <tr>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>manufacturer</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>ppm price</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right ${poppins.className}`}>ppm price</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>is reimbursable</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>verify</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}></th>
                             </tr>
                         </thead>
-                        <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
+                        <tbody className={`divide-y divide-gray-100 ${tableLoading ? 'blur' : ''}`}>
                             {products.length > 0 ? products.map((product => (
-                                <tr key={ product.pr_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setProductOpen(product)}>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { product.name } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { product.manufacturer } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { product.ppm_price } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
-                                        { product.is_reimbursable ? 'reimbursable' : 'not reimbursable'}
+                                <tr key={ product.pr_id } className="hover:bg-green-50 cursor-pointer" onClick={() => setProductOpen(product)}>
+                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900 font-bold"> { product.name } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900"> { product.manufacturer } </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm text-right font-medium text-gray-900"><span className="font-bold">{ product.ppm_price }</span> MAD </td>
+                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900">
+                                        {
+                                            product.is_reimbursable ? 
+                                                <div className="flex items-center gap-1 text-(--primary)">
+                                                    <FaCheck />
+                                                    <p>Reimbursable</p>
+                                                </div>
+                                            :
+                                                'Not reimbursable'
+                                        }
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
-                                            product.verified ? 'text-green-700' :
-                                            'text-orange-500'
+                                        <div className={`inline-flex items-center gap-1 text-wrap text-sm font-medium ${
+                                            product.verified ? 'text-(--tertiary) bg-green-100 px-3 rounded-2xl' :
+                                            'text-orange-500 bg-orange-100 px-3 rounded-2xl'
                                         }`}>
                                             {
-                                                product.verified ? <HiOutlineCheckCircle className="w-4 h-4 shrink-0" /> :
-                                                <HiOutlineClock className="w-4 h-4 shrink-0" />
+                                                product.verified ?
+                                                    <>
+                                                        <div className="bg-(--tertiary) w-2 h-2 rounded-4xl"></div>
+                                                        <p className="">Verified</p>
+                                                    </>
+                                                :
+                                                    <>
+                                                        <div className="bg-orange-500 w-2 h-2 rounded-4xl"></div>
+                                                        <p className="">Pending</p>
+                                                    </>
                                             }
-                                            {product.verified ? 'verified' : 'not verified'}
                                         </div>
                                     </td>
-                                    <td>
+                                    <td className="text-center">
                                         <button onClick={ (e) => { e.stopPropagation(); setProductDelete(product) } } className="cursor-pointer text-gray-500" >
                                             <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search ? 'couldn\'t fetch for products' : 'no products found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && verify === 'None' && isReimbursable === 'None' && !ppmStartPrice && !ppmEndPrice ? 'couldn\'t fetch for products' : 'no products found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (
@@ -529,13 +545,13 @@ export default function ProductsDashboard() {
                     <div className="flex gap-2">
                         <button 
                             disabled={ page <= 1 }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(0) }}
                         > Previous </button>
                         
                         <button 
                             disabled={ page >= totalPages }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(1) }}
                         > Next </button>
                     </div>
