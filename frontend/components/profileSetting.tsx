@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { set_toast } from "@/utils/toast";
+import { toast } from "@/components/ui/toast"
 
 type ProfileSettingProps = {
   open: boolean;
@@ -47,6 +48,8 @@ export default function ProfileSetting({
   const [passwordError, setPasswordError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [hasOauth, setHasOauth] = useState(false);
+  const [deletreq, setDeletreq] = useState(false);
+
   useEffect(() => {
     setIsTwoFactorEnabled(initialTwoFactorEnabled);
   }, [initialTwoFactorEnabled]);
@@ -115,13 +118,43 @@ export default function ProfileSetting({
     onEditProfile();
   };
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     onDeleteAccount?.();
     if (!onDeleteAccount) {
-      alert("Account deletion will be available soon.");
+      setDeletreq(true);
+        try
+        {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/deletereq`, {credentials: 'include'});
+
+          if (!res.ok)
+            throw new Error();
+
+          set_toast('Your Request Has Been Sent, Please Check Your Email', 1);
+          onSignOut?.();
+        }catch(err: any)
+        {
+          set_toast('Failed To Send Request, Please Try Again Later', 0);
+        }
+        finally
+        {
+          setDeletreq(false);
+        }
     }
     setIsDeleteConfirmationOpen(false);
     onClose();
+  };
+
+  const request_data = async () => {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/request_data`,
+        { credentials: "include" }
+      );
+
+      if (!res.ok) {
+        throw new Error("Failed To Send Request, Please Try Again Later");
+      }
+
+      return "Your Request Has Been Sent, Please Check Your Email";
   };
 
   const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -320,12 +353,18 @@ export default function ProfileSetting({
           <SettingAction
             icon={<Download size={18} />}
             label="Request my data"
-            onClick={() => alert("Your data request has been received.")}
+            onClick={() => {
+              toast.promise(request_data(), {
+                loading: "Loading...",
+                success: (message) => message,
+                error: (err) => (typeof err === "string" ? err : err.message || "Error"),
+              });
+            }}
           />
           <button
             type="button"
             onClick={onSignOut}
-            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 cursor-pointer"
           >
             <LogOut size={18} />
             Sign out
@@ -340,7 +379,7 @@ export default function ProfileSetting({
                   </p>
                   <p className="mt-1 text-xs leading-5 text-red-700/80">
                     This action is permanent. Your profile and account data will
-                    be removed.
+                    be removed after 15 days.
                   </p>
                   <div className="mt-4 flex gap-2">
                     <button
@@ -353,9 +392,10 @@ export default function ProfileSetting({
                     <button
                       type="button"
                       onClick={handleDeleteAccount}
-                      className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white"
+                      disabled={deletreq}
+                      className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white cursor-pointer"
                     >
-                      Delete account
+                      {deletreq ? "Submitting..." :"Delete account"}
                     </button>
                   </div>
                 </div>
@@ -390,7 +430,7 @@ function SettingAction({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-white ${danger ? "text-red-600 hover:bg-red-50" : "text-(--text-primary)"}`}
+      className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium transition cursor-pointer hover:bg-white ${danger ? "text-red-600 hover:bg-red-50" : "text-(--text-primary)"}`}
     >
       <span className="flex items-center gap-3">
         <span className={danger ? "text-red-600" : "text-(--primary)"}>

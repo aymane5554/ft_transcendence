@@ -10,8 +10,8 @@ import { users } from '@prisma/client';
 export function toMilitaryTime(date: Date | null | undefined): string | null {
     if (!date) return null;
 
-    const hours = date.getUTCHours.toString().padStart(2, '0');
-    const minutes = date.getUTCMinutes.toString().padStart(2, '0');
+    const hours = date.getUTCHours().toString().padStart(2, '0');
+    const minutes = date.getUTCMinutes().toString().padStart(2, '0');
 
     return `${hours}:${minutes}`;
 }
