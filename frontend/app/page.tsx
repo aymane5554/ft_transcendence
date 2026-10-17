@@ -9,26 +9,31 @@ export default async function Home() {
         <>
         <Errortoast />
         <div className="flex-1">
-            <div className="mx-auto px-6 pb-16 lg:px-8">
-                <div className="pb-6 pt-6 sm:bg-[url('/background.jpeg')] sm:h-[500px] sm:bg-center sm:bg-no-repeat sm:bg-cover">
-                    <h1 className="mt-6 text-5xl font-black text-slate-900">
-                        Instant access to
-                        <span className="mt-2 block text-emerald-600">
-                            care that never sleeps.
-                        </span>
-                    </h1>
+            <div className="mx-auto pb-16">
+                <div className="flex flex-col rounded-[2rem] bg-[url('/background.jpeg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-[600px] sm:px-10 sm:py-14 lg:px-14">
+                    <div className="max-w-3xl rounded-3xl  p-6 shadow-xl  sm:p-8">
+                        <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+                            Instant access to
+                            <span className="mt-3 block text-emerald-600">
+                                care that never sleeps.
+                            </span>
+                        </h1>
 
-                    <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-                        Locate pharmacies nearby, compare live availability,
-                        check medication stock in real time, and speak with a
-                        licensed pharmacist whenever you need trusted guidance.
-                    </p>
+                        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+                            Locate pharmacies nearby, compare live
+                            availability, check medication stock in real time,
+                            and speak with a licensed pharmacist whenever you
+                            need trusted guidance.
+                        </p>
 
+                    </div>
                     {userRole === "pharmacy" && (
-                        <PharmacyActions pharmacyRequest={pharmacyRequest} />
+                        <div className="mt-6 max-w-xl">
+                            <PharmacyActions pharmacyRequest={pharmacyRequest} />
+                        </div>
                     )}
 
-                    <div className="mt-10 grid gap-4 pt-6 sm:grid-cols-2">
+                    <div className="mt-auto hidden sm:flex flex-wrap gap-4 pt-8">
                         {[
                             {
                                 icon: "schedule",
@@ -38,16 +43,20 @@ export default async function Home() {
                                 icon: "inventory_2",
                                 label: "Live stock checks",
                             },
+                            {
+                                icon: "person",
+                                label: "Pharmacist guidance",
+                            },
                         ].map((item) => (
                             <div
                                 key={item.label}
-                                className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm"
+                                className="flex items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 text-emerald-700 shadow-sm backdrop-blur-sm"
                             >
                                 <span className="material-symbols-outlined text-emerald-600">
                                     {item.icon}
                                 </span>
 
-                                <span className="text-sm font-medium text-slate-700">
+                                <span className="text-sm font-semibold sm:text-base">
                                     {item.label}
                                 </span>
                             </div>
@@ -55,20 +64,27 @@ export default async function Home() {
                     </div>
                 </div>
 
-                <div className="mt-8 grid gap-6 md:grid-cols-2">
+                <div className="mt-8 grid  md:grid-cols-3">
                     {[
                         {
                             value: "24/7",
+                            icon: "handshake",
                             label: "Round-the-clock availability",
                         },
                         {
                             value: pharmacyCount,
+                            icon: "storefront",
                             label: "Verified local pharmacies",
                         },
+                        {
+                            value: "24/7",
+                            icon: "handshake",
+                            label: "Medicaments available",
+                        }
                     ].map((stat) => (
                         <div
                             key={stat.label}
-                            className="bg-white p-6 shadow-sm rounded-2xl"
+                            className="bg-emerald-50 p-6 shadow-sm "
                         >
                             <p className="text-3xl font-black text-slate-900">
                                 {stat.value}
