@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/map";
 
 export type PharmacyApiResponse = {
+  ph_id: string;
   name: string;
   latitude: number | string | null;
   longitude: number | string | null;
@@ -40,6 +41,7 @@ export type PharmacyApiResponse = {
 };
 
 export type PharmacyProfile = {
+  ph_id: string;
   name: string;
   latitude: number;
   longitude: number;
@@ -64,6 +66,7 @@ export function mapPharmacyResponse(
   pharmacy: PharmacyApiResponse,
 ): PharmacyProfile {
   return {
+    ph_id: pharmacy.ph_id,
     name: pharmacy.name,
     latitude: Number(pharmacy.latitude),
     longitude: Number(pharmacy.longitude),
@@ -176,7 +179,6 @@ export default function PharmacyPage() {
   };
   return (
     <section className="flex min-h-screen flex-col">
-
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
         <div className="custom-border flex w-full flex-col items-center justify-between gap-6 p-4 sm:flex-row sm:p-6">
           <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
@@ -261,9 +263,12 @@ export default function PharmacyPage() {
                 <Map
                   className="h-full w-full"
                   center={[profile.longitude, profile.latitude]}
-                   zoom={15}
+                  zoom={15}
                   theme="light"
-                  maxBounds={[[profile.longitude - 0.10, profile.latitude - 0.10],[profile.longitude + 0.10, profile.latitude + 0.1]]}
+                  maxBounds={[
+                    [profile.longitude - 0.1, profile.latitude - 0.1],
+                    [profile.longitude + 0.1, profile.latitude + 0.1],
+                  ]}
                 >
                   <MapControls />
                   <MapMarker
