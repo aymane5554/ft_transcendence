@@ -6,6 +6,7 @@ import PhPopUp, { type PharmacyFormValues } from "@/components/PhPopUp";
 import {
   Building2,
   CalendarDays,
+  Clock3,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -62,6 +63,21 @@ export type PharmacyUpdatePayload = {
   longitude: number;
 };
 
+type TodayWorkingHours = {
+  morning_open: string | null;
+  morning_close: string | null;
+  evening_open: string | null;
+  evening_close: string | null;
+};
+
+type TodayWorkingHoursResponse = {
+  todayshedule?: TodayWorkingHours;
+  guard?: {
+    guard_date: string;
+    type: string;
+  } | null;
+};
+
 export function mapPharmacyResponse(
   pharmacy: PharmacyApiResponse,
 ): PharmacyProfile {
@@ -96,6 +112,8 @@ export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [profile, setProfile] = useState<PharmacyProfile | null>(null);
   const [pharmacyState, setPharmacyState] = useState(false);
+  const [todayWorkingHours, setTodayWorkingHours] =
+    useState<TodayWorkingHoursResponse | null>(null);
   useEffect(() => {
     async function fetchPharmacy() {
       try {
@@ -109,7 +127,21 @@ export default function PharmacyPage() {
           setPharmacyState(true);
           return;
         }
-        setProfile(mapPharmacyResponse(data));
+        const pharmacy = mapPharmacyResponse(data);
+        setProfile(pharmacy);
+
+        const hoursRes = await fetch(
+          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/today_working_hours/${pharmacy.ph_id}`,
+          { credentials: "include" },
+        );
+        const hoursData: TodayWorkingHoursResponse =
+          await hoursRes.json();
+
+        if (!hoursRes.ok) {
+          throw new Error("Unable to load opening hours.");
+        }
+
+        setTodayWorkingHours(hoursData);
       } catch (error) {
         console.log(error);
       }
@@ -284,16 +316,40 @@ export default function PharmacyPage() {
               {profile.city}, {profile.region}
             </p>
           </div>
+        </div>
 
-          <div className="custom-border flex w-full flex-col p-4 sm:p-6 lg:row-span-2">
-            <h2 className="mb-2 text-xl font-semibold">Preferences</h2>
-            <button
-              className="flex cursor-pointer items-center gap-3 py-3 text-sm font-medium text-red-600"
-              type="button"
-            >
-              <LogOut size={18} />
-              Sign Out
-            </button>
+        <div className="custom-border mt-8 flex w-full flex-col gap-5 p-4 sm:p-6">
+          <SectionHeader
+            icon={<Clock3 size={20} />}
+            title="Opening Hours"
+          />
+          <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {todayWorkingHours?.todayshedule ? (
+              <>
+                <OpeningHoursRow
+                  day="Morning"
+                  hours={formatHours(
+                    todayWorkingHours.todayshedule.morning_open,
+                    todayWorkingHours.todayshedule.morning_close,
+                  )}
+                />
+                <OpeningHoursRow
+                  day="Evening"
+                  hours={formatHours(
+                    todayWorkingHours.todayshedule.evening_open,
+                    todayWorkingHours.todayshedule.evening_close,
+                  )}
+                />
+              </>
+            ) : todayWorkingHours?.guard ? (
+              <p className="text-sm text-(--text-caption)">
+                Guard duty today
+              </p>
+            ) : (
+              <p className="text-sm text-(--text-caption)">
+                Opening hours are not available for today.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -351,4 +407,18 @@ function InfoRow({
       </div>
     </div>
   );
+}
+
+function OpeningHoursRow({ day, hours }: { day: string; hours: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-lg border border-(--borders) px-4 py-3">
+      <span className="text-(--text-caption)">{day}</span>
+      <span className="font-medium text-(--text-primary)">{hours}</span>
+    </div>
+  );
+}
+
+function formatHours(open: string | null, close: string | null) {
+  if (!open || !close) return "Closed";
+  return `${open} - ${close}`;
 }
