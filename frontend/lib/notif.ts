@@ -8,7 +8,6 @@ export async function getSubscriptionState(listedProductId: string) {
     );
     const data = await res.json();
     if (!res.ok) {
-      set_toast(data.message ?? "notification error", 0);
       return;
     }
     return data;
@@ -28,11 +27,12 @@ export async function subscribe(listedProductId: string) {
     );
     const data = await res.json();
     if (!res.ok) {
-      set_toast(data.message ?? "cant subscribe", 0);
+      set_toast("you have to login first", 0);
       return;
     }
     return data;
-  } catch {
+  } catch (error) {
+    console.log(error);
     set_toast("notif sub server error", 0);
   }
 }
@@ -47,11 +47,32 @@ export async function unsubscribe(listedProductId: string) {
     );
     const data = await res.json();
     if (!res.ok) {
-      set_toast(data.message ?? "cant subscribe", 0);
+      set_toast(data.message ?? "cant unsubscribe", 0);
       return;
     }
     return data;
   } catch {
     set_toast("notif unsub server error", 0);
+  }
+}
+
+export async function mark_as_read(): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_NOTIF_URL}/notifications/read`,
+      {
+        method: "PATCH",
+        credentials: "include",
+      },
+    );
+    if (!res.ok) {
+      const data = await res.json();
+      set_toast(data.message ?? "failed to make notif as read", 0);
+      return false;
+    }
+    return true;
+  } catch {
+    set_toast("failed to make notif as read", 0);
+    return false;
   }
 }
