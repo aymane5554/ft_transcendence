@@ -175,7 +175,7 @@ export default function open_pharmacies()
     }, []);
 
     return (
-        <div className="flex flex-col md:flex-row md:absolute md:inset-0 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
             <aside className="min-h-0 flex-1 md:flex-none h-full w-full md:w-100 shrink-0 overflow-y-auto border-t md:border-t-0 md:border-r bg-white p-4 md:p-6 max-h-full">
                 <h1 className="text-xl md:text-2xl font-bold">Open pharmacies</h1>
                 
