@@ -145,6 +145,26 @@ export class PharmaciesStandardHoursService {
                 evening_close: true
             }
         });
+        
+        const current_date = new Date();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        if (!schedule)
+        {
+            const guard = await this.prisma.pharmacy_guards.findFirst({
+                where: { ph_id: id, guard_date: guard_date},
+                select: {
+                    guard_date: true,
+                    type: true
+                }
+            })
+            
+
+            return {guard};
+        }
 
         const todayshedule = (schedule ? {
             ...schedule,
@@ -153,6 +173,7 @@ export class PharmaciesStandardHoursService {
             evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
             evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
         } : null)
+
 
         return {todayshedule};
     }
