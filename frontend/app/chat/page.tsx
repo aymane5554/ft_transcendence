@@ -306,7 +306,7 @@ export default function Home() {
 
   return (
     (width >= 768) ? (
-      <div className="flex flex-1 w-full overflow-auto bg-[#f8f9fb] text-slate-800">
+      <div className="flex h-screen w-full overflow-auto bg-[#f8f9fb] text-slate-800">
         <Sidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
         {conversation && user ? (
           <Conversation user={user} isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
@@ -317,7 +317,7 @@ export default function Home() {
         )}
       </div>
     ) : (
-      <div className="flex flex-1 w-full overflow-auto bg-[#f8f9fb] text-slate-800">
+      <div className="flex h-screen w-full overflow-auto bg-[#f8f9fb] text-slate-800">
           <MobileConversation user={user} isLoading={isLoading} socketRef={socketRef} conversation={conversation} messages={messages} setMessages={setMessages} setConversation={setConversation} status={status} setNews={setNews} dbRef={dbRef} messagessRef={messagessRef}/>
           <MobileSidebar conversation={conversation} setConversation={setConversation} status={status} setStatus={setStatus} conversations={conversations} setConversations={setConversations} news={news}/>
       </div>
