@@ -41,6 +41,7 @@ interface User extends ProfileFormValues {
 }
 
 export default function ProfilePage() {
+  const [errState, setErrState] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [profile, setProfile] = useState<User | null>(null);
@@ -54,6 +55,7 @@ export default function ProfilePage() {
         const user = await res.json();
         if (!res.ok) {
           set_toast(user.message, 0);
+          setErrState((prev) => !prev);
           throw new Error("Failed to fetch the user");
         }
         setProfile((currentProfile) => ({
@@ -162,6 +164,7 @@ export default function ProfilePage() {
       return false;
     }
   }
+  if (errState) redirect("/login");
   if (!profile) {
     return <ProfileSkeleton />;
   }
