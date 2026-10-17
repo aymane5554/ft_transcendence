@@ -83,13 +83,13 @@ export default function Home() {
             const json = await response.json();
 
             if (!response.ok) {
-                set_toast(json.message || json.error.message || 'failed to fetch data', 0);
+                set_toast(json.message || json.error.message || 'Somthing Went Wrong', 0);
                 return;
             }
 
             setData(json);
         } catch (err: any) {
-            set_toast('failed to fetch data', 0);
+            set_toast('Somthing Went Wrong', 0);
         } finally {
             setLoading(false);
         }

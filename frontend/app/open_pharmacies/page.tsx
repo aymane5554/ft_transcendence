@@ -11,6 +11,7 @@ import PharmacyCard from "@/components/Pharmacy_card";
 import { set_toast } from "@/utils/toast";
 import { LuMapPinHouse } from "react-icons/lu";
 import { TbMapPinPlus } from "react-icons/tb";
+import { todayschedulepayload } from "../dashboard/page";
 
 
 export interface UserLocation {
@@ -21,12 +22,7 @@ export interface UserLocation {
 
 export interface pharmacies
 {
-    pharmacy_standard_hours: {
-        morning_open: string | null;
-        morning_close: string | null;
-        evening_open: string | null;
-        evening_close: string | null;
-    }[];
+    pharmacy_standard_hours: todayschedulepayload[];
     ph_id: string;
     created_at: Date | null;
     name: string;
@@ -77,10 +73,10 @@ function PharmacyCardSkeleton() {
 
 export default function open_pharmacies()
 {
-    const [scity, setScity] = useState<string | null>('Casablanca');
+    const [scity, setScity] = useState<string | null>('Agadir');
     const [ll, setLl] = useState<{ latitude: number; longitude: number }>({
-        latitude: 33.5899,
-        longitude: -7.6039,
+        latitude: 30.4278,
+        longitude: -9.5981,
     });
     const [fetching, setFetching] = useState<boolean>(false)
     const [pharmacies, setPharmacies] = useState<pharmacies[] | null>(null);
@@ -108,7 +104,7 @@ export default function open_pharmacies()
 
             const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/open_pharmacies_now/${city}`,
                 {credentials: 'include'}
-            )
+            );
 
             if (!res.ok)
             {
@@ -123,7 +119,7 @@ export default function open_pharmacies()
         }catch(err: any)
         {
             console.log(err.message);
-            set_toast('somthing went Wronggg', 0);
+            set_toast('somthing went Wrong', 0);
         }
         finally{
             setFetching(true);
@@ -132,11 +128,8 @@ export default function open_pharmacies()
     
     async function getCity() {
         try{
-
             const { coords } = await getPosition();
             const { latitude, longitude } = coords;
-            console.log("latitude:" + latitude + "longitude:" + longitude);
-
             setLl({latitude, longitude});
             
             const res = await fetch(
@@ -165,7 +158,7 @@ export default function open_pharmacies()
             return { city, latitude, longitude };
         }catch (err: any)
         {
-            console.log(err.message);
+            set_toast('Location is off or Somthing Went Wrong, Please enable Your location. Using Default City...', 0)
             fetch_data(scity);
         }
     }
@@ -200,9 +193,6 @@ export default function open_pharmacies()
                         ))
                     ) : (
                         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center">
-                            <div className="flex size-14 items-center justify-center rounded-full bg-red-100 text-red-500">
-                                <PillBottle className="size-7" />
-                            </div>
                             <h2 className="text-lg font-semibold text-gray-900">
                                 No pharmacy is open right now
                             </h2>

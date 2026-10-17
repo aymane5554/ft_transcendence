@@ -2,9 +2,47 @@ import { poppins } from "@/app/fonts";
 import { LiaDirectionsSolid, LiaPhoneSolid } from "react-icons/lia";
 import Link from "next/link";
 import { pharmacies } from "@/app/open_pharmacies/page";
+import { todayschedulepayload } from "@/app/dashboard/page";
+import { useEffect, useState } from "react";
 
+
+const toMin = (time: string) => {
+    const [hour, min] = time.split(':').map(Number);
+    return hour * 60 + min;
+}
+
+const toTime = (mins: number) => {
+    const hours = Math.floor(mins / 60);
+    const min = mins % 60;
+
+    return `${hours}H${min}mins`
+}
 
 export default function PharmacyCard({pharmacy, className, onHover}: {pharmacy: pharmacies, className?: string, onHover?: (isHovered: boolean) => void;}) {
+
+    const [now, setNow] = useState(new Date());
+
+    const getstatus = (schedule: todayschedulepayload | null | undefined) => {
+        if (!schedule)
+            return 'In Guard Duty';
+        const n = now.getHours() * 60 + now.getMinutes();
+        if ((schedule.morning_open && schedule.morning_close) && n >= toMin(schedule.morning_open) && n < toMin(schedule.morning_close))
+            return `closes in ${toTime(toMin(schedule.morning_close) - n)}`;
+        else if ((schedule.evening_open && schedule.evening_close) && n >= toMin(schedule.evening_open) && n < toMin(schedule.evening_close))
+            return `closes in ${toTime(toMin(schedule.evening_close) - n)}`;
+        else
+          return 'In Guard Duty';
+    };
+
+    useEffect(() => {
+      if (pharmacy.pharmacy_standard_hours.length)
+      {
+          const id = setInterval(() => setNow(new Date()), 30000);
+          return () => clearInterval(id);
+      }
+    })
+
+    const status = getstatus(pharmacy.pharmacy_standard_hours[0]);
   return (
     <div className={`flex w-full flex-col border border-gray-200 rounded-2xl ${className}`} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
       <div className="flex flex-col gap-2 px-4 pt-4 pr-8">
@@ -20,12 +58,12 @@ export default function PharmacyCard({pharmacy, className, onHover}: {pharmacy: 
 
         <p className={`${poppins.className} flex items-center gap-1 text-sm text-(--tertiary)`}>
           <span className="text-lg">•</span>
-          closes in 2h00min
+          {status}
         </p>
       </div>
 
       <a
-        href="tel:+212523490000"
+        href={`tel:${pharmacy?.phone}`}
         className="mx-4 mt-3 flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 transition hover:bg-gray-100"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-white text-lg text-(--tertiary) shadow-sm">
