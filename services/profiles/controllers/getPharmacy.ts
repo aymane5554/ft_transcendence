@@ -8,6 +8,7 @@ export default async function getPharmacy(req: EnhancedRequest, res: Response) {
     const pharmacy = await prisma.pharmacies.findUnique({
       where: { ph_id: id },
       select: {
+        ph_id: true,
         name: true,
         latitude: true,
         longitude: true,
