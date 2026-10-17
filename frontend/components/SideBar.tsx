@@ -6,7 +6,7 @@ import { poppins } from '../app/fonts';
 import { LogOut } from 'lucide-react';
 import { nls, nls_type } from './nav_comps/nls';
 import { useRouter, usePathname } from 'next/navigation';
-import { set_toast } from '@/lib/toast';
+import { set_toast } from '@/utils/toast';
 import { useEffect, useState } from 'react';
 import { admin_nls } from '@/app/admin/ui/nav_comps/nls';
 

@@ -15,7 +15,7 @@ import {
   Phone,
   UserRound,
 } from "lucide-react";
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import {

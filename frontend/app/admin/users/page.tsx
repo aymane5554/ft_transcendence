@@ -13,7 +13,7 @@ import { poppins, inter } from "../ui/fonts"
 import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
-import { set_toast } from "@/components/toast"
+import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";

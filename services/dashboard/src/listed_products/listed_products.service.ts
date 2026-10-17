@@ -5,7 +5,6 @@ import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } f
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as csv from 'fast-csv';
-import { flatten } from 'flat';
 import type { Response, Request } from 'express';
 import * as excel from 'exceljs';
 

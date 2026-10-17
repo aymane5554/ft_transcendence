@@ -15,7 +15,7 @@ import {
 import PopUp, { type ProfileFormValues } from "../../components/PopUp";
 import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
-import { set_toast } from "../../components/toast";
+import { set_toast } from "@/utils/toast";
 import { redirect } from "next/navigation";
 
 function combineName(firstName: string, lastName: string) {

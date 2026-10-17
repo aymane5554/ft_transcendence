@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { set_toast } from '@/components/toast'
+import { set_toast } from '@/utils/toast'
 import { poppins, inter } from '../../../tools/fonts'
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { PinInput } from "@/components/base/input/pin-input";

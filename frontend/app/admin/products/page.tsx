@@ -9,7 +9,7 @@ import { TbTrash } from "react-icons/tb";
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
-import { set_toast } from "@/components/toast"
+import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import { HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";

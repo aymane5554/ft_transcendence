@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from "react";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
-import { set_toast } from "./toast";
+import { set_toast } from "@/utils/toast";
 
 export default function Errortoast()
 {

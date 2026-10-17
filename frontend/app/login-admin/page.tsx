@@ -7,7 +7,7 @@ import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-i
 import { FcGoogle } from 'react-icons/fc'
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
-import { set_toast } from '@/components/toast'
+import { set_toast } from '@/utils/toast'
 
 export default function AdminLogin() {
 

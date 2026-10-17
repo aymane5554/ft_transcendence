@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { LogOut } from 'lucide-react';
 import { nls } from './nls';
 import { useRouter } from 'next/navigation';
-import { set_toast } from '@/lib/toast';
+import { set_toast } from '@/utils/toast';
 
 
 export default function MobileBottomNav() {

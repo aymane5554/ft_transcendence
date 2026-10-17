@@ -3,9 +3,10 @@
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
-
+import "@/app/globals.css"
 import { Button } from "@/components/ui/button"
 import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { poppins } from "@/app/fonts"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -50,8 +51,9 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-        "data-[type=error]:bg-red-800 data-[type=error]:border-red-900 data-[type=error]:text-white",
-        "data-[type=success]:bg-(--primary) data-[type=success]:border-(--primary) data-[type=success]:text-primary-foreground",
+        "data-[type=error]:bg-red-600 data-[type=error]:border-red-700 data-[type=error]:text-white",
+        "data-[type=success]:bg-(--tertiary) data-[type=success]:border-(--primary) data-[type=success]:text-white",
+        `${poppins.className}`,
         className
       )}
       {...props}

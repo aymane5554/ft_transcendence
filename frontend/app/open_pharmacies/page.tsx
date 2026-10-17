@@ -8,7 +8,7 @@ import { Map, MapControls,
             MarkerPopup, } from "@/components/ui/map";
 import { Card } from "@/components/ui/card";
 import PharmacyCard from "@/components/Pharmacy_card";
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import { LuMapPinHouse } from "react-icons/lu";
 import { TbMapPinPlus } from "react-icons/tb";
 

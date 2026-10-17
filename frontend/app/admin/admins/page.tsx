@@ -14,7 +14,7 @@ import { MdSystemUpdateAlt } from "react-icons/md";
 import { MdOutlinePersonAddAlt1 } from "react-icons/md";
 import { moroccoRegions } from "@/tools/regions"
 import DropDown from "@/components/Dropdown"
-import { set_toast } from "@/components/toast";
+import { set_toast } from "@/utils/toast";
 import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
 import Segmentedcontrol from "@/components/Segmentedcontrol";

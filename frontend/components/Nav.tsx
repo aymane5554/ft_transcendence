@@ -5,7 +5,7 @@ import SideLogo from "./nav_comps/Logo";
 import SearchBar from "./Searchbar";
 import { usePathname, redirect } from "next/navigation";
 import { useEffect, useState } from "react";
-import { set_toast } from "./toast";
+import { set_toast } from "@/utils/toast";
 import ProfileMenu from "./profileMenu";
 import Notif from "./Notif";
 

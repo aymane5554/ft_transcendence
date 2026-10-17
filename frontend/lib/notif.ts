@@ -1,4 +1,4 @@
-import { set_toast } from "./toast";
+import { set_toast } from "@/utils/toast";
 
 export async function getSubscriptionState(listedProductId: string) {
   try {

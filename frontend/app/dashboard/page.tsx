@@ -6,7 +6,7 @@ import { AiOutlineWarning } from "react-icons/ai";
 import { MdSecurity } from "react-icons/md";
 import { poppins, inter } from "../fonts";
 import { useEffect, useState } from "react";
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 import { useRouter } from "next/navigation";
 

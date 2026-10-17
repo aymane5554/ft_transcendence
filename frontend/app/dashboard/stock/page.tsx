@@ -6,7 +6,7 @@ import { poppins, inter } from "../../fonts";
 import { IoFilterSharp } from "react-icons/io5";
 import { HiOutlinePlus, HiOutlineArchiveBox, HiOutlineTrash, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import List_Product_Modal from "./components/List_Product"
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import { motion } from 'framer-motion';
 import { MdOutlineImportExport } from "react-icons/md";
 import  Exportimportstock from "./components/import_export"

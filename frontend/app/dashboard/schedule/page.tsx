@@ -1,7 +1,7 @@
 'use client';
 import DashTile from "../../../components/DashTitle";
 import Template from "../../../components/Template";
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import { useEffect, useState } from "react";
 
 interface DayHours {
@@ -90,8 +90,8 @@ export default function Listing_products() {
         }
         }catch (err: any)
         {
-        set_toast("somthing went wrong!", 0);
-        console.log(err.message);
+            set_toast("somthing went wrong!", 0);
+            console.log(err.message);
         }
     }
 
@@ -141,11 +141,11 @@ export default function Listing_products() {
             return ;
         }
 
-        set_toast('Working Hours Has Been Updated Succefuly', 1);
+            set_toast('Working Hours Has Been Updated Succefuly', 1);
         }catch (err:any)
         {
         console.log(err.message);
-        set_toast("failed to update Hours, please try again", 0);
+            set_toast("failed to update Hours, please try again", 0);
         }
     }
 

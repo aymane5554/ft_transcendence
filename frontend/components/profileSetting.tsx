@@ -11,7 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { set_toast } from "./toast";
+import { set_toast } from "@/utils/toast";
 
 type ProfileSettingProps = {
   open: boolean;

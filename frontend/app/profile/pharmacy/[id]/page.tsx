@@ -20,7 +20,7 @@ import {
   Phone,
   Route,
 } from "lucide-react";
-import { set_toast } from "@/lib/toast";
+import { set_toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 
 type Pharmacy = {

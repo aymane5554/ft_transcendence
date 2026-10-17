@@ -1,5 +1,5 @@
 'use client';
-import { set_toast } from '@/lib/toast';
+import { set_toast } from '@/utils/toast';
 import { useState, useEffect, useRef } from 'react';
 import { poppins, inter } from '@/app/fonts';
 import { motion } from 'framer-motion';
