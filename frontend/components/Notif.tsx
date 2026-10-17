@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { socket } from "@/lib/socket";
 import { Bell } from "lucide-react";
+import { mark_as_read } from "@/lib/notif";
 
 type Notification = {
   id: string;
@@ -24,6 +25,7 @@ const NOTIFICATIONS_URL =
 
 const Notif = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [redDot, setRedDot] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -32,15 +34,41 @@ const Notif = () => {
   const [error, setError] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    async function loadUnreadCount() {
+      try {
+        const res = await fetch(
+          `${NOTIFICATIONS_URL}/notifications/count-unread`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message ?? "Unable to load notification count.");
+        }
+
+        setRedDot(data.count > 0);
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Unable to load notification count.";
+        setError(message);
+      }
+    }
+
+    void loadUnreadCount();
+  }, []);
+
   async function fetchNotifications(cursor?: string | null) {
     const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-    const response = await fetch(`${NOTIFICATIONS_URL}/notifications${query}`, {
+    const res = await fetch(`${NOTIFICATIONS_URL}/notifications${query}`, {
       credentials: "include",
     });
 
-    const data = await response.json();
+    const data = await res.json();
 
-    if (!response.ok) {
+    if (!res.ok) {
       throw new Error(data.message ?? "Unable to load notifications.");
     }
 
@@ -86,6 +114,19 @@ const Notif = () => {
     }
   }
 
+  async function markAllAsRead() {
+    const success = await mark_as_read();
+    if (!success) {
+      setError("Unable to mark notifications as read.");
+      return;
+    }
+
+    setNotifications((current) =>
+      current.map((notification) => ({ ...notification, is_read: true })),
+    );
+    setRedDot(false);
+  }
+
   function handleClickOutside(e: MouseEvent) {
     if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
       setIsOpen(false);
@@ -111,7 +152,7 @@ const Notif = () => {
         created_at: new Date().toISOString(),
         is_read: false,
       };
-
+      setRedDot(true);
       setNotifications((current) => [
         incoming,
         ...current.filter((item) => item.id !== incoming.id),
@@ -129,20 +170,35 @@ const Notif = () => {
 
   return (
     <div ref={menuRef} className="relative px-1 sm:px-5">
-      <button
-        type="button"
-        aria-label="Notifications"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex h-10 w-10 items-center justify-center rounded-full text-(--tertiary) transition-colors hover:bg-(--secondary)/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
-      >
-        <Bell size={24} className="cursor-pointer" />
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          aria-label="Notifications"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-(--tertiary) transition-colors hover:bg-(--secondary)/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+        >
+          <Bell size={24} className="cursor-pointer" />
+        </button>
+        {redDot && (
+          <span className="absolute w-2 h-2 rounded-full bg-red-400 top-1 left-6"></span>
+        )}
+      </div>
 
       {isOpen && (
         <div className="fixed left-1/2 top-16 z-50 mt-2 w-[calc(100vw-1rem)] max-w-80 -translate-x-1/2 overflow-hidden rounded-lg border border-(--borders) bg-(--background) text-(--text-primary) shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-none sm:translate-x-0">
           <div className="border-b border-(--borders) px-3 py-3 font-semibold text-(--tertiary) sm:px-4">
-            Notifications
+            <div className="flex items-center justify-between gap-3">
+              <span>Notifications</span>
+              {redDot && (
+                <button
+                  type="button"
+                  onClick={() => void markAllAsRead()}
+                  className="text-xs font-medium text-(--tertiary) hover:underline"
+                >
+                  Mark all as read
+                </button>
+              )}
+            </div>
           </div>
 
           <ul className="max-h-[40vh] divide-y divide-(--borders) overflow-y-auto">
