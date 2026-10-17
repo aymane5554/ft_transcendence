@@ -261,8 +261,9 @@ export default function PharmacyPage() {
                 <Map
                   className="h-full w-full"
                   center={[profile.longitude, profile.latitude]}
-                  zoom={14}
+                   zoom={15}
                   theme="light"
+                  maxBounds={[[profile.longitude - 0.10, profile.latitude - 0.10],[profile.longitude + 0.10, profile.latitude + 0.1]]}
                 >
                   <MapControls />
                   <MapMarker

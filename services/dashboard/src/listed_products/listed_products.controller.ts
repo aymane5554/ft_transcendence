@@ -14,9 +14,14 @@ export class ListedProductsController {
         return this.ListedProductsService.GetListedProducts(id);
     }
 
-    //TODO add auth middlewire
     @Get('Table_Product')
     Table_Product(@Query() query: table_product_query__dto, @currentUser('ph_id') id: string)
+    {
+        return this.ListedProductsService.Table_Product(query, id);
+    }
+
+    @Get('public_Table_Product/:id')
+    public_Table_Product(@Query() query: table_product_query__dto, @Param('id') id: string)
     {
         return this.ListedProductsService.Table_Product(query, id);
     }

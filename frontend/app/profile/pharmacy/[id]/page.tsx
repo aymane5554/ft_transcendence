@@ -194,15 +194,16 @@ export default function PublicPharmacyProfile() {
             </div>
             <div className="mt-6 h-64 overflow-hidden rounded-lg border border-(--borders) sm:h-80">
               {hasLocation ? (
-                <Card className="h-full w-full rounded-none p-0">
+                <Card className="h-full w-full rounded-none p-0" >
                   <Map
                     className="h-full w-full"
                     center={[longitude, latitude]}
-                    zoom={14}
+                    zoom={15}
                     theme="light"
+                    maxBounds={[[longitude - 0.10, latitude - 0.10],[longitude + 0.10, latitude + 0.1]]}
                   >
                     <MapControls />
-                    <MapMarker longitude={longitude} latitude={latitude}>
+                  <MapMarker longitude={longitude} latitude={latitude}>
                       <MarkerContent />
                     </MapMarker>
                   </Map>
