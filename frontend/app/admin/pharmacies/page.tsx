@@ -579,7 +579,7 @@ export default function PharmaciesDashboard() {
                 </div>
                 <button
                     onClick={ () => setFilterOpen(true) }
-                    className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
+                    className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer">
                     <IoFilterSharp size={20} />
                 </button>
             </div>

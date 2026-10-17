@@ -1,8 +1,8 @@
 import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
-import type { Response, Request } from 'express'
+import { type Response, type Request, response } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto, getAdminsDto } from '../dto/admin.dto'
+import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto, verifyRejectProductDto, deleteIdDto, listedProductsBarDto, getAdminsDto } from '../dto/admin.dto'
 import { pharmacies, products, users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -322,7 +322,8 @@ export class AdminService {
                     last_name: true,
                     email: true,
                     phone: true,
-                    role: true
+                    role: true,
+                    delete_at: true
                 },
                 where: whereFilters
             })
@@ -360,24 +361,57 @@ export class AdminService {
         }
     }
 
-    async updateAdminEmailService(dto: updateAdminEmailDto, request: Request) {
+    async updateAdminEmailService(dto: UpdateAdminEmailDto, request: Request, response: Response) {
         try {
+            const access_token: string | null = request.cookies.access_token
             const requestUser: any = request['user']
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
                 throw new NotFoundException('user not found')
             if (!admin.password)
                 throw new UnauthorizedException('password incorrect')
-            const passwordCheck: boolean = await bcrypt.compare(dto.emailPassword, admin.password)
+            const passwordCheck: boolean = await bcrypt.compare(dto.updatedEmailPassword, admin.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('password incorrect')
-            await this.prisma.users.update({
+            if (dto.updatedEmail === admin.email)
+                throw new BadRequestException('Can\'t update the same email')
+            const updatedAdmin = await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
-                data: { email: dto.email }
+                data: { email: dto.updatedEmail }
             })
-            return { message: 'email updated successfully' }
+            if (access_token) {
+                await this.redis.set(`blacklist:${access_token}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
+                await this.prisma.blacklisted_tokens.create({
+                    data: {
+                        token: access_token,
+                        expires_at: new Date(requestUser.exp * 1000)
+                    }
+                })
+                response.clearCookie('access_token')
+            }
+            const payload = {
+                user_id : updatedAdmin.user_id,
+                role: updatedAdmin.role,
+                email: updatedAdmin.email,
+                first_name: updatedAdmin.first_name,
+                last_name: updatedAdmin.last_name
+            }
+            let token: string
+            try {
+                token = await this.jwt.signAsync(payload)
+            } catch (error) {
+                console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
+                throw new InternalServerErrorException('something went wrong, try again later')
+            }
+            response.cookie('access_token', token, {
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            })
+            return response.status(200).json({ message: 'email updated successfully' })
         } catch(error) {
             console.log('[UPDATE ADMIN EMAIL ERROR]', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -400,6 +434,8 @@ export class AdminService {
             return { message: 'password changed successfully' }
         } catch(error) {
             console.log('[UPDATE ADMIN password ERROR]', error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }
@@ -419,34 +455,11 @@ export class AdminService {
                     delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
                 }
             })
-            return { message: 'User deleted successfully' }
+            return { message: 'Admin deleted successfully' }
         } catch(error) {
             console.log('[DELETE USER ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
-        }
-    }
-
-    async logoutAdminService(request: Request, response: Response) {
-        try {
-            const access_token: string | null = request.cookies.access_token
-            if (access_token) {
-                response.clearCookie('access_token')
-                const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp) {
-                    await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
-                    await this.prisma.blacklisted_tokens.create({     
-                        data: {
-                            token: access_token,
-                            expires_at: new Date(decoded_payload.exp * 1000)
-                        }
-                    })
-                }
-            }
-            return response.status(200).json({ message: 'logged out successfully' })
-        } catch(error) {
-            console.log('[LOGOUT USER ERROR]: ', error)
             throw new InternalServerErrorException('something went wrong, try again later')
         }
     }

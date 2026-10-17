@@ -62,7 +62,12 @@ export default function ProductsDashboard() {
 
     useEffect(() => {
         fetchProducts()
-    }, [page, search])
+    }, [page])
+
+    useEffect(() => {
+        const timer = setTimeout(fetchProducts, 500);
+        return () => { clearTimeout(timer) }
+    }, [search])
 
     async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)
@@ -472,7 +477,7 @@ export default function ProductsDashboard() {
                 </div>
                 <button
                     onClick={ () => setFilterOpen(true) }
-                    className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-primary hover:border-primary transition-colors cursor-pointer">
+                    className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer">
                     <IoFilterSharp size={20} />
                 </button>
             </div>
@@ -499,7 +504,7 @@ export default function ProductsDashboard() {
                                         {
                                             product.is_reimbursable ? 
                                                 <div className="flex items-center gap-1 text-(--primary)">
-                                                    <FaCheck />
+                                                    <FaCheck className="shrink-0"/>
                                                     <p>Reimbursable</p>
                                                 </div>
                                             :
@@ -509,7 +514,7 @@ export default function ProductsDashboard() {
                                     <td className="px-6 py-4">
                                         <div className={`inline-flex items-center gap-1 text-wrap text-sm font-medium ${
                                             product.verified ? 'text-(--tertiary) bg-green-100 px-3 rounded-2xl' :
-                                            'text-orange-500 bg-orange-100 px-3 rounded-2xl'
+                                            'text-orange-800 bg-orange-100 px-3 rounded-2xl'
                                         }`}>
                                             {
                                                 product.verified ?
@@ -519,7 +524,7 @@ export default function ProductsDashboard() {
                                                     </>
                                                 :
                                                     <>
-                                                        <div className="bg-orange-500 w-2 h-2 rounded-4xl"></div>
+                                                        <div className="bg-orange-800 w-2 h-2 rounded-4xl"></div>
                                                         <p className="">Pending</p>
                                                     </>
                                             }

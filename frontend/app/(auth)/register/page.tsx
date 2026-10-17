@@ -193,11 +193,8 @@ export default function Register() {
                         By signing up, you agree to our{' '}
                         <Link href="/terms-of-use" className="text-green-800 font-bold cursor-pointer hover:underline">
                             Terms of Use
-                        </Link>{' '}
-                        and{' '}
-                        <Link href="#" className="text-green-800 font-bold cursor-pointer hover:underline">
-                            Privacy Policy
-                        </Link>.
+                        </Link>
+                        {'.'}
                     </span>
                     <button 
                         onClick={register_handler}

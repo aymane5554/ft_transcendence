@@ -15,7 +15,7 @@ const Paths = [
   "admin"
 ];
 
-export default function SideBar()
+export default function SideBar({route} : {route: string})
 {
     const router = useRouter();
     const path = usePathname();
@@ -52,7 +52,7 @@ export default function SideBar()
                                 set_toast(res.message, 0);
                             }
                             else
-                                router.push("/");
+                                router.push(route);
                         }catch(err: any)
                         {
                             set_toast("Somthing Went Wrong", 0);

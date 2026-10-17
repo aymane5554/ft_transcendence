@@ -1,8 +1,8 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException } from '@nestjs/common'
-import type { Response, Request } from 'express'
+import type { Response, Request, response } from 'express'
 import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
-        deleteIdDto, addAdminDto, updateAdminEmailDto, updateAdminPasswordDto,
+        deleteIdDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto,
         getProductsParamsDto, verifyRejectProductDto, 
         getAdminsDto} from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
@@ -84,20 +84,14 @@ export class AdminController {
 
     @Patch('/update-admin-email')
     @UseGuards(AdminJWTGuard)
-    updateAdminEmail(@Body() dto: updateAdminEmailDto, @Req() request: Request) {
-        return this.adminService.updateAdminEmailService(dto, request)
+    updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @Req() request: Request, @Res() response: Response) {
+        return this.adminService.updateAdminEmailService(dto, request, response)
     }
 
     @Patch('/update-admin-password')
     @UseGuards(AdminJWTGuard)
     updateAdminPassword(@Body() dto: updateAdminPasswordDto, @Req() request: Request) {
         return this.adminService.updateAdminPasswordService(dto, request)
-    }
-
-    @Get('/logout')
-    @UseGuards(AdminJWTGuard)
-    logoutAdmin(@Req() request:Request, @Res() response: Response) {
-        return this.adminService.logoutAdminService(request, response)
     }
 
     @Get('/products')

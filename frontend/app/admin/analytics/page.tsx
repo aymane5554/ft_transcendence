@@ -111,7 +111,7 @@ export default function AnalyticsDashboard() {
                 </div>
                 <div className="border shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
                     <div className="flex items-center justify-between gap-2">
-                        <p>pharmacies accepted</p>
+                        <p>Pharmacies accepted</p>
                         <FaCheck className="w-8 h-8 shrink-0 text-green-700 rounded-lg p-2 bg-green-100" />
                     </div>
                     <div className="flex items-center mt-auto pt-5 gap-1">
@@ -155,7 +155,7 @@ export default function AnalyticsDashboard() {
                                 <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
                                     <div className="flex items-center gap-2">
                                         <FaBriefcaseMedical className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                        <p className="text-xl lg:text-xl">listed Products added</p>
+                                        <p className="text-xl lg:text-xl">Listed Products added</p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
                                         <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
@@ -284,7 +284,7 @@ export default function AnalyticsDashboard() {
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
                             <div className="flex items-center gap-2 self-start mb-5 w-full">
                                 <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                <p className="text-xl lg:text-xl">regions with most pharamices</p>
+                                <p className="text-xl lg:text-xl">Regions with most pharmacies</p>
                             </div>
                             <div className="mt-auto w-full">
                                 <HorizontalBar periodStats={topRegions} />
@@ -294,7 +294,7 @@ export default function AnalyticsDashboard() {
                             <div className="flex flex-wrap items-center gap-2 justify-between w-full mb-5">
                                 <div className="flex items-center gap-2">
                                     <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                    <p className="text-xl lg:text-xl">number of pharmacies by city</p>
+                                    <p className="text-xl lg:text-xl">Number of pharmacies by city</p>
                                 </div>
                                 <div className="w-70 shrink-0">
                                     <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion}/>

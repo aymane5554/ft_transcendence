@@ -26,6 +26,7 @@ interface Admins {
     email: string,
     phone: string,
     role: 'superadmin' | 'admin'
+    delete_at: Date | null
 }
 
 export default function AdminsDashboard() {
@@ -131,6 +132,7 @@ export default function AdminsDashboard() {
     async function deleteAdmin(admin: Admins) {
         try {
             setDeleteLoading(true)
+            console.log(admin)
             const params = new URLSearchParams()
             params.append('id', admin.user_id)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-admin?${params.toString()}`, {
@@ -142,6 +144,7 @@ export default function AdminsDashboard() {
                 set_toast(data.message, 0)
                 return
             }
+            set_toast(data.message, 1)
             await fetchAdmins()
         } catch(error) {
 
@@ -153,7 +156,7 @@ export default function AdminsDashboard() {
     async function updateEmail() {
         try {
             setUpdateLoading(true)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-admin-password`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-admin-email`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
@@ -175,7 +178,7 @@ export default function AdminsDashboard() {
     async function changePassword() {
         try {
             setUpdateLoading(true)
-            if (newPassword === confirmPassword) {
+            if (newPassword !== confirmPassword) {
                 set_toast("passwords don't match", 0)
                 return
             }
@@ -241,7 +244,7 @@ export default function AdminsDashboard() {
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            className="bg-white rounded-4xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                            className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
                             onClick={(e) => e.stopPropagation()}>
                             <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
                                 <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Add Admin</h2>
@@ -384,7 +387,7 @@ export default function AdminsDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -434,13 +437,15 @@ export default function AdminsDashboard() {
                         <table className={`w-full text-left transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
                             <thead className="bg-gray-100">
                                 <tr>
-                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
-                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>email</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>admin</th>
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone</th>
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
                                     {
                                         requestUserRole === 'superadmin' ?
-                                            <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                            <>
+                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>delete at</th>
+                                            </>
                                         :
                                             <></>
                                     }
@@ -455,11 +460,11 @@ export default function AdminsDashboard() {
                                                     <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
                                                         {admin.first_name[0] + admin.last_name[0]}
                                                     </div>
-                                                    <p className="text-sm font-medium text-gray-900">{admin.first_name} {admin.last_name}</p>
+                                                    <div className="flex flex-col">
+                                                        <p className="text-sm font-medium text-gray-900">{admin.first_name} {admin.last_name}</p>
+                                                        <p className="text-xs text-gray-500">{admin.email}</p>
+                                                    </div>
                                                 </div>
-                                            </td>
-                                            <td className="px-6 py-3">
-                                                <p className="text-xs text-gray-500">{admin.email}</p>
                                             </td>
                                             <td className="px-6 py-3">
                                                 <p className="text-xs text-gray-500">{admin.phone}</p>
@@ -467,23 +472,31 @@ export default function AdminsDashboard() {
                                             <td className="px-6 py-3">
                                                 {
                                                     admin.role === 'superadmin' ?
-                                                        <p className="font-bold text-center text-white bg-[#064E3B] rounded-2xl w-30">{admin.role}</p>
+                                                        <p className="font-bold text-center text-white bg-[#064E3B] text-sm rounded-2xl w-25">{admin.role}</p>
                                                     :
-                                                        <p className="font-bold text-center text-[#064E3B] bg-[#81f5b9] rounded-2xl w-30">{admin.role}</p>
+                                                        <p className="font-bold text-center text-[#064E3B] bg-[#81f5b9] text-sm rounded-2xl w-15">{admin.role}</p>
                                                 }
                                             </td>
                                             {
                                                 requestUserRole === 'superadmin' ?
-                                                    <td className="text-center px-2">
-                                                        { admin.user_id !== requestUserId && (
-                                                            <button onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }} className="cursor-pointer text-gray-500">
-                                                                <TbTrash className="w-5 h-5"/>
-                                                            </button>
-                                                        ) }
-                                                    </td>
+                                                    <>
+                                                        <td className="text-center px-2">
+                                                            {
+                                                                admin.user_id !== requestUserId && (
+                                                                    <button onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }} className="cursor-pointer text-gray-500">
+                                                                        <TbTrash className="w-5 h-5"/>
+                                                                    </button>
+                                                                )
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            { admin.delete_at ? admin.delete_at.toString().substring(0, 10) : '—' }
+                                                        </td>
+                                                    </>
                                                     :
                                                     <></>
                                             }
+
                                         </tr>
                                     ))
                                 :
@@ -533,7 +546,7 @@ export default function AdminsDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setChoice('email')}
-                                    className={`${poppins.className} flex-1 py-3 rounded-xl font-semibold transition-colors cursor-pointer ${
+                                    className={`${poppins.className} flex-1 py-2 rounded-xl font-semibold transition-colors cursor-pointer ${
                                         choice === 'email' ? 'bg-(--tertiary) shadow-sm text-white' : 'text-gray-500'
                                     }`}
                                 >
@@ -542,7 +555,7 @@ export default function AdminsDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setChoice('password')}
-                                    className={`${poppins.className} flex-1 py-3 rounded-xl font-semibold transition-colors cursor-pointer ${
+                                    className={`${poppins.className} flex-1 py-2 rounded-xl font-semibold transition-colors cursor-pointer ${
                                         choice ==='password' ? 'bg-(--tertiary) shadow-sm text-white' : 'text-gray-500'
                                     }`}
                                 >

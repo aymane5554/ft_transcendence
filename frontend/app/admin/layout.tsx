@@ -11,7 +11,7 @@ export default function RootLayout({
 }>) {
   return (
       <div className="min-h-screen h-screen flex flex-col md:flex-row overflow-x-hidden w-full">
-        <SideBar />
+        <SideBar route={'/login-admin'}/>
         <MobileTopBar />
         <div className="flex-1 pb-24 md:pb-0 overflow-y-auto ">
             {children}
