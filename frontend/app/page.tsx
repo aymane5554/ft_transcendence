@@ -11,19 +11,19 @@ export default async function Home() {
         <Errortoast />
         <div className="flex-1">
             <div className=" min-h-[200px] flex flex-col bg-[url('/background.jpeg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-[250px] sm:px-10 sm:py-14 lg:px-14">
-                <div className="max-w-3xl rounded-3xl  p-6 sm:p-8">
-                    <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+                <div className="max-w-3xl rounded-3xl">
+                    <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl">
                         Instant access to
-                        <span className="mt-3 block text-emerald-600">
+                        <span className="mt-2 block text-emerald-600">
                             care that never sleeps.
                         </span>
                     </h1>
 
-                    <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+                    <p className="mt-6 sm:max-w-xl text-base leading-8 text-slate-500 sm:text-lg">
                         Locate pharmacies nearby, compare live
                         availability, check medication stock in real time,
-                        and speak with a licensed pharmacist whenever you
-                        need trusted guidance.
+                        and speak with a pharmacist whenever you
+                        need guidance.
                     </p>
 
                 </div>
