@@ -80,11 +80,11 @@ export default function ResetPassword() {
             <div className={`flex justify-center items-center min-h-screen bg-gray-100 p-4 w-full ${inter.className}`}>
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
-                    <h1 className={`text-xl font-bold text-gray-900 ${poppins.className}`}>Invalid or Expired Link</h1>
+                    <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Invalid or Expired Link</h1>
                     <p className="text-sm text-gray-600">This password reset link is no longer valid. Either your Link expired after 15 minutes or the reset token is invalid</p>
                     <button 
                         onClick={() => router.push('/forgot-password')}
-                        className="mt-2 p-3 bg-green-700 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
+                        className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-colors cursor-pointer"
                     >
                         Request New Link
                     </button>
@@ -99,7 +99,7 @@ export default function ResetPassword() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>enter your new password</h1>
+                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>enter your new password</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Password */}
@@ -107,7 +107,7 @@ export default function ResetPassword() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
@@ -129,7 +129,7 @@ export default function ResetPassword() {
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setconfirmedpassword(e.target.value)}}
@@ -149,8 +149,8 @@ export default function ResetPassword() {
                     </div>
                     <button 
                         onClick={send_button_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-(--tertiary) hover:opacity-80 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? '' : 'cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>
@@ -170,13 +170,13 @@ export default function ResetPassword() {
         ) : (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
                 <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-140 text-center'>
-                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                        <FaRegCheckCircle className="w-8 h-8 text-green-700" />
+                    <div className="w-16 h-16 bg-(--secondary) rounded-full flex items-center justify-center mb-2">
+                        <FaRegCheckCircle className="w-8 h-8 text-(--tertiary)" />
                     </div>
-                    <h1 className='text-3xl font-bold text-green-700'>password reseted successfully</h1>
+                    <h1 className='text-3xl font-bold text-(--tertiary)'>password reseted successfully</h1>
                     <Link 
                         href="/login" 
-                        className="mt-6 flex items-center gap-2 text-sm font-bold text-green-700 hover:text-green-900 hover:underline transition-all"
+                        className="mt-6 flex items-center gap-2 text-sm font-bold text-(--tertiary) hover:opacity-80 hover:underline transition-all"
                     >
                         <FiArrowLeft className="w-4 h-4 group-hover:translate-x-1" />
                         Back to login

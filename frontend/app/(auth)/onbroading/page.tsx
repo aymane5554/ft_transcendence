@@ -15,7 +15,7 @@ export default function Onbroaring() {
     const [phone_number, setphonenumber] = useState<string>('')
     const [role, setrole] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
-    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
+    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('valid')
     const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
@@ -83,13 +83,13 @@ export default function Onbroaring() {
             <div className={`flex justify-center items-center w-full min-h-screen bg-gray-100 p-4 ${inter.className}`}>
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
-                    <h1 className={`text-xl font-bold text-gray-900 ${poppins.className}`}>Onbroading token is expired or invalid</h1>
+                    <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Onbroading token is expired or invalid</h1>
                     <p className="text-sm text-gray-600">Onbroading token is either expired or no longer valid. Try registering using google again</p>
                     <button 
                         onClick={() => router.push('/register')}
-                        className="mt-2 p-3 bg-green-700 text-white font-bold rounded-md w-full hover:bg-green-900 transition-colors cursor-pointer"
+                        className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-colors cursor-pointer"
                     >
-                        register again
+                        REGISTER AGAIN
                     </button>
                 </div>
             </div>
@@ -97,10 +97,10 @@ export default function Onbroaring() {
 
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 rounded p-8 w-160'>
+            <div className='bg-white max-[600px]:bg-gray-100 rounded-4xl flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 p-8 w-160'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className={`text-3xl font-bold text-green-700 ${poppins.className}`}>Please fill the form</h1>
+                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Please fill the form</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Phone number */}
@@ -108,7 +108,7 @@ export default function Onbroaring() {
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
+                                className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700'
                                 type="text" 
                                 placeholder='0000000000'
                                 onChange={(e) => {setphonenumber(e.target.value)}}
@@ -151,8 +151,8 @@ export default function Onbroaring() {
                     </div>
                     <button 
                         onClick={send_button_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-xl bg-(--tertiary) hover:opacity-80 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? '' : 'cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>

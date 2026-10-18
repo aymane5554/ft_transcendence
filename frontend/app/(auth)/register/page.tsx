@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
-import { FcGoogle } from 'react-icons/fc'
 import SideLogo from '@/components/nav_comps/Logo'
 import { set_toast } from '@/utils/toast' 
 import { poppins, inter } from "../../../tools/fonts"
@@ -13,6 +12,7 @@ import DropDown from "@/components/Dropdown"
 import { moroccoRegions } from "@/tools/regions"
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
+import { FaGoogle } from "react-icons/fa";
 
 export default function Register() {
 
@@ -21,7 +21,7 @@ export default function Register() {
     const [first_name, setfirstname] = useState<string>('')
     const [last_name, setlastname] = useState<string>('')
     const [phone_number, setphonenumber] = useState<string>('')
-    const [role, setrole] = useState<string>('')
+    const [role, setrole] = useState<string>('client')
     const [email, setemail] = useState<string>('')
     const [password, setpassword] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
@@ -30,6 +30,7 @@ export default function Register() {
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
+    // const [firstPage, setFirstPage] = 
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -82,67 +83,10 @@ export default function Register() {
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
+                <h1 className="text-xl font-bold">Create an Account</h1>
+                <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily</p>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-col gap-1.5 w-full">
-                        {/* Name */}
-                        <div className="flex gap-3 w-full">
-                            <div className="flex flex-col gap-1.5 flex-1">
-                                <label className="text-sm font-bold text-gray-500">First Name</label>
-                                <div className="relative flex items-center">
-                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
-                                    <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
-                                        type="text" 
-                                        placeholder='Mohamed'
-                                        onChange={(e) => setfirstname(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex flex-col gap-1.5 flex-1">
-                                <label className="text-sm font-bold text-gray-500">Last Name</label>
-                                <div className="relative flex items-center">
-                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
-                                    <input
-                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
-                                        type="text" 
-                                        placeholder='Mansouri'
-                                        onChange={(e) => setlastname(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                        {/* Phone number */}
-                        <p className="text-sm font-bold text-gray-500">Phone Number</p>
-                        <div className="relative flex items-center">
-                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
-                            <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
-                                type="text" 
-                                placeholder='0000000000'
-                                onChange={(e) => {setphonenumber(e.target.value)}}
-                            />
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-3 w-full">
-                            <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
-                                <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
-                            </div>
-                            <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
-                                <DropDown option={cities} selected={city} setSelected={setCity} />
-                            </div>
-                        </div>
-                        {/* Email */}
-                        <p className="text-sm font-bold text-gray-500">Email Address</p>
-                        <div className="relative flex items-center">
-                            <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
-                            <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700'
-                                type="text" 
-                                placeholder='name@example.com'
-                                onChange={(e) => {setemail(e.target.value)}}
-                            />
-                        </div>
                         {/* Role */}
                         <p className="text-sm font-bold text-gray-500">Create account as:</p>
                         <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
@@ -167,12 +111,81 @@ export default function Register() {
                                 pharmacy
                             </button>
                         </div>
+                        {/* Name */}
+                        <div className="flex gap-3 w-full">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className="text-sm font-bold text-gray-500">First Name</label>
+                                <div className="relative flex items-center">
+                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
+                                    <input
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
+                                        type="text" 
+                                        placeholder='Mohamed'
+                                        onChange={(e) => setfirstname(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className="text-sm font-bold text-gray-500">Last Name</label>
+                                <div className="relative flex items-center">
+                                    <FiUser className="w-5 h-5 text-gray-400 absolute left-3 pointer-events-none" />
+                                    <input
+                                        className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700 transition-colors'
+                                        type="text" 
+                                        placeholder='Mansouri'
+                                        onChange={(e) => setlastname(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        {/* Phone number */}
+                        <p className="text-sm font-bold text-gray-500">Phone Number</p>
+                        <div className="relative flex items-center">
+                            <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700'
+                                type="text" 
+                                placeholder='0000000000'
+                                onChange={(e) => {setphonenumber(e.target.value)}}
+                            />
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-3 w-full">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
+                                <DropDown
+                                    option={Array.from(moroccoRegions.keys())}
+                                    selected={region}
+                                    setSelected={setRegion}
+                                    className='w-full flex items-center justify-between bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors'
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
+                                <DropDown
+                                    option={cities}
+                                    selected={city}
+                                    setSelected={setCity}
+                                    className='w-full flex items-center justify-between bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors'
+                                />
+                            </div>
+                        </div>
+                        {/* Email */}
+                        <p className="text-sm font-bold text-gray-500">Email Address</p>
+                        <div className="relative flex items-center">
+                            <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
+                            <input
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700'
+                                type="text" 
+                                placeholder='name@example.com'
+                                onChange={(e) => {setemail(e.target.value)}}
+                            />
+                        </div>
                         {/* Password */}
                         <p className="text-sm font-bold text-gray-500">Password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
-                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-md border border-gray-300 w-full font-inter focus:border-green-700' 
+                                className='py-3 pr-3 pl-10 text-sm text-black bg-white outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700' 
                                 type={ !showpassword ? "password" : "text" }
                                 placeholder='••••••••'
                                 onChange={(e) => {setpassword(e.target.value)}}
@@ -191,15 +204,15 @@ export default function Register() {
                     </div>
                     <span className="text-xs text-gray-400">
                         By signing up, you agree to our{' '}
-                        <Link href="/terms-of-use" className="text-green-800 font-bold cursor-pointer hover:underline">
+                        <Link href="/terms-of-use" className="text-(--tertiary) font-bold cursor-pointer hover:underline">
                             Terms of Use
                         </Link>
                         {'.'}
                     </span>
                     <button 
                         onClick={register_handler}
-                        className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm
-                            ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
+                        className={`group flex items-center justify-center gap-2 p-3 rounded-xl bg-(--tertiary) hover:opacity-80 text-white text-base font-bold w-full transition-all shadow-sm
+                            ${loading ? '' : 'cursor-pointer'}`} 
                     >
                         {loading ? (
                             <>
@@ -218,17 +231,17 @@ export default function Register() {
                         <span className="px-3 text-xs font-semibold text-gray-400 uppercase">OR</span>
                         <div className="grow border-t border-gray-300"></div>
                     </div>
-                    <button 
-                        className='flex items-center justify-center gap-2 p-3 rounded-md border border-gray-300 bg-white text-gray-700 font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
-                        onClick={() => { window.location.href = 'http://localhost:4000/auth/google' }}>
-                        <FcGoogle className="w-5 h-5" />
+                    <button
+                        className='flex items-center justify-center gap-2 p-3 rounded-xl border border-gray-300 bg-white font-bold cursor-pointer w-full hover:bg-gray-50 transition-colors shadow-sm'
+                        onClick={() => { window.location.href = `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/google` }}>
+                        <FaGoogle className="w-5 h-5" />
                         Continue with Google
                     </button>
                 </div>
                 <div className="flex flex-row">
                     <p className='text-gray-600 text-sm font-inter'>
                         Already have an account?{' '}
-                        <Link href="/login" className="text-green-800 font-bold cursor-pointer hover:underline">
+                        <Link href="/login" className="text-(--tertiary) font-bold cursor-pointer hover:underline">
                             Log in
                         </Link>
                     </p>
