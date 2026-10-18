@@ -60,7 +60,7 @@ export default function AdminLogin() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="text-center">
-                    <h1 className='text-3xl text-green-700 font-bold'>Administator</h1>
+                    <h1 className='text-3xl text-(--tertiary) font-bold'>Administator</h1>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
                     {/* Email */}
@@ -80,7 +80,7 @@ export default function AdminLogin() {
                     <div className="flex flex-col gap-1.5 w-full mt-0">
                         <div className="flex justify-between items-center w-full">
                             <p className="text-sm font-bold text-gray-500">Password</p>
-                            <Link href="/forgot-password" className="text-sm text-green-700 font-bold hover:underline cursor-pointer">Forgot Password?</Link>
+                            <Link href="/forgot-password" className="text-sm text-(--tertiary) font-bold hover:underline cursor-pointer">Forgot Password?</Link>
                         </div>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -106,8 +106,8 @@ export default function AdminLogin() {
                 </div>
                 <button
                     onClick={loginHandler}
-                    className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-green-700 text-white text-base font-bold w-full transition-all shadow-sm 
-                        ${loading ? 'opacity-70' : 'hover:bg-green-800 cursor-pointer'}`} 
+                    className={`group flex items-center justify-center gap-2 p-3 rounded-md bg-(--tertiary) hover:opacity-80 text-white text-base font-bold w-full transition-all shadow-sm 
+                        ${loading ? '' : 'cursor-pointer'}`} 
                 >
                     {loading ? (
                         <>
