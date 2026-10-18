@@ -489,7 +489,7 @@ export default function AdminsDashboard() {
                                                                 )
                                                             }
                                                         </td>
-                                                        <td>
+                                                        <td className="text-center">
                                                             { admin.delete_at ? admin.delete_at.toString().substring(0, 10) : '—' }
                                                         </td>
                                                     </>

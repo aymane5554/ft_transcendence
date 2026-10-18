@@ -12,7 +12,6 @@ import { poppins, inter } from "../ui/fonts"
 import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
-import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
@@ -21,7 +20,8 @@ import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { useRouter } from 'next/navigation'
 
 interface Users {
     first_name: string,
@@ -43,6 +43,9 @@ interface Pharmacies {
 }
 
 export default function PharmaciesDashboard() {
+    
+    const router = useRouter()
+
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
@@ -79,6 +82,21 @@ export default function PharmaciesDashboard() {
     useEffect(() => {
         fetchPharmacies()
     }, [page, search])
+
+    useEffect(() => {
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                fetchPharmacies()
+                return true
+            } catch {}
+        }
+        verifyToken()
+    }, [])
 
     async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)
@@ -209,7 +227,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -313,7 +331,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -465,7 +483,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="flex flex-1 justify-center">
@@ -488,7 +506,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
                             <button
@@ -533,7 +551,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -575,7 +593,7 @@ export default function PharmaciesDashboard() {
             <DashTile title="Pharmacies Managment" desc="display informations about the pharmacies, accept, reject, or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
-                    <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
+                    <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search pharmacies..." />
                 </div>
                 <button
                     onClick={ () => setFilterOpen(true) }
@@ -583,47 +601,49 @@ export default function PharmaciesDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-4xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-fixed min-w-200 text-center border-collapse">
-                        <thead className="border-b border-gray-200">
+                    <table className="w-full table-fixed min-w-200 text-left border-collapse">
+                        <thead className="border-b border-gray-200 bg-gray-100">
                             <tr>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>onwer</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>region</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>city</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>Location</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}></th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
                                 <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.name } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { pharmacy.region } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.city } </td>
+                                    <td className="px-6 py-4 text-wrap font-bold"> { pharmacy.name } </td>
+                                    <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
+                                    <td className="px-6 py-4 text-wrap font-medium text-gray-900"> <p className="font-bold">{ pharmacy.city }</p> <p className="text-sm text-gray-500">{ pharmacy.region }</p> </td>
                                     <td className="px-6 py-4">
-                                        <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
-                                            pharmacy.status === 'accepted' ? 'text-green-700' :
-                                            pharmacy.status === 'rejected' ? 'text-red-700' :
-                                            'text-orange-500'
+                                        <div className={`inline-flex items-center gap-1 text-wrap font-medium ${
+                                            pharmacy.status === 'accepted' ?
+                                                'text-(--primary) px-3 rounded-2xl' 
+                                            :
+                                                'text-orange-600 px-3 rounded-2xl'
                                         }`}>
-                                            {pharmacy.status === 'accepted' ? <HiOutlineCheckCircle className="w-4 h-4 shrink-0" /> :
-                                            pharmacy.status === 'rejected' ? <HiOutlineXCircle className="w-4 h-4 shrink-0" /> :
-                                            <HiOutlineClock className="w-4 h-4 shrink-0" />}
+                                            {
+                                                pharmacy.status === 'accepted' ?
+                                                    <div className="bg-(--primary) w-2 h-2 rounded-4xl"></div>
+                                                :
+                                                    <div className="bg-orange-600 w-2 h-2 rounded-4xl"></div>
+                                            }
                                             {pharmacy.status}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
-                                    <td>
+                                    <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
+                                    <td className="text-center">
                                         <button onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } } className="cursor-pointer text-gray-500" >
                                             <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && status === 'All status' && region === 'All regions' && city === 'All cities' && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600">{ !search && status === 'All status' && region === 'All regions' && city === 'All cities' && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (
@@ -637,13 +657,13 @@ export default function PharmaciesDashboard() {
                     <div className="flex gap-2">
                         <button 
                             disabled={ page <= 1 }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-4 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(0) }}
                         > Previous </button>
                         
                         <button 
                             disabled={ page >= totalPages }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(1) }}
                         > Next </button>
                     </div>

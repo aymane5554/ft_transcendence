@@ -18,10 +18,8 @@ import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
-import { MdOutlineFactory, MdOutlineCategory, MdOutlineMedication } from "react-icons/md"
-import { IoMdPhotos } from "react-icons/io";
-import { p } from "framer-motion/client";
 import { HiOutlineArchiveBox } from "react-icons/hi2";
+import { useRouter } from 'next/navigation'
 
 interface Products {
     pr_id: string
@@ -40,6 +38,8 @@ interface Products {
 }
 
 export default function ProductsDashboard() {
+
+    const router = useRouter()
 
     const [products, setProducts] = useState<Products[]>([])
 
@@ -64,6 +64,21 @@ export default function ProductsDashboard() {
     useEffect(() => {
         fetchProducts()
     }, [page])
+
+    useEffect(() => {
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                fetchProducts()
+                return true
+            } catch {}
+        }
+        verifyToken()
+    }, [])
 
     useEffect(() => {
         const timer = setTimeout(fetchProducts, 500);
@@ -440,7 +455,7 @@ export default function ProductsDashboard() {
             <DashTile title="Products Managment" desc="display informations about the Products, accept or reject or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
-                    <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />
+                    <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search products..." />
                 </div>
                 <button
                     onClick={ () => setFilterOpen(true) }
@@ -464,10 +479,10 @@ export default function ProductsDashboard() {
                         <tbody className={`divide-y divide-gray-100 ${tableLoading ? 'blur' : ''}`}>
                             {products.length > 0 ? products.map((product => (
                                 <tr key={ product.pr_id } className="hover:bg-green-50 cursor-pointer" onClick={() => setProductOpen(product)}>
-                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900 font-bold"> { product.name } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900"> { product.manufacturer } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm text-right font-medium text-gray-900"><span className="font-bold">{ product.ppm_price }</span> MAD </td>
-                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900">
+                                    <td className="px-6 py-4 text-wrap  text-gray-900 font-bold"> { product.name } </td>
+                                    <td className="px-6 py-4 text-wrap  text-gray-900"> { product.manufacturer } </td>
+                                    <td className="px-6 py-4 text-wrap break-all  text-right font-medium text-gray-900"><span className="font-bold">{ product.ppm_price }</span> MAD </td>
+                                    <td className="px-6 py-4 text-wrap  text-gray-900">
                                         {
                                             product.is_reimbursable ? 
                                                 <div className="flex items-center gap-1 text-(--primary)">
@@ -479,19 +494,19 @@ export default function ProductsDashboard() {
                                         }
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className={`inline-flex items-center gap-1 text-wrap text-sm font-medium ${
-                                            product.verified ? 'text-(--tertiary) bg-green-100 px-3 rounded-2xl' :
-                                            'text-orange-800 bg-orange-100 px-3 rounded-2xl'
+                                        <div className={`inline-flex items-center gap-1 text-wrap  font-medium ${
+                                            product.verified ? 'text-(--primary) px-3 rounded-2xl' :
+                                            'text-orange-600 px-3 rounded-2xl'
                                         }`}>
                                             {
                                                 product.verified ?
                                                     <>
-                                                        <div className="bg-(--tertiary) w-2 h-2 rounded-4xl"></div>
+                                                        <div className="bg-(--primary) w-2 h-2 rounded-4xl"></div>
                                                         <p className="">Verified</p>
                                                     </>
                                                 :
                                                     <>
-                                                        <div className="bg-orange-800 w-2 h-2 rounded-4xl"></div>
+                                                        <div className="bg-orange-600 w-2 h-2 rounded-4xl"></div>
                                                         <p className="">Pending</p>
                                                     </>
                                             }
@@ -517,13 +532,13 @@ export default function ProductsDashboard() {
                     <div className="flex gap-2">
                         <button 
                             disabled={ page <= 1 }
-                            className="px-5 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(0) }}
                         > Previous </button>
                         
                         <button 
                             disabled={ page >= totalPages }
-                            className="px-5 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(1) }}
                         > Next </button>
                     </div>

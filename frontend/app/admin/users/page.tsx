@@ -17,7 +17,7 @@ import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { useRouter } from 'next/navigation'
 
 interface Users {
     user_id :string,
@@ -31,6 +31,8 @@ interface Users {
 }
 
 export default function UsersDashboard() {
+    
+    const router = useRouter()
 
     const [users, setUsers] = useState<Users[]>([])
 
@@ -52,6 +54,21 @@ export default function UsersDashboard() {
     useEffect(() => {
         fetchUsers()
     }, [page, search])
+
+    useEffect(() => {
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                fetchUsers()
+                return true
+            } catch {}
+        }
+        verifyToken()
+    }, [])
 
     async function NextPreviousClick( flag: number ) {
         if (flag === 1) setPage(page + 1)
