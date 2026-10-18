@@ -78,7 +78,7 @@ export default function ResetPassword() {
     if (tokenstatus === 'invalid') {
         return (
             <div className={`flex justify-center items-center min-h-screen bg-gray-100 p-4 w-full ${inter.className}`}>
-                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm'>
+                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm mb-10 sm:mb-0'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Invalid or Expired Link</h1>
                     <p className="text-sm text-gray-600">This password reset link is no longer valid. Either your Link expired after 15 minutes or the reset token is invalid</p>
@@ -96,7 +96,7 @@ export default function ResetPassword() {
     return (
         !passwordreseted ? (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160'>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160 mb-10 sm:mb-0'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>enter your new password</h1>
@@ -169,7 +169,7 @@ export default function ResetPassword() {
         </div>
         ) : (
             <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
-                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-140 text-center'>
+                <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-140 text-center mb-10 sm:mb-0'>
                     <div className="w-16 h-16 bg-(--secondary) rounded-full flex items-center justify-center mb-2">
                         <FaRegCheckCircle className="w-8 h-8 text-(--tertiary)" />
                     </div>

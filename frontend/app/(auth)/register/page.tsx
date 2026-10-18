@@ -80,37 +80,13 @@ export default function Register() {
     }
 
     return (
-        <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-5 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
+        <div className={`flex justify-center md:items-center md:min-h-screen w-full bg-gray-100 ${inter.className}`}>
+            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
-                <h1 className="text-xl font-bold">Create an Account</h1>
+                <h1 className={`text-3xl text-(--tertiary) font-bold ${poppins.className}`}>Create an Account</h1>
                 <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily</p>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-col gap-1.5 w-full">
-                        {/* Role */}
-                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
-                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
-                            <button
-                                type="button"
-                                onClick={() => setrole('client')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                }`}
-                            >
-                                <FiUser className="w-4 h-4" />
-                                client
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setrole('pharmacy')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                }`}
-                            >
-                                <FaStaffSnake className="w-4 h-4" />
-                                pharmacy
-                            </button>
-                        </div>
                         {/* Name */}
                         <div className="flex gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
@@ -137,6 +113,30 @@ export default function Register() {
                                     />
                                 </div>
                             </div>
+                        </div>
+                        {/* Role */}
+                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
+                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
+                            <button
+                                type="button"
+                                onClick={() => setrole('client')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                <FiUser className="w-4 h-4" />
+                                client
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setrole('pharmacy')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                <FaStaffSnake className="w-4 h-4" />
+                                pharmacy
+                            </button>
                         </div>
                         {/* Phone number */}
                         <p className="text-sm font-bold text-gray-500">Phone Number</p>
