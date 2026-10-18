@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { set_toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
+import ListProducts from "@/components/ListProducts";
 import { TodayWorkingHoursResponse } from "../page";
 
 type Pharmacy = {
@@ -245,6 +246,7 @@ export default function PublicPharmacyProfile() {
         </div>
 
         <TodayHoursPanel hours={todayWorkingHours} />
+        <ListProducts pharmacyId={params.id} />
       </div>
     </main>
   );

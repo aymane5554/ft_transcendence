@@ -19,6 +19,7 @@ import {
 import { set_toast } from "@/utils/toast";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
+import ListProducts from "@/components/ListProducts";
 import {
   Map,
   MapControls,
@@ -352,6 +353,8 @@ export default function PharmacyPage() {
             )}
           </div>
         </div>
+
+        <ListProducts pharmacyId={profile.ph_id} />
       </div>
 
       <PhPopUp
