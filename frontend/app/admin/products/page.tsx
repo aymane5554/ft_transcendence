@@ -21,6 +21,7 @@ import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFil
 import { MdOutlineFactory, MdOutlineCategory, MdOutlineMedication } from "react-icons/md"
 import { IoMdPhotos } from "react-icons/io";
 import { p } from "framer-motion/client";
+import { HiOutlineArchiveBox } from "react-icons/hi2";
 
 interface Products {
     pr_id: string
@@ -242,159 +243,125 @@ export default function ProductsDashboard() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => {setProductOpen(null)}}
+                    onClick={() => setProductOpen(null)}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 truncate ${poppins.className}`}>{productOpen.name}</h2>
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 shrink-0">
+                            <h2 className={`text-lg font-bold text-gray-800 truncate pr-4 ${poppins.className}`}>
+                                {productOpen.name}
+                            </h2>
                             <button
                                 onClick={() => setProductOpen(null)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                                className="text-gray-400 text-2xl leading-none hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                <FaX className="w-4 h-4" />
+                                x
                             </button>
                         </div>
-                        <div className="p-6 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Form</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <MdOutlineMedication className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.form || '—'}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Dosage</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiPackage className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.dosage || '—'}</p>
-                                    </div>
-                                </div>
+                        <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
+                            <div className="p-6 shrink-0">
+                                <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
+                                    <HiOutlineArchiveBox className="w-10 h-10 text-gray-400 shrink-0"/>
+                                </div>    
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Manufacturer</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <MdOutlineFactory className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.manufacturer || '—'}</p>
+
+                            <div className="flex flex-col flex-1">
+                                <div className="p-6 flex items-center gap-6 sm:gap-10">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">PPM Price</p>
+                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                            {productOpen.ppm_price != null ? productOpen.ppm_price.toFixed(2) : '—'}
+                                        </span>
+                                        <span className="text-gray-500 text-sm">MAD</span>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Base Remboursement</p>
+                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                            {productOpen.base_remboursement != null ? productOpen.base_remboursement.toFixed(2) : '—'}
+                                        </span>
+                                        <span className="text-gray-500 text-sm">MAD</span>
                                     </div>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Category</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <MdOutlineCategory className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.category || '—'}</p>
+                                <div className="h-px mx-6 bg-gray-200" />
+                                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Form</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.form || '—'}</p>
                                     </div>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">AMM Number</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiHash className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.amm_number ?? '—'}</p>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Dosage</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.dosage || '—'}</p>
                                     </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tableau</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiTag className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Manufacturer</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.manufacturer || '—'}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Category</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.category || '—'}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">AMM Number</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.amm_number ?? '—'}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">
                                             {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
                                         </p>
                                     </div>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">PPM Price</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiDollarSign className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {productOpen.ppm_price.toFixed(2)} MAD
-                                        </p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Base Remboursement</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiDollarSign className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {productOpen.base_remboursement != null ? `${productOpen.base_remboursement.toFixed(2)} MAD` : '—'}
-                                        </p>
+                                    <div className="sm:col-span-2">
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.code_tarif_reference || '—'}</p>
                                     </div>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tarif Reference Code</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiFileText className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{productOpen.code_tarif_reference || '—'}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Product Photo</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <IoMdPhotos className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <div className="flex flex-1 justify-center">
-                                            <img
-                                                src="https://img.magnific.com/premium-vector/capsule_757131-5184.jpg?semt=ais_hybrid&w=740&q=80"
-                                                alt="Product"
-                                                onClick={() => { setPictureOpen(true) }}
-                                                className="w-16 h-16 object-cover rounded-lg cursor-pointer"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
                         </div>
-                        <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-between items-center gap-4">
-                            {
-                                productOpen.is_reimbursable ?
-                                    <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
-                                        <FiCheckCircle className="w-4 h-4"/>
-                                        <p>Reimbursable</p>
-                                    </div>
-                                :
-                                    <div className="flex items-center gap-2 px-2 py-2 text-gray-500 font-bold">
-                                        <FiXCircle className="w-4 h-4"/>
-                                        <p>Not reimbursable</p>
-                                    </div>
-                            }
-                            {
-                                productOpen.verified ?
-                                    <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
-                                        <FaCheck className="w-4 h-4"/>
-                                        <p>Verified</p>
-                                    </div>
-                                :
-                                    <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
-                                        <>
-                                            <button
-                                                onClick={() => verifyRejectProduct(productOpen, 0)}
-                                                className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
-                                            >
-                                                Reject
-                                                <FaX className="w-4 h-4"/>
-                                            </button>
-                                            <button
-                                                onClick={() => verifyRejectProduct(productOpen, 1)}
-                                                disabled={acceptLoading}
-                                                className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                                            >
-                                                Verify
-                                                {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                            </button>
-                                        </>
-                                    </div>
-                            }
+                        <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-wrap justify-between items-center gap-4 shrink-0">
+                            {productOpen.is_reimbursable ? (
+                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold text-sm sm:text-base">
+                                    <FiCheckCircle className="w-4 h-4 shrink-0" />
+                                    <p>Reimbursable</p>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-2 px-2 py-2 text-gray-500 font-bold text-sm sm:text-base">
+                                    <FiXCircle className="w-4 h-4 shrink-0" />
+                                    <p>Not reimbursable</p>
+                                </div>
+                            )}
+
+                            {productOpen.verified ? (
+                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold text-sm sm:text-base">
+                                    <FaCheck className="w-4 h-4 shrink-0" />
+                                    <p>Verified</p>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => verifyRejectProduct(productOpen, 0)}
+                                        className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-red-700 font-bold bg-white hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                                    >
+                                        Reject
+                                        <FaX className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onClick={() => verifyRejectProduct(productOpen, 1)}
+                                        disabled={acceptLoading}
+                                        className="flex items-center gap-2 px-4 py-2 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                                    >
+                                        Verify
+                                        {!acceptLoading ? (
+                                            <FaCheck className="w-4 h-4" />
+                                        ) : (
+                                            <FaCircleNotch className="animate-spin text-white w-4 h-4" />
+                                        )}
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </motion.div>
                 </motion.div>

@@ -63,14 +63,14 @@ export type PharmacyUpdatePayload = {
   longitude: number;
 };
 
-type TodayWorkingHours = {
+export type TodayWorkingHours = {
   morning_open: string | null;
   morning_close: string | null;
   evening_open: string | null;
   evening_close: string | null;
 };
 
-type TodayWorkingHoursResponse = {
+export type TodayWorkingHoursResponse = {
   todayshedule?: TodayWorkingHours;
   guard?: {
     guard_date: string;
