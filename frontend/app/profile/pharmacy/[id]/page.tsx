@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { redirect, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import {
@@ -13,15 +13,18 @@ import {
 import {
   ArrowLeft,
   CalendarDays,
+  Clock3,
   ExternalLink,
   HeartPulse,
   MapPin,
   MessageCircle,
   Phone,
   Route,
+  ShieldCheck,
 } from "lucide-react";
 import { set_toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
+import { TodayWorkingHoursResponse } from "../page";
 
 type Pharmacy = {
   name: string;
@@ -40,6 +43,8 @@ export default function PublicPharmacyProfile() {
   const [pharmacy, setPharmacy] = useState<Pharmacy | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [todayWorkingHours, setTodayWorkingHours] =
+    useState<TodayWorkingHoursResponse | null>(null);
 
   useEffect(() => {
     if (!params.id) return;
@@ -51,6 +56,20 @@ export default function PublicPharmacyProfile() {
           { credentials: "include" },
         );
         if (!response.ok) throw new Error("Pharmacy not found");
+
+        const hoursRes = await fetch(
+          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/today_working_hours/${params.id}`,
+          { credentials: "include" },
+        );
+
+        const hoursData: TodayWorkingHoursResponse = await hoursRes.json();
+
+        if (!hoursRes.ok) {
+          throw new Error("Unable to load opening hours.");
+        }
+
+        setTodayWorkingHours(hoursData);
+
         setPharmacy(await response.json());
       } catch {
         setHasError(true);
@@ -82,7 +101,6 @@ export default function PublicPharmacyProfile() {
         return;
       }
       router.push(`/chat?conversation=${encodeURIComponent(data.conv_id)}`);
-      set_toast("ts passed", 1);
     } catch (err) {
       console.log(err);
     }
@@ -194,16 +212,19 @@ export default function PublicPharmacyProfile() {
             </div>
             <div className="mt-6 h-64 overflow-hidden rounded-lg border border-(--borders) sm:h-80">
               {hasLocation ? (
-                <Card className="h-full w-full rounded-none p-0" >
+                <Card className="h-full w-full rounded-none p-0">
                   <Map
                     className="h-full w-full"
                     center={[longitude, latitude]}
                     zoom={15}
                     theme="light"
-                    maxBounds={[[longitude - 0.10, latitude - 0.10],[longitude + 0.10, latitude + 0.1]]}
+                    maxBounds={[
+                      [longitude - 0.1, latitude - 0.1],
+                      [longitude + 0.1, latitude + 0.1],
+                    ]}
                   >
                     <MapControls />
-                  <MapMarker longitude={longitude} latitude={latitude}>
+                    <MapMarker longitude={longitude} latitude={latitude}>
                       <MarkerContent />
                     </MapMarker>
                   </Map>
@@ -222,6 +243,8 @@ export default function PublicPharmacyProfile() {
             )}
           </section>
         </div>
+
+        <TodayHoursPanel hours={todayWorkingHours} />
       </div>
     </main>
   );
@@ -247,6 +270,133 @@ function Detail({
       </div>
     </div>
   );
+}
+
+function TodayHoursPanel({
+  hours,
+}: {
+  hours: TodayWorkingHoursResponse | null;
+}) {
+  const today = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "Africa/Casablanca",
+  }).format(new Date());
+  const schedule = hours?.todayshedule;
+  const guard = hours?.guard;
+
+  return (
+    <section
+      className="custom-border mt-8 bg-white p-6 sm:p-8"
+    >
+      <div className="flex flex-col gap-4 border-b border-(--borders) pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-(--primary)">
+            <Clock3 size={20} />
+          </div>
+          <div>
+            <h2
+              className="text-xl font-semibold text-(--tertiary)"
+            >
+              Today&apos;s availability
+            </h2>
+            <p className="mt-1 text-sm text-(--text-caption)">{today}</p>
+          </div>
+        </div>
+        {schedule && (
+          <span className="w-fit rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-(--primary)">
+            Hours published
+          </span>
+        )}
+      </div>
+
+      <div className="pt-5">
+        {schedule ? (
+          <>
+            <p className="mb-4 text-sm text-(--text-secondary)">
+              Visit during one of today&apos;s service windows.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <HourWindow
+                label="Morning"
+                open={schedule.morning_open}
+                close={schedule.morning_close}
+              />
+              <HourWindow
+                label="Evening"
+                open={schedule.evening_open}
+                close={schedule.evening_close}
+              />
+            </div>
+          </>
+        ) : guard ? (
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-(--primary)">
+              <ShieldCheck size={20} />
+            </div>
+            <div>
+              <p className="font-semibold text-(--tertiary)">
+                Guard duty scheduled today
+              </p>
+              <p className="mt-1 text-sm leading-5 text-(--text-caption)">
+                {formatGuardType(guard.type)}. Contact the pharmacy before visiting
+                to confirm the arrangement.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-(--text-caption)">
+              <Clock3 size={20} />
+            </div>
+            <div>
+              <p className="font-semibold text-(--tertiary)">
+                Hours not available
+              </p>
+              <p className="mt-1 text-sm leading-5 text-(--text-caption)">
+                Contact the pharmacy for the latest opening information.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function HourWindow({
+  label,
+  open,
+  close,
+}: {
+  label: string;
+  open: string | null;
+  close: string | null;
+}) {
+  const hasHours = Boolean(open && close);
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-lg border border-(--borders) bg-slate-50 px-4 py-3.5">
+      <span className="text-sm font-medium text-(--text-secondary)">{label}</span>
+      <span className="text-sm font-semibold text-(--tertiary)">
+        {hasHours ? `${open} - ${close}` : "Closed"}
+      </span>
+    </div>
+  );
+}
+
+function formatGuardType(type: string) {
+  switch (type) {
+    case "JOUR":
+      return "Daytime guard service";
+    case "NUIT":
+      return "Night guard service";
+    case "HEURES":
+      return "Special hours service";
+    default:
+      return "Special service scheduled";
+  }
 }
 
 function LoadingState() {
@@ -277,10 +427,10 @@ function NotFoundState() {
           This profile may have been removed or the link may be out of date.
         </p>
         <Link
-          href="/pharmacy"
+          href="/"
           className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-(--primary) hover:underline"
         >
-          <ArrowLeft size={16} /> Back to directory
+          <ArrowLeft size={16} /> Back to Home
         </Link>
       </div>
     </main>
