@@ -60,7 +60,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 let cachedMessages: Message[] = [];
                 let limit = 20;
 
-                console.log("fetching from cache");
                 let lastMessageId;
                 let lastMessageTimestamp;
                 if (!messagessRef.current.has(conversation.id))
@@ -75,7 +74,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 }
                 cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp, limit, dbRef.current as IDBPDatabase<ChatDB>);
                 limit -= cachedMessages.length;
-                console.log("cached messages length: ", cachedMessages.length);
 
                 if (limit == 0)
                 {
@@ -90,7 +88,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     setIsLoading(false);
                     return ;
                 }
-                console.log("fetching from backend");
                 if (cachedMessages.length > 0)
                     lastMessageId = "&last_message_id=" + cachedMessages[0].id;
                 else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
@@ -118,7 +115,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     loadingRef.current = false;
                     setIsLoading(false);
                 } else {
-                    console.error("Failed to fetch previous messages");
                     set_toast("Failed to fetch previous messages", 0);
                     loadingRef.current = false;
                     setIsLoading(false);
@@ -138,7 +134,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         let cachedMessages: Message[] = [];
 
         async function fetchCachedMessages() {
-            console.log("fetching from cache");
             let lastMessageId;
             let lastMessageTimestamp;
             if (!messagessRef.current.has(conversation.id))
@@ -153,7 +148,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             }
             cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp,limit, dbRef.current as IDBPDatabase<ChatDB>);
             limit -= cachedMessages.length;
-            console.log("cached messages length: ", cachedMessages.length);
         }
         fetchCachedMessages()
         .then(() =>{
@@ -178,7 +172,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             {
                 lastMessage = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
             }
-            console.log("fetching from backend");
             fetch(API_BASE + `/previous_messages/${conversation.id}?limit=${limit}${lastMessage}`, {
                 method: "GET",
                 credentials: "include",
@@ -196,7 +189,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                     return ret;
                 });
-                console.log("old messages length: ", oldMessages.length);
                 setMessages(prevMessages => {
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
@@ -208,8 +200,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 isScrollRef.current = true;
             })
             .catch(error => {
-                console.error("Error fetching previous messages:", error);
-                set_toast(error instanceof Error ? error.message : "Failed to fetch previous messages", 0);
+                set_toast("Failed to fetch previous messages", 0);
             });
         });
     }, [conversation]);

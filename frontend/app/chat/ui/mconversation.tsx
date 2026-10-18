@@ -108,10 +108,8 @@ export default function MobileConversation({ user, isLoading, socketRef, convers
           }
           return newUploads;
         });
-        console.log('Files uploaded successfully:', data);
         for (let i = 0; i < data.length; i++) {
           const filetype = data[i].media_type.substring(0, data[i].media_type.indexOf('/'));
-          console.log('Sending message for file:', data[i].file_id, 'with type:', filetype);
           socketRef.current?.send(JSON.stringify({
             type: filetype,
             content: data[i].file_id,
@@ -121,9 +119,8 @@ export default function MobileConversation({ user, isLoading, socketRef, convers
             receiver_id: conversation.receiverId,
           }));
         }
-      } catch (error) {
-        console.error('Error uploading files:', error);
-        set_toast(error instanceof Error ? error.message : 'Unable to upload files', 0);
+      } catch {
+        set_toast('Unable to upload files', 0);
       } finally {
         input.value = '';
         setUploads((prevUploads) => prevUploads.filter(upload => upload.id !== uploadId));

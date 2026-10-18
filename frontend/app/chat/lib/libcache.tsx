@@ -33,8 +33,7 @@ export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
 
   try {
     return await openChatDb();
-  } catch (error) {
-    console.warn('Chat cache is unavailable; recreating it:', error);
+  } catch {
     set_toast("Chat cache is unavailable", 0);
     await deleteDB('ft_transcendence');
     return await openChatDb();
@@ -56,8 +55,7 @@ export const getConvPrevMessages = async (conv_id: string, last_message_timestam
     if (lastMessageIndex < 0) return [];
 
     return messages.slice(Math.max(0, lastMessageIndex - limit), lastMessageIndex);
-  } catch (error) {
-    console.warn('Unable to read the chat cache:', error);
+  } catch {
     set_toast("Unable to read cached chat messages", 0);
     return [];
   }
@@ -67,8 +65,7 @@ export const addMessage = async (message: Message, db: IDBPDatabase<ChatDB> | nu
   if (!db) return;
   try {
     await db.put('messages', message);
-  } catch (error) {
-    console.warn('Unable to write to the chat cache:', error);
+  } catch {
     set_toast("Unable to save the chat message", 0);
   }
 };
@@ -77,8 +74,7 @@ export const deleteMessageCache = async (messageId: string, db: IDBPDatabase<Cha
   if (!db) return;
   try {
     await db.delete('messages', messageId);
-  } catch (error) {
-    console.warn('Unable to delete the chat message from cache:', error);
+  } catch {
     set_toast("Unable to delete the cached message", 0);
   }
 };
@@ -119,7 +115,6 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
         credentials: 'include',
     });
     if (!data.ok) {
-        console.error("Error fetching pending messages:", data.statusText);
         set_toast("Unable to load pending messages", 0);
         return;
     }

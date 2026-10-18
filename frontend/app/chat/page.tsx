@@ -55,14 +55,12 @@ export default function Home() {
         res = await fetch(`${API_BASE}/user`, {
           credentials: 'include',
         });
-      } catch (error) {
-        console.error("Failed to fetch user data:", error);
-        set_toast(error instanceof Error ? error.message : "Failed to load your chat account", 0);
+      } catch {
+        set_toast("Failed to load your chat account", 0);
         setIsLoading(false);
         return;
       }
       if (!res.ok) {
-        console.error("Failed to fetch user data:", res.statusText);
         set_toast("Failed to load your chat account", 0);
         setIsLoading(false);
         return;
@@ -72,9 +70,8 @@ export default function Home() {
       try {
         dbRef.current = await db_init();
         await fetchPendingMessages(dbRef.current, setMessages, messagessRef, setNews, userData.user_id);
-      } catch (error) {
-        console.error("Failed to initialize database and load messages:", error);
-        set_toast(error instanceof Error ? error.message : "Failed to load chat messages", 0);
+      } catch {
+        set_toast("Failed to load chat messages", 0);
         await fetchPendingMessages(null, setMessages, messagessRef, setNews, userData.user_id);
       } finally {
         setIsLoading(false);
@@ -138,15 +135,13 @@ export default function Home() {
           return;
         }
         reconnectDelay = 1000;
-        console.log('Connected to WebSocket server');
       });
 
       socket.addEventListener('message', async (event) => {
         let data : {type: string; conv_id: string; id: string; content: string; sender_id: string; receiver_id: string; timestamp: string; title: string};
         try {
           data = JSON.parse(event.data);
-        } catch (error) {
-          console.error('Invalid WebSocket message:', error);
+        } catch {
           set_toast("Received an invalid chat response", 0);
           return;
         }
@@ -219,8 +214,7 @@ export default function Home() {
               updatedMessages.set(data.conv_id, updatedMessages.get(data.conv_id)?.filter((msg) => msg.id !== data.content) || []);
               return updatedMessages;
         });
-        } catch (error) {
-          console.error("Error deleting message from cache:", error);
+        } catch {
           set_toast("Failed to delete the message", 0);
         }
       } else if (data.type === 'send_error') {
@@ -242,10 +236,8 @@ export default function Home() {
           return updatedMessages;
         });
       } else if (data.type === 'error') {
-        console.error('Error:', data.content);
         set_toast(data.content || "A chat error occurred", 0);
       } else if (data.type === 'info') {
-        console.log('Info:', data.content);
       }
       else if (data.type === 'user_connected') {
         setStatus((prevStatus) => {
@@ -265,13 +257,11 @@ export default function Home() {
 
       socket.addEventListener('error', (error) => {
         if (!disposed) {
-          console.log('WebSocket error:', error);
           set_toast("Chat connection error", 0);
         }
       });
 
       socket.addEventListener('close', (event) => {
-        console.log(`Connection closed. Code: ${event.code}, Reason: ${event.reason}`);
         if (socketRef.current === socket) socketRef.current = null;
         if (!disposed) {
           reconnectTimer = setTimeout(connect, reconnectDelay);

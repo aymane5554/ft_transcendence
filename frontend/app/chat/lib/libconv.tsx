@@ -35,8 +35,7 @@ export const deleteMessage = async (messageId: string, conversation: Conversatio
             sender_id: conversation.senderId,
             conv_id: conversation.id,
         }));
-        } catch (error) {
-            console.error("Error deleting message:", error);
+        } catch {
             set_toast("Failed to delete the message", 0);
         }
     }

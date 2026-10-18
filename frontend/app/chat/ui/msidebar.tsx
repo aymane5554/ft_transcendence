@@ -29,7 +29,6 @@ export default function MobileSidebar({ conversation, setConversation, status, s
         });
         const data = await response.json();
         if (!Array.isArray(data)) {
-          console.error('Invalid response format:', data);
           set_toast("Unable to load conversations", 0);
           setIsLoading(false);
           return;
@@ -56,9 +55,8 @@ export default function MobileSidebar({ conversation, setConversation, status, s
             }
         )
         );
-      } catch (error) {
-        console.error('Error fetching conversations:', error);
-        set_toast(error instanceof Error ? error.message : "Unable to load conversations", 0);
+      } catch {
+        set_toast("Unable to load conversations", 0);
       } finally {
         setIsLoading(false);
       }
