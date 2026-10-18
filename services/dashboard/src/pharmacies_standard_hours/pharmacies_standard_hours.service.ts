@@ -20,6 +20,13 @@ export function toMilitaryTime(date: Date | null | undefined): string | null {
 
     return `${hours}:${minutes}`;
 }
+
+const checkdayornight = (militarytime: string): boolean => {
+    const hour = parseInt(militarytime.slice(0, 2), 10);
+    if (hour >= 6 && hour < 20)
+        return true;
+    return false;
+}
 @Injectable()
 export class PharmaciesStandardHoursService {
     constructor(private prisma: PrismaService){ }
@@ -134,58 +141,76 @@ export class PharmaciesStandardHoursService {
         if (!pharmacy)
             throw new NotFoundException('Pharmacy Not Found');
 
-        const today_num = new Date().getUTCDay() - 1;
-        const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
-            where: { ph_id: id, day_of_week: today_num },
-            select:
-            {
-                morning_open: true,
-                morning_close: true,
-                evening_open: true,
-                evening_close: true
-            }
-        });
-        
         const current_date = new Date();
 
         const guard_date = new Date(
             current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
         );
 
-        if (!schedule)
-        {
-            const guard = await this.prisma.pharmacy_guards.findFirst({
-                where: { ph_id: id, guard_date: guard_date},
-                select: {
-                    guard_date: true,
-                    type: true
-                }
-            })
-            
+        const today = guard_date.getUTCDay();
+        let todaynum = -1;
 
-            return {guard};
+        const current_hour = current_date.toLocaleTimeString('en-US',{
+            timeZone: 'Africa/Casablanca',
+            hourCycle: 'h23',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        const isDaytime = checkdayornight(current_hour);
+
+        if ((today >= 1 && today <= 5))
+            todaynum = today - 1;
+        else
+            todaynum = -1;
+
+        if (todaynum !== -1  && isDaytime)
+        {
+            const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
+                where: { ph_id: id, day_of_week: todaynum },
+                select:
+                {
+                    morning_open: true,
+                    morning_close: true,
+                    evening_open: true,
+                    evening_close: true
+                }
+            });
+
+            if (schedule)
+            {
+                const todayshedule = (schedule ? {
+                    ...schedule,
+                    morning_open: schedule.morning_open ? toMilitaryTime(schedule.morning_open) : schedule.morning_open,
+                    morning_close: schedule.morning_close ? toMilitaryTime(schedule.morning_close) : schedule.morning_close,
+                    evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
+                    evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
+                } : null)
+    
+    
+                return {todayshedule};
+            }
+
         }
 
-        const todayshedule = (schedule ? {
-            ...schedule,
-            morning_open: schedule.morning_open ? toMilitaryTime(schedule.morning_open) : schedule.morning_open,
-            morning_close: schedule.morning_close ? toMilitaryTime(schedule.morning_close) : schedule.morning_close,
-            evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
-            evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
-        } : null)
+        const guard = await this.prisma.pharmacy_guards.findFirst({
+            where: { ph_id: id, guard_date: guard_date, 
+                OR: [
+                    { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
+                    { type: guard_type.HEURES }
+                ]
+            },
+            select: {
+                guard_date: true,
+                type: true
+            }
+        })
 
-
-        return {todayshedule};
+        return {guard};
     }
 
     async openpharmaciesnow(city: string)
     {
-        const checkdayornight = (militarytime: string): boolean => {
-            const hour = parseInt(militarytime.slice(0, 2), 10);
-            if (hour >= 6 && hour < 20)
-                return true;
-            return false;
-        }
         const formatTime = (time: string): Date => {
             return new Date(`1970-01-01T${time}:00.000Z`);
         };

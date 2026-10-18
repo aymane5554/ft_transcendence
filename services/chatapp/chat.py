@@ -326,7 +326,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
             if validated_data.type == Type.read:
                 try:
                     await mark_messages_as_read(validated_data.conv_id, user, db)
-                    await websocket.send_json(websocket_response("read_ack", conv_id=str(validated_data.conv_id)))
+                    await send_to_user(user_id, websocket_response("read_ack", conv_id=str(validated_data.conv_id)))
                 except PermissionError as error:
                     await websocket.send_json(websocket_response("error", str(error)))
                 except Exception as e:
@@ -366,7 +366,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         conv_id=str(message.conv_id),
                         message_id=str(message_uuid)
                     ))
-                    await websocket.send_json(websocket_response("delete_ack", str(message_uuid), conv_id=str(message.conv_id)))
+                    await send_to_user(user_id, websocket_response("delete_ack", str(message_uuid), conv_id=str(message.conv_id)))
                 except (PermissionError, Exception) as error:
                     await websocket.send_json(websocket_response("error", str(error)))
                 continue
@@ -388,7 +388,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     conv_id=validated_data.conv_id
                 ))
                 continue
-            await websocket.send_json({
+            await send_to_user(str(new_mesage.sender_id), {
                 "id": str(new_mesage.ms_id),
                 "type": new_mesage.msg_type,
                 "content": new_mesage.msg,

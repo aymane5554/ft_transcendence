@@ -12,22 +12,21 @@ export default function twofaPage() {
 	const router = useRouter()
 
 	const [code, setCode] = useState<string>('')
-
-	async function sendCode() {
-		try {
-			const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
-			if (firstResponse.ok)
-				return router.push('/')
-			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
-			if (!secondResponse.ok)
-				return router.push('/login')
-		} catch (error) {
-			console.log(error);
-		}
-	}
-
+	
 	useEffect(() => {
-		sendCode();
+		async function verifyTokens() {
+			try {
+				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
+				if (firstResponse.ok)
+					return router.push('/')
+				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
+				if (!secondResponse.ok)
+					return router.push('/login')
+			} catch (error) {
+				console.log(error);
+			}
+		}
+		verifyTokens();
 	}, [])
 
 	async function onCompleteHandle() {
@@ -52,7 +51,7 @@ export default function twofaPage() {
 		<div className={`flex items-center justify-center min-h-screen pb-80 w-full bg-gray-100 ${inter.className}`}>
 			<div className="p-8 sm:p-10 mx-4 max-w-md w-full text-center">
 				<PinInput size="md">
-					<PinInput.Label className={`text-2xl sm:text-3xl font-extrabold text-green-700 mb-2 block ${poppins.className}`}>
+					<PinInput.Label className={`text-2xl sm:text-3xl font-extrabold text-(--tertiary) mb-2 block ${poppins.className}`}>
 						Verification Code
 					</PinInput.Label>
 					<p className="text-gray-500 text-sm sm:text-base mb-8">
@@ -71,7 +70,7 @@ export default function twofaPage() {
 								index={index} 
 								className="
 									w-11 h-14 sm:w-14 sm:h-16 
-									text-xl sm:text-3xl font-bold text-green-700 
+									text-xl sm:text-3xl font-bold text-(--tertiary) 
 									bg-gray-50 border-2 border-gray-200 rounded-xl
 								"
 							/>

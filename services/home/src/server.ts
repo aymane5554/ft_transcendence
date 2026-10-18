@@ -263,8 +263,11 @@ app.get("/api/home", authMiddleware, async (req: Request, res: Response) => {
       where: { status: "accepted" },
     });
 
+    const listedProducts = await prisma.listed_products.count();
+
     return res.json({
       userRole,
+      listedProducts,
       pharmacyRequest: pharmacy?.status ?? null,
       pharmacyCount,
     });

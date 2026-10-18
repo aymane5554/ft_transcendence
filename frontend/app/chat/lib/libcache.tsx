@@ -112,6 +112,7 @@ export const updateMessage = async (message: Message, db: IDBPDatabase<ChatDB>) 
 
 export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setMessages: React.Dispatch<React.SetStateAction<Map<string, Message[]>>>, messagesRef: React.RefObject<Map<string, Message[]>>, setNews: React.Dispatch<React.SetStateAction<Map<string, number>>>, userId: string) {
     const lastmessage = await getNewestMessage(db);
+    const lastMessageId = lastmessage ? lastmessage.id : null;
     const arg = lastmessage ? `?last_message_timestamp=${lastmessage.timestamp}` : '';
     const url = `${API_BASE}/pending${arg}`;
     const data = await fetch(url, {
@@ -143,7 +144,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
           if (lastmessage && msg.timestamp <= lastmessage.timestamp) {
             return;
           }
-          if (msg.type !== 'delete_request') {
+          if (msg.type !== 'delete_request' && msg.id !== lastMessageId) {
             const conversationMessages = updatedMessages.get(msg.conv_id) || [];
             updatedMessages.set(msg.conv_id, [...conversationMessages, msg]);
           }

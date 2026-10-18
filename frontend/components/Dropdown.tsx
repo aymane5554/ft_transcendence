@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import { inter, poppins } from '@/app/fonts'
 
 
-export default function DropDown({option, selected, setSelected} : { option: string[], selected: string, setSelected: (v: string) => void})
+export default function DropDown({option, selected, setSelected, className=''} : { option: string[], selected: string, setSelected: (v: string) => void, className?: string})
 {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -14,9 +14,10 @@ export default function DropDown({option, selected, setSelected} : { option: str
             <button
             type="button"
             onClick={() => setDropdownOpen((o) => !o)}
-            className={`${inter.className} w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors ${
-                dropdownOpen ? 'ring-2 ring-(--tertiary)/30 border-(--tertiary)' : ''
-            }`}
+            className={`${inter.className} ${ className ? className :
+                'w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors' }
+                ${dropdownOpen ? 'ring-2 ring-(--tertiary)/30 border-(--tertiary)' : ''}
+            `}
             >
             <span>{selected}</span>
             <HiChevronDown
@@ -26,7 +27,7 @@ export default function DropDown({option, selected, setSelected} : { option: str
                 }`}
             />
             </button>
-                
+
             <AnimatePresence>
             {dropdownOpen && (
                 <motion.div
