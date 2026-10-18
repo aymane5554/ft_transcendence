@@ -18,6 +18,7 @@ import { FiUsers } from "react-icons/fi";
 import { PiRankingBold } from "react-icons/pi";
 import DropDown from "@/components/Dropdown"
 import { moroccoRegions } from "@/tools/regions"
+import { useRouter } from 'next/navigation'
 
 interface Stats {
     totalUsers: number,
@@ -31,6 +32,9 @@ interface Stats {
 }
 
 export default function AnalyticsDashboard() {
+    
+    const router = useRouter()
+   
     const [stats, setStats] = useState<Stats | null>(null)
     const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
@@ -77,10 +81,21 @@ export default function AnalyticsDashboard() {
     }, [region])
 
     useEffect(() => {
-        socket.on('connect', onConnect)
-        socket.on('data', onStats)
-        socket.on('exception', onError)
-        socket.connect()
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                socket.on('connect', onConnect)
+                socket.on('data', onStats)
+                socket.on('exception', onError)
+                socket.connect()
+                return true
+            } catch {}
+        }
+        verifyToken()
 
         return () => {
             socket.off('connect')

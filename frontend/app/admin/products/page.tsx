@@ -18,10 +18,8 @@ import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
-import { MdOutlineFactory, MdOutlineCategory, MdOutlineMedication } from "react-icons/md"
-import { IoMdPhotos } from "react-icons/io";
-import { p } from "framer-motion/client";
 import { HiOutlineArchiveBox } from "react-icons/hi2";
+import { useRouter } from 'next/navigation'
 
 interface Products {
     pr_id: string
@@ -40,6 +38,8 @@ interface Products {
 }
 
 export default function ProductsDashboard() {
+
+    const router = useRouter()
 
     const [products, setProducts] = useState<Products[]>([])
 
@@ -64,6 +64,21 @@ export default function ProductsDashboard() {
     useEffect(() => {
         fetchProducts()
     }, [page])
+
+    useEffect(() => {
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                fetchProducts()
+                return true
+            } catch {}
+        }
+        verifyToken()
+    }, [])
 
     useEffect(() => {
         const timer = setTimeout(fetchProducts, 500);

@@ -12,7 +12,6 @@ import { poppins, inter } from "../ui/fonts"
 import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
-import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
@@ -21,7 +20,8 @@ import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { useRouter } from 'next/navigation'
 
 interface Users {
     first_name: string,
@@ -43,6 +43,9 @@ interface Pharmacies {
 }
 
 export default function PharmaciesDashboard() {
+    
+    const router = useRouter()
+
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
@@ -79,6 +82,21 @@ export default function PharmaciesDashboard() {
     useEffect(() => {
         fetchPharmacies()
     }, [page, search])
+
+    useEffect(() => {
+        async function verifyToken() {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return false
+                }
+                fetchPharmacies()
+                return true
+            } catch {}
+        }
+        verifyToken()
+    }, [])
 
     async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)
