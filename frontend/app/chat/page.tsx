@@ -9,6 +9,7 @@ import { Message } from "./ui/conversation";
 import {updateConversationOrder} from "./lib/libconv";
 import {db_init, getAllMessages, fetchPendingMessages, addMessage, deleteMessageCache} from "./lib/libcache";
 import { set_toast } from "@/utils/toast";
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
@@ -39,6 +40,10 @@ export default function Home() {
   const websocketInitRef = useRef(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [user, setUser] = useState<ChatUser | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const convIdFromParams = searchParams.get('conversation');
 
   useEffect(() => {
     if (dbInitRef.current) return;
@@ -84,7 +89,20 @@ export default function Home() {
 
   useEffect(() => {
     convRef.current = conversation;
+  
+    const params = new URLSearchParams(searchParams.toString());
+    if (convRef.current != null) {
+      params.set('conversation', convRef.current.id);
+    } else {
+      params.delete('conversation');
+    }
+
+    router.replace(`${pathname}?${params.toString()}`);
   }, [conversation]);
+
+  useEffect(() => {
+      setConversation(conversations.find(conv => conv.id === convIdFromParams) || null);
+    }, [conversations]);
 
   useEffect(() => {
       const handleResize = () => {
