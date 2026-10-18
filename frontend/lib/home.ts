@@ -5,12 +5,14 @@ export type HomeData = {
     userRole: string | null;
     pharmacyRequest: "pending" | "accepted" | null;
     pharmacyCount: number;
+    listedProducts: number;
 };
 
 const fallback: HomeData = {
     userRole: null,
     pharmacyRequest: null,
     pharmacyCount: 0,
+    listedProducts: 0,
 };
 
 export async function getHomeData(): Promise<HomeData> {
