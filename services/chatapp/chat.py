@@ -388,7 +388,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     conv_id=validated_data.conv_id
                 ))
                 continue
-            await websocket.send_json({
+            await send_to_user(str(new_mesage.sender_id), {
                 "id": str(new_mesage.ms_id),
                 "type": new_mesage.msg_type,
                 "content": new_mesage.msg,
