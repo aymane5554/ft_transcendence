@@ -29,7 +29,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const loadingFirstTimeRef = useRef<boolean>(false);
+    const loadingFirstTimeRef = useRef<Map<string, boolean>>(new Map());
     const scrollHeightRef = useRef<number>(0);
     const isScrollRef = useRef<boolean>(false);
 
@@ -129,10 +129,10 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
     useEffect(() => {
         const is_scroll = (messageListRef.current && messageListRef.current.scrollHeight > messageListRef.current.clientHeight)
-        if (loadingFirstTimeRef.current || is_scroll) {
+        if (loadingFirstTimeRef.current.get(conversation.id) || is_scroll || conversation === null) {
             return;
         }
-        loadingFirstTimeRef.current = true;
+        loadingFirstTimeRef.current.set(conversation.id, true);
         let limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 2.5) || 20 // 2.5 is min height of a message and 6rem in padding-y + 1rem in font-size
         limit -= messagessRef.current.get(conversation.id)?.length || 0;
         let cachedMessages: Message[] = [];
@@ -153,6 +153,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             }
             cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp,limit, dbRef.current as IDBPDatabase<ChatDB>);
             limit -= cachedMessages.length;
+            console.log("cached messages length: ", cachedMessages.length);
         }
         fetchCachedMessages()
         .then(() =>{
@@ -195,6 +196,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                     return ret;
                 });
+                console.log("old messages length: ", oldMessages.length);
                 setMessages(prevMessages => {
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
@@ -210,7 +212,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 set_toast(error instanceof Error ? error.message : "Failed to fetch previous messages", 0);
             });
         });
-    }, []);
+    }, [conversation]);
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
