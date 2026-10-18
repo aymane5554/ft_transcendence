@@ -3,6 +3,9 @@ import PharmacyActions from "@/components/PharmacyActions";
 import Errortoast from "@/components/ErrorToast";
 import { PiChatsBold } from "react-icons/pi";
 import { TbMapPinCheck } from "react-icons/tb";
+import { MdOutlineEmergency, MdOutlineNearMe, MdMoreTime } from "react-icons/md";
+import { FaPrescriptionBottleMedical } from "react-icons/fa6";
+
 
 export default async function Home() {
     const {userRole, pharmacyRequest, pharmacyCount} = await getHomeData();
@@ -12,16 +15,17 @@ export default async function Home() {
         <Errortoast />
         <div className="flex-1">
             <div className="mx-auto pb-16">
-                <div className="flex flex-col bg-[url('/background.jpeg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-[600px] sm:px-10 sm:py-14 lg:px-14">
-                    <div className="max-w-3xl rounded-3xl  p-6 sm:p-8">
-                        <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+                <div className="flex flex-col bg-[url('/background.jpg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-150 sm:px-10 sm:py-14 lg:px-14 relative">
+                    <div className="absolute inset-0 bg-linear-to-r from-black/40 via-black/20 to-transparent" />
+                    <div className="max-w-3xl rounded-3xl  p-6 sm:p-8 z-10">
+                        <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl z-10">
                             Instant access to
                             <span className="mt-3 block text-emerald-600">
                                 care that never sleeps.
                             </span>
                         </h1>
 
-                        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+                        <p className="mt-6 max-w-2xl text-base leading-8 text-white sm:text-lg z-10">
                             Locate pharmacies nearby, compare live
                             availability, check medication stock in real time,
                             and speak with a licensed pharmacist whenever you
@@ -30,12 +34,12 @@ export default async function Home() {
 
                     </div>
                     {userRole === "pharmacy" && (
-                        <div className="mt-6 max-w-xl">
+                        <div className=" max-w-xl z-10 px-5">
                             <PharmacyActions pharmacyRequest={pharmacyRequest} />
                         </div>
                     )}
 
-                    <div className="mt-auto hidden sm:flex flex-wrap gap-4 pt-8">
+                    <div className="mt-auto hidden sm:flex flex-wrap gap-4 pt-8 px-5 z-10">
                         {[
                             {
                                 icon: "schedule",
@@ -108,14 +112,17 @@ export default async function Home() {
                         <div className="mt-8 space-y-4">
                             {[
                                 {
+                                    icon: <MdOutlineNearMe />,
                                     title: "Search nearby",
                                     text: "Filter medicaments by price and distance",
                                 },
                                 {
+                                    icon: <FaPrescriptionBottleMedical />,
                                     title: "Compare availability",
                                     text: "See live stock before you leave home.",
                                 },
                                 {
+                                    icon: <MdMoreTime />,
                                     title: "Don't waste time",
                                     text: "Check Open pharmacies near you",
                                 },
@@ -124,8 +131,8 @@ export default async function Home() {
                                     key={item.title}
                                     className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm"
                                 >
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-sm font-bold text-emerald-700">
-                                        {index + 1}
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-lg font-bold text-emerald-700">
+                                        {item.icon}
                                     </div>
 
                                     <div>
@@ -206,7 +213,7 @@ export default async function Home() {
                                 </div>
 
                                 <span className="material-symbols-outlined text-4xl! text-emerald-100">
-                                    medical_services
+                                    <MdOutlineEmergency />
                                 </span>
                             </div>
 

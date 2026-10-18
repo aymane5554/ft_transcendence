@@ -75,8 +75,8 @@ export default function open_pharmacies()
 {
     const [scity, setScity] = useState<string | null>('Agadir');
     const [ll, setLl] = useState<{ latitude: number; longitude: number }>({
-        latitude: 30.4278,
-        longitude: -9.5981,
+        latitude: 30.381083,
+        longitude: -9.485167,
     });
     const [fetching, setFetching] = useState<boolean>(false)
     const [pharmacies, setPharmacies] = useState<pharmacies[] | null>(null);
