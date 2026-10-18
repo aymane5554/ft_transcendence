@@ -1,6 +1,8 @@
 import { getHomeData } from "@/lib/home";
 import PharmacyActions from "@/components/PharmacyActions";
-import Errortoast from "@/components/ErrorToast"
+import Errortoast from "@/components/ErrorToast";
+import { PiChatsBold } from "react-icons/pi";
+import { TbMapPinCheck } from "react-icons/tb";
 
 export default async function Home() {
     const {userRole, pharmacyRequest, pharmacyCount} = await getHomeData();
@@ -10,8 +12,8 @@ export default async function Home() {
         <Errortoast />
         <div className="flex-1">
             <div className="mx-auto pb-16">
-                <div className="flex flex-col rounded-[2rem] bg-[url('/background.jpeg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-[600px] sm:px-10 sm:py-14 lg:px-14">
-                    <div className="max-w-3xl rounded-3xl  p-6 shadow-xl  sm:p-8">
+                <div className="flex flex-col bg-[url('/background.jpeg')] bg-cover bg-center bg-no-repeat px-6 py-10 shadow-sm sm:min-h-[600px] sm:px-10 sm:py-14 lg:px-14">
+                    <div className="max-w-3xl rounded-3xl  p-6 sm:p-8">
                         <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
                             Instant access to
                             <span className="mt-3 block text-emerald-600">
@@ -64,7 +66,7 @@ export default async function Home() {
                     </div>
                 </div>
 
-                <div className="mt-8 grid  md:grid-cols-3">
+                <div className="mt-8 grid  md:grid-cols-3 px-5 gap-5 ">
                     {[
                         {
                             value: "24/7",
@@ -84,7 +86,7 @@ export default async function Home() {
                     ].map((stat) => (
                         <div
                             key={stat.label}
-                            className="bg-emerald-50 p-6 shadow-sm "
+                            className="bg-emerald-50 p-6 shadow-sm rounded-2xl "
                         >
                             <p className="text-3xl font-black text-slate-900">
                                 {stat.value}
@@ -97,7 +99,7 @@ export default async function Home() {
                     ))}
                 </div>
 
-                <div className="mt-10 grid gap-10 lg:items-center">
+                <div className="mt-10 grid gap-10 lg:items-center px-5">
                     <div>
                         <p className="text-sm font-semibold uppercase text-emerald-700">
                             How it works
@@ -143,7 +145,7 @@ export default async function Home() {
                     <div className="grid gap-5 md:grid-cols-2">
                         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                             <span className="material-symbols-outlined !text-3xl text-emerald-600">
-                                local_pharmacy
+                                <TbMapPinCheck />
                             </span>
 
                             <h3 className="mt-4 text-2xl font-bold text-slate-900">
@@ -168,7 +170,7 @@ export default async function Home() {
 
                         <div className="rounded-2xl bg-slate-900 p-6 text-white">
                             <span className="material-symbols-outlined !text-3xl text-emerald-300">
-                                video_call
+                                <PiChatsBold />
                             </span>
 
                             <h3 className="mt-4 text-2xl font-bold">
@@ -217,7 +219,7 @@ export default async function Home() {
                     </div>
                 </div>
 
-                <div className="mt-10 pb-6">
+                <div className="mt-10 pb-6 px-5">
                     <div className="rounded-xl bg-green-900 px-8 py-10 text-white lg:px-10">
                         <p className="text-sm font-semibold uppercase text-emerald-200">
                             Ready when you are
