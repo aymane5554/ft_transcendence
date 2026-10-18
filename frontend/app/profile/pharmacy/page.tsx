@@ -211,7 +211,7 @@ export default function PharmacyPage() {
     setIsEditOpen(false);
   };
   return (
-    <section className="flex min-h-screen flex-col">
+    <section className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
         <div className="custom-border flex w-full flex-col items-center justify-between gap-6 p-4 sm:flex-row sm:p-6">
           <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-row sm:text-left">

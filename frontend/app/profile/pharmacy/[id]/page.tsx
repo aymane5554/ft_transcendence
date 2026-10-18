@@ -130,7 +130,7 @@ export default function PublicPharmacyProfile() {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
   return (
-    <main className="min-h-screen bg-(--background) text-(--text-(--tertiary))">
+    <main className="flex-1 bg-(--background) text-(--text-(--tertiary))">
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
         <section className="border-b border-(--borders) pb-10">
           <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
