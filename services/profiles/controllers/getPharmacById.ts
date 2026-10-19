@@ -14,6 +14,7 @@ export default async function getPharmacyById(req: Request, res: Response) {
         city: true,
         region: true,
         created_at: true,
+        ph_avatar_id: true,
         users: {
           select: {
             user_id: true,

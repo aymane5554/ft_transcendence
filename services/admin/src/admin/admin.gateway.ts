@@ -3,19 +3,20 @@ import { Server, Socket } from 'socket.io'
 import { AdminService } from './admin.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
 import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/admin.dto'
+import { JwtService } from '@nestjs/jwt';
+import { WebsocketGuard } from '../guards/websocket.guard';
 
 @WebSocketGateway({
     cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true}
 })
-export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
-    constructor( private adminService: AdminService ) {}
+export class AdminGateway implements OnGatewayConnection {
+    constructor( private adminService: AdminService, private jwt: JwtService ) {}
     @WebSocketServer() server!: Server
 
+    @UseGuards(WebsocketGuard)
     handleConnection(client: Socket) {
         client.join('admins')
     }
-
-    handleDisconnect(client: Socket) {}
 
     @UsePipes(new ValidationPipe({
                 stopAtFirstError: true,

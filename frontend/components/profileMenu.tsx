@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-
+import Image from "next/image";
+import { User } from "@/app/profile/page";
 
 type ProfileMenuProps = {
   onLogout?: () => void;
@@ -17,6 +18,36 @@ export default function ProfileMenu({
 }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [profile, setProfile] = useState<User | null>(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user`,
+          { credentials: "include" },
+        );
+        const user = await res.json();
+        if (!res.ok) {
+          throw new Error("Failed to fetch the user");
+        }
+        setProfile((currentProfile) => ({
+          ...currentProfile,
+          firstName: user.first_name,
+          lastName: user.last_name,
+          email: user.email,
+          phone: user.phone,
+          createdAt: user.created_at,
+          enableTwoFactor: Boolean(user.enable_2fa),
+          avatarId: user.avatar_id,
+          city: user.city,
+          region: user.region,
+        }));
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchUser();
+  }, []);
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -33,29 +64,24 @@ export default function ProfileMenu({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+  const imageSrc = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${profile?.avatarId}`;
   return (
     <div ref={menuRef} className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={open}
         aria-label="Profile menu"
         className="flex h-10 w-10 items-center justify-center rounded-full bg-(--tertiary) text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-5 w-5"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21a8 8 0 0 1 16 0" />
-        </svg>
+        <Image
+          src={imageSrc}
+          alt={"profile"}
+          fill
+          sizes="20px, 20px"
+          unoptimized={true}
+          loading="eager"
+          className="rounded-full object-cover"
+        />
       </button>
 
       {open && (

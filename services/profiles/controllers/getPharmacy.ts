@@ -16,6 +16,7 @@ export default async function getPharmacy(req: EnhancedRequest, res: Response) {
         city: true,
         region: true,
         created_at: true,
+        ph_avatar_id: true,
         users: {
           select: {
             first_name: true,

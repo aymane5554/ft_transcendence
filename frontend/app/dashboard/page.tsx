@@ -83,7 +83,7 @@ export default function Home() {
             const json = await response.json();
 
             if (!response.ok) {
-                set_toast(json.message || json.error.message || 'Somthing Went Wrong', 0);
+                set_toast(json.message ?? json.error.message ?? 'Somthing Went Wrong', 0);
                 return;
             }
 
@@ -97,12 +97,15 @@ export default function Home() {
 
     useEffect(() => {
         fetching_data();
+    }, [])
+
+    useEffect(() => {
         if (data?.schedule)
         {
             const id = setInterval(() => setNow(new Date()), 30000);
             return () => clearInterval(id);
         }
-    }, []);
+    }, [data?.schedule]);
 
     const unreadMessages = data?.unreadMessages;
     const inStockCount = data?.inStockCount;
@@ -203,39 +206,9 @@ export default function Home() {
                     </div>
                 </div>
                 
-                <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6  min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
+                <div className="w-full flex flex-col lg:flex-row mb-5 items-stretch justify-between px-6 min-[3840px]:px-32 gap-6 2xl:gap-8 min-[3840px]:gap-16 mt-6 2xl:mt-8">
 
-                    <div className="bg-white border border-gray-300 w-full lg:w-2/3 rounded-3xl p-6 2xl:p-8 flex flex-col shadow-sm hover:shadow-md transition-shadow">
-                        <div className={`${poppins.className} flex items-center justify-between mb-4`}>
-                            <h1 className="text-xl 2xl:text-2xl font-bold">Inbox Preview</h1>
-                            <span className={`${inter.className} text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full`}>Recent</span>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                            {conversations.length > 0 ? conversations.map((c, i) => (
-                                <div key={i} className="flex items-center gap-4 p-3 hover:bg-gray-100 hover:shadow-[-5px_0_0_0_#006948] rounded-xl transition-all cursor-pointer border-b border-gray-100 last:border-0">
-                                    <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold ${c.unread ? 'bg-(--secondary)/30 text-(--tertiary)' : 'bg-gray-100 text-gray-500'}`}>
-                                        {c.initials}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className={`${poppins.className} flex justify-between items-center`}>
-                                            <h2 className="text-sm font-semibold">{c.name}</h2>
-                                            <span className="text-xs text-gray-500">{c.time}</span>
-                                        </div>
-                                        <p className={`${inter.className} text-xs text-gray-600 truncate`}>{c.preview}</p>
-                                    </div>
-                                    <div className={`w-2.5 h-2.5 rounded-full ${c.unread ? 'bg-(--tertiary)' : 'bg-transparent'}`}></div>
-                                </div>
-                            )) : <div className={`w-full ${inter.className} text-gray-500 h-24 flex justify-center items-center`}>
-                                    <p>no messages incoming</p>
-                                </div>}
-                        </div>
-                        <button className="mt-4 w-full font-semibold text-sm text-(--tertiary) bg-(--secondary) h-10 rounded-xl hover:opacity-90 transition-opacity cursor-pointer" 
-                        onClick={() => { router.push("/dashboard/messages"); }}>
-                            View All Messages
-                        </button>
-                    </div>
-
-                    <div className="bg-white border border-gray-300 w-full lg:w-1/3 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow max-h-70"
+                    <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow max-h-70"
                         onClick={() => router.push('/dashboard/schedule')}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Opening Hours</h1>

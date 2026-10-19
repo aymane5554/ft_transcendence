@@ -12,7 +12,6 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen'
-import { first } from 'rxjs';
 
 @Injectable()
 export class AdminService {
