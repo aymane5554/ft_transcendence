@@ -13,10 +13,11 @@ import {
 type AvatarProps = {
   alt: string;
   avatarId?: string | null;
+  endpoint: "/upload-profile-picture" | "/upload-pharmacy-picture";
   onUploaded: (avatarId: string) => void;
 };
 
-export default function Avatar({ alt, avatarId, onUploaded }: AvatarProps) {
+export default function Avatar({ alt, avatarId, onUploaded, endpoint }: AvatarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploadPercent, setUploadPercent] = useState<number | null>(null);
@@ -57,10 +58,9 @@ export default function Avatar({ alt, avatarId, onUploaded }: AvatarProps) {
       return nextPreview;
     });
     setUploadPercent(0);
-
     try {
       const uploaded = await uploadProfilePicture(
-        "/upload-profile-picture",
+        endpoint,
         file,
         {
           onProgress: ({ percent }) => setUploadPercent(percent),
