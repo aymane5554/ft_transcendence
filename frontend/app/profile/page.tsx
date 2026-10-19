@@ -35,7 +35,7 @@ function formatMemberSince(createdAt: string) {
   }).format(date)}`;
 }
 
-interface User extends ProfileFormValues {
+export interface User extends ProfileFormValues {
   createdAt?: string;
   enableTwoFactor: boolean;
   avatarId?: string | null;
