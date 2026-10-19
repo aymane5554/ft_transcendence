@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -41,6 +41,7 @@ export default function UsersDashboard() {
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
     const [role, setRole] = useState<string>('All roles')
     const [page, setPage] = useState<number>(1)
@@ -51,24 +52,32 @@ export default function UsersDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [userDelete, setUserDelete] = useState<Users | null>(null)
 
-    useEffect(() => {
-        fetchUsers()
-    }, [page, search])
-
+    const fetchTokenFlag = useRef(false)
+    
     useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                if (!response.ok) {
-                    router.push('/login-admin')
-                    return false
+                if (!fetchTokenFlag.current) {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                    const data = await response.json()
+                    if (!response.ok) {
+                        set_toast(data.message, 0)
+                        router.push('/login-admin')
+                        return false
+                    }
+                    fetchTokenFlag.current = true
                 }
                 fetchUsers()
                 return true
             } catch {}
         }
         verifyToken()
-    }, [])
+    }, [debouncedSearch, page])
+
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search), 500);
+        return () => { clearTimeout(timer) }
+    }, [search])
 
     async function NextPreviousClick( flag: number ) {
         if (flag === 1) setPage(page + 1)

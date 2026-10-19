@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -18,8 +18,9 @@ import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
-import { HiOutlineArchiveBox } from "react-icons/hi2";
 import { useRouter } from 'next/navigation'
+import { MdOutlineAddPhotoAlternate } from "react-icons/md";
+
 
 interface Products {
     pr_id: string
@@ -54,6 +55,7 @@ export default function ProductsDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('')
     const [verify, setVerify] = useState<string>('None')
     const [isReimbursable, setIsReimbursable] = useState<string>('None')
     const [ppmStartPrice, setPpmStartPrice] = useState<string>('')
@@ -61,27 +63,30 @@ export default function ProductsDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
 
-    useEffect(() => {
-        fetchProducts()
-    }, [page])
+    const fetchTokenFlag = useRef(false)
 
     useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                if (!response.ok) {
-                    router.push('/login-admin')
-                    return false
+                if (!fetchTokenFlag.current) {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                    const data = await response.json()
+                    if (!response.ok) {
+                        set_toast(data.message, 0)
+                        router.push('/login-admin')
+                        return false
+                    }
+                    fetchTokenFlag.current = true
                 }
                 fetchProducts()
                 return true
             } catch {}
         }
         verifyToken()
-    }, [])
+    }, [debouncedSearch, page])
 
     useEffect(() => {
-        const timer = setTimeout(fetchProducts, 500);
+        const timer = setTimeout(() => setDebouncedSearch(search), 500);
         return () => { clearTimeout(timer) }
     }, [search])
 
@@ -280,8 +285,8 @@ export default function ProductsDashboard() {
                         <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
                             <div className="p-6 shrink-0">
                                 <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
-                                    <HiOutlineArchiveBox className="w-10 h-10 text-gray-400 shrink-0"/>
-                                </div>    
+                                    <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
+                                </div>
                             </div>
 
                             <div className="flex flex-col flex-1">

@@ -1,7 +1,7 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
@@ -68,12 +68,14 @@ export default function AdminsDashboard() {
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
-    
+
     const [requestUserRole, setRequestUserRole] = useState<'admin' | 'superadmin'>('admin')
     const [requestUserId, setRequestUserId] = useState<string>('')
     const [requestUserEmail, setRequestUserEmail] = useState<string>('')
     const [requestUserFirstname, setRequestUserFirstname] = useState<string>('')
     const [requestUserLastname, setRequestUserLastname] = useState<string>('')
+
+    const fetchTokenFlag = useRef(false)
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -84,29 +86,29 @@ export default function AdminsDashboard() {
     }, [cities])
 
     useEffect(() => {
-        fetchAdmins()
-    }, [selectedRole])
-
-    useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                const data = await response.json()
-                if (!response.ok) {
-                    router.push('/login-admin')
-                    return false
+                if (!fetchTokenFlag.current) {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                    const data = await response.json()
+                    if (!response.ok) {
+                        set_toast(data.message, 0)
+                        router.push('/login-admin')
+                        return false
+                    }
+                    fetchTokenFlag.current = true
+                    setRequestUserRole(data.role)
+                    setRequestUserId(data.id)
+                    setRequestUserEmail(data.email)
+                    setRequestUserFirstname(data.first_name)
+                    setRequestUserLastname(data.last_name)
                 }
-                setRequestUserRole(data.role)
-                setRequestUserId(data.id)
-                setRequestUserEmail(data.email)
-                setRequestUserFirstname(data.first_name)
-                setRequestUserLastname(data.last_name)
                 fetchAdmins()
                 return true
             } catch {}
         }
         verifyToken()
-    }, [])
+    }, [selectedRole])
 
     async function fetchAdmins() {
         try {
