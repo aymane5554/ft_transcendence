@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -11,16 +11,14 @@ import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
 import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
-import { HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi2";
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
+import { ProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
-import { FiPackage, FiTag, FiHash, FiDollarSign, FiCheckCircle, FiXCircle, FiFileText } from "react-icons/fi"
+import { FiCheckCircle, FiXCircle } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { MdOutlineAddPhotoAlternate } from "react-icons/md";
-
 
 interface Products {
     pr_id: string
@@ -34,7 +32,7 @@ interface Products {
     is_reimbursable: boolean,
     code_tarif_reference: string | null,
     base_remboursement: number | null,
-    verified: boolean,
+    verified: boolean
     category: string | null
 }
 
@@ -53,6 +51,7 @@ export default function ProductsDashboard() {
     const [productOpen, setProductOpen] = useState<Products | null>(null)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
+    const [addProductOpen, setAddProductOpen] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
     const [debouncedSearch, setDebouncedSearch] = useState<string>('')
@@ -63,12 +62,12 @@ export default function ProductsDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
 
-    const fetchTokenFlag = useRef(false)
+    const [pageVerified, setPageVerified] = useState<boolean>(false)
 
     useEffect(() => {
         async function verifyToken() {
             try {
-                if (!fetchTokenFlag.current) {
+                if (!pageVerified) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                     const data = await response.json()
                     if (!response.ok) {
@@ -76,7 +75,7 @@ export default function ProductsDashboard() {
                         router.push('/login-admin')
                         return false
                     }
-                    fetchTokenFlag.current = true
+                    setPageVerified(true)
                 }
                 fetchProducts()
                 return true
@@ -175,7 +174,7 @@ export default function ProductsDashboard() {
     }
 
     if (pageLoading)
-        return <UsresPharmaciesProductPageSkeleton />
+        return <ProductPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -189,7 +188,7 @@ export default function ProductsDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -201,7 +200,7 @@ export default function ProductsDashboard() {
                                 x
                             </button>
                         </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto">
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Verified</label>
                                 <DropDown option={['None', 'Yes', 'No']} selected={verify} setSelected={setVerify} />
@@ -287,6 +286,7 @@ export default function ProductsDashboard() {
                                 <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
                                     <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
                                 </div>
+                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center mt-1">Product Photo</p>
                             </div>
 
                             <div className="flex flex-col flex-1">
@@ -355,7 +355,7 @@ export default function ProductsDashboard() {
                             )}
 
                             {productOpen.verified ? (
-                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold text-sm sm:text-base">
+                                <div className="flex items-center gap-2 px-2 py-2 text-(--tertiary) font-bold text-sm sm:text-base">
                                     <FaCheck className="w-4 h-4 shrink-0" />
                                     <p>Verified</p>
                                 </div>
@@ -458,14 +458,19 @@ export default function ProductsDashboard() {
                 </motion.div>
             )}
             <DashTile title="Products Managment" desc="display informations about the Products, accept or reject or remove" />
-            <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
-                <div className="w-full max-w-100 sm:max-w-125">
-                    <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search products..." />
+            <div className="flex flex-wrap items-center justify-center md:justify-between gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
+                <div className="flex items-center gap-4">
+                    <div className="w-full max-w-100 sm:max-w-125 lg:w-125">
+                        <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search products..." />
+                    </div>
+                    <button
+                        onClick={ () => setFilterOpen(true) }
+                        className="flex items-center justify-center p-3.5 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer">
+                        <IoFilterSharp size={20} />
+                    </button>
                 </div>
-                <button
-                    onClick={ () => setFilterOpen(true) }
-                    className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer">
-                    <IoFilterSharp size={20} />
+                <button className="bg-(--tertiary) hover:opacity-80 cursor-pointer p-3 text-white rounded-xl font-bold">
+                    + Add Product
                 </button>
             </div>
             <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-xl border border-gray-300 shadow-sm overflow-hidden">

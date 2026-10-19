@@ -2,7 +2,7 @@ import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, Conne
 import { Server, Socket } from 'socket.io'
 import { AdminService } from './admin.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
-import { listedProductsBarDto } from '../dto/admin.dto'
+import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/admin.dto'
 
 @WebSocketGateway({
     cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true}
@@ -28,12 +28,22 @@ export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
                 }
             }))
     @SubscribeMessage('analytics')
-    async getAnalytics(@MessageBody() dto: listedProductsBarDto) {
-        return await this.adminService.getAnalyticsService(dto)
+    async getAnalytics() {
+        return await this.adminService.getAnalyticsService()
+    }
+
+    @SubscribeMessage('period-stock-analytics')
+    async getPeriodStockAnalytics(@MessageBody() dto: PeriodStockAnalyticsDto) {
+        return this.adminService.getPeriodStockAnalyticsService(dto)
+    }
+
+    @SubscribeMessage('cities-analytics')
+    async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto) {
+        return this.adminService.getCitiesAnalyticsService(dto)
     }
 
     async sendAnalytics() {
-        const data = await this.adminService.getAnalyticsService({period: 'year', inStock: true, region: 'Tanger-Tetouan-Al Hoceima'})
+        const data = await this.adminService.getAnalyticsService()
         this.server.to('admins').emit('data', data)
     }
 }
