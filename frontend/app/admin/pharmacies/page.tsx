@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -18,10 +18,11 @@ import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
 import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
-import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons"
+import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
+import { MdOutlineAddPhotoAlternate } from "react-icons/md"
 
 interface Users {
     first_name: string,
@@ -73,7 +74,7 @@ export default function PharmaciesDashboard() {
     const [rejectMessage, setRejectMessage] = useState<string>('')
     const [cities, setCities] = useState<string[]>([])
 
-    const fetchTokenFlag = useRef(false)
+    const [pageVerified, setPageVerified] = useState<boolean>(false)
 
     useEffect(() => {
         if (region !== 'All regions')
@@ -85,7 +86,7 @@ export default function PharmaciesDashboard() {
     useEffect(() => {
         async function verifyToken() {
             try {
-                if (!fetchTokenFlag.current) {
+                if (!pageVerified) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                     const data = await response.json()
                     if (!response.ok) {
@@ -93,7 +94,7 @@ export default function PharmaciesDashboard() {
                         router.push('/login-admin')
                         return false
                     }
-                    fetchTokenFlag.current = true
+                    setPageVerified(true)
                 }
                 fetchPharmacies()
                 return true
@@ -222,7 +223,7 @@ export default function PharmaciesDashboard() {
     }
 
     if (pageLoading)
-        return <UsresPharmaciesProductPageSkeleton />
+        return <UsresPharmaciesPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
@@ -236,7 +237,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -248,7 +249,7 @@ export default function PharmaciesDashboard() {
                                 x
                             </button>
                         </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto">
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
                                 <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
@@ -340,7 +341,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -352,96 +353,54 @@ export default function PharmaciesDashboard() {
                                 <FaX className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="p-6 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Owner</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiUser className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {pharmacyOpen.users.first_name} {pharmacyOpen.users.last_name}
-                                        </p>
-                                    </div>
+                        <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
+                            <div className="p-6 shrink-0">
+                                <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
+                                    <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Phone</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiPhone className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.phone}</p>
-                                    </div>
-                                </div>
+                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center mt-1">Pharmacy Photo</p>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">region</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiMapPin className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {pharmacyOpen.region}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">city</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiMapPin className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {pharmacyOpen.city}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Email</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiMail className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">{pharmacyOpen.users.email}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Created At</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <p className="text-sm font-medium text-gray-900 truncate">
-                                            {pharmacyOpen.created_at.toString().substring(0, 10)}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="grid grid-cols-2 gap-4">
+
+                            <div className="flex flex-col flex-1">
+                                <div className="p-6 flex items-center gap-6 sm:gap-10">
                                     <div>
-                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">longtitude</p>
-                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                            <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
-                                            <p className="text-sm font-medium text-gray-900 truncate">
-                                                {pharmacyOpen.longitude}
-                                            </p>
-                                        </div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Longtitude</p>
+                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                            {pharmacyOpen.longitude}
+                                        </span>
                                     </div>
                                     <div>
-                                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">latitude</p>
-                                        <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                            <FiCalendar className="w-4 h-4 text-gray-400 shrink-0" />
-                                            <p className="text-sm font-medium text-gray-900 truncate">
-                                                {pharmacyOpen.latitude}
-                                            </p>
-                                        </div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Latitude</p>
+                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                            {pharmacyOpen.latitude}
+                                        </span>
                                     </div>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pharmacy Photo</p>
-                                    <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2">
-                                        <IoMdPhotos className="w-4 h-4 text-gray-400 shrink-0" />
-                                        <div className="flex flex-1 justify-center">
-                                            <img
-                                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDMyTP9Sn6zLhDCV4mAS8bs1qwgt-t3W5sojq63l_46y9cOIql3P6SSU56&s=10"
-                                                alt="Pharmacy"
-                                                onClick={() => { setPictureOpen(true) }}
-                                                className="w-16 h-16 object-cover rounded-lg cursor-pointer"
-                                            />
-                                        </div>
+                                <div className="h-px mx-6 bg-gray-200" />
+                                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Owner</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.users.first_name + ' ' + pharmacyOpen.users.last_name}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Phone</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.phone}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Region</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.region}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">city</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.city}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Email</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.users.email}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
+                                        <p className="text-sm font-semibold text-gray-900 truncate"> {pharmacyOpen.created_at.toString().substring(0, 10)} </p>
                                     </div>
                                 </div>
                             </div>
@@ -452,7 +411,7 @@ export default function PharmaciesDashboard() {
                                     <>
                                         <button
                                             onClick={() => { setRejectOpen(true) }}
-                                            className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                                            className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-red-700 font-bold bg-white hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
                                         >
                                             Reject
                                             <FaX className="w-4 h-4"/> 
@@ -460,23 +419,17 @@ export default function PharmaciesDashboard() {
                                         <button
                                             onClick={() => acceptPharmacy(pharmacyOpen)}
                                             disabled={acceptLoading}
-                                            className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                            className="flex items-center gap-2 px-4 py-2 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                                         >
                                             Accept
                                             {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                                         </button>
                                     </>
                                 :
-                                pharmacyOpen.status === 'accepted' ?
-                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold">
-                                    <FaCheck className="w-4 h-4"/>
-                                    <p>Accepted</p>
-                                </div>
-                                :
-                                <div className="flex items-center gap-2 px-2 py-2 text-red-700 font-bold">
-                                    <FaX className="w-4 h-4"/>
-                                    <p>Rejected</p>
-                                </div>
+                                    <div className="flex items-center gap-2 px-2 py-2 text-(--tertiary) font-bold">
+                                        <FaCheck className="w-4 h-4"/>
+                                        <p>Accepted</p>
+                                    </div>
                             }
                         </div>
                     </motion.div>
@@ -515,7 +468,7 @@ export default function PharmaciesDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
+                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
                             <button
@@ -525,10 +478,10 @@ export default function PharmaciesDashboard() {
                                 }}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                <FaX className="w-4 h-4" />
+                                x
                             </button>
                         </div>
-                        <div className="p-4">
+                        <div className="p-4 overflow-y-auto">
                             <p className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Reject reason (this message will be sent via email)</p>
                             <textarea
                                 value={rejectMessage}
@@ -625,7 +578,7 @@ export default function PharmaciesDashboard() {
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
-                                <tr key={ pharmacy.ph_id } className="hover:bg-gray-100 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
+                                <tr key={ pharmacy.ph_id } className="hover:bg-green-50 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
                                     <td className="px-6 py-4 text-wrap font-bold"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
                                     <td className="px-6 py-4 text-wrap font-medium text-gray-900"> <p className="font-bold">{ pharmacy.city }</p> <p className="text-sm text-gray-500">{ pharmacy.region }</p> </td>
@@ -652,7 +605,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600">{ !search && status === 'All status' && region === 'All regions' && city === 'All cities' && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && status === 'All status' && region === 'All regions' && city === 'All cities' && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

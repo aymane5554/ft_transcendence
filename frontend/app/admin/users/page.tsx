@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -14,9 +14,9 @@ import { FiUser } from "react-icons/fi"
 import { FaStaffSnake } from "react-icons/fa6"
 import { MdAdminPanelSettings } from "react-icons/md"
 import { set_toast } from "@/utils/toast"
-import { UsresPharmaciesProductPageSkeleton } from "@/components/skeletons";
+import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 
 interface Users {
@@ -52,12 +52,12 @@ export default function UsersDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [userDelete, setUserDelete] = useState<Users | null>(null)
 
-    const fetchTokenFlag = useRef(false)
+    const [pageVerified, setPageVerified] = useState<boolean>(false)
     
     useEffect(() => {
         async function verifyToken() {
             try {
-                if (!fetchTokenFlag.current) {
+                if (!pageVerified) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                     const data = await response.json()
                     if (!response.ok) {
@@ -65,7 +65,7 @@ export default function UsersDashboard() {
                         router.push('/login-admin')
                         return false
                     }
-                    fetchTokenFlag.current = true
+                    setPageVerified(true)
                 }
                 fetchUsers()
                 return true
@@ -138,7 +138,7 @@ export default function UsersDashboard() {
     }
 
     if (pageLoading)
-        return <UsresPharmaciesProductPageSkeleton />
+        return <UsresPharmaciesPageSkeleton />
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>

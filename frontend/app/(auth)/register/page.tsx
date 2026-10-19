@@ -114,30 +114,6 @@ export default function Register() {
                                 </div>
                             </div>
                         </div>
-                        {/* Role */}
-                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
-                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
-                            <button
-                                type="button"
-                                onClick={() => setrole('client')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                }`}
-                            >
-                                <FiUser className="w-4 h-4" />
-                                client
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setrole('pharmacy')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                }`}
-                            >
-                                <FaStaffSnake className="w-4 h-4" />
-                                pharmacy
-                            </button>
-                        </div>
                         {/* Phone number */}
                         <p className="text-sm font-bold text-gray-500">Phone Number</p>
                         <div className="relative flex items-center">
@@ -168,6 +144,30 @@ export default function Register() {
                                     className='w-full flex items-center justify-between bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors'
                                 />
                             </div>
+                        </div>
+                        {/* Role */}
+                        <p className="text-sm font-bold text-gray-500">Create account as:</p>
+                        <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
+                            <button
+                                type="button"
+                                onClick={() => setrole('client')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                <FiUser className="w-4 h-4" />
+                                client
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setrole('pharmacy')}
+                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                <FaStaffSnake className="w-4 h-4" />
+                                pharmacy
+                            </button>
                         </div>
                         {/* Email */}
                         <p className="text-sm font-bold text-gray-500">Email Address</p>

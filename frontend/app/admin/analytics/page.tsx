@@ -1,7 +1,7 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
@@ -13,12 +13,12 @@ import { FiUser } from "react-icons/fi";
 import { MdOutlineCalendarMonth } from "react-icons/md";
 import { socket } from "@/tools/socket"
 import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/components/charts";
-import { FaBriefcaseMedical } from "react-icons/fa6";
-import { FiUsers } from "react-icons/fi";
+import { GrAnalytics } from "react-icons/gr";
 import { PiRankingBold } from "react-icons/pi";
 import DropDown from "@/components/Dropdown"
 import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
+import { FaChartSimple } from "react-icons/fa6";
 
 interface Stats {
     totalUsers: number,
@@ -28,7 +28,7 @@ interface Stats {
     totalSuperadmins: number,
     totalAdmins: number,
     totalClients: number,
-    totalPharmacies: number,
+    totalPharmacies: number
 }
 
 export default function AnalyticsDashboard() {
@@ -36,14 +36,16 @@ export default function AnalyticsDashboard() {
     const router = useRouter()
 
     const [stats, setStats] = useState<Stats | null>(null)
+
     const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
     const [inStock, setInStock] = useState<boolean>(true)
-    const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
     const [topRegions, setTopRegions] = useState<{label: string, total: number}[]>([])
     const [cities, setCities] = useState<{label: string, total: number}[]>([])
 
-    const fetchTokenFlag = useRef(false)
+    const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
+
+    const [pageVerified, setPageVerified] = useState<boolean>(false)
 
     function onStats(data: any) {
         setStats(data)
@@ -57,8 +59,8 @@ export default function AnalyticsDashboard() {
 
     function onError(error: any) { set_toast(error, 0) }
 
-    function getStats(getStatsPeriod: 'year' | 'month' | 'week', getStatsInStock: boolean, getStatsRegion: string) {
-        socket.emit('analytics', {period: getStatsPeriod, inStock: getStatsInStock, region: getStatsRegion},
+    function getStats() {
+        socket.emit('analytics',
             (data: any) => {
                 setStats(data)
                 setProductsStats(data.listedProductsStats)
@@ -68,28 +70,41 @@ export default function AnalyticsDashboard() {
         )
     }
 
+    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
+        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
+            (data: any) => {
+                setProductsStats(data.listedProductsStats)
+            }
+        )
+    }
+
+    function getCitiesStats(getCitiesStatsRegion: string) {
+        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
+            (data: any) => {
+                setCities(data.cities)
+            }
+        )
+    }
+
     useEffect(() => {
-        async function verifyToken() {
+        async function connectionInit() {
             try {
-                if (!fetchTokenFlag.current) {
+                if (!pageVerified) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                     if (!response.ok) {
                         router.push('/login-admin')
                         return false
                     }
-                    socket.on('connect', () => getStats(periodLabel, inStock, region))
+                    socket.on('connect', getStats)
                     socket.on('data', onStats)
                     socket.on('exception', onError)
                     socket.connect()
-                    fetchTokenFlag.current = true
-                } else {
-                    console.log(region)
-                    getStats(periodLabel, inStock, region)
+                    setPageVerified(true)
                 }
                 return true
             } catch {}
         }
-        verifyToken()
+        connectionInit()
 
         return () => {
             socket.off('connect')
@@ -97,6 +112,11 @@ export default function AnalyticsDashboard() {
             socket.off('exception')
             socket.disconnect()
         }
+    }, [])
+
+    useEffect(() => {
+        if (pageVerified)
+            getCitiesStats(region)
     }, [region])
 
     return (
@@ -163,7 +183,7 @@ export default function AnalyticsDashboard() {
                             <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2">
                                 <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
                                     <div className="flex items-center gap-2">
-                                        <FaBriefcaseMedical className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                        <FaChartSimple className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                         <p className="text-xl lg:text-xl">Listed Products added</p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
@@ -173,7 +193,7 @@ export default function AnalyticsDashboard() {
                                                 disabled={inStock}
                                                 onClick={() => {
                                                     setInStock(true)
-                                                    getStats(periodLabel, true, region)
+                                                    getPeriodStockStats(periodLabel, true,)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                     inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
@@ -186,7 +206,7 @@ export default function AnalyticsDashboard() {
                                                 disabled={!inStock}
                                                 onClick={() => {
                                                     setInStock(false)
-                                                    getStats(periodLabel, false, region)
+                                                    getPeriodStockStats(periodLabel, false)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                     !inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
@@ -201,7 +221,7 @@ export default function AnalyticsDashboard() {
                                                 disabled={periodLabel === 'week'}
                                                 onClick={() => {
                                                     setPeriodLabel('week')
-                                                    getStats('week', inStock, region)
+                                                    getPeriodStockStats('week', inStock)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                     periodLabel === 'week' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
@@ -214,7 +234,7 @@ export default function AnalyticsDashboard() {
                                                 disabled={periodLabel === 'month'}
                                                 onClick={() => {
                                                     setPeriodLabel('month')
-                                                    getStats('month', inStock, region)
+                                                    getPeriodStockStats('month', inStock)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                     periodLabel === 'month' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
@@ -227,7 +247,7 @@ export default function AnalyticsDashboard() {
                                                 disabled={periodLabel === 'year'}
                                                 onClick={() => {
                                                     setPeriodLabel('year')
-                                                    getStats('year', inStock, region)
+                                                    getPeriodStockStats('year', inStock)
                                                 }}
                                                 className={`${poppins.className} px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                                                     periodLabel === 'year' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
@@ -245,7 +265,7 @@ export default function AnalyticsDashboard() {
                         )}
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5">
                             <div className="flex items-center gap-2 self-start mb-5">
-                                <FiUsers className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                <GrAnalytics className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                 <p className="text-xl lg:text-xl">Users roles</p>
                             </div>
                             <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients} />
@@ -306,7 +326,12 @@ export default function AnalyticsDashboard() {
                                     <p className="text-xl lg:text-xl">Number of pharmacies by city</p>
                                 </div>
                                 <div className="w-70 shrink-0">
-                                    <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion}/>
+                                    <DropDown
+                                        option={Array.from(moroccoRegions.keys())}
+                                        selected={region}
+                                        setSelected={setRegion}
+                                        className="w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-1.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                    />
                                 </div>
                             </div>
                             <div className="mt-auto w-full">
