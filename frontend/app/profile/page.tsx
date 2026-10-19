@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import Image from "next/image";
 import {
   Pencil,
   FileText,
@@ -15,6 +14,7 @@ import {
 import PopUp, { type ProfileFormValues } from "../../components/PopUp";
 import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
+import Avatar from "../../components/avatar";
 import { set_toast } from "@/utils/toast";
 import { redirect } from "next/navigation";
 
@@ -38,6 +38,7 @@ function formatMemberSince(createdAt: string) {
 interface User extends ProfileFormValues {
   createdAt?: string;
   enableTwoFactor: boolean;
+  avatarId?: string | null;
 }
 
 export default function ProfilePage() {
@@ -66,6 +67,7 @@ export default function ProfilePage() {
           phone: user.phone,
           createdAt: user.created_at,
           enableTwoFactor: Boolean(user.enable_2fa),
+          avatarId: user.avatar_id,
           city: user.city,
           region: user.region,
         }));
@@ -113,6 +115,7 @@ export default function ProfilePage() {
       email: nextProfile.email,
       phone: nextProfile.phone,
       enableTwoFactor: profile?.enableTwoFactor ?? false,
+      avatarId: profile?.avatarId ?? null,
       city: nextProfile.city,
       region: nextProfile.region,
     });
@@ -173,13 +176,16 @@ export default function ProfilePage() {
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-8 lg:px-16 py-6 lg:py-0 lg:mt-8 flex flex-col gap-8 lg:gap-0 overflow-y-auto lg:overflow-hidden">
         <div className="w-full lg:h-[20%] custom-border p-4 sm:p-6 flex flex-col sm:flex-row items-center sm:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 flex-1 text-center sm:text-left">
-            <Image
-              src="/pfp.jpg"
+            <Avatar
               alt={combineName(profile.firstName, profile.lastName)}
-              width={120}
-              height={120}
-              loading="eager"
-              className="rounded-lg object-cover shrink-0 w-24 h-24 sm:w-30 sm:h-30"
+              avatarId={profile.avatarId}
+              onUploaded={(avatarId) =>
+                setProfile((currentProfile) =>
+                  currentProfile
+                    ? { ...currentProfile, avatarId }
+                    : currentProfile,
+                )
+              }
             />
             <div className="flex flex-col gap-2 items-center sm:items-start">
               <h1 className="text-2xl sm:text-3xl font-semibold">

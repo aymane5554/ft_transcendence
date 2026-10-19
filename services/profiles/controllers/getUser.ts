@@ -21,6 +21,7 @@ export default async function getUser(req: AuthRequest, res: Response) {
         region: true,
         created_at: true,
         enable_2fa: true,
+        avatar_id: true,
       },
     });
     if (!user) {

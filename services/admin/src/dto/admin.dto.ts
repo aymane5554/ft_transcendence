@@ -219,13 +219,15 @@ export class verifyRejectProductDto {
 	pr_id!: string
 }
 
-export class listedProductsBarDto {
+export class PeriodStockAnalyticsDto {
     @IsIn(['week', 'month', 'year'])
     period!: 'week' | 'month' | 'year'
 
     @IsBoolean({ message: 'in stock must be a boolean' })
     inStock!: boolean
+}
 
+export class CitiesAnalyticsDto {
     @IsString({ message: 'region must be a string' })
     region!: string
 }
