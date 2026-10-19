@@ -2,7 +2,7 @@
 
 import DashTile from "../../../components/DashTitle"
 import  SearchBar from '../ui/nav_comps/searchBar'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
@@ -61,6 +61,7 @@ export default function PharmaciesDashboard() {
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('')
     const [orderby, setOrederby] = useState<'desc' | 'asc'>('desc')
     const [status, setStatus] = useState<string>('All status')
     const [city, setCity] = useState<string>('All cities')
@@ -72,6 +73,8 @@ export default function PharmaciesDashboard() {
     const [rejectMessage, setRejectMessage] = useState<string>('')
     const [cities, setCities] = useState<string[]>([])
 
+    const fetchTokenFlag = useRef(false)
+
     useEffect(() => {
         if (region !== 'All regions')
             setCities(['All cities', ...moroccoRegions.get(region)!])
@@ -80,23 +83,29 @@ export default function PharmaciesDashboard() {
     }, [region])
 
     useEffect(() => {
-        fetchPharmacies()
-    }, [page, search])
-
-    useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                if (!response.ok) {
-                    router.push('/login-admin')
-                    return false
+                if (!fetchTokenFlag.current) {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                    const data = await response.json()
+                    if (!response.ok) {
+                        set_toast(data.message, 0)
+                        router.push('/login-admin')
+                        return false
+                    }
+                    fetchTokenFlag.current = true
                 }
                 fetchPharmacies()
                 return true
             } catch {}
         }
         verifyToken()
-    }, [])
+    }, [debouncedSearch, page])
+
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search), 500);
+        return () => { clearTimeout(timer) }
+    }, [search])
 
     async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)

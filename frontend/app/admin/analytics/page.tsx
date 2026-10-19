@@ -1,7 +1,7 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "../ui/fonts"
@@ -34,7 +34,7 @@ interface Stats {
 export default function AnalyticsDashboard() {
     
     const router = useRouter()
-   
+
     const [stats, setStats] = useState<Stats | null>(null)
     const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
@@ -43,14 +43,7 @@ export default function AnalyticsDashboard() {
     const [topRegions, setTopRegions] = useState<{label: string, total: number}[]>([])
     const [cities, setCities] = useState<{label: string, total: number}[]>([])
 
-    function onConnect() {
-        socket.emit('analytics', {period: periodLabel, inStock, region}, (data: any) => {
-            setStats(data)
-            setProductsStats(data.listedProductsStats)
-            setTopRegions(data.regions)
-            setCities(data.cities)
-        })
-    }
+    const fetchTokenFlag = useRef(false)
 
     function onStats(data: any) {
         setStats(data)
@@ -76,22 +69,23 @@ export default function AnalyticsDashboard() {
     }
 
     useEffect(() => {
-        console.log(region)
-        getStats(periodLabel, inStock, region)
-    }, [region])
-
-    useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                if (!response.ok) {
-                    router.push('/login-admin')
-                    return false
+                if (!fetchTokenFlag.current) {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                    if (!response.ok) {
+                        router.push('/login-admin')
+                        return false
+                    }
+                    socket.on('connect', () => getStats(periodLabel, inStock, region))
+                    socket.on('data', onStats)
+                    socket.on('exception', onError)
+                    socket.connect()
+                    fetchTokenFlag.current = true
+                } else {
+                    console.log(region)
+                    getStats(periodLabel, inStock, region)
                 }
-                socket.on('connect', onConnect)
-                socket.on('data', onStats)
-                socket.on('exception', onError)
-                socket.connect()
                 return true
             } catch {}
         }
@@ -103,7 +97,7 @@ export default function AnalyticsDashboard() {
             socket.off('exception')
             socket.disconnect()
         }
-    }, [])
+    }, [region])
 
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
