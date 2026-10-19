@@ -186,6 +186,7 @@ export default function ProfilePage() {
                     : currentProfile,
                 )
               }
+              endpoint="/upload-profile-picture"
             />
             <div className="flex flex-col gap-2 items-center sm:items-start">
               <h1 className="text-2xl sm:text-3xl font-semibold">

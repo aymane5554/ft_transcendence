@@ -4,12 +4,10 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import PhPopUp, { type PharmacyFormValues } from "@/components/PhPopUp";
 import {
-  Building2,
   CalendarDays,
   Clock3,
   FileText,
   LayoutDashboard,
-  LogOut,
   MapPin,
   Navigation,
   Pencil,
@@ -26,6 +24,7 @@ import {
   MapMarker,
   MarkerContent,
 } from "@/components/ui/map";
+import Avatar from "@/components/avatar";
 
 export type PharmacyApiResponse = {
   ph_id: string;
@@ -36,6 +35,7 @@ export type PharmacyApiResponse = {
   city: string | null;
   region: string | null;
   created_at: string | null;
+  ph_avatar_id: string | null;
   users: {
     first_name: string;
     last_name: string;
@@ -51,6 +51,7 @@ export type PharmacyProfile = {
   city: string;
   region: string;
   createdAt: string;
+  phAvatarId: string;
   ownerFirstName: string;
   ownerLastName: string;
 };
@@ -91,6 +92,7 @@ export function mapPharmacyResponse(
     city: pharmacy.city ?? "",
     region: pharmacy.region ?? "",
     createdAt: pharmacy.created_at ?? "",
+    phAvatarId: pharmacy.ph_avatar_id ?? "",
     ownerFirstName: pharmacy.users?.first_name ?? "",
     ownerLastName: pharmacy.users?.last_name ?? "",
   };
@@ -135,8 +137,7 @@ export default function PharmacyPage() {
           `${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/today_working_hours/${pharmacy.ph_id}`,
           { credentials: "include" },
         );
-        const hoursData: TodayWorkingHoursResponse =
-          await hoursRes.json();
+        const hoursData: TodayWorkingHoursResponse = await hoursRes.json();
 
         if (!hoursRes.ok) {
           throw new Error("Unable to load opening hours.");
@@ -210,14 +211,24 @@ export default function PharmacyPage() {
     );
     setIsEditOpen(false);
   };
+  console.log(profile.phAvatarId);
   return (
     <section className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
         <div className="custom-border flex w-full flex-col items-center justify-between gap-6 p-4 sm:flex-row sm:p-6">
           <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white sm:h-30 sm:w-30">
-              <Building2 size={56} strokeWidth={1.5} />
-            </div>
+            <Avatar
+              alt={profile.name}
+              avatarId={profile.phAvatarId}
+              onUploaded={(phAvatarId) =>
+                setProfile((currentProfile) =>
+                  currentProfile
+                    ? { ...currentProfile, phAvatarId }
+                    : currentProfile,
+                )
+              }
+              endpoint="/upload-pharmacy-picture"
+            />
             <div className="flex flex-col items-center gap-2 sm:items-start">
               <h1 className="text-2xl font-semibold sm:text-3xl">
                 {profile.name}
@@ -320,10 +331,7 @@ export default function PharmacyPage() {
         </div>
 
         <div className="custom-border mt-8 flex w-full flex-col gap-5 p-4 sm:p-6">
-          <SectionHeader
-            icon={<Clock3 size={20} />}
-            title="Opening Hours"
-          />
+          <SectionHeader icon={<Clock3 size={20} />} title="Opening Hours" />
           <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {todayWorkingHours?.todayshedule ? (
               <>
@@ -343,9 +351,7 @@ export default function PharmacyPage() {
                 />
               </>
             ) : todayWorkingHours?.guard ? (
-              <p className="text-sm text-(--text-caption)">
-                Guard duty today
-              </p>
+              <p className="text-sm text-(--text-caption)">Guard duty today</p>
             ) : (
               <p className="text-sm text-(--text-caption)">
                 Opening hours are not available for today.
