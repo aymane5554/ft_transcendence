@@ -1,0 +1,247 @@
+from datetime import datetime, timezone
+import uuid
+import jwt
+import aiohttp
+from fastapi import Request, HTTPException, WebSocket, WebSocketException
+import redis.asyncio as redis
+from sqlalchemy import select, and_, update
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from models import BlacklistedTokens, Users, Messages, Conversations, Pharmacies
+from schema import Type, Message
+
+from os import getenv
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
+
+UPLOAD_URL = getenv("UPLOAD_URL_TRANS_NETWORK")
+DATABASE_URL = getenv("DATABASE_CHATAPP_URL")
+PUBLIC_KEY = Path(getenv("PUBLIC_KEY")).read_text() if getenv("PUBLIC_KEY") else None
+ALGORITHM = getenv("ALGORITHM")
+REDIS_HOST = getenv("REDIS_HOST", "redis")
+REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
+
+redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+
+
+engine = create_async_engine(
+    DATABASE_URL,
+
+    pool_size=10,
+    max_overflow=20,
+    pool_timeout=30,
+    pool_recycle=1800,
+    pool_pre_ping=True,
+
+    echo=False,
+)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autocommit=False,
+    autoflush=False,
+)
+
+def parse_uuid(value: object) -> uuid.UUID:
+    try:
+        return value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+    except (AttributeError, TypeError, ValueError) as error:
+        raise ValueError("Invalid UUID") from error
+
+async def _is_token_blacklisted(db: AsyncSession, token: str) -> bool:
+    try:
+        return bool(await redis_client.exists(f"blacklist:{token}"))
+    except Exception as error:
+        print(f"[REDIS ERROR]: {error}")
+        blacklisted = await db.scalar(
+            select(BlacklistedTokens).where(BlacklistedTokens.token == token)
+        )
+        return blacklisted is not None
+
+async def _authenticate_token(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
+        if await _is_token_blacklisted(db, token):
+            raise ValueError("Token has been revoked")
+        try:
+            payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get("user_id")
+            role = payload.get("role")
+            if not user_id or not role:
+                raise ValueError("Invalid token payload")
+            user_uuid = parse_uuid(user_id)
+            database_user = await db.get(Users, user_uuid)
+            if not database_user:
+                raise ValueError("Token is no longer valid")
+            database_role = getattr(database_user.role, "value", database_user.role)
+            if str(database_role) != role:
+                raise ValueError("Invalid token role")
+            return {"user_id": str(user_uuid), "role": role, "_token": token}
+        except jwt.ExpiredSignatureError:
+            raise ValueError("Token has expired") from None
+        except jwt.InvalidTokenError:
+            raise ValueError("Invalid token") from None
+
+async def login_required(request: Request):
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Token cookie missing")
+    try:
+        return await _authenticate_token(token)
+    except ValueError as error:
+        raise HTTPException(status_code=401, detail=str(error)) from error
+
+async def login_required_websocket(websocket: WebSocket):
+    token = websocket.cookies.get("access_token")
+    if not token:
+        raise WebSocketException(code=1008, reason="Token cookie missing")
+    try:
+        user = await _authenticate_token(token)
+    except ValueError as error:
+        raise WebSocketException(code=1008, reason=str(error)) from error
+    return user
+
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+
+async def store_message(db: AsyncSession,validated_data: Message, user: dict) -> Messages:
+    sender_role = user["role"]
+    sender_uuid = parse_uuid(user["user_id"])
+    if sender_role == "client":
+        ph_user_id = validated_data.receiver_id
+        client_user_id = sender_uuid
+    elif sender_role == "pharmacy":
+        ph_user_id = sender_uuid
+        client_user_id = validated_data.receiver_id
+    else:
+        raise ValueError("Invalid sender role")
+
+    receiver = await db.get(Users, validated_data.receiver_id)
+    if not receiver or receiver.user_id == sender_uuid:
+        raise ValueError("Invalid receiver")
+    ph_statement = select(Pharmacies).where(Pharmacies.user_id == ph_user_id)
+    result = await db.execute(ph_statement)
+    ph = result.scalar_one_or_none()
+    if not ph:
+        raise ValueError(f"Pharmacy for user {ph_user_id} does not exist")
+    conversation_statement = select(Conversations).where(and_(
+        Conversations.conv_id == validated_data.conv_id,
+        Conversations.ph_id == ph.user_id,
+        Conversations.user_id == client_user_id
+    ))
+    result = await db.execute(conversation_statement)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise ValueError(f"Conversation between pharmacy {ph.ph_id} and client {client_user_id} does not exist")
+    now = datetime.now(timezone.utc)
+    conversation.updated_at = now
+    new_message = Messages(
+        msg_type=validated_data.type,
+        msg=validated_data.content,
+        title=validated_data.title,
+        sender_id=sender_uuid,
+        receiver_id=validated_data.receiver_id,
+        conv_id=conversation.conv_id,
+        sender_role=sender_role,
+        created_at=now
+    )
+    db.add(new_message)
+    await db.commit()
+    await db.refresh(new_message)
+    return new_message
+
+async def notify_active_users(user:dict, type: str):
+    async for db in get_db():
+        user_uuid = parse_uuid(user["user_id"])
+        if user["role"] == "client":
+            statement = select(Conversations).where(Conversations.user_id == user_uuid)
+        else:
+            statement = select(Conversations).where(Conversations.ph_id == user_uuid)
+        conversations = await db.scalars(statement)
+        for row in conversations.all():
+            if user["role"] == "client":
+                ph_statement = select(Pharmacies).where(Pharmacies.user_id == row.ph_id)
+                result = await db.execute(ph_statement)
+                pharmacy = result.scalar_one_or_none()
+                if pharmacy:
+                    key = str(pharmacy.user_id)
+                    await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
+            else:
+                user_statement = select(Users).where(Users.user_id == row.user_id)
+                result = await db.execute(user_statement)
+                client = result.scalar_one_or_none()
+                if client:
+                    key = str(client.user_id)
+                    await send_to_user(key, websocket_response(type, type, sender_id=str(user["user_id"]), conv_id=str(row.conv_id)))
+    return
+
+async def notify_active_users_safely(user: dict, type: str):
+    try:
+        await notify_active_users(user, type)
+    except Exception as error:
+        print(f"Error notifying active users for {type}: {error}")
+
+async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
+    conv_uuid = parse_uuid(conv_id)
+    user_id = parse_uuid(user["user_id"])
+    conversation = await db.get(Conversations, conv_uuid)
+    if not conversation or user_id not in (conversation.user_id, conversation.ph_id):
+        raise PermissionError("Access denied")
+    statement = update(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read.is_(False)).values(is_read=True)
+    await db.execute(statement)
+    await db.commit()
+
+async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, token: str):
+    if not message:
+        raise PermissionError("Message not found")
+    if str(message.sender_id) != user_id:
+        raise PermissionError("Access denied")
+    if message.msg_type != Type.read and message.msg_type != Type.text:
+        async with aiohttp.ClientSession() as session:
+            async with session.delete(f"{UPLOAD_URL}/file/{message.msg}", cookies={"access_token": token}) as resp:
+                if resp.status != 200:
+                    raise RuntimeError("Failed to delete media from media service")
+    await db.delete(message)
+    return {"detail": "Message deleted successfully"}
+
+def websocket_response(type: str, content: str = "no_content", title: str = "no_title",
+                       sender_id: str = "no_sender", receiver_id: str = "no_receiver",
+                       conv_id: str = "no_conv", message_id: str = "") -> dict:
+    return {
+        "id": message_id or str(uuid.uuid4()),
+        "type": type,
+        "content": content,
+        "title": title,
+        "sender_id": str(sender_id),
+        "receiver_id": str(receiver_id),
+        "conv_id": str(conv_id),
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    }
+
+connections: dict[str, set] = {}
+
+def remove_connection(user_id: str, websocket) -> bool:
+    sockets = connections.get(user_id)
+    if not sockets:
+        return False
+    sockets.discard(websocket)
+    if not sockets:
+        connections.pop(user_id, None)
+        return True
+    return False
+
+async def send_to_user(user_id: str, payload: dict):
+    sockets = list(connections.get(user_id, set()))
+    for websocket in sockets:
+        try:
+            await websocket.send_json(payload)
+        except Exception:
+            remove_connection(user_id, websocket)
