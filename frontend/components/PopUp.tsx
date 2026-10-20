@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Save, X } from "lucide-react";
+import { moroccoRegions } from "@/tools/regions";
+import DropDown from "./Dropdown";
 
 export type ProfileFormValues = {
   firstName: string;
@@ -23,6 +25,7 @@ const inputBase =
   "w-full rounded-xl border border-[var(--borders)] bg-white px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2 focus:ring-emerald-100";
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const phonePattern = /^\+?[0-9\s().-]+$/;
+const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PopUp({
   open,
@@ -34,11 +37,21 @@ export default function PopUp({
   const [errors, setErrors] = useState<
     Partial<Record<keyof ProfileFormValues, string>>
   >({});
+  const [region, setRegion] = useState(initialValues.region);
+  const [cities, setCities] = useState<string[]>(
+    moroccoRegions.get(initialValues.region) ?? [],
+  );
+  const [city, setCity] = useState(initialValues.city);
 
   useEffect(() => {
     if (!open) {
       return;
     }
+
+    setValues(initialValues);
+    setErrors({});
+    setRegion(initialValues.region);
+    setCity(initialValues.city);
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -48,7 +61,20 @@ export default function PopUp({
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [open, onClose]);
+  }, [initialValues, onClose, open]);
+
+  useEffect(() => {
+    const nextCities = moroccoRegions.get(region) ?? [];
+    setCities(nextCities);
+    setCity((currentCity) =>
+      nextCities.includes(currentCity) ? currentCity : (nextCities[0] ?? ""),
+    );
+    setValues((currentValues) =>
+      nextCities.includes(currentValues.city)
+        ? currentValues
+        : { ...currentValues, city: nextCities[0] ?? "" },
+    );
+  }, [region]);
 
   if (!open) {
     return null;
@@ -101,7 +127,7 @@ export default function PopUp({
       return;
     }
 
-    onSave(values);
+    onSave({ ...values, city, region });
   };
 
   const updateField = (field: keyof ProfileFormValues, value: string) => {
@@ -163,22 +189,26 @@ export default function PopUp({
                 {errors.lastName && <FieldError message={errors.lastName} />}
               </Field>
               <Field label="City">
-                <input
-                  className={`${inputBase} ${errors.city ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
-
-                  value={values.city}
-                  onChange={(event) => updateField("city", event.target.value)}
-                  placeholder="city"
+                <DropDown
+                  option={cities}
+                  selected={city}
+                  setSelected={(value) => {
+                    setCity(value);
+                    updateField("city", value);
+                  }}
+                  className={`flex items-center justify-between text-left ${inputBase} ${errors.city ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
                 />
                 {errors.city && <FieldError message={errors.city} />}
               </Field>
               <Field label="Region">
-                <input
-                  className={`${inputBase} ${errors.region ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
-
-                  value={values.region}
-                  onChange={(event) => updateField("region", event.target.value)}
-                  placeholder="region"
+                <DropDown
+                  option={regionOptions}
+                  selected={region}
+                  setSelected={(value) => {
+                    setRegion(value);
+                    updateField("region", value);
+                  }}
+                  className={`flex items-center justify-between text-left ${inputBase} ${errors.region ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
                 />
                 {errors.region && <FieldError message={errors.region} />}
               </Field>

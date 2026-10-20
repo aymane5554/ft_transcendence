@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Save, X } from "lucide-react";
+import { moroccoRegions } from "@/tools/regions";
+import DropDown from "./Dropdown";
 
 export type PharmacyFormValues = {
   name: string;
@@ -31,6 +33,7 @@ const inputBase =
 const readOnlyInput =
   "w-full cursor-not-allowed rounded-xl border border-(--borders) bg-slate-100 px-4 py-3 text-sm text-(--text-caption) outline-none";
 const phonePattern = /^\+?[0-9\s().-]+$/;
+const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PhPopUp({
   open,
@@ -40,9 +43,19 @@ export default function PhPopUp({
 }: PhPopUpProps) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [region, setRegion] = useState(initialValues.region);
+  const [cities, setCities] = useState<string[]>(
+    moroccoRegions.get(initialValues.region) ?? [],
+  );
+  const [city, setCity] = useState(initialValues.city);
 
   useEffect(() => {
     if (!open) return;
+
+    setValues(initialValues);
+    setErrors({});
+    setRegion(initialValues.region);
+    setCity(initialValues.city);
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -51,6 +64,19 @@ export default function PhPopUp({
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
   }, [initialValues, onClose, open]);
+
+  useEffect(() => {
+    const nextCities = moroccoRegions.get(region) ?? [];
+    setCities(nextCities);
+    setCity((currentCity) =>
+      nextCities.includes(currentCity) ? currentCity : (nextCities[0] ?? ""),
+    );
+    setValues((currentValues) =>
+      nextCities.includes(currentValues.city)
+        ? currentValues
+        : { ...currentValues, city: nextCities[0] ?? "" },
+    );
+  }, [region]);
 
   if (!open) return null;
 
@@ -101,8 +127,8 @@ export default function PhPopUp({
       ...values,
       name: values.name.trim(),
       phone: values.phone.trim(),
-      city: values.city.trim(),
-      region: values.region.trim(),
+      city: city.trim(),
+      region: region.trim(),
       latitude: latitude.toString(),
       longitude: longitude.toString(),
     });
@@ -155,17 +181,25 @@ export default function PhPopUp({
               error={errors.phone}
               onChange={(value) => updateField("phone", value)}
             />
-            <EditableInput
+            <LocationSelect
               label="City"
-              value={values.city}
+              option={cities}
+              value={city}
               error={errors.city}
-              onChange={(value) => updateField("city", value)}
+              onChange={(value) => {
+                setCity(value);
+                updateField("city", value);
+              }}
             />
-            <EditableInput
+            <LocationSelect
               label="Region"
-              value={values.region}
+              option={regionOptions}
+              value={region}
               error={errors.region}
-              onChange={(value) => updateField("region", value)}
+              onChange={(value) => {
+                setRegion(value);
+                updateField("region", value);
+              }}
             />
             <EditableInput
               label="Latitude"
@@ -263,6 +297,33 @@ function ReadOnlyInput({ label, value }: { label: string; value: string }) {
         readOnly
         aria-readonly="true"
       />
+    </label>
+  );
+}
+
+function LocationSelect({
+  label,
+  option,
+  value,
+  error,
+  onChange,
+}: {
+  label: string;
+  option: string[];
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block space-y-2">
+      <span className="text-sm font-medium text-(--text-primary)">{label}</span>
+      <DropDown
+        option={option}
+        selected={value}
+        setSelected={onChange}
+        className={`flex items-center justify-between text-left ${inputBase} ${error ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
+      />
+      {error && <FieldError message={error} />}
     </label>
   );
 }
