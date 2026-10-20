@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, uuid, jwt, logging
 import redis.asyncio as redis
 from pathlib import Path
-from models import Files, UsersStorage, BlacklistedTokens, Users
+from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func
@@ -336,6 +336,14 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
             media_type=mime,
         )
         db.add(new_row)
+        if file_type == "profile":
+            await db.execute(
+                update(Users).where(Users.user_id == user_id).values(avatar_id=new_id)
+            )
+        elif file_type == "pharmacy":
+            await db.execute(
+                update(Pharmacies).where(Pharmacies.user_id == user_id).values(ph_avatar_id=new_id)
+            )
         await db.commit()          
         committed = True
     except Exception as e:
