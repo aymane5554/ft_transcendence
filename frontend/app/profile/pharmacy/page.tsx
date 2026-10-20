@@ -211,7 +211,6 @@ export default function PharmacyPage() {
     );
     setIsEditOpen(false);
   };
-  console.log(profile.phAvatarId);
   return (
     <section className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
