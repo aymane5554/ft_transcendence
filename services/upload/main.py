@@ -445,7 +445,7 @@ async def get_private_file(id: str, user: dict = Depends(login_required),
     receiver = file.receiver_id
     if file.file_type == "message" and user_uuid not in (sender, receiver):
         raise HTTPException(status_code=403, detail="Access denied")
-    if file.file_type == "document" and (user_uuid != sender and role != "pharmacy"): 
+    if file.file_type == "document" and user_uuid != sender: 
         raise HTTPException(status_code=403, detail="Access denied")
 
     full_path = file_path(file.file_type, file.id, file.extension)
