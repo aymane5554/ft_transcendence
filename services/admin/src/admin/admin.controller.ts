@@ -1,5 +1,5 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException } from '@nestjs/common'
-import type { Response, Request, response } from 'express'
+import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
         deleteIdDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto,

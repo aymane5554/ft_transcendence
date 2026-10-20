@@ -9,6 +9,7 @@ import { UserCleanService } from '../cron/user.clean.service';
 import { RedisService } from '../redis/redis.service'
 import { AdminGateway } from './admin.gateway';
 import { pdfgeneration } from './gdpr_info_gen';
+import { WebsocketGuard } from '../guards/websocket.guard';
 
 @Module({
 	imports: [
@@ -18,7 +19,7 @@ import { pdfgeneration } from './gdpr_info_gen';
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		})
 	],
-  providers: [AdminService, PrismaService, MailService, UserCleanService, RedisService, AdminGateway, pdfgeneration],
+  providers: [AdminService, PrismaService, MailService, UserCleanService, RedisService, AdminGateway, pdfgeneration, WebsocketGuard],
   controllers: [AdminController]
 })
 export class AdminModule {}
