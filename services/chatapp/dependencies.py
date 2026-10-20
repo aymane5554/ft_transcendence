@@ -205,8 +205,9 @@ async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, t
     if str(message.sender_id) != user_id:
         raise PermissionError("Access denied")
     if message.msg_type != Type.read and message.msg_type != Type.text:
+        message_content = parse_uuid(message.msg)
         async with aiohttp.ClientSession() as session:
-            async with session.delete(f"{UPLOAD_URL}/file/{message.msg}", cookies={"access_token": token}) as resp:
+            async with session.delete(f"{UPLOAD_URL}/file/{message_content}", cookies={"access_token": token}) as resp:
                 if resp.status != 200:
                     raise RuntimeError("Failed to delete media from media service")
     await db.delete(message)
