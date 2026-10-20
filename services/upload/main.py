@@ -336,6 +336,8 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
             media_type=mime,
         )
         db.add(new_row)
+        await db.flush()
+        await db.refresh(new_row)
         if file_type == "profile":
             await db.execute(
                 update(Users).where(Users.user_id == user_id).values(avatar_id=new_id)
