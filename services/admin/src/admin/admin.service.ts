@@ -5,7 +5,7 @@ import { MailService } from '../mail/mail.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
         addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto,
         verifyRejectProductDto, getAdminsDto, PeriodStockAnalyticsDto, CitiesAnalyticsDto } from '../dto/admin.dto'
-import { pharmacies, products, users } from '@prisma/client'
+import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
@@ -130,7 +130,7 @@ export class AdminService {
         try {
             let currentPage: number = Number(dto.page)
             const whereFilters: any = { role: dto.role }
-            const limit: number = 10
+            const limit: number = 7
             if (dto.search) {
                 const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
                 if (searchContainsNumbers)
@@ -190,7 +190,7 @@ export class AdminService {
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
             if (!user)
                 throw new NotFoundException('user not found')
-            if (user.user_id !== requestUser.user_id)
+            if (user.user_id === requestUser.user_id)
                 throw new ForbiddenException('user can\'t delete theirselfs')
             await this.prisma.users.update({
                 where: { user_id: user.user_id },
@@ -208,10 +208,30 @@ export class AdminService {
         }
     }
 
+    async cancelDeleteUserService(user_id: string) {
+        try {
+            await this.prisma.users.update({
+                where: { user_id },
+                data: {
+                    deleted_by_admin: false,
+                    delete_at: null
+                }
+            })
+            return { message: 'User deletion canceled successfully' }
+        } catch(error) {
+            console.log('[CANCEL DELETE USER ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('User not found')
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
     async getPharamaciesService(dto: getPharmaciesParamsDto) {
         try {
             let currentPage: number = Number(dto.page)
-            const limit: number = 10
+            const limit: number = 7
             const whereFilters: any = { status: dto.status, region: dto.region, city: dto.city }
             if (dto.search) {
                 const searchContainsNumbers: boolean = /^[0-9]+$/.test(dto.search)
@@ -284,6 +304,8 @@ export class AdminService {
             return { message: 'pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('pharmacy not found')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -292,13 +314,12 @@ export class AdminService {
 
     async deletePharmacyService(ph_id: string) {
         try {
-            const pharmacy: pharmacies | null = await this.prisma.pharmacies.findUnique({ where: { ph_id } })
-            if (!pharmacy)
-                throw new NotFoundException('pharmacy not found')
             await this.prisma.pharmacies.delete({ where: { ph_id } })
             return { message: 'pharmacy deleted successfully' }
         } catch(error) {
             console.log('[DELETE PHARMACY ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('pharmacy not found')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -307,7 +328,7 @@ export class AdminService {
     
     async getAdminsService(dto: getAdminsDto) {
         try {
-            let whereFilters
+            let whereFilters: any
             if (dto.role)
                 whereFilters = { role: dto.role }
             else
@@ -368,12 +389,12 @@ export class AdminService {
             const requestUser: any = request['user']
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
-                throw new NotFoundException('user not found')
+                throw new NotFoundException('User not found')
             if (!admin.password)
-                throw new UnauthorizedException('password incorrect')
+                throw new UnauthorizedException('Password incorrect')
             const passwordCheck: boolean = await bcrypt.compare(dto.updatedEmailPassword, admin.password)
             if (!passwordCheck)
-                throw new UnauthorizedException('password incorrect')
+                throw new UnauthorizedException('Password incorrect')
             if (dto.updatedEmail === admin.email)
                 throw new BadRequestException('Can\'t update the same email')
             const updatedAdmin = await this.prisma.users.update({
@@ -402,18 +423,20 @@ export class AdminService {
                 token = await this.jwt.signAsync(payload)
             } catch (error) {
                 console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
-                throw new InternalServerErrorException('something went wrong, try again later')
+                throw new InternalServerErrorException('Something went wrong, try again later')
             }
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'email updated successfully' })
+            return response.status(200).json({ message: 'Email updated successfully' })
         } catch(error) {
             console.log('[UPDATE ADMIN EMAIL ERROR]', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Admin not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -422,22 +445,24 @@ export class AdminService {
             const requestUser: any = request['user']
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
-                throw new NotFoundException('user not found')
+                throw new NotFoundException('User not found')
             if (!admin.password)
-                throw new UnauthorizedException('password incorrect')
+                throw new UnauthorizedException('Password incorrect')
             const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword, admin.password)
             if (!passwordCheck)
-                throw new UnauthorizedException('password incorrect')
+                throw new UnauthorizedException('Password incorrect')
             await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
                 data: { password: dto.newPassword }
             })
-            return { message: 'password changed successfully' }
+            return { message: 'Password changed successfully' }
         } catch(error) {
             console.log('[UPDATE ADMIN password ERROR]', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Admin not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
     
@@ -446,9 +471,9 @@ export class AdminService {
             const requestUser: any = request['user']
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: id } })
             if (!admin)
-                throw new NotFoundException('user not found')
+                throw new NotFoundException('User not found')
             if (admin.user_id === requestUser.user_id)
-                throw new ForbiddenException('admin can\'t delete theirselfs')
+                throw new ForbiddenException('Admin can\'t delete theirselfs')
             await this.prisma.users.update({
                 where: { user_id: admin.user_id },
                 data: {
@@ -459,9 +484,31 @@ export class AdminService {
             return { message: 'Admin deleted successfully' }
         } catch(error) {
             console.log('[DELETE USER ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Admin not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async cancelDeleteAdminService(id: string) {
+        try {
+            await this.prisma.users.update({
+                where: { user_id: id },
+                data: {
+                    deleted_by_admin: false,
+                    delete_at: null
+                }
+            })
+            return { message: 'Admin deletion canceled successfully' }
+        } catch(error) {
+            console.log('[CANCEL DELETE USER ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Admin not found')
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -469,7 +516,7 @@ export class AdminService {
         try {
             let currentPage: number = Number(dto.page)
             const whereFilters: any = {}
-            const limit: number = 10
+            const limit: number = 7
             if (dto.search)
                 whereFilters.name = { contains: dto.search, mode: 'insensitive' }
             if (dto.verify)
@@ -544,13 +591,12 @@ export class AdminService {
 
     async deleteProductService(pr_id: string) {
         try {
-            const product: products | null = await this.prisma.products.findUnique({ where: { pr_id } })
-            if (!product)
-                throw new NotFoundException('product not found')
             await this.prisma.products.delete({ where: { pr_id } })
             return { message: 'product deleted successfully' }
         } catch(error) {
             console.log('[DELETE PRODUCT ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Product not found')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('something went wrong, try again later')
@@ -598,23 +644,6 @@ export class AdminService {
                 month.total++
         }
         return months.map(({label, total}) => ({label, total}))
-    }
-
-    async getOutOfStockProducts() {
-        const now = new Date()
-
-        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
-        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
-        const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
-        const yearEnd = new Date(now.getFullYear(), now.getMonth())
-
-        const weekListedProducts = await this.getListedProductsWeekMonth(weekStart, weekEnd, false)
-        const monthListedProducts = await this.getListedProductsWeekMonth(monthStart, monthEnd, false)
-        const yearListedProducts = await this.getListedProductsYear(yearStart, yearEnd, false)
-
-        return { weekListedProducts, monthListedProducts, yearListedProducts }
     }
 
     async getPeriodStockAnalyticsService(dto: PeriodStockAnalyticsDto) {

@@ -20,20 +20,16 @@ export class UserJWTGuard implements CanActivate {
                 throw new UnauthorizedException('invalid or expired session')
             }
             request['user'] = payload
-            let isBlacklisted = false
-            try {
-                const result = await this.redis.exists(`blacklist:${accessToken}`)
-                if (result === 1)
-                    isBlacklisted = true
-            } catch(redisError) {
-                console.log('[REDIS ERROR]:', redisError)
-                const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } })
-                if (blacklisted_token)
-                    isBlacklisted = true
-            }
+			let isBlacklisted = false
+			try {
+				isBlacklisted = (await this.redis.exists(`blacklist:${accessToken}`)) === 1
+			} catch(redisError) {
+				console.log('[REDIS ERROR]:', redisError)
+				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } }))
+			}
             if (isBlacklisted)
-                throw new UnauthorizedException('invalid or expired session');
-            return true;
+				throw new UnauthorizedException('invalid or expired session')
+			return true
         } catch (error) {
             console.log('[JWT GUARD ERROR]: ', error)
             if (error instanceof HttpException)

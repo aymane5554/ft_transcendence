@@ -256,7 +256,7 @@ export default function PharmaciesDashboard() {
                                     <button
                                         onClick={() => setOrederby('asc')}
                                         className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        orderby === 'asc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                         }`}
                                     >
                                         Ascending
@@ -264,7 +264,7 @@ export default function PharmaciesDashboard() {
                                     <button
                                         onClick={() => setOrederby('desc')}
                                         className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        orderby === 'desc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                         }`}
                                     >
                                         Descending
@@ -380,27 +380,27 @@ export default function PharmaciesDashboard() {
                                 <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Owner</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.users.first_name + ' ' + pharmacyOpen.users.last_name}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.first_name + ' ' + pharmacyOpen.users.last_name}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Phone</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.phone}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.phone}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Region</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.region}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.region}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">city</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.city}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.city}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Email</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{pharmacyOpen.users.email}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate"> {pharmacyOpen.created_at.toString().substring(0, 10)} </p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all"> {pharmacyOpen.created_at.toString().substring(0, 10)} </p>
                                     </div>
                                 </div>
                             </div>
@@ -581,7 +581,10 @@ export default function PharmaciesDashboard() {
                                 <tr key={ pharmacy.ph_id } className="hover:bg-green-50 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
                                     <td className="px-6 py-4 text-wrap font-bold"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
-                                    <td className="px-6 py-4 text-wrap font-medium text-gray-900"> <p className="font-bold">{ pharmacy.city }</p> <p className="text-sm text-gray-500">{ pharmacy.region }</p> </td>
+                                    <td className="px-6 py-4 text-wrap font-medium text-gray-900">
+                                        <p className="font-bold">{ pharmacy.city }</p>
+                                        <p className="text-sm text-gray-500">{ pharmacy.region }</p>
+                                    </td>
                                     <td className="px-6 py-4">
                                         <div className={`inline-flex items-center gap-1 text-wrap font-medium ${
                                             pharmacy.status === 'accepted' ?
@@ -600,7 +603,9 @@ export default function PharmaciesDashboard() {
                                     </td>
                                     <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
                                     <td className="text-center">
-                                        <button onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } } className="cursor-pointer text-gray-500" >
+                                        <button 
+                                            onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } }
+                                            className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700" >
                                             <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>

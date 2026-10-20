@@ -52,6 +52,8 @@ export default function UsersDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [userDelete, setUserDelete] = useState<Users | null>(null)
 
+    const [requestUserId, setRequestUserId] = useState<string>('')
+
     const [pageVerified, setPageVerified] = useState<boolean>(false)
     
     useEffect(() => {
@@ -65,6 +67,7 @@ export default function UsersDashboard() {
                         router.push('/login-admin')
                         return false
                     }
+                    setRequestUserId(data.id)
                     setPageVerified(true)
                 }
                 fetchUsers()
@@ -103,6 +106,37 @@ export default function UsersDashboard() {
         } finally {
             setDeleteLoading(false)
         }
+    }
+
+    async function cancelDeleteUser(user: Users) {
+        try {
+            const params = new URLSearchParams()
+            params.append('id', user.user_id)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/cancel-delete-user?${params.toString()}`, {
+                method: 'PATCH',
+                credentials: 'include'
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                return
+            }
+            set_toast(data.message, 1)
+            await fetchUsers()
+        } catch(error) {
+
+        }
+    }
+
+    function deleteIn(delete_at: Date ) {
+        const diff = new Date(delete_at).getTime() - Date.now()
+        const houres = Math.ceil(diff / (1000 * 60 * 60))
+        if (houres < 24)
+            return `Deletes in ${houres}h`
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24))
+        if (days === 1)
+            return 'Deletes tomorrow'
+        return `Deletes in ${days} days`
     }
 
     async function fetchUsers() {
@@ -171,7 +205,7 @@ export default function UsersDashboard() {
                                     <button
                                         onClick={() => setOrederby('asc')}
                                         className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'asc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        orderby === 'asc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                         }`}
                                     >
                                         Ascending
@@ -179,7 +213,7 @@ export default function UsersDashboard() {
                                     <button
                                         onClick={() => setOrederby('desc')}
                                         className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'desc' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'
+                                        orderby === 'desc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
                                         }`}
                                     >
                                         Descending
@@ -221,7 +255,7 @@ export default function UsersDashboard() {
                                     setEndDate("")
                                     setOrederby("desc")
                                 }}
-                                className="px-5 py-2 font-bold text-l bg-gray-50 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
                             >
                                 Reset filters
                             </button>
@@ -298,58 +332,73 @@ export default function UsersDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-4xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-xl border border-gray-300 shadow-sm overflow-hidden">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-fixed min-w-200 text-center border-collapse">
-                        <thead className="border-b border-gray-200">
+                    <table className="w-full table-fixed min-w-200 text-left border-collapse">
+                        <thead className="border-b border-gray-200 bg-gray-100">
                             <tr>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>name</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>email</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider xl:w-100 ${poppins.className}`}>name</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone number</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>delete at</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>Status</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right ${poppins.className}`}>Action</th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {users.length > 0 ? users.map((user => (
                                 <tr key={ user.user_id }>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.first_name + ' ' + user.last_name } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.email } </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm font-medium text-gray-900"> { user.phone } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-xs font-semibold uppercase text-(--tertiary)">
+                                                {user.first_name[0] + user.last_name[0]}
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <p className="font-bold text-lg">{ user.first_name + ' ' + user.last_name }</p>
+                                                <p className="text-sm text-gray-500 text-wrap break-all">{ user.email }</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="px-6 py-4 text-wrap break-all text-sm text-gray-900"> { user.phone } </td>
                                     <td className="px-6 py-4">
-                                        <div className={`flex items-center justify-center gap-1 text-wrap text-sm font-medium ${
-                                            user.role === 'client' ? 'text-black' :
-                                            user.role === 'pharmacy' ? 'text-green-700' :
-                                            user.role === 'admin' ? 'text-red-700' :
-                                            'text-blue-700'
+                                        <div className={`inline-flex items-center gap-1 text-wrap text-sm font-bold ${
+                                            user.role === 'client' ? 'bg-gray-400 text-white px-2 rounded-2xl' :
+                                            user.role === 'pharmacy' ? 'bg-(--primary) text-white px-2 rounded-2xl' :
+                                            user.role === 'admin' ? 'bg-(--secondary) text-(--tertiary) px-2 rounded-2xl' :
+                                            'bg-(--tertiary) text-white px-2 rounded-2xl'
                                         }`}>
-                                            {user.role === 'client' ? <FiUser className="w-4 h-4 shrink-0" /> :
-                                            user.role === 'pharmacy' ? <FaStaffSnake className="w-4 h-4 shrink-0" /> :
-                                            <MdAdminPanelSettings className="w-4 h-4 shrink-0" />}
                                             {user.role}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
+                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
+                                    <td className="px-6 py-4 text-wrap text-sm text-center font-medium text-gray-900">
                                         { user.delete_at ?
-                                            user.delete_at.toString().substring(0, 10)
+                                                <p className="text-sm font-semibold text-orange-700">{deleteIn(user.delete_at)}</p>
                                             :
-                                            '-'
+                                                'Active'
                                         }
                                     </td>
-                                    <td>
-                                        { user.delete_at ?
-                                            '-'
-                                            :
-                                            <button onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } } className="cursor-pointer text-gray-500" >
-                                                <TbTrash className="w-5 h-5"/>
-                                            </button>
+                                    <td className="text-right pr-8">
+                                        {
+                                            user.user_id !== requestUserId && user.delete_at &&
+                                                <p
+                                                    onClick={() => cancelDeleteUser(user)}
+                                                    className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
+                                                    cancel
+                                                </p>
+                                        }
+                                        {
+                                            user.user_id !== requestUserId && !user.delete_at &&
+                                                <button
+                                                    onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } }
+                                                    className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
+                                                >
+                                                    <TbTrash className="w-5 h-5"/>
+                                                </button>
                                         }
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={7} className="h-30 text-gray-600">{ !search && role === 'All roles' && !startDate && !endDate ? 'couldn\'t fetch for users' : 'no users found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && role === 'All roles' && !startDate && !endDate ? 'couldn\'t fetch for users' : 'no users found' }</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (
@@ -363,13 +412,13 @@ export default function UsersDashboard() {
                     <div className="flex gap-2">
                         <button 
                             disabled={ page <= 1 }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(0) }}
                         > Previous </button>
                         
                         <button 
                             disabled={ page >= totalPages }
-                            className="px-4 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                            className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(1) }}
                         > Next </button>
                     </div>

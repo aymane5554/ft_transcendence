@@ -11,11 +11,7 @@ export class WebsocketGuard implements CanActivate {
     async canActivate (context: ExecutionContext) {
         try {
             const client = context.switchToWs().getClient()
-            console.log(client)
             const accessToken: string | null = client.handshake.headers.cookie.substring(13)
-            console.log('===========================================================================')
-            console.log('===========================================================================')
-            console.log(accessToken)
             if (!accessToken)
                 throw new WsException('invalid or expired session')
             let payload: any

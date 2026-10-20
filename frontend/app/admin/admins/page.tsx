@@ -134,7 +134,6 @@ export default function AdminsDashboard() {
     async function deleteAdmin(admin: Admins) {
         try {
             setDeleteLoading(true)
-            console.log(admin)
             const params = new URLSearchParams()
             params.append('id', admin.user_id)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-admin?${params.toString()}`, {
@@ -153,6 +152,37 @@ export default function AdminsDashboard() {
         } finally {
             setDeleteLoading(false)
         }
+    }
+
+    async function cancelDeleteAdmin(admin: Admins) {
+        try {
+            const params = new URLSearchParams()
+            params.append('id', admin.user_id)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/cancel-delete-admin?${params.toString()}`, {
+                method: 'PATCH',
+                credentials: 'include'
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                return
+            }
+            set_toast(data.message, 1)
+            await fetchAdmins()
+        } catch(error) {
+
+        }
+    }
+
+    function deleteIn(delete_at: Date ) {
+        const diff = new Date(delete_at).getTime() - Date.now()
+        const houres = Math.ceil(diff / (1000 * 60 * 60))
+        if (houres < 24)
+            return `Deletes in ${houres}h`
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24))
+        if (days === 1)
+            return 'Deletes tomorrow'
+        return `Deletes in ${days} days`
     }
 
     async function updateEmail() {
@@ -464,8 +494,8 @@ export default function AdminsDashboard() {
                                     {
                                         requestUserRole === 'superadmin' ?
                                             <>
+                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
                                                 <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
-                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>delete at</th>
                                             </>
                                         :
                                             <></>
@@ -493,28 +523,44 @@ export default function AdminsDashboard() {
                                             <td className="px-6 py-3">
                                                 {
                                                     admin.role === 'superadmin' ?
-                                                        <p className="font-bold text-center text-white bg-[#064E3B] text-sm rounded-2xl w-25">{admin.role}</p>
+                                                        <p className="font-bold text-center text-white bg-(--tertiary) text-sm rounded-2xl w-25">{admin.role}</p>
                                                     :
-                                                        <p className="font-bold text-center text-[#064E3B] bg-[#81f5b9] text-sm rounded-2xl w-15">{admin.role}</p>
+                                                        <p className="font-bold text-center text-(--tertiary) bg-(--secondary) text-sm rounded-2xl w-15">{admin.role}</p>
                                                 }
                                             </td>
                                             {
                                                 requestUserRole === 'superadmin' ?
                                                     <>
+                                                        <td className="text-center text-xs text-gray-500">
+                                                            { admin.delete_at ?
+                                                                    <p className="text-sm font-semibold text-orange-700">{deleteIn(admin.delete_at)}</p>
+                                                                :
+                                                                    'Active'
+                                                            }
+                                                        </td>
                                                         <td className="text-center px-2">
                                                             {
                                                                 admin.user_id !== requestUserId && !admin.delete_at && (
-                                                                    <button onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }} className="cursor-pointer text-gray-500">
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }}
+                                                                        className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
+                                                                    >
                                                                         <TbTrash className="w-5 h-5"/>
                                                                     </button>
                                                                 )
                                                             }
-                                                        </td>
-                                                        <td className="text-center">
-                                                            { admin.delete_at ? admin.delete_at.toString().substring(0, 10) : '—' }
+                                                            {
+                                                                admin.user_id !== requestUserId && admin.delete_at && (
+                                                                    <p
+                                                                        onClick={() => cancelDeleteAdmin(admin)}
+                                                                        className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
+                                                                        cancel
+                                                                    </p>
+                                                                )
+                                                            }
                                                         </td>
                                                     </>
-                                                    :
+                                                :
                                                     <></>
                                             }
 

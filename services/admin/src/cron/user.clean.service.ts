@@ -7,12 +7,12 @@ export class UserCleanService {
     constructor( private prisma:PrismaService ) {}
 
     @Cron(CronExpression.EVERY_2_HOURS)
-    async remove_expired_tokens() {
+    async deleteUsersCron() {
         try {
-            this.prisma.users.deleteMany({
+            await this.prisma.users.deleteMany({
                 where: {
                     delete_at: {
-                        lt: new Date()
+                        lte: new Date()
                     }
                 }
             })

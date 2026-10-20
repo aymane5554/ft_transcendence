@@ -6,12 +6,14 @@ import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/admin.dto'
 import { JwtService } from '@nestjs/jwt';
 import { WebsocketGuard } from '../guards/websocket.guard';
 
-@WebSocketGateway({
-    cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true}
-})
+@WebSocketGateway({ cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true} })
 export class AdminGateway implements OnGatewayConnection {
     constructor( private adminService: AdminService, private jwt: JwtService ) {}
     @WebSocketServer() server!: Server
+
+    private vaildateToken(accessToken) {
+
+    }
 
     @UseGuards(WebsocketGuard)
     handleConnection(client: Socket) {
@@ -19,15 +21,15 @@ export class AdminGateway implements OnGatewayConnection {
     }
 
     @UsePipes(new ValidationPipe({
-                stopAtFirstError: true,
-                whitelist: true,
-                transform: true,
-                exceptionFactory: (errors) => {
-                    const constraints = errors[0]?.constraints || {}
-                    const message = Object.values(constraints)[0] || 'validation failed'
-                    return new WsException(message)
-                }
-            }))
+        stopAtFirstError: true,
+        whitelist: true,
+        transform: true,
+        exceptionFactory: (errors) => {
+            const constraints = errors[0]?.constraints || {}
+            const message = Object.values(constraints)[0] || 'validation failed'
+            return new WsException(message)
+        }
+    }))
     @SubscribeMessage('analytics')
     async getAnalytics() {
         return await this.adminService.getAnalyticsService()

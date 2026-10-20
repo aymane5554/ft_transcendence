@@ -48,6 +48,12 @@ export class AdminController {
         return this.adminService.deleteUserService(dto.id, request)
     }
 
+    @Patch('/cancel-delete-user')
+    @UseGuards(AdminJWTGuard)
+    cancelDeleteUsers(@Query() dto: deleteIdDto) {
+        return this.adminService.cancelDeleteUserService(dto.id)
+    }
+
     @Get('/pharmacies')
     @UseGuards(AdminJWTGuard)
     getPharamacies(@Query() dto: getPharmaciesParamsDto) {
@@ -80,6 +86,12 @@ export class AdminController {
     @UseGuards(SuperadminJWTGuard)
     deleteAdmin(@Query() dto: deleteIdDto, @Req() request: Request) {
         return this.adminService.deleteAdminService(dto.id, request)
+    }
+
+    @Patch('/cancel-delete-admin')
+    @UseGuards(AdminJWTGuard)
+    cancelDeleteAdmin(@Query() dto: deleteIdDto) {
+        return this.adminService.cancelDeleteAdminService(dto.id)
     }
 
     @Patch('/update-admin-email')

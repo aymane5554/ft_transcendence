@@ -1,5 +1,24 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsNumber, IsUUID, IsBoolean, IsInt, Min, Length, IsDecimal } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsUUID, IsBoolean, IsDecimal } from 'class-validator'
 import { role, status } from '@prisma/client'
+
+export class loginDto {
+    @IsEmail({}, { message: 'email is invalid' })
+    @IsNotEmpty({ message: 'email not provided' })
+    email !: string
+
+    @IsString({ message: 'password must be a string' })
+    @IsNotEmpty({ message: 'password not provided' })
+    password !: string
+}
+
+export class code2faDto {
+    @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })
+    @MinLength(6, { message: 'code must contain 6 numbers' })
+    @MaxLength(6, { message: 'code must be 6 numbers' })
+    @IsString({ message: 'code must be a string' })
+    @IsNotEmpty({ message: 'code not provided' })
+    code!: string
+}
 
 export class getUsersParamsDto {
 	@IsString({ message: 'page must be a string' })
@@ -30,25 +49,6 @@ export class deleteIdDto {
 	@IsUUID('4', { message: 'id is not a valid UUID' })
 	@IsNotEmpty({ message: 'id must not be empty' })
 	id!: string
-}
-
-export class loginDto {
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
-    email !: string
-
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
-    password !: string
-}
-
-export class code2faDto {
-    @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })
-    @MinLength(6, { message: 'code must contain 6 numbers' })
-    @MaxLength(6, { message: 'code must be 6 numbers' })
-    @IsString({ message: 'code must be a string' })
-    @IsNotEmpty({ message: 'code not provided' })
-    code!: string
 }
 
 export class getPharmaciesParamsDto {

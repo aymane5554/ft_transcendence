@@ -310,46 +310,44 @@ export default function ProductsDashboard() {
                                 <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Form</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.form || '—'}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.form || '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Dosage</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.dosage || '—'}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.dosage || '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Manufacturer</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.manufacturer || '—'}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.manufacturer || '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Category</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.category || '—'}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.category || '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">AMM Number</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.amm_number ?? '—'}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.amm_number ?? '—'}</p>
                                     </div>
                                     <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">
-                                            {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
-                                        </p>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.code_tarif_reference || '—'}</p>
                                     </div>
                                     <div className="sm:col-span-2">
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{productOpen.code_tarif_reference || '—'}</p>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">
+                                            {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-wrap justify-between items-center gap-4 shrink-0">
                             {productOpen.is_reimbursable ? (
-                                <div className="flex items-center gap-2 px-2 py-2 text-green-700 font-bold text-sm sm:text-base">
-                                    <FiCheckCircle className="w-4 h-4 shrink-0" />
+                                <div className="flex items-center gap-2 px-2 py-2 text-(--primary) font-bold text-sm sm:text-base">
                                     <p>Reimbursable</p>
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2 px-2 py-2 text-gray-500 font-bold text-sm sm:text-base">
-                                    <FiXCircle className="w-4 h-4 shrink-0" />
                                     <p>Not reimbursable</p>
                                 </div>
                             )}
@@ -523,7 +521,9 @@ export default function ProductsDashboard() {
                                         </div>
                                     </td>
                                     <td className="text-center">
-                                        <button onClick={ (e) => { e.stopPropagation(); setProductDelete(product) } } className="cursor-pointer text-gray-500" >
+                                        <button
+                                            onClick={ (e) => { e.stopPropagation(); setProductDelete(product) } }
+                                            className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700" >
                                             <TbTrash className="w-5 h-5"/>
                                         </button>
                                     </td>

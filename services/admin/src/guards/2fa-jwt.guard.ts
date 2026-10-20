@@ -20,14 +20,10 @@ export class JWT2faGuard implements CanActivate {
             }
 			let isBlacklisted = false
 			try {
-				const result = await this.redis.exists(`blacklist:${token_2fa}`)
-				if (result === 1)
-					isBlacklisted = true
+				isBlacklisted = (await this.redis.exists(`blacklist:${token_2fa}`)) === 1
 			} catch(redisError) {
 				console.log('[REDIS ERROR]:', redisError)
-				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: token_2fa } })
-				if (blacklisted_token)
-					isBlacklisted = true
+				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: token_2fa } }))
 			}
             if (isBlacklisted)
 				throw new UnauthorizedException('invalid or expired session')
