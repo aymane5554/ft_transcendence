@@ -64,7 +64,9 @@ export default function ProfileMenu({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-  const imageSrc = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${profile?.avatarId}`;
+  const imageSrc = !profile?.avatarId
+    ? "/avatar.jpg"
+    : `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${profile?.avatarId}`;
   return (
     <div ref={menuRef} className="relative shrink-0">
       <button
