@@ -16,7 +16,6 @@ import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { FaLock } from "react-icons/fa";
-import { User } from "@/app/profile/page"
 
 interface Users {
     user_id :string,
@@ -91,7 +90,8 @@ export default function UsersDashboard() {
     }, [search])
 
     function askConfirm(user: Users, role: string) {
-        if (role === user.role) return
+        if (role === user.role)
+            return
         setNewRole(role)
         setPendingUser(user)
     }
@@ -362,8 +362,18 @@ export default function UsersDashboard() {
                 </motion.div>
             )}
             {pendingUser && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                    onClick={() => {setPendingUser(null)}}
+                >
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+                        onClick={(e) => {e.stopPropagation()}}
+                    >
                         <h2 className="text-lg font-extrabold">Change role for {pendingUser.first_name + ' ' + pendingUser.last_name} to {newRole}?</h2>
                         <p className="mt-2 text-sm text-gray-500">Their permissions change as soon as you confirm.</p>
                         <div className="mt-6 flex justify-end gap-2">
@@ -381,8 +391,8 @@ export default function UsersDashboard() {
                                 {tableLoading ? 'Saving...' : 'Change role'}
                             </button>
                         </div>
-                    </div>
-                </div>
+                    </motion.div>
+                </motion.div>
             )}
             <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">

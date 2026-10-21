@@ -19,6 +19,7 @@ import DropDown from "@/components/Dropdown"
 import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
+import AnalyticsSkeleton from "@/components/skeletons";
 
 interface Stats {
     totalUsers: number,
@@ -36,6 +37,8 @@ export default function AnalyticsDashboard() {
     const router = useRouter()
 
     const [stats, setStats] = useState<Stats | null>(null)
+
+    const [pageLoading, setPageLoading] = useState<boolean>(true)
 
     const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
@@ -66,6 +69,7 @@ export default function AnalyticsDashboard() {
                 setProductsStats(data.listedProductsStats)
                 setTopRegions(data.regions)
                 setCities(data.cities)
+                setPageLoading(false)
             }
         )
     }
@@ -95,16 +99,16 @@ export default function AnalyticsDashboard() {
                         router.push('/login-admin')
                         return false
                     }
+                    socket.connect()
+                    socket.on('connect', getStats)
+                    socket.on('data', onStats)
+                    socket.on('exception', onError)
                     setPageVerified(true)
                 }
                 return true
             } catch {}
         }
-        // connectionInit()
-        socket.on('connect', getStats)
-        socket.on('data', onStats)
-        socket.on('exception', onError)
-        socket.connect()
+        connectionInit()
 
         return () => {
             socket.off('connect')
@@ -118,6 +122,9 @@ export default function AnalyticsDashboard() {
         if (pageVerified)
             getCitiesStats(region)
     }, [region])
+
+    if(pageLoading)
+        return <AnalyticsSkeleton />
 
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>

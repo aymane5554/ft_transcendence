@@ -77,8 +77,10 @@ export default function PharmaciesDashboard() {
     useEffect(() => {
         if (region !== 'All regions')
             setCities(['All cities', ...moroccoRegions.get(region)!])
-        else
+        else {
             setCities([])
+            setCity('All cities')
+        }
     }, [region])
 
     useEffect(() => {

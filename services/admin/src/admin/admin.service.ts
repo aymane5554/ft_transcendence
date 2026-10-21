@@ -66,7 +66,9 @@ export class AdminService {
             const payload = { user_id: user.user_id }
             let token: string
             try {
-                token = await this.jwt.signAsync(payload)
+                token = await this.jwt.signAsync(payload, {
+                    expiresIn: '5m'
+                })
             } catch {
                 throw new InternalServerErrorException('something went wrong, try again later')
             }
@@ -110,7 +112,9 @@ export class AdminService {
             }
             let token: string
             try {
-                token = await this.jwt.signAsync(new_payload)
+                token = await this.jwt.signAsync(new_payload, {
+                    expiresIn: '1d'
+                })
             } catch (error) {
                 console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
                 throw new InternalServerErrorException('something went wrong, try again later')
@@ -238,7 +242,8 @@ export class AdminService {
                         await this.prisma.pharmacies.delete({
                             where: { user_id: dto.id }
                         })
-                    } catch {
+                    } catch(error) {
+                        console.log('[DELETE PHARMACY ERROR]', error)
                         throw new InternalServerErrorException('Something went wrong while deleting the pharmacy, try again later')
                     }
                 }
@@ -453,7 +458,9 @@ export class AdminService {
             }
             let token: string
             try {
-                token = await this.jwt.signAsync(payload)
+                token = await this.jwt.signAsync(payload, {
+                    expiresIn: '1d'
+                })
             } catch (error) {
                 console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
                 throw new InternalServerErrorException('Something went wrong, try again later')

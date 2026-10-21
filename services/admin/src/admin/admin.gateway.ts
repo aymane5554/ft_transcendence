@@ -26,6 +26,7 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
                 await this.WsGuard.validate(socket)
                 next()
             } catch (error) {
+                console.log(error)
                 next(error as Error)
             }
         })

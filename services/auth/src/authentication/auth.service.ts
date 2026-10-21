@@ -72,7 +72,9 @@ export class AuthService {
                     throw ''
                 await this.mailer.send2faCodeEmail(updated_user.email, updated_user.code_2fa)
                 const payload = { user_id: user.user_id }
-                const token: string = await this.jwt.signAsync(payload)
+                const token: string = await this.jwt.signAsync(payload, {
+                    expiresIn: '5m'
+                })
                 response.cookie('token_2fa', token, {
                     httpOnly: true,
                     maxAge: 5 * 60 * 1000
@@ -83,7 +85,9 @@ export class AuthService {
                 user_id : user.user_id,
                 role: user.role
             }
-            const token : string = await this.jwt.signAsync(payload)
+            const token : string = await this.jwt.signAsync(payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
@@ -107,7 +111,7 @@ export class AuthService {
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('verification code invalid')
             await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
-            await this.prisma.blacklisted_tokens.create({     
+            await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: token_2fa,
                     expires_at: new Date(request_user.exp * 1000)
@@ -122,7 +126,9 @@ export class AuthService {
                 user_id : user.user_id,
                 role: user.role
             }
-            const token : string = await this.jwt.signAsync(new_payload)
+            const token : string = await this.jwt.signAsync(new_payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
@@ -198,7 +204,9 @@ export class AuthService {
                         }
                     })
                     const onbroading_payload = { temporary_user_id : temporary_user.user_id }
-                    const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
+                    const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
+                        expiresIn: '10m'
+                    })
                     response.cookie('onbroading_token', onbroading_token, {
                         httpOnly: true,
                         sameSite: 'lax',
@@ -213,7 +221,9 @@ export class AuthService {
                             if (!temporary_user)
                                 throw new InternalServerErrorException('something went wrong, try again later')
                             const onbroading_payload = { temporary_user_id : temporary_user.user_id }
-                            const onbroading_token: string = await this.jwt.signAsync(onbroading_payload)
+                            const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
+                                expiresIn: '10m'
+                            })
                             response.cookie('onbroading_token', onbroading_token, {
                                 httpOnly: true,
                                 sameSite: 'lax',
@@ -229,7 +239,9 @@ export class AuthService {
                 user_id : user.user_id,
                 role: user.role
             }
-            const access_token: string = await this.jwt.signAsync(payload)
+            const access_token: string = await this.jwt.signAsync(payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', access_token, {
                 httpOnly: true,
                 sameSite: 'lax',
@@ -283,7 +295,9 @@ export class AuthService {
                 user_id : user.user_id,
                 role: user.role
             }
-            const access_token: string = await this.jwt.signAsync(new_payload)
+            const access_token: string = await this.jwt.signAsync(new_payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', access_token, {
                 httpOnly: true,
                 sameSite: 'lax',

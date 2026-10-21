@@ -3,14 +3,27 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { LogOut } from 'lucide-react';
-import { nls } from './nls';
+import { nls, nls_type } from './nls';
 import { useRouter } from 'next/navigation';
 import { set_toast } from '@/utils/toast';
+import { useEffect, useState } from 'react';
+import { admin_nls } from '@/app/admin/ui/nav_comps/nls';
 
+const Paths = [
+  "admin"
+];
 
 export default function MobileBottomNav() {
     const pathname = usePathname();
     const router = useRouter();
+    const [links, setLinks] = useState<nls_type[]>(nls)
+    
+    useEffect(() => {
+        const arr = pathname.split("/");
+        if (arr.some((seg) => Paths.includes(seg))){
+            setLinks(admin_nls);
+        }
+    }, [])
 
     return (
         <nav
@@ -19,7 +32,7 @@ export default function MobileBottomNav() {
                        flex items-center justify-around px-2 py-2"
             style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
-            {nls.map(l => {
+            {links.map(l => {
                 const Icon = l.icon;
                 const isActive = l.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(l.href);
 

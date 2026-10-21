@@ -456,9 +456,9 @@ export default function AdminsDashboard() {
             <DashTile title="Admins Managment" desc="manage admins, change your password" />
             <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col h-160 max-h-175 overflow-hidden xl:col-span-3">
-                    <div className="flex justify-between px-6 py-4 border-b border-gray-200">
+                    <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200">
                         <h2 className={`text-lg font-bold text-(--tertiary)  ${poppins.className}`}>Admins</h2>
-                        <Segmentedcontrol options={['all', 'admin', 'superadmin']} selected={selectedRole} setSelected={setSelectedRole} />
+                        <Segmentedcontrol options={['all', 'admin', 'superadmin']} selected={selectedRole} setSelected={setSelectedRole} className="px-5 py-0.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer" />
                     </div>
                     <div className="relative flex-1 overflow-x-auto">
                         <table className={`w-full text-left transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
