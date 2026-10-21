@@ -6,26 +6,44 @@ import { getIO } from "../socket";
 export default async function BroadcastNotif(req: AuthRequest, res: Response) {
   const { prId, message } = req.body;
   const role = req.user?.role;
-  if (!role) return res.status(401).json({ message: "Unauthorized" });
+  const u_id = req.user?.id;
+  if (!prId || !message)
+    return res.status(400).json({ message: "invalid or empty request body" });
+  if (!u_id || !role) return res.status(401).json({ message: "Unauthorized" });
   if (role != "pharmacy") {
-    return res.status(401).json({ message: "Unauthorized" });
+    return res.status(403).json({ message: "Forbidden" });
   }
   try {
+    const pharmacy = await prisma.pharmacies.findUnique({
+      where: {
+        user_id: u_id,
+      },
+      select: {
+        ph_id: true,
+      },
+    });
+    if (!pharmacy)
+      return res.status(404).json({ message: "pharmacy not found" });
+    const pharmacy_ownership = await prisma.listed_products.findFirst({
+      where: { id: prId, ph_id: pharmacy.ph_id },
+      select: {
+        id: true,
+      },
+    });
+    if (!pharmacy_ownership)
+      return res
+        .status(403)
+        .json({ message: "this product is not available on your pharmacy" });
     const subs = await prisma.product_watchers.findMany({
       where: { lpr_id: prId },
     });
     if (subs.length == 0) return res.sendStatus(204);
-    await prisma.notifications.createMany({
+    const created = await prisma.notifications.createManyAndReturn({
       data: subs.map((sub) => ({
         user_id: sub.user_id,
         message,
         lpr_id: prId,
       })),
-    });
-    const created = await prisma.notifications.findMany({
-      where: { lpr_id: prId, message },
-      orderBy: { created_at: "desc" },
-      take: subs.length,
     });
     const io = getIO();
     for (const n of created) {

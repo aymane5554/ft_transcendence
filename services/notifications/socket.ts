@@ -38,7 +38,6 @@ export function initSocket(s: httpServer) {
     }
   });
   io?.on("connection", (socket) => {
-    console.log(`user ${socket.data.user_id} connected`);
     socket.join(`user: ${socket.data.user_id}`);
   });
   return io;
