@@ -2,6 +2,7 @@ import { type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import jwt from "jsonwebtoken";
 import prisma from "../prisma";
+import { redisClient } from "../redis";
 
 export interface AuthRequest extends Request {
   user?: {
@@ -26,6 +27,8 @@ export default async function AuthMiddleware(
     return res.status(401).json({ message: "Unauthorized" });
   }
   try {
+    const key_exists = await redisClient.exists(`blacklist:${token}`);
+    if (key_exists) return res.status(401).json({ message: "invalid token" });
     const tokenPayload = jwt.verify(token, pubkey, {
       algorithms: ["RS256"],
     }) as payloadtype;
