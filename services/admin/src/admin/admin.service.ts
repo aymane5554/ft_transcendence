@@ -4,7 +4,8 @@ import { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
         addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto,
-        verifyRejectProductDto, getAdminsDto, PeriodStockAnalyticsDto, CitiesAnalyticsDto } from '../dto/admin.dto'
+        verifyRejectProductDto, getAdminsDto, PeriodStockAnalyticsDto, CitiesAnalyticsDto, 
+        UpdateUserRoleDto} from '../dto/admin.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -228,6 +229,38 @@ export class AdminService {
         }
     }
 
+    async updateUserRole(dto: UpdateUserRoleDto) {
+        try {
+            if (dto.role === 'client') {
+                const pharmacy = await this.prisma.pharmacies.findUnique({ where: { user_id: dto.id } })
+                if (pharmacy) {
+                    try {
+                        await this.prisma.pharmacies.delete({
+                            where: { user_id: dto.id }
+                        })
+                    } catch {
+                        throw new InternalServerErrorException('Something went wrong while deleting the pharmacy, try again later')
+                    }
+                }
+            }
+            await this.prisma.users.update({
+                where: {
+                    user_id: dto.id,
+                    role: { in: ['client', 'pharmacy'] }
+                },
+                data: { role: dto.role }
+            })
+            return { message: 'Role updated successfully' }
+        } catch(error) {
+            console.log('[UPDATE USER ROLE ERROR]:', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('User not found or role cant be changed')
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
     async getPharamaciesService(dto: getPharmaciesParamsDto) {
         try {
             let currentPage: number = Number(dto.page)
@@ -367,7 +400,7 @@ export class AdminService {
                     phone: dto.phone_number,
                     region: dto.region,
                     city: dto.city,
-                    role: dto.role,
+                    role: 'admin',
                     password: hashed_password
                 }
             })

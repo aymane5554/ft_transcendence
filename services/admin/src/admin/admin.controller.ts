@@ -4,7 +4,8 @@ import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
         deleteIdDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto,
         getProductsParamsDto, verifyRejectProductDto, 
-        getAdminsDto} from '../dto/admin.dto'
+        getAdminsDto,
+        UpdateUserRoleDto} from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -52,6 +53,12 @@ export class AdminController {
     @UseGuards(AdminJWTGuard)
     cancelDeleteUsers(@Query() dto: deleteIdDto) {
         return this.adminService.cancelDeleteUserService(dto.id)
+    }
+
+    @Patch('update-user-role')
+    @UseGuards(AdminJWTGuard)
+    updateUserRole(@Body() dto:UpdateUserRoleDto) {
+        return this.adminService.updateUserRole(dto)
     }
 
     @Get('/pharmacies')

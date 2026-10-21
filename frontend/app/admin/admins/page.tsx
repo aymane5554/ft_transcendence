@@ -60,7 +60,6 @@ export default function AdminsDashboard() {
     const [firstName, setFirstname] = useState<string>('')
     const [lastName, setLastname] = useState<string>('')
     const [email, setEmail] = useState<string>('')
-    const [role, setRole] = useState<string>('')
     const [phone_number, setPhonenumber] = useState<string>('')
     const [password, setPassword] = useState<string>('')
     const [showPassword, setShowPassword] = useState<boolean>(false)
@@ -244,7 +243,7 @@ export default function AdminsDashboard() {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ firstName, lastName, phone_number, email, role, password, region, city })
+                body: JSON.stringify({ firstName, lastName, phone_number, email, password, region, city })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -290,7 +289,7 @@ export default function AdminsDashboard() {
                             </button>
                         </div>
 
-                        <div className="flex flex-col gap-1.5 w-full p-7 overflow-y-auto">
+                        <div className="flex flex-col gap-1.5 w-full p-7 overflow-y-auto md:overflow-visible">
                             <div className="flex flex-col sm:flex-row gap-3 w-full">
                                 <div className="flex flex-col gap-1.5 flex-1">
                                     <label className="text-sm font-bold text-gray-500">First Name</label>
@@ -351,29 +350,6 @@ export default function AdminsDashboard() {
                                     />
                                 </div>
                             </div>
-
-                            <p className="text-sm font-bold text-gray-500">Create account as:</p>
-                            <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('admin')}
-                                    className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                        role === 'admin' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                    }`}
-                                >
-                                    admin
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('superadmin')}
-                                    className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
-                                        role === 'superadmin' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                    }`}
-                                >
-                                    superadmin
-                                </button>
-                            </div>
-
                             {/* Email */}
                             <p className="text-sm font-bold text-gray-500">Email Address</p>
                             <div className="relative flex items-center">

@@ -95,16 +95,16 @@ export default function AnalyticsDashboard() {
                         router.push('/login-admin')
                         return false
                     }
-                    socket.on('connect', getStats)
-                    socket.on('data', onStats)
-                    socket.on('exception', onError)
-                    socket.connect()
                     setPageVerified(true)
                 }
                 return true
             } catch {}
         }
-        connectionInit()
+        // connectionInit()
+        socket.on('connect', getStats)
+        socket.on('data', onStats)
+        socket.on('exception', onError)
+        socket.connect()
 
         return () => {
             socket.off('connect')

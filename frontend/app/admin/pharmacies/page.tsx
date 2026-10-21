@@ -14,8 +14,6 @@ import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
 import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
-import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar } from "react-icons/fi";
-import { IoMdPhotos } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
@@ -249,7 +247,7 @@ export default function PharmaciesDashboard() {
                                 x
                             </button>
                         </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto">
+                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
                                 <div className="flex bg-gray-100 rounded-xl p-1 w-fit">

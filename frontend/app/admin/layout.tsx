@@ -13,7 +13,7 @@ export default function RootLayout({
       <div className="min-h-screen h-screen flex flex-col md:flex-row overflow-x-hidden w-full">
         <SideBar route={'/login-admin'}/>
         <MobileTopBar />
-        <div className="flex-1 pb-14 md:pb-0 bg-[#F8F9FA] ">
+        <div className="flex-1 overflow-y-auto pb-14 md:pb-0 bg-[#F8F9FA]">
             {children}
         </div>
         <MobileBottomNav />

@@ -10,14 +10,13 @@ import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
 import { poppins, inter } from "../ui/fonts"
-import { FiUser } from "react-icons/fi"
-import { FaStaffSnake } from "react-icons/fa6"
-import { MdAdminPanelSettings } from "react-icons/md"
 import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
+import { FaLock } from "react-icons/fa";
+import { User } from "@/app/profile/page"
 
 interface Users {
     user_id :string,
@@ -52,10 +51,19 @@ export default function UsersDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [userDelete, setUserDelete] = useState<Users | null>(null)
 
+    const [pendingUser, setPendingUser] = useState<Users | null>(null)
+    const [newRole, setNewRole] = useState('')
+
     const [requestUserId, setRequestUserId] = useState<string>('')
 
     const [pageVerified, setPageVerified] = useState<boolean>(false)
     
+    const roleColor = (role: string) =>
+        role === 'client' ? 'bg-gray-400 text-white' :
+        role === 'pharmacy' ? 'bg-(--primary) text-white' :
+        role === 'admin' ? 'bg-(--secondary) text-(--tertiary)' :
+        'bg-(--tertiary) text-white'
+
     useEffect(() => {
         async function verifyToken() {
             try {
@@ -82,6 +90,12 @@ export default function UsersDashboard() {
         return () => { clearTimeout(timer) }
     }, [search])
 
+    function askConfirm(user: Users, role: string) {
+        if (role === user.role) return
+        setNewRole(role)
+        setPendingUser(user)
+    }
+
     async function NextPreviousClick( flag: number ) {
         if (flag === 1) setPage(page + 1)
         else if(flag === 0) setPage(page - 1)
@@ -89,6 +103,7 @@ export default function UsersDashboard() {
 
     async function deleteUser(user: Users) {
         try {
+            setDeleteLoading(true)
             const params = new URLSearchParams()
             params.append('id', user.user_id)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-user?${params.toString()}`, {
@@ -139,6 +154,31 @@ export default function UsersDashboard() {
         return `Deletes in ${days} days`
     }
 
+    async function updateRole(user: Users) {
+        try {
+            setTableLoading(true)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-user-role`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ id: user.user_id, role: newRole })
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                return
+            }
+            set_toast(data.message, 1)
+            await fetchUsers()
+            setPendingUser(null)
+            return
+        } catch {
+            set_toast('Something went wrong', 0)
+        } finally {
+            setTableLoading(false)
+        }
+    }
+
     async function fetchUsers() {
         try {
             setTableLoading(true)
@@ -175,7 +215,7 @@ export default function UsersDashboard() {
         return <UsresPharmaciesPageSkeleton />
 
     return (
-        <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
+        <div className={`flex flex-col gap-6 w-full min-w-0 overflow-x-hidden min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
                 <motion.div
                     initial={{ opacity: 0 }}
@@ -186,7 +226,7 @@ export default function UsersDashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col"
+                        className="bg-white rounded-2xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => { e.stopPropagation() }}
                     >
                         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -198,7 +238,7 @@ export default function UsersDashboard() {
                                 x
                             </button>
                         </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
                                 <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
@@ -321,6 +361,29 @@ export default function UsersDashboard() {
                     </motion.div>
                 </motion.div>
             )}
+            {pendingUser && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                        <h2 className="text-lg font-extrabold">Change role for {pendingUser.first_name + ' ' + pendingUser.last_name} to {newRole}?</h2>
+                        <p className="mt-2 text-sm text-gray-500">Their permissions change as soon as you confirm.</p>
+                        <div className="mt-6 flex justify-end gap-2">
+                            <button
+                                onClick={() => {
+                                    setPendingUser(null)
+                                    setNewRole('')
+                                }}
+                                disabled={tableLoading}
+                                className="rounded-xl border border-gray-300 px-5 py-2 text-sm font-bold cursor-pointer">
+                                Cancel
+                            </button>
+                            <button onClick={() => updateRole(pendingUser)} disabled={tableLoading}
+                                className="rounded-xl bg-(--tertiary) hover:opacity-80 px-5 py-2 text-sm font-bold text-white disabled:opacity-60 cursor-pointer">
+                                {tableLoading ? 'Saving...' : 'Change role'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <DashTile title="Users Managment" desc="display informations about the users or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
@@ -332,73 +395,82 @@ export default function UsersDashboard() {
                     <IoFilterSharp size={20} />
                 </button>
             </div>
-            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 bg-white rounded-xl border border-gray-300 shadow-sm overflow-hidden">
+            <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 min-w-0 bg-white rounded-xl border border-gray-300 shadow-sm">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-fixed min-w-200 text-left border-collapse">
+                    <table className="w-full table-auto min-w-200 text-left border-collapse">
                         <thead className="border-b border-gray-200 bg-gray-100">
                             <tr>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider xl:w-100 ${poppins.className}`}>name</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone number</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>created at</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>Status</th>
-                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right ${poppins.className}`}>Action</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap rounded-tl-xl ${poppins.className}`}>name</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${poppins.className}`}>phone number</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${poppins.className}`}>role</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${poppins.className}`}>created at</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap text-center ${poppins.className}`}>Status</th>
+                                <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap text-right rounded-tr-xl ${poppins.className}`}>Action</th>
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {users.length > 0 ? users.map((user => (
-                                <tr key={ user.user_id }>
-                                    <td className="px-6 py-4 text-wrap text-sm font-medium text-gray-900">
+                            {users.length > 0 ? users.map((user, index) => (
+                                <tr key={user.user_id}>
+                                    <td className="px-3 xl:px-6 py-4 text-sm font-medium text-gray-900">
                                         <div className="flex items-center gap-4">
                                             <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-xs font-semibold uppercase text-(--tertiary)">
                                                 {user.first_name[0] + user.last_name[0]}
                                             </div>
                                             <div className="flex flex-col">
-                                                <p className="font-bold text-lg">{ user.first_name + ' ' + user.last_name }</p>
-                                                <p className="text-sm text-gray-500 text-wrap break-all">{ user.email }</p>
+                                                <p className="font-bold text-lg">{user.first_name + ' ' + user.last_name}</p>
+                                                <p className="text-sm text-gray-500">{user.email}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap break-all text-sm text-gray-900"> { user.phone } </td>
+                                    <td className="px-6 py-4 text-sm text-gray-900">{user.phone}</td>
                                     <td className="px-6 py-4">
-                                        <div className={`inline-flex items-center gap-1 text-wrap text-sm font-bold ${
-                                            user.role === 'client' ? 'bg-gray-400 text-white px-2 rounded-2xl' :
-                                            user.role === 'pharmacy' ? 'bg-(--primary) text-white px-2 rounded-2xl' :
-                                            user.role === 'admin' ? 'bg-(--secondary) text-(--tertiary) px-2 rounded-2xl' :
-                                            'bg-(--tertiary) text-white px-2 rounded-2xl'
-                                        }`}>
-                                            {user.role}
-                                        </div>
+                                        {user.role === 'client' || user.role === 'pharmacy' ? (
+                                            <div className="w-36">
+                                                <DropDown
+                                                    option={['client', 'pharmacy']}
+                                                    selected={user.role}
+                                                    setSelected={(role) => askConfirm(user, role)}
+                                                    className={`inline-flex items-center gap-1 text-sm px-2 py-1 font-bold rounded-2xl cursor-pointer hover:brightness-95 [&_svg]:text-current [&_svg]:size-3.5 ${roleColor(user.role)}`}
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className={`inline-flex items-center gap-1 text-sm px-2 py-1 font-bold rounded-2xl ${roleColor(user.role)}`}>
+                                                {user.role}
+                                                <FaLock />
+                                            </div>
+                                        )}
                                     </td>
-                                    <td className="px-6 py-4 text-wrap text-sm text-gray-900"> { user.created_at.toString().substring(0, 10) } </td>
-                                    <td className="px-6 py-4 text-wrap text-sm text-center font-medium text-gray-900">
-                                        { user.delete_at ?
-                                                <p className="text-sm font-semibold text-orange-700">{deleteIn(user.delete_at)}</p>
-                                            :
-                                                'Active'
-                                        }
+                                    <td className="px-6 py-4 text-sm text-gray-900">{user.created_at.toString().substring(0, 10)}</td>
+                                    <td className="px-6 py-4 text-sm text-center font-medium text-gray-900">
+                                        {user.delete_at
+                                            ? <p className="text-sm font-semibold text-orange-700">{deleteIn(user.delete_at)}</p>
+                                            : 'Active'}
                                     </td>
                                     <td className="text-right pr-8">
-                                        {
-                                            user.user_id !== requestUserId && user.delete_at &&
-                                                <p
-                                                    onClick={() => cancelDeleteUser(user)}
-                                                    className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
-                                                    cancel
-                                                </p>
-                                        }
-                                        {
-                                            user.user_id !== requestUserId && !user.delete_at &&
-                                                <button
-                                                    onClick={ (e) => { e.stopPropagation(); setUserDelete(user) } }
-                                                    className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
-                                                >
-                                                    <TbTrash className="w-5 h-5"/>
-                                                </button>
-                                        }
+                                        {user.user_id !== requestUserId && user.delete_at && (
+                                            <p
+                                                onClick={() => cancelDeleteUser(user)}
+                                                className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
+                                                cancel
+                                            </p>
+                                        )}
+                                        {user.user_id !== requestUserId && !user.delete_at && (
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); setUserDelete(user) }}
+                                                className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
+                                            >
+                                                <TbTrash className="w-5 h-5" />
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && role === 'All roles' && !startDate && !endDate ? 'couldn\'t fetch for users' : 'no users found' }</td></tr>}
+                            )) : (
+                                <tr>
+                                    <td colSpan={6} className="h-30 text-gray-600 text-center">
+                                        {!search && role === 'All roles' && !startDate && !endDate ? "couldn't fetch for users" : 'no users found'}
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                     {tableLoading && (
@@ -407,17 +479,17 @@ export default function UsersDashboard() {
                         </div>
                     )}
                 </div>
+
                 <div className="px-6 py-2 border-t border-gray-200 flex items-center justify-between">
-                    <p className="text-sm text-gray-500 text-center sm:text-left">Showing { !totalPages ? '0' : page} of {totalPages} pages</p>
+                    <p className="text-sm text-gray-500 text-center sm:text-left">Showing {!totalPages ? '0' : page} of {totalPages} pages</p>
                     <div className="flex gap-2">
-                        <button 
-                            disabled={ page <= 1 }
+                        <button
+                            disabled={page <= 1}
                             className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(0) }}
                         > Previous </button>
-                        
-                        <button 
-                            disabled={ page >= totalPages }
+                        <button
+                            disabled={page >= totalPages}
                             className="px-5 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             onClick={() => { NextPreviousClick(1) }}
                         > Next </button>

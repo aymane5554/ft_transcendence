@@ -51,6 +51,16 @@ export class deleteIdDto {
 	id!: string
 }
 
+export class UpdateUserRoleDto {
+	@IsUUID('4', { message: 'Id is not a valid UUID' })
+	@IsNotEmpty({ message: 'Id must not be empty' })
+	id!: string
+
+	@IsIn(['client' , 'pharmacy'], { message: 'Role must be client or pharmacy' })
+	@IsNotEmpty({ message: 'Role must not be empty' })
+	role!: 'client' | 'pharmacy'
+}
+
 export class getPharmaciesParamsDto {
 	@IsString({ message: 'page must be a string' })
 	@IsNotEmpty({ message: 'page should not be empty' })
@@ -145,10 +155,6 @@ export class addAdminDto {
     @IsString({ message: 'city must be a string' })
     @IsNotEmpty({ message: 'city not provided' })
     city!: string
-
-    @IsIn(['admin', 'superadmin'], { message: 'role should be client or pharmacie only' })
-    @IsNotEmpty({message: 'role is not selected'})
-    role!: role
 
     @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain at least an uppercase letter and a lowercase letter' })
     @MinLength(8, { message: 'password must be at least 8 characters' })
