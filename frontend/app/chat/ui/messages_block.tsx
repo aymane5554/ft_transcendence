@@ -34,10 +34,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const isScrollRef = useRef<boolean>(false);
 
     useEffect(() => {
-        messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
-    }, [conversation.id]);
-
-    useEffect(() => {
         if (isScrollRef.current){
             isScrollRef.current = false;
             messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight - scrollHeightRef.current});
@@ -204,6 +200,10 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             });
         });
     }, [conversation]);
+
+    useEffect(() => {
+        messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
+    }, [messageListRef.current]);
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
