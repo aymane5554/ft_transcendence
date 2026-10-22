@@ -245,7 +245,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                 setUploadedAvatarId(uploadedFileId);
             }
 
-            const response = await fetch("http://localhost:3002/api/pharmacies", {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_HOME_BACKEND}/api/pharmacies`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

@@ -38,9 +38,9 @@ const Footer = () => {
 
       <nav className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
         <Link href="/open_pharmacies" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><TbClock24 />Open Pharmacies Now</Link>
-        <Link href="#" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><MdOutlinePrivacyTip />Privacy policy</Link>
+        <Link href="/privacy-policy" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><MdOutlinePrivacyTip />Privacy policy</Link>
         <Link href="/terms-of-use" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><LiaFileContractSolid />Terms of use</Link>
-        <Link href="#" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><RiCustomerService2Fill />Contact Us</Link>
+        <Link href="/contact" className="hover:text-(--tertiary) px-2 py-1 flex items-center gap-1"><RiCustomerService2Fill />Contact Us</Link>
       </nav>
     </footer>
   );

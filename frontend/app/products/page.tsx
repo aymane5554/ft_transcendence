@@ -61,12 +61,13 @@ export default async function Products({ searchParams } : ProductPageProps) {
     try {
         
         const response = await fetch(
-            `http://localhost:3003/products?${query.toString()}`, {
-        headers: {
-            cookie: cookieStore.toString(),
-        },
-        cache: 'no-store',
-    })
+            `${process.env.NEXT_PUBLIC_SEARCH_API}/products?${query.toString()}`,
+            {
+                headers: {
+                    cookie: cookieStore.toString(),
+                },
+                cache: 'no-store',
+            });
         
         if (response.ok) {
             data = await response.json();

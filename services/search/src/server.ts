@@ -1,19 +1,14 @@
 import "dotenv/config";
-import fs from "fs";
-import cookieParser from "cookie-parser";
 import cors from "cors";
-import express, { type NextFunction, type Request, type Response } from "express";
-import jwt from "jsonwebtoken";
+import express, {type Request, type Response } from "express";
 
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import { Redis } from "ioredis";
-import { equal } from "assert";
+
 const app = express();
 const PORT = 3003;
 
 type QueryElement = string | string[] | undefined
-type LocationScope = "city" | "region" | "global";
 
 type JwtUser = {
   user_id?: string;
@@ -37,61 +32,8 @@ app.use(
   }),
 );
 app.use(express.json());
-app.use(cookieParser());
 
 const medicamentsPerPage = 5;
-const REDIS_FALLBACK_TIMEOUT_MS = 800;
-
-const redis = new Redis({
-  host: process.env.REDIS_HOST ?? "redis",
-  port: Number(process.env.REDIS_PORT ?? 6380),
-  maxRetriesPerRequest: 1,
-  connectTimeout: 700,
-  enableOfflineQueue: false
-});
-
-redis.on("error", (err) => {
-  console.error("Redis error:", err.message);
-});
-
-const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
-
-// async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
-//   try {
-//     const token = req.cookies.access_token;
-
-//     if (!token) 
-//       throw false;
-
-//     const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
-
-//     let blacklisted = false
-
-//     try {
-//       const exists = await redis.exists(`blacklist:${token}`);
-//       blacklisted = exists === 1;
-//     } catch {
-//       const result = await prisma.blacklisted_tokens.findFirst({
-//         where: {
-//           token,
-//         },
-//       });
-//       console.log("Prisma blacklist result:", result);
-
-//       blacklisted = result !== null;
-//     }
-//     if (blacklisted)
-//       throw false;
-//     req.user = payload;
-
-//     return next();
-//   } catch {
-//     console.log("user not logged");
-//     req.user = null;
-//     return next();
-//   }
-// }
-
 
 app.get("/products", async (req: Request, res: Response) => {
   try {

@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import fs from "node:fs";
 import { Prisma } from "../generated/prisma/index";
 import { prisma } from "../lib/prisma";
+import { Redis } from "ioredis";
 
 type JwtUser = {
   user_id?: string;
@@ -22,6 +23,19 @@ declare global {
   }
 }
 
+const redis = new Redis({
+  host: process.env.REDIS_HOST ?? "redis",
+  port: Number(process.env.REDIS_PORT ?? 6379),
+  maxRetriesPerRequest: 1,
+  connectTimeout: 700,
+  enableOfflineQueue: false
+});
+
+redis.on("error", (err) => {
+  return;
+});
+
+
 const app = express();
 const PORT = 3002;
 
@@ -37,24 +51,36 @@ app.use(cookieParser());
 
 const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
 
-function authMiddleware(req: Request, res: Response, next: NextFunction) {
+async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
   try {
     const token = req.cookies.access_token;
 
-    if (!token) {
-      req.user = null;
-      return next();
+    if (!token) 
+      throw false;
+
+    const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
+
+    let blacklisted = false
+
+    try {
+      const exists = await redis.exists(`blacklist:${token}`);
+      blacklisted = exists === 1;
+    } catch {
+      const result = await prisma.blacklisted_tokens.findFirst({
+        where: {
+          token,
+        },
+      });
+      blacklisted = result !== null;
     }
-
-    const payload = jwt.verify(token, publicKey, {
-      algorithms: ["RS256"],
-    }) as JwtUser;
-
+    if (blacklisted)
+      throw false;
     req.user = payload;
-    next();
-  } catch (error) {
+
+    return next();
+  } catch {
     req.user = null;
-    next();
+    return next();
   }
 }
 
@@ -184,7 +210,6 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
 
         if (!isGoogleMapsLink)
             errors.link = "Please enter a valid Google Maps link";  
-          console.log(linkUrl);
       } catch {
         errors.link = "Please enter a valid Google Maps link";
       }
@@ -277,9 +302,6 @@ app.get("/api/home", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-app.get("/health", (req, res) => {
-    res.status(200).json({ status: "ok" });
-});
 
 app.listen(PORT, () => {
   console.log(`HOME API running on http://localhost:${PORT}`);
