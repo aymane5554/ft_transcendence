@@ -135,9 +135,9 @@ export default function PublicPharmacyProfile() {
     <main className="flex-1 bg-(--background) text-(--text-(--tertiary))">
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
         <section className="border-b border-(--borders) pb-10">
-          <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-5">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-(--borders) bg-white sm:h-28 sm:w-28">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-(--borders) bg-white sm:h-28 sm:w-28">
                 <Image
                   src={
                     pharmacy.ph_avatar_id
@@ -151,19 +151,19 @@ export default function PublicPharmacyProfile() {
                   className="object-cover"
                 />
               </div>
-              <div>
-                <h1 className="text-4xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
+              <div className="min-w-0">
+                <h1 className="break-words text-3xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
                   {pharmacy.name}
                 </h1>
-                <p className="mt-4 flex items-center gap-2 text-base text-(--text-secondary)">
-                  <MapPin size={18} className="text-(--primary)" />
-                  {address}
+                <p className="mt-3 flex items-start gap-2 text-sm text-(--text-secondary) sm:mt-4 sm:text-base">
+                  <MapPin size={18} className="mt-0.5 shrink-0 text-(--primary)" />
+                  <span className="break-words">{address}</span>
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex w-full sm:w-auto">
               <button
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-(--tertiary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--secondary)"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-(--tertiary) px-5 text-sm font-semibold text-white transition-colors hover:bg-(--secondary) sm:w-auto"
                 onClick={HandleConversation}
               >
                 <MessageCircle size={17} />
