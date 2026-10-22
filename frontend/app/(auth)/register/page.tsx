@@ -84,7 +84,7 @@ export default function Register() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <h1 className={`text-3xl text-(--tertiary) font-bold ${poppins.className}`}>Create an Account</h1>
-                <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily</p>
+                <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily.</p>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Name */}
@@ -127,7 +127,7 @@ export default function Register() {
                         </div>
                         <div className="flex flex-col sm:flex-row gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
+                                <label className="block text-sm font-semibold text-gray-500">Region</label>
                                 <DropDown
                                     option={Array.from(moroccoRegions.keys())}
                                     selected={region}
@@ -136,7 +136,7 @@ export default function Register() {
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
+                                <label className="block text-sm font-semibold text-gray-500">City</label>
                                 <DropDown
                                     option={cities}
                                     selected={city}
@@ -151,22 +151,22 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={() => setrole('client')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
                                 role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FiUser className="w-4 h-4" />
-                                client
+                                Client
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setrole('pharmacy')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
                                 role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FaStaffSnake className="w-4 h-4" />
-                                pharmacy
+                                Pharmacy
                             </button>
                         </div>
                         {/* Email */}

@@ -81,7 +81,7 @@ export default function ResetPassword() {
                 <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm mb-10 sm:mb-0'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Invalid or Expired Link</h1>
-                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Either your Link expired after 15 minutes or the reset token is invalid</p>
+                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Either the link has expired (links are only valid for 15 minutes) or the reset token is invalid.</p>
                     <button 
                         onClick={() => router.push('/forgot-password')}
                         className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-colors cursor-pointer"
@@ -99,7 +99,7 @@ export default function ResetPassword() {
             <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-10 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-160 mb-10 sm:mb-0'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>enter your new password</h1>
+                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Enter your new password</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Password */}
@@ -125,7 +125,7 @@ export default function ResetPassword() {
                             </button>
                         </div>
                         {/* Confirm password */}
-                        <p className="text-sm font-bold text-gray-500">Confirm password</p>
+                        <p className="text-sm font-bold text-gray-500">Confirm Password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
@@ -168,12 +168,12 @@ export default function ResetPassword() {
             </div>
         </div>
         ) : (
-            <div className='flex justify-center items-center min-h-screen w-full bg-gray-100'>
+            <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
                 <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 p-10 w-140 text-center mb-10 sm:mb-0'>
                     <div className="w-16 h-16 bg-(--secondary) rounded-full flex items-center justify-center mb-2">
                         <FaRegCheckCircle className="w-8 h-8 text-(--tertiary)" />
                     </div>
-                    <h1 className='text-3xl font-bold text-(--tertiary)'>password reseted successfully</h1>
+                    <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Password reset successfully</h1>
                     <Link 
                         href="/login" 
                         className="mt-6 flex items-center gap-2 text-sm font-bold text-(--tertiary) hover:opacity-80 hover:underline transition-all"

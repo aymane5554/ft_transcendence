@@ -21,6 +21,8 @@ export class AdminJWTGuard implements CanActivate {
             }
             if (payload.role !== 'admin' && payload.role !== 'superadmin')
                 throw new ForbiddenException('you are unauthorized for this page')
+			if (payload.purpose !== 'access')
+				throw new UnauthorizedException('invalid or expired session')
             request['user'] = payload
 			let isBlacklisted = false
 			try {

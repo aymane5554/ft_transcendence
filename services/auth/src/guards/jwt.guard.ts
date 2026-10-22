@@ -21,19 +21,17 @@ export class JWTGuard implements CanActivate {
 			} catch {
 				throw new UnauthorizedException('invalid or expired session')
 			}
+			if (payload.purpose !== 'access')
+				throw new UnauthorizedException('invalid or expired session')
 			request['user'] = payload
 			let isBlacklisted = false
 			try {
-				const result = await this.redis.exists(`blacklist:${access_token}`)
-				if (result === 1)
-					isBlacklisted = true
+				isBlacklisted = (await this.redis.exists(`blacklist:${access_token}`)) === 1
 			} catch(redisError) {
 				console.log('[REDIS ERROR]:', redisError)
-				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } })
-				if (blacklisted_token)
-					isBlacklisted = true
+				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } }))
 			}
-			if (isBlacklisted)
+            if (isBlacklisted)
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {

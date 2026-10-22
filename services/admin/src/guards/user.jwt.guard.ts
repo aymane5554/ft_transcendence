@@ -20,6 +20,8 @@ export class UserJWTGuard implements CanActivate {
                 throw new UnauthorizedException('invalid or expired session')
             }
             request['user'] = payload
+            if (payload.purpose !== 'access')
+                throw new UnauthorizedException('invalid or expired session')
 			let isBlacklisted = false
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${accessToken}`)) === 1

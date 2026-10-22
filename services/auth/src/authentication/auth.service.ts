@@ -71,7 +71,10 @@ export class AuthService {
                 if (!updated_user || !updated_user.code_2fa)
                     throw ''
                 await this.mailer.send2faCodeEmail(updated_user.email, updated_user.code_2fa)
-                const payload = { user_id: user.user_id }
+                const payload = {
+                    user_id: user.user_id,
+                    purpose: '2fa'
+                }
                 const token: string = await this.jwt.signAsync(payload, {
                     expiresIn: '5m'
                 })
@@ -83,7 +86,8 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                purpose: 'access'
             }
             const token : string = await this.jwt.signAsync(payload, {
                 expiresIn: '1d'
@@ -124,7 +128,8 @@ export class AuthService {
             })
             const new_payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                purpose: 'access'
             }
             const token : string = await this.jwt.signAsync(new_payload, {
                 expiresIn: '1d'
@@ -203,7 +208,10 @@ export class AuthService {
                             last_name: google_user.last_name
                         }
                     })
-                    const onbroading_payload = { temporary_user_id : temporary_user.user_id }
+                    const onbroading_payload = {
+                        temporary_user_id : temporary_user.user_id,
+                        purpose: 'onbroading'
+                    }
                     const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
                         expiresIn: '10m'
                     })
@@ -220,7 +228,10 @@ export class AuthService {
                             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { email: google_user.email } })
                             if (!temporary_user)
                                 throw new InternalServerErrorException('something went wrong, try again later')
-                            const onbroading_payload = { temporary_user_id : temporary_user.user_id }
+                            const onbroading_payload = {
+                                temporary_user_id : temporary_user.user_id,
+                                purpose: 'onbroading'
+                            }
                             const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
                                 expiresIn: '10m'
                             })
@@ -237,7 +248,8 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                purpose: 'access'
             }
             const access_token: string = await this.jwt.signAsync(payload, {
                 expiresIn: '1d'
@@ -284,7 +296,7 @@ export class AuthService {
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
             await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
-            await this.prisma.blacklisted_tokens.create({     
+            await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: onbroading_token,
                     expires_at: new Date(payload.exp * 1000)
@@ -293,7 +305,8 @@ export class AuthService {
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
-                role: user.role
+                role: user.role,
+                purpose: 'access'
             }
             const access_token: string = await this.jwt.signAsync(new_payload, {
                 expiresIn: '1d'

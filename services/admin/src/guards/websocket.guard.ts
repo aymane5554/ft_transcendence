@@ -25,6 +25,8 @@ export class WebsocketGuard implements CanActivate {
         }
         if (payload.role !== 'admin' && payload.role !== 'superadmin')
             throw new WsException('invalid or expired session')
+        if (payload.purpose !== 'access')
+				throw new WsException('invalid or expired session')
         let isBlacklisted = false
         try {
             isBlacklisted = (await this.redis.exists(`blacklist:${accessToken}`)) === 1

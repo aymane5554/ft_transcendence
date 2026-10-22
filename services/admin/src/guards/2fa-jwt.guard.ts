@@ -13,11 +13,15 @@ export class JWT2faGuard implements CanActivate {
 			const token_2fa: string | null = request.cookies.token_2fa;
 			if (!token_2fa)
 				throw new UnauthorizedException('invalid or expired session, try to login again')
+			let payload: any
             try {
-                request['user'] = await this.jwt.verifyAsync(token_2fa)
+                payload = await this.jwt.verifyAsync(token_2fa)
             } catch {
                 throw new UnauthorizedException('invalid or expired session')
             }
+			if (payload.purpose !== '2fa')
+				throw new UnauthorizedException('invalid or expired session')
+			request['user'] = payload
 			let isBlacklisted = false
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${token_2fa}`)) === 1

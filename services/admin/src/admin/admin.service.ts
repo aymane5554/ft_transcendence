@@ -63,15 +63,13 @@ export class AdminService {
             if (!updatedUser || !updatedUser.code_2fa)
                 throw ''
             await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
-            const payload = { user_id: user.user_id }
-            let token: string
-            try {
-                token = await this.jwt.signAsync(payload, {
-                    expiresIn: '5m'
-                })
-            } catch {
-                throw new InternalServerErrorException('something went wrong, try again later')
+            const payload = {
+                user_id: user.user_id,
+                purpose: '2fa'
             }
+            const token = await this.jwt.signAsync(payload, {
+                expiresIn: '5m'
+            })
             response.cookie('token_2fa', token, {
                 httpOnly: true,
                 maxAge: 5 * 60 * 1000
@@ -108,17 +106,12 @@ export class AdminService {
                 role: user.role,
                 email: user.email,
                 first_name: user.first_name,
-                last_name: user.last_name
+                last_name: user.last_name,
+                purpose: 'access'
             }
-            let token: string
-            try {
-                token = await this.jwt.signAsync(new_payload, {
-                    expiresIn: '1d'
-                })
-            } catch (error) {
-                console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
-                throw new InternalServerErrorException('something went wrong, try again later')
-            }
+            const token = await this.jwt.signAsync(new_payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
@@ -454,17 +447,12 @@ export class AdminService {
                 role: updatedAdmin.role,
                 email: updatedAdmin.email,
                 first_name: updatedAdmin.first_name,
-                last_name: updatedAdmin.last_name
+                last_name: updatedAdmin.last_name,
+                purpose: 'access'
             }
-            let token: string
-            try {
-                token = await this.jwt.signAsync(payload, {
-                    expiresIn: '1d'
-                })
-            } catch (error) {
-                console.log('[VERIFY 2FA TOKEN SIGN ERROR]', error)
-                throw new InternalServerErrorException('Something went wrong, try again later')
-            }
+            const token = await this.jwt.signAsync(payload, {
+                expiresIn: '1d'
+            })
             response.cookie('access_token', token, {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000

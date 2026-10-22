@@ -15,23 +15,22 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const onbroading_token: string | null = request.cookies.onbroading_token;
 			if (!onbroading_token)
 				throw new UnauthorizedException('invalid or expired session')
+			let payload: any
 			try {
 				await this.jwt.verifyAsync(onbroading_token)
 			} catch {
 				throw new UnauthorizedException('invalid or expired session')
 			}
+			if (payload.purpose !== 'onbroading')
+				throw new UnauthorizedException('invalid or expired session')
 			let isBlacklisted = false
 			try {
-				const result = await this.redis.exists(`blacklist:${onbroading_token}`)
-				if (result === 1)
-					isBlacklisted = true
+				isBlacklisted = (await this.redis.exists(`blacklist:${onbroading_token}`)) === 1
 			} catch(redisError) {
 				console.log('[REDIS ERROR]:', redisError)
-				const blacklisted_token = await this.prisma.blacklisted_tokens.findUnique({ where: { token: onbroading_token } })
-				if (blacklisted_token)
-					isBlacklisted = true
+				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: onbroading_token } }))
 			}
-			if (isBlacklisted)
+            if (isBlacklisted)
 				throw new UnauthorizedException('invalid or expired session')
 			return true
 		} catch (error) {

@@ -100,7 +100,7 @@ export default function Onbroaring() {
             <div className='bg-white max-[600px]:bg-gray-100 rounded-4xl flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 p-8 w-160 mb-10 sm:mb-0'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
-                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Please fill the form</h1>
+                        <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Please fill out the form</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
                         {/* Phone number */}
@@ -116,11 +116,11 @@ export default function Onbroaring() {
                         </div>
                         <div className="flex gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>Region</label>
+                                <label className="block text-sm font-semibold text-gray-500">Region</label>
                                 <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
                             </div>
                             <div className="flex flex-col gap-1.5 flex-1">
-                                <label className={`block text-sm font-semibold text-gray-500 ${poppins.className}`}>city</label>
+                                <label className="block text-sm font-semibold text-gray-500">City</label>
                                 <DropDown option={cities} selected={city} setSelected={setCity} />
                             </div>
                         </div>
@@ -130,22 +130,22 @@ export default function Onbroaring() {
                             <button
                                 type="button"
                                 onClick={() => setrole('client')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
                                 role === 'client' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FiUser className="w-4 h-4" />
-                                client
+                                Client
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setrole('pharmacy')}
-                                className={`${poppins.className} flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer w-full ${
                                 role === 'pharmacy' ? 'bg-white  shadow-sm text-(--tertiary)' : 'text-gray-500'
                                 }`}
                             >
                                 <FaStaffSnake className="w-4 h-4" />
-                                pharmacy
+                                Pharmacy
                             </button>
                         </div>
                     </div>

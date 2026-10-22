@@ -6,7 +6,7 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 export class UserCleanService {
     constructor( private prisma:PrismaService ) {}
 
-    @Cron(CronExpression.EVERY_2_HOURS)
+    @Cron(CronExpression.EVERY_HOUR)
     async deleteUsersCron() {
         try {
             await this.prisma.users.deleteMany({
