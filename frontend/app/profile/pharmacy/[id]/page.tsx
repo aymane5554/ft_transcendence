@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
@@ -35,6 +36,7 @@ type Pharmacy = {
   city: string | null;
   region: string | null;
   created_at: string | null;
+  ph_avatar_id: string | null;
   users: { first_name: string; last_name: string; user_id: string } | null;
 };
 
@@ -133,16 +135,31 @@ export default function PublicPharmacyProfile() {
     <main className="flex-1 bg-(--background) text-(--text-(--tertiary))">
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
         <section className="border-b border-(--borders) pb-10">
-          <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
-            <div>
-              <div className="mb-5 h-1 w-14 bg-(--secondary)" />
-              <h1 className="text-4xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
-                {pharmacy.name}
-              </h1>
-              <p className="mt-4 flex items-center gap-2 text-base text-(--text-secondary)">
-                <MapPin size={18} className="text-(--primary)" />
-                {address}
-              </p>
+          <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-5">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-(--borders) bg-white sm:h-28 sm:w-28">
+                <Image
+                  src={
+                    pharmacy.ph_avatar_id
+                      ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${pharmacy.ph_avatar_id}`
+                      : "/avatar.jpg"
+                  }
+                  alt={`${pharmacy.name} profile picture`}
+                  fill
+                  sizes="(max-width: 640px) 96px, 112px"
+                  unoptimized={Boolean(pharmacy.ph_avatar_id)}
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <h1 className="text-4xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
+                  {pharmacy.name}
+                </h1>
+                <p className="mt-4 flex items-center gap-2 text-base text-(--text-secondary)">
+                  <MapPin size={18} className="text-(--primary)" />
+                  {address}
+                </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-3">
               <button
