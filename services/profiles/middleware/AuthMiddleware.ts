@@ -13,6 +13,7 @@ export interface AuthRequest extends Request {
 
 interface payloadtype extends jwt.JwtPayload {
   user_id: string;
+  purpose: string;
   role: string;
 }
 
@@ -41,10 +42,11 @@ export default async function AuthMiddleware(
 
     const u_id = tokenPayload.user_id;
 
-    if (!u_id || !tokenPayload.role) {
+    if (!u_id || !tokenPayload.role || !tokenPayload.purpose) {
       return res.status(400).json({ message: "invalid token" });
     }
-
+    if (tokenPayload.purpose !== "access")
+      return res.status(403).json({ message: "forbidden" });
     req.user = {
       id: u_id,
       role: tokenPayload.role,
