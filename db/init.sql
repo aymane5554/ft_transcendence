@@ -67,7 +67,7 @@ CREATE TABLE pharmacies (
 
 CREATE TABLE pharmacy_standard_hours (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    ph_id UUID REFERENCES pharmacies(ph_id),
+    ph_id UUID REFERENCES pharmacies(ph_id) ON DELETE CASCADE,
     day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 4),
     morning_open TIME,
     morning_close TIME,
@@ -80,7 +80,7 @@ CREATE TYPE guard_type AS ENUM ('JOUR', 'NUIT', '24_HEURES');
 
 CREATE TABLE pharmacy_guards (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    ph_id UUID REFERENCES pharmacies(ph_id),
+    ph_id UUID REFERENCES pharmacies(ph_id) ON DELETE CASCADE,
     guard_date DATE NOT NULL, 
     type guard_type NOT NULL,
     UNIQUE(ph_id, guard_date)
@@ -105,7 +105,7 @@ CREATE TABLE products (
 
 CREATE TABLE listed_products(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    ph_id UUID REFERENCES pharmacies(ph_id) NOT NULL,
+    ph_id UUID REFERENCES pharmacies(ph_id) ON DELETE CASCADE NOT NULL,
     pr_id UUID REFERENCES products(pr_id) ON DELETE CASCADE NOT NULL,
     in_stock BOOLEAN DEFAULT FALSE,
     quantity INT DEFAULT 0 NOT NULL,

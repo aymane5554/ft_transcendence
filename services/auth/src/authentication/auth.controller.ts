@@ -6,7 +6,7 @@ import { JWTGuard } from '../guards/jwt.guard'
 import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('auth')
 export class AuthController {
@@ -21,7 +21,7 @@ export class AuthController {
 	registerUser(@Body() dto:registerDto) {
 		return this.authService.registerUsersService(dto)
 	}
-	
+
 	@Post('/login')
 	loginUser(@Body() dto: loginDto, @Res() response: Response){
 		return this.authService.loginUsersService(dto, response)

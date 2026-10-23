@@ -15,7 +15,7 @@ export default function Onbroaring() {
     const [phone_number, setphonenumber] = useState<string>('')
     const [role, setrole] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
-    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('valid')
+    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
     const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
@@ -33,7 +33,7 @@ export default function Onbroaring() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/verify-onbroading-token', { credentials: 'include' })
+                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
                 if (response.ok)
                     settokenstate('valid')
                 else
@@ -50,7 +50,7 @@ export default function Onbroaring() {
             if (loading)
                 return
             setloading(true)
-            const response = await fetch('http://localhost:4000/auth/onbroading', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/onbroading`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',

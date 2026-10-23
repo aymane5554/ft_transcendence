@@ -26,7 +26,6 @@ export class JWT2faGuard implements CanActivate {
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${token_2fa}`)) === 1
 			} catch(redisError) {
-				console.log('[REDIS ERROR]:', redisError)
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: token_2fa } }))
 			}
             if (isBlacklisted)

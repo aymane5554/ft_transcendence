@@ -26,7 +26,6 @@ export class UserJWTGuard implements CanActivate {
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${accessToken}`)) === 1
 			} catch(redisError) {
-				console.log('[REDIS ERROR]:', redisError)
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } }))
 			}
             if (isBlacklisted)

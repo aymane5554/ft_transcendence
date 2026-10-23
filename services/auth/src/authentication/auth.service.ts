@@ -331,13 +331,18 @@ export class AuthService {
             if (access_token) {
                 const decoded_payload = this.jwt.decode(access_token)
                 if (decoded_payload && decoded_payload.exp) {
-                    await this.redis.set(`blacklist:${access_token}`, 1, 'EX', decoded_payload.exp - Math.floor(Date.now() / 1000))
-                    await this.prisma.blacklisted_tokens.create({
-                        data: {
-                            token: access_token,
-                            expires_at: new Date(decoded_payload.exp * 1000)
-                        }
-                    })
+                    const nowInSeconds = Math.floor(Date.now() / 1000)
+                    if (decoded_payload.exp > nowInSeconds) {
+                        try {
+                            await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', decoded_payload.exp)
+                        } catch {}
+                        await this.prisma.blacklisted_tokens.create({
+                            data: {
+                                token: access_token,
+                                expires_at: new Date(decoded_payload.exp * 1000)
+                            }
+                        })
+                    }
                 }
                 response.clearCookie('access_token')
             }

@@ -160,7 +160,6 @@ export class addAdminDto {
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
-    // .* needs to be understanded
     password!: string
 }
 
@@ -173,7 +172,6 @@ export class UpdateAdminEmailDto {
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
-    // .* needs to be understanded
     updatedEmailPassword!: string
 }
 
@@ -186,7 +184,6 @@ export class updateAdminPasswordDto {
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
-    // .* needs to be understanded
     newPassword!: string
 }
 

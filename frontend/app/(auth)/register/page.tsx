@@ -30,7 +30,6 @@ export default function Register() {
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
-    // const [firstPage, setFirstPage] = 
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -43,7 +42,7 @@ export default function Register() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch('http://localhost:4000/auth/verify-token', { credentials: 'include' })
+                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
                 if (response.ok)
                     router.push('/')
             } catch(error) {
@@ -58,7 +57,7 @@ export default function Register() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4000/auth/register', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/register`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',

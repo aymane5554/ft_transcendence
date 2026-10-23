@@ -7,7 +7,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { RedisService } from '../redis/redis.service'
 import { GoogleStrategy } from '../strategy/google.strategy'
-import { throttle } from 'rxjs';
 import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({

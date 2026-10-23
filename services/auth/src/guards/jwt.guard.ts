@@ -1,8 +1,6 @@
 import { UnauthorizedException, InternalServerErrorException, CanActivate, ExecutionContext, Injectable, HttpException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { readFileSync } from 'fs'
 import { PrismaService } from '../prisma/prisma.service'
-import * as path from 'path';
 import { RedisService } from '../redis/redis.service';
 
 @Injectable()
@@ -28,7 +26,6 @@ export class JWTGuard implements CanActivate {
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${access_token}`)) === 1
 			} catch(redisError) {
-				console.log('[REDIS ERROR]:', redisError)
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } }))
 			}
             if (isBlacklisted)

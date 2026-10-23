@@ -41,7 +41,6 @@ export class registerDto {
     @MinLength(8, { message: 'password must be at least 8 chracters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
-    // .* needs to be understanded
     password!: string
 }
 

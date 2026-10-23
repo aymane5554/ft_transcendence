@@ -54,8 +54,6 @@ services:
       - trans
     env_file:
       - .env
-    command:
-      ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     volumes:
       - redis_backup:/data
 

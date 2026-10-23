@@ -10,6 +10,8 @@ import { RedisService } from '../redis/redis.service'
 import { AdminGateway } from './admin.gateway';
 import { pdfgeneration } from './gdpr_info_gen';
 import { WebsocketGuard } from '../guards/websocket.guard';
+import { TokenCleanService } from '../cron/token.clean.service';
+import { ScheduleModule } from '@nestjs/schedule'
 
 @Module({
 	imports: [
@@ -17,9 +19,10 @@ import { WebsocketGuard } from '../guards/websocket.guard';
 			privateKey: readFileSync('../keys/private-key.pem', 'utf-8'),
 			publicKey: readFileSync('../keys/public-key.pem', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
-		})
+		}),
+		ScheduleModule.forRoot()
 	],
-  providers: [AdminService, PrismaService, MailService, UserCleanService, RedisService, AdminGateway, pdfgeneration, WebsocketGuard],
+  providers: [AdminService, PrismaService, MailService, UserCleanService, TokenCleanService, RedisService, AdminGateway, pdfgeneration, WebsocketGuard],
   controllers: [AdminController]
 })
 export class AdminModule {}
