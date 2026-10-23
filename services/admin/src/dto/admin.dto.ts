@@ -156,7 +156,10 @@ export class addAdminDto {
     @IsNotEmpty({ message: 'city not provided' })
     city!: string
 
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain at least an uppercase letter and a lowercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
+    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
@@ -168,7 +171,10 @@ export class UpdateAdminEmailDto {
     @IsNotEmpty({ message: 'email not provided' })
     updatedEmail!: string
 
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain at least an uppercase letter and a lowercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
+    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })
@@ -180,7 +186,10 @@ export class updateAdminPasswordDto {
     @IsNotEmpty({ message: 'password not provided' })
     currentPassword!: string
 
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain at least an uppercase letter and a lowercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
+    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
     @MinLength(8, { message: 'password must be at least 8 characters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })

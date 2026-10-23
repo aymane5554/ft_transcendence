@@ -24,14 +24,13 @@ export class AdminService {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
-        } catch(error) {
-            console.log('[NOTIFY ANALITYCS ERROR]', error)
-        }
+        } catch(error) {}
     }
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        return { 
+        console.log(requestUser)
+        return {
             message: 'token is valid',
             role: requestUser.role,
             id: requestUser.user_id,
@@ -399,7 +398,8 @@ export class AdminService {
                     region: dto.region,
                     city: dto.city,
                     role: 'admin',
-                    password: hashed_password
+                    password: hashed_password,
+                    enable_2fa: true
                 }
             })
             this.notifyAnalytics()

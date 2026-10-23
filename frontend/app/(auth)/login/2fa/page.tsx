@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { set_toast } from '../../../../utils/toast'
 import { poppins, inter } from '@/app/fonts'
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { FiLoader } from "react-icons/fi"
 import { PinInput } from "@/components/base/input/pin-input";
 
 export default function twofaPage() {
@@ -12,7 +13,8 @@ export default function twofaPage() {
 	const router = useRouter()
 
 	const [code, setCode] = useState<string>('')
-	
+    const [tokenstatus, settokenstatus] = useState<'valid' | 'loading'>('loading')
+
 	useEffect(() => {
 		async function verifyTokens() {
 			try {
@@ -22,6 +24,7 @@ export default function twofaPage() {
 				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
 				if (!secondResponse.ok)
 					return router.push('/login')
+				settokenstatus('valid')
 			} catch (error) {
 				console.log(error);
 			}
@@ -46,6 +49,14 @@ export default function twofaPage() {
 			console.log(error)
 		}
 	}
+
+    if (tokenstatus === 'loading') {
+        return (
+            <div className='flex justify-center items-center min-h-screen bg-gray-100 w-full'>
+                <FiLoader className="w-8 h-8 animate-spin text-green-700" />
+            </div>
+        )
+    }
 
 	return (
 		<div className={`flex items-center justify-center min-h-screen pb-80 w-full bg-gray-100 ${inter.className}`}>

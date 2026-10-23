@@ -24,7 +24,7 @@ export class registerDto {
     @IsString({ message: 'phone number must be a string' })
     @IsNotEmpty({ message: 'phone number not provided' })
     phone_number!: string
-    
+
     @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
     @IsNotEmpty({message: 'role is not selected'})
     role!: role
@@ -32,12 +32,15 @@ export class registerDto {
     @IsString({ message: 'region must be a string' })
     @IsNotEmpty({ message: 'region not provided' })
     region!: string
-    
+
     @IsString({ message: 'city must be a string' })
     @IsNotEmpty({ message: 'city not provided' })
     city!: string
 
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
+    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
     @MinLength(8, { message: 'password must be at least 8 chracters' })
     @IsString({ message: 'password must be a string' })
     @IsNotEmpty({ message: 'password not provided' })

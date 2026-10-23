@@ -62,6 +62,13 @@ export class AuthService {
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
                 throw new UnauthorizedException('email or password incorrect')
+            if ((user.role === 'admin' || user.role === 'superadmin') && !user.enable_2fa) {
+                console.log('hello')
+                await this.prisma.users.update({
+                    where: { user_id: user.user_id },
+                    data: { enable_2fa: true }
+                })
+            }
             if (user.enable_2fa) {
                 const code: number = crypto.randomInt(100000, 999999)
                 const updated_user: users | null = await this.prisma.users.update({
@@ -129,6 +136,9 @@ export class AuthService {
             const new_payload = {
                 user_id : user.user_id,
                 role: user.role,
+                email: user.email,
+                first_name: user.first_name,
+                last_name: user.last_name,
                 purpose: 'access'
             }
             const token : string = await this.jwt.signAsync(new_payload, {
@@ -333,9 +343,7 @@ export class AuthService {
                 if (decoded_payload && decoded_payload.exp) {
                     const nowInSeconds = Math.floor(Date.now() / 1000)
                     if (decoded_payload.exp > nowInSeconds) {
-                        try {
-                            await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', decoded_payload.exp)
-                        } catch {}
+                        await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', decoded_payload.exp)
                         await this.prisma.blacklisted_tokens.create({
                             data: {
                                 token: access_token,
@@ -343,8 +351,8 @@ export class AuthService {
                             }
                         })
                     }
+                    response.clearCookie('access_token')
                 }
-                response.clearCookie('access_token')
             }
             return response.status(200).json({ message: 'logged out successfully' })
         } catch(error) {

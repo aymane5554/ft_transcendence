@@ -101,6 +101,11 @@ export default function AdminsDashboard() {
                     setRequestUserEmail(data.email)
                     setRequestUserFirstname(data.first_name)
                     setRequestUserLastname(data.last_name)
+                    console.log(data.role)
+                    console.log(data.id)
+                    console.log(data.email)
+                    console.log(data.first_name)
+                    console.log(data.last_name)
                 }
                 fetchAdmins()
                 return true
