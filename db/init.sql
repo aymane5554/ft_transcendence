@@ -31,7 +31,7 @@ CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pha
 
 CREATE TABLE files (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    sender_id UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL,
+    sender_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
     receiver_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
     title TEXT NOT NULL DEFAULT 'untitled',
     extension TEXT NOT NULL DEFAULT '',
@@ -116,8 +116,8 @@ CREATE TABLE listed_products(
 
 CREATE TABLE conversations(
     conv_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    user_id UUID REFERENCES users(user_id),
-    ph_id UUID REFERENCES users(user_id),
+    user_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
+    ph_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -126,9 +126,9 @@ CREATE TYPE MessageType AS ENUM ('chat', 'image', 'audio', 'application', 'delet
 
 CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    conv_id UUID REFERENCES conversations(conv_id),
-    sender_id UUID REFERENCES users(user_id),
-    receiver_id UUID REFERENCES users(user_id),
+    conv_id UUID REFERENCES conversations(conv_id) ON DELETE CASCADE,
+    sender_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
+    receiver_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
     sender_role VARCHAR,
     msg TEXT NOT NULL,
     title VARCHAR,
