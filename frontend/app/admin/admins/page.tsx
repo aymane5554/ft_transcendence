@@ -18,6 +18,7 @@ import { set_toast } from "@/utils/toast";
 import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
 import Segmentedcontrol from "@/components/Segmentedcontrol";
+import { FaX } from "react-icons/fa6";
 
 interface Admins {
     user_id: string,
@@ -290,7 +291,7 @@ export default function AdminsDashboard() {
                                 onClick={() => setAddAdminOpen(false)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
 
@@ -397,7 +398,7 @@ export default function AdminsDashboard() {
                             <button
                                 onClick={addAdmin}
                                 disabled={addAdminLoading}
-                                className="flex items-center justify-center gap-2 px-5 py-2 text-sm text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-2 px-5 py-2 text-sm text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Add Admin
                                 {!addAdminLoading ? (
@@ -428,7 +429,7 @@ export default function AdminsDashboard() {
                                 onClick={() => setAdminDelete(null)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6">
@@ -458,7 +459,7 @@ export default function AdminsDashboard() {
                     </motion.div>
                 </motion.div>
             )}
-            <DashTile title="Admins Managment" desc="manage admins, change your password" />
+            <DashTile title="Admins" desc="manage admins, change your password" />
             <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col h-160 max-h-175 overflow-hidden xl:col-span-3">
                     <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200">

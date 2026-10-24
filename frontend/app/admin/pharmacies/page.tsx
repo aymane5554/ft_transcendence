@@ -21,6 +21,7 @@ import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { MdOutlineAddPhotoAlternate } from "react-icons/md"
+import Image from "next/image";
 
 interface Users {
     first_name: string,
@@ -36,13 +37,17 @@ interface Pharmacies {
     phone: string,
     longitude: string,
     latitude: string,
-    status: 'pending' | 'accepted' | 'rejected',
+    inpe: string,
+    rc: string,
+    patente: string,
+    status: 'pending' | 'accepted',
+    ph_avatar_id: string | null,
     created_at: Date,
     users: Users
 }
 
 export default function PharmaciesDashboard() {
-    
+
     const router = useRouter()
 
     const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
@@ -131,8 +136,8 @@ export default function PharmaciesDashboard() {
             await fetchPharmacies()
             setRejectOpen(false)
             setPharmacyOpen(null)
-        } catch(error) {
-            console.log(error)
+        } catch {
+
         } finally {
             setSendMessageLoading(false)
             setRejectMessage('')
@@ -156,8 +161,8 @@ export default function PharmaciesDashboard() {
             set_toast(data.message, 1)
             await fetchPharmacies()
             setPharmacyOpen(null)
-        } catch(error) {
-            console.log(error)
+        } catch {
+        
         } finally {
             setAcceptLoading(false)
         }
@@ -178,8 +183,8 @@ export default function PharmaciesDashboard() {
                 return
             }
             await fetchPharmacies()
-        } catch(error) {
-            console.log(error)
+        } catch {
+        
         } finally {
             setDeleteLoading(false)
         }
@@ -203,7 +208,6 @@ export default function PharmaciesDashboard() {
                 params.append('startDate', startDate)
             if (endDate)
                 params.append('endDate', endDate)
-            console.log(params.toString())
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
@@ -214,8 +218,8 @@ export default function PharmaciesDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-        } catch(error) {
-            console.log(error)
+        } catch {
+
         } finally {
             setTableLoading(false)
             setPageLoading(false)
@@ -246,7 +250,7 @@ export default function PharmaciesDashboard() {
                                 onClick={() => setFilterOpen(false)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
@@ -273,7 +277,7 @@ export default function PharmaciesDashboard() {
                             </div>
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Status</label>
-                                <DropDown option={['All status', 'Pending', 'Accepted', 'Rejected']} selected={status} setSelected={setStatus} />
+                                <DropDown option={['All status', 'Pending', 'Accepted']} selected={status} setSelected={setStatus} />
                             </div>
                             <div>
                                 <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Region</label>
@@ -336,12 +340,14 @@ export default function PharmaciesDashboard() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => {setPharmacyOpen(null)}}
+                    onClick={() => {
+                        setPharmacyOpen(null)
+                    }}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl overflow-hidden flex flex-col"
+                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-3xl overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
@@ -355,8 +361,20 @@ export default function PharmaciesDashboard() {
                         </div>
                         <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
                             <div className="p-6 shrink-0">
-                                <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
-                                    <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
+                                <div className="relative flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
+                                    {
+                                        pharmacyOpen.ph_avatar_id ?
+                                            <Image
+                                                src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${pharmacyOpen.ph_avatar_id}`}
+                                                alt={`${pharmacyOpen.name} profile picture`}
+                                                fill
+                                                sizes="200px"
+                                                unoptimized
+                                                className="object-cover"
+                                            />
+                                        :
+                                            <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
+                                    }
                                 </div>
                                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center mt-1">Pharmacy Photo</p>
                             </div>
@@ -396,6 +414,18 @@ export default function PharmaciesDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Email</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Inpe</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Rc</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Patente</p>
                                         <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
                                     </div>
                                     <div>
@@ -478,7 +508,7 @@ export default function PharmaciesDashboard() {
                                 }}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-4 overflow-y-auto">
@@ -522,7 +552,7 @@ export default function PharmaciesDashboard() {
                                 onClick={() => setPharmacyDelete(null)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6">
@@ -552,7 +582,7 @@ export default function PharmaciesDashboard() {
                     </motion.div>
                 </motion.div>
             )}
-            <DashTile title="Pharmacies Managment" desc="display informations about the pharmacies, accept, reject, or remove" />
+            <DashTile title="Pharmacies" desc="display informations about the pharmacies, accept, reject, or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search pharmacies..." />
@@ -578,7 +608,13 @@ export default function PharmaciesDashboard() {
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
                             {pharmacies.length > 0 ? pharmacies.map((pharmacy => (
-                                <tr key={ pharmacy.ph_id } className="hover:bg-green-50 cursor-pointer" onClick={() => setPharmacyOpen(pharmacy)}>
+                                <tr
+                                    key={ pharmacy.ph_id }
+                                    className="hover:bg-green-50 cursor-pointer"
+                                    onClick={async () => {
+                                        setPharmacyOpen(pharmacy)
+                                    }}
+                                >
                                     <td className="px-6 py-4 text-wrap font-bold"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
                                     <td className="px-6 py-4 text-wrap font-medium text-gray-900">

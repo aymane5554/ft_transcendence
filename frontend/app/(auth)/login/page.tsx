@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
+import { FiLock, FiMail, FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi"
 import { poppins, inter } from '@/app/fonts'
 import { set_toast } from '../../../utils/toast'
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
 import { FaGoogle } from "react-icons/fa";
+import { FaCircleNotch } from "react-icons/fa"
 
 export default function Login() {
     
@@ -114,7 +115,7 @@ export default function Login() {
                         {loading ? (
                             <>
                                 <span>LOGIN</span>
-                                <FiLoader className="w-5 h-5 animate-spin" />
+                                <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
@@ -134,13 +135,14 @@ export default function Login() {
                         Continue with Google
                     </button>
                 </div>
-                <div className="flex flex-row">
-                    <p className='text-gray-600 text-sm font-inter'>
+                <div className="flex flex-col items-center gap-2">
+                    <p className='text-gray-600 text-sm'>
                         Don't have an account?{' '}
                         <Link href="/register" className="text-(--tertiary) font-bold cursor-pointer hover:underline">
                             Register
                         </Link>
                     </p>
+                    <Link href="/login-admin" className='text-(--tertiary) text-sm font-bold curso hover:underline'>Login as admin</Link>
                 </div>
             </div>
         </div>

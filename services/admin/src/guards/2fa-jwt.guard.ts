@@ -12,15 +12,15 @@ export class JWT2faGuard implements CanActivate {
 			const request = context.switchToHttp().getRequest()
 			const token_2fa: string | null = request.cookies.token_2fa;
 			if (!token_2fa)
-				throw new UnauthorizedException('invalid or expired session, try to login again')
+				throw new UnauthorizedException('Invalid or expired session, try to login again')
 			let payload: any
             try {
                 payload = await this.jwt.verifyAsync(token_2fa)
             } catch {
-                throw new UnauthorizedException('invalid or expired session')
+                throw new UnauthorizedException('Invalid or expired session')
             }
 			if (payload.purpose !== '2fa')
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			request['user'] = payload
 			let isBlacklisted = false
 			try {
@@ -29,13 +29,13 @@ export class JWT2faGuard implements CanActivate {
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: token_2fa } }))
 			}
             if (isBlacklisted)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			return true
 		} catch (error) {
 			console.log('[2FA GUARD ERROR]: ', error)
 			if (error instanceof HttpException)
 				throw error
-			throw new InternalServerErrorException('something went wrong, try again later')
+			throw new InternalServerErrorException('Something went wrong, try again later')
 		}
 	}
 }

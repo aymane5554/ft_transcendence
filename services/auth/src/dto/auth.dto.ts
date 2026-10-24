@@ -2,103 +2,103 @@ import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn } fr
 import { role } from '@prisma/client'
 
 export class registerDto {
-    @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
-    @MaxLength(20, { message: 'first name must not be more that 20 chracters' })
-    @IsString({ message: 'first name must be a string' })
-    @IsNotEmpty({ message: 'first name not provided' })
+    @Matches(/^[a-zA-Z\s]+$/, { message: 'First name must contain only letters and spaces' })
+    @MaxLength(20, { message: 'First name must not exceed 20 characters' })
+    @IsString({ message: 'First name must be a string' })
+    @IsNotEmpty({ message: 'First name is required' })
     first_name!: string
 
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'first name must only contain letters or space' })
-    @MaxLength(20, { message: 'last name must not be more that 20 chracters' })
-    @IsString({ message: 'last name must be a string' })
-    @IsNotEmpty({ message: 'last name not provided' })
+    @Matches(/^[a-zA-Z\s]+$/, { message: 'Last name must contain only letters and spaces' })
+    @MaxLength(20, { message: 'Last name must not exceed 20 characters' })
+    @IsString({ message: 'Last name must be a string' })
+    @IsNotEmpty({ message: 'Last name is required' })
     last_name!: string
     
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
     email!: string
 
-    @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
-    @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @IsString({ message: 'phone number must be a string' })
-    @IsNotEmpty({ message: 'phone number not provided' })
+    @Matches(/^[0-9]+$/, { message: 'Phone number must contain digits only' })
+    @MinLength(10, { message: 'Phone number must be at least 10 digits long' })
+    @MaxLength(10, { message: 'Phone number must not exceed 10 digits' })
+    @IsString({ message: 'Phone number must be a string' })
+    @IsNotEmpty({ message: 'Phone number is required' })
     phone_number!: string
 
-    @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
-    @IsNotEmpty({message: 'role is not selected'})
+    @IsIn(['client', 'pharmacy'], { message: 'Role must be client or pharmacy only' })
+    @IsNotEmpty({ message: 'Role is required' })
     role!: role
 
-    @IsString({ message: 'region must be a string' })
-    @IsNotEmpty({ message: 'region not provided' })
+    @IsString({ message: 'Region must be a string' })
+    @IsNotEmpty({ message: 'Region is required' })
     region!: string
 
-    @IsString({ message: 'city must be a string' })
-    @IsNotEmpty({ message: 'city not provided' })
+    @IsString({ message: 'City must be a string' })
+    @IsNotEmpty({ message: 'City is required' })
     city!: string
 
-    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
-    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
-    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
-    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
-    @MinLength(8, { message: 'password must be at least 8 chracters' })
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'Password must contain at least 1 special character' })
+    @Matches(/(?=.*\d)/, { message: 'Password must contain at least 1 number' })
+    @Matches(/(?=.*[A-Z])/, { message: 'Password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'Password must contain at least 1 lowercase letter' })
+    @MinLength(8, { message: 'Password must be at least 8 characters long' })
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
     password!: string
 }
 
 export class loginDto {
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
-    email !: string
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
+    email!: string
     
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
-    password !: string
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
+    password!: string
 }
 
 export class forgotPasswordDto {
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
-    email !: string
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
+    email!: string
 }
 
 export class resetPasswordDto {
-    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'password must contain an uppercase letter and a lowercase letter' })
-    @MinLength(8, { message: 'password must be at least 8 chracters' })
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @Matches(/(?=.*[a-z])(?=.*[A-Z])/, { message: 'Password must contain an uppercase letter and a lowercase letter' })
+    @MinLength(8, { message: 'Password must be at least 8 characters long' })
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
     password!: string
 
     token!: string
 }
 
 export class updateGoogleUserDto {
-    @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
-    @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @IsString({ message: 'phone number must be a string' })
-    @IsNotEmpty({ message: 'phone number not provided' })
+    @Matches(/^[0-9]+$/, { message: 'Phone number must contain digits only' })
+    @MinLength(10, { message: 'Phone number must be at least 10 digits long' })
+    @MaxLength(10, { message: 'Phone number must not exceed 10 digits' })
+    @IsString({ message: 'Phone number must be a string' })
+    @IsNotEmpty({ message: 'Phone number is required' })
     phone_number!: string
 
-    @IsString({ message: 'region must be a string' })
-    @IsNotEmpty({ message: 'region not provided' })
+    @IsString({ message: 'Region must be a string' })
+    @IsNotEmpty({ message: 'Region is required' })
     region!: string
     
-    @IsString({ message: 'city must be a string' })
-    @IsNotEmpty({ message: 'city not provided' })
+    @IsString({ message: 'City must be a string' })
+    @IsNotEmpty({ message: 'City is required' })
     city!: string
 
-    @IsNotEmpty({message: 'role is not selected'})
-    @IsIn(['client', 'pharmacy'], { message: 'role should be client or pharmacie only' })
+    @IsIn(['client', 'pharmacy'], { message: 'Role must be client or pharmacy only' })
+    @IsNotEmpty({ message: 'Role is required' })
     role!: role
 }
 
 export class code2faDto {
-    @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })
-    @MinLength(6, { message: 'code must contain 6 numbers' })
-    @MaxLength(6, { message: 'code must be 6 numbers' })
-    @IsString({ message: 'code must be a string' })
-    @IsNotEmpty({ message: 'code not provided' })
+    @Matches(/^[0-9]+$/, { message: 'Code must contain digits only' })
+    @MinLength(6, { message: 'Code must be at least 6 digits long' })
+    @MaxLength(6, { message: 'Code must not exceed 6 digits' })
+    @IsString({ message: 'Code must be a string' })
+    @IsNotEmpty({ message: 'Code is required' })
     code!: string
 }

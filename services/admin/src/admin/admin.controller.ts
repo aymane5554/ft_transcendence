@@ -5,7 +5,8 @@ import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, accept
         deleteIdDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto,
         getProductsParamsDto, verifyRejectProductDto, 
         getAdminsDto,
-        UpdateUserRoleDto} from '../dto/admin.dto'
+        UpdateUserRoleDto,
+        AddProductDto} from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
@@ -117,6 +118,12 @@ export class AdminController {
     @UseGuards(AdminJWTGuard)
     getProducts(@Query() dto: getProductsParamsDto) {
         return this.adminService.getProductsService(dto)
+    }
+
+    @Post('/add-product')
+    @UseGuards(AdminJWTGuard)
+    addProducts(@Body() dto: AddProductDto) {
+        return this.adminService.addProductsService(dto)
     }
 
     @Patch('/verify-reject-product')

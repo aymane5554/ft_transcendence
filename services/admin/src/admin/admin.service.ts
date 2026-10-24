@@ -5,7 +5,8 @@ import { MailService } from '../mail/mail.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
         addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto,
         verifyRejectProductDto, getAdminsDto, PeriodStockAnalyticsDto, CitiesAnalyticsDto, 
-        UpdateUserRoleDto} from '../dto/admin.dto'
+        UpdateUserRoleDto,
+        AddProductDto} from '../dto/admin.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -44,16 +45,16 @@ export class AdminService {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
             if (!user || !user.password)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             if (user.delete_at && user.deleted_by_admin)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
             if (!passwordCheck)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             if (user.role !== 'admin' && user.role !== 'superadmin')
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             const code: number = crypto.randomInt(100000, 999999)
             const updatedUser: users | null = await this.prisma.users.update({
                 where: { user_id: user.user_id },
@@ -73,12 +74,12 @@ export class AdminService {
                 httpOnly: true,
                 maxAge: 5 * 60 * 1000
             })
-            return response.status(200).json('logged in successfully')
+            return response.status(200).json('Logged in successfully')
         } catch(error) {
             console.log('[LOGIN ADMIN ERROR]', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -88,9 +89,9 @@ export class AdminService {
             const requestUser: any = request['user']
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!user)
-                throw new UnauthorizedException('invalid or expired session, try to login again')
+                throw new UnauthorizedException('Invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
-                throw new BadRequestException('verification code invalid')
+                throw new BadRequestException('Verification code invalid')
             await this.redis.set(`blacklist:${token2fa}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
@@ -115,11 +116,11 @@ export class AdminService {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'user logged successfully' })
+            return response.status(200).json({ message: 'User logged successfully' })
         } catch (error) {
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -145,7 +146,7 @@ export class AdminService {
                 const endDate: Date = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
-                    throw new BadRequestException('the end date can\'t be before the start date')
+                    throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate)
@@ -177,7 +178,7 @@ export class AdminService {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -186,9 +187,9 @@ export class AdminService {
             const requestUser: any = request['user']
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
             if (!user)
-                throw new NotFoundException('user not found')
+                throw new NotFoundException('User not found')
             if (user.user_id === requestUser.user_id)
-                throw new ForbiddenException('user can\'t delete theirselfs')
+                throw new ForbiddenException('Admin can\'t delete theirselfs')
             await this.prisma.users.update({
                 where: { user_id: user.user_id },
                 data: {
@@ -201,7 +202,7 @@ export class AdminService {
             console.log('[DELETE USER ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -284,7 +285,7 @@ export class AdminService {
                 const endDate: Date = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
-                    throw new BadRequestException('the end date can\'t be before the start date')
+                    throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate)
@@ -304,6 +305,10 @@ export class AdminService {
                         latitude: true,
                         status: true,
                         created_at: true,
+                        inpe: true,
+                        rc: true,
+                        patente: true,
+                        ph_avatar_id: true,
                         users: { select: { first_name: true, last_name: true, email: true } }
                     },
                     where: whereFilters,
@@ -318,7 +323,7 @@ export class AdminService {
             console.log('[GET PHARMACIES ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -327,32 +332,32 @@ export class AdminService {
             if (dto.status === 'rejected') {
                 await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
                 this.mailer.sendRejectEmail(dto.email, dto.message)
-                return { message: 'pharmacy rejected' }
+                return { message: 'Pharmacy rejected' }
             }
             await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
             this.mailer.sendAcceptEmail(dto.email)
-            return { message: 'pharmacy accepted' }
+            return { message: 'Pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
                 throw new NotFoundException('pharmacy not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
     async deletePharmacyService(ph_id: string) {
         try {
             await this.prisma.pharmacies.delete({ where: { ph_id } })
-            return { message: 'pharmacy deleted successfully' }
+            return { message: 'Pharmacy deleted successfully' }
         } catch(error) {
             console.log('[DELETE PHARMACY ERROR]:', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
-                throw new NotFoundException('pharmacy not found')
+                throw new NotFoundException('Pharmacy not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
     
@@ -382,7 +387,7 @@ export class AdminService {
             return { admins }
         } catch(error) {
             console.log('[GET ADMINS ERROR]', error)
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -408,9 +413,9 @@ export class AdminService {
             console.log('[ADD ADMINS ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code == 'P2002')
-                    throw new ConflictException('email already in use')
+                    throw new ConflictException('Email already in use')
             }
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -555,7 +560,7 @@ export class AdminService {
                 const ppmStartPrice = Number(dto.ppmStartPrice)
                 const ppmEndPrice = Number(dto.ppmEndPrice)
                 if (ppmEndPrice < ppmStartPrice)
-                    throw new BadRequestException('ppm end price can\'t be less ppm start price')
+                    throw new BadRequestException('Ppm end price can\'t be less ppm start price')
                 whereFilters.ppm_price = { gte: dto.ppmStartPrice, lte: dto.ppmEndPrice }
             }
             else if (dto.ppmStartPrice)
@@ -597,7 +602,47 @@ export class AdminService {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async addProductsService(dto: AddProductDto) {
+        try {
+            if (!dto.reimbursable && dto.base_reimbursement)
+                throw new BadRequestException('Can\'t send base reimbursement without selecting reimbursable')
+            else if (dto.reimbursable && !dto.base_reimbursement)
+                throw new BadRequestException('Base reimbursement must be provided')
+            if (dto.reimbursable && Number(dto.base_reimbursement) < 0)
+                throw new BadRequestException('Base reimbursement can\'t be negative')
+            if (!dto.tableau)
+                dto.tableau = 'A'
+            const price = Number(dto.price)
+            if (price < 0)
+                throw new BadRequestException('Price can\'t be negative')
+            this.prisma.products.create({
+                data: {
+                    name: dto.name,
+                    form: dto.form,
+                    dosage: dto.dosage,
+                    manufacturer: dto.manufacturer,
+                    amm_number: dto.amm_number,
+                    ppm_price: dto.price,
+                    tableau: dto.tableau,
+                    is_reimbursable: dto.reimbursable,
+                    base_remboursement: dto.base_reimbursement,
+                    verified: true,
+                    category: dto.category
+                }
+            })
+        } catch(error) {
+            console.log('[ADD PRODUCT ERROR]', error)
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code == 'P2002')
+                    throw new ConflictException('Product already exists')
+            }
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -605,29 +650,29 @@ export class AdminService {
         try{
             if (!dto.verify) {
                 await this.prisma.products.delete({ where: { pr_id: dto.pr_id } })
-                return { message: 'product rejected' }
+                return { message: 'Product rejected' }
             }
             await this.prisma.products.update({ where: { pr_id: dto.pr_id }, data: { verified: true } })
-            return { message: 'product verified' }
+            return { message: 'Product verified' }
         } catch(error) {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
     async deleteProductService(pr_id: string) {
         try {
             await this.prisma.products.delete({ where: { pr_id } })
-            return { message: 'product deleted successfully' }
+            return { message: 'Product deleted successfully' }
         } catch(error) {
             console.log('[DELETE PRODUCT ERROR]:', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
                 throw new NotFoundException('Product not found')
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -753,7 +798,7 @@ export class AdminService {
         {
             const payload: any = req['user'];
             if (!payload)
-                throw new InternalServerErrorException('somthing went wrong');
+                throw new InternalServerErrorException('Something went wrong, try again later');
             
             const user = await this.prisma.users.findUnique({
                 where: {user_id: payload.user_id }
@@ -784,7 +829,7 @@ export class AdminService {
             console.log('[GDPR DELETE REQUEST]', error);
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -793,7 +838,7 @@ export class AdminService {
         try{
             const payload: any = req['user'];
             if (!payload)
-                throw new InternalServerErrorException('somthing went wrong');
+                throw new InternalServerErrorException('Something went wrong, try again later');
             
             const user = await this.prisma.users.findUnique({
                 where: { user_id: payload.user_id }
@@ -811,7 +856,7 @@ export class AdminService {
             console.log('[GDPR PDF GENERATION]', error);
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 }

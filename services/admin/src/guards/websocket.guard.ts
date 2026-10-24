@@ -13,20 +13,20 @@ export class WebsocketGuard implements CanActivate {
     async validate(client: Socket): Promise<void> {
         const raw = client.handshake.headers.cookie
         if (!raw)
-            throw new WsException('invalid or expired session')
+            throw new WsException('Invalid or expired session')
         const accessToken = parse(raw)['access_token']
         if (!accessToken)
-            throw new WsException('invalid or expired session')
+            throw new WsException('Invalid or expired session')
         let payload: any
         try {
             payload = await this.jwt.verifyAsync(accessToken)
         } catch {
-            throw new WsException('invalid or expired session')
+            throw new WsException('Invalid or expired session')
         }
         if (payload.role !== 'admin' && payload.role !== 'superadmin')
-            throw new WsException('invalid or expired session')
+            throw new WsException('Invalid or expired session')
         if (payload.purpose !== 'access')
-				throw new WsException('invalid or expired session')
+				throw new WsException('Invalid or expired session')
         let isBlacklisted = false
         try {
             isBlacklisted = (await this.redis.exists(`blacklist:${accessToken}`)) === 1
@@ -34,7 +34,7 @@ export class WebsocketGuard implements CanActivate {
             isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } }))
         }
         if (isBlacklisted)
-            throw new WsException('invalid or expired session')
+            throw new WsException('Invalid or expired session')
     }
 
 
@@ -45,7 +45,7 @@ export class WebsocketGuard implements CanActivate {
         } catch(error) {
             if (error instanceof WsException)
                 throw error
-            throw new WsException('Something went wrong')
+            throw new WsException('Something went wrong, try again later')
         }
     }
 }

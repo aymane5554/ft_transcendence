@@ -2,244 +2,288 @@ import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsO
 import { role, status } from '@prisma/client'
 
 export class loginDto {
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
-    email !: string
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
+    email!: string
 
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
-    password !: string
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
+    password!: string
 }
 
 export class code2faDto {
-    @Matches(/^[0-9]+$/, { message: 'code must contain numbers only' })
-    @MinLength(6, { message: 'code must contain 6 numbers' })
-    @MaxLength(6, { message: 'code must be 6 numbers' })
-    @IsString({ message: 'code must be a string' })
-    @IsNotEmpty({ message: 'code not provided' })
+    @Matches(/^[0-9]+$/, { message: 'Code must contain digits only' })
+    @MinLength(6, { message: 'Code must be at least 6 digits long' })
+    @MaxLength(6, { message: 'Code must not exceed 6 digits' })
+    @IsString({ message: 'Code must be a string' })
+    @IsNotEmpty({ message: 'Code is required' })
     code!: string
 }
 
 export class getUsersParamsDto {
-	@IsString({ message: 'page must be a string' })
-	@IsNotEmpty({ message: 'page must not be empty' })
-	page?: string
+    @IsString({ message: 'Page must be a string' })
+    @IsNotEmpty({ message: 'Page must not be empty' })
+    page?: string
 
-	@IsString({ message: 'search must be a string' })
-	@IsOptional()
-	search?: string
+    @IsString({ message: 'Search must be a string' })
+    @IsOptional()
+    search?: string
 
-	@IsEnum(role, { message: 'role must be an admin, client or pharmacy' })
-	@IsOptional()
-	role? : role
+    @IsEnum(role, { message: 'Role must be admin, client, or pharmacy' })
+    @IsOptional()
+    role?: role
 
-	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
-	orderby?: 'asc' | 'desc'
+    @IsIn(['asc', 'desc'], { message: 'Orderby must be either asc or desc' })
+    orderby?: 'asc' | 'desc'
 
-	@IsString({ message: 'start date must be a string' })
-	@IsOptional()
-	startDate?: string
+    @IsString({ message: 'Start date must be a string' })
+    @IsOptional()
+    startDate?: string
 
-	@IsString({ message: 'end date must be a string' })
-	@IsOptional()
-	endDate?: string
+    @IsString({ message: 'End date must be a string' })
+    @IsOptional()
+    endDate?: string
 }
 
 export class deleteIdDto {
-	@IsUUID('4', { message: 'id is not a valid UUID' })
-	@IsNotEmpty({ message: 'id must not be empty' })
-	id!: string
+    @IsUUID('4', { message: 'Id must be a valid UUID' })
+    @IsNotEmpty({ message: 'Id must not be empty' })
+    id!: string
 }
 
 export class UpdateUserRoleDto {
-	@IsUUID('4', { message: 'Id is not a valid UUID' })
-	@IsNotEmpty({ message: 'Id must not be empty' })
-	id!: string
+    @IsUUID('4', { message: 'Id must be a valid UUID' })
+    @IsNotEmpty({ message: 'Id must not be empty' })
+    id!: string
 
-	@IsIn(['client' , 'pharmacy'], { message: 'Role must be client or pharmacy' })
-	@IsNotEmpty({ message: 'Role must not be empty' })
-	role!: 'client' | 'pharmacy'
+    @IsIn(['client', 'pharmacy'], { message: 'Role must be client or pharmacy' })
+    @IsNotEmpty({ message: 'Role must not be empty' })
+    role!: 'client' | 'pharmacy'
 }
 
 export class getPharmaciesParamsDto {
-	@IsString({ message: 'page must be a string' })
-	@IsNotEmpty({ message: 'page should not be empty' })
-	page?: string
+    @IsString({ message: 'Page must be a string' })
+    @IsNotEmpty({ message: 'Page must not be empty' })
+    page?: string
 
-	@IsString({ message: 'search must be a string' })
-	@IsOptional()
-	search?: string
+    @IsString({ message: 'Search must be a string' })
+    @IsOptional()
+    search?: string
 
-	@IsString({ message: 'city must be a string' })
-	@IsOptional()
-	city?: string
+    @IsString({ message: 'City must be a string' })
+    @IsOptional()
+    city?: string
 
-	@IsString({ message: 'region must be a string' })
-	@IsOptional()
-	region?: string
+    @IsString({ message: 'Region must be a string' })
+    @IsOptional()
+    region?: string
 
-	@IsEnum(status, { message: 'role must be pending, accepted or rejected' })
-	@IsOptional()
-	status?: status
+    @IsEnum(status, { message: 'Status must be pending, accepted, or rejected' })
+    @IsOptional()
+    status?: status
 
-	@IsIn(['asc' , 'desc'], { message: 'order by should be asc or desc' })
-	orderby?: 'asc' | 'desc'
+    @IsIn(['asc', 'desc'], { message: 'Orderby must be either asc or desc' })
+    orderby?: 'asc' | 'desc'
 
-	@IsString({ message: 'start date must be a string' })
-	@IsOptional()
-	startDate?: string
+    @IsString({ message: 'Start date must be a string' })
+    @IsOptional()
+    startDate?: string
 
-	@IsString({ message: 'end date must be a string' })
-	@IsOptional()
-	endDate?: string
+    @IsString({ message: 'End date must be a string' })
+    @IsOptional()
+    endDate?: string
 }
 
 export class deletePharmacyDto {
-	@IsUUID('4', { message: 'id is not a valid UUID' })
-	@IsNotEmpty({ message: 'id must not be empty' })
-	id!: string
+    @IsUUID('4', { message: 'Id must be a valid UUID' })
+    @IsNotEmpty({ message: 'Id must not be empty' })
+    id!: string
 }
 
 export class acceptRejectPharmacyDto {
-	@IsEnum(status, { message: 'status must accepted, rejected or pending' })
-	@IsNotEmpty({ message: 'status must not be empty' })
-	status!: status
+    @IsEnum(status, { message: 'Status must be accepted, rejected, or pending' })
+    @IsNotEmpty({ message: 'Status must not be empty' })
+    status!: status
 
-	@IsUUID('4', { message: 'ph_id is not a valid UUID' })
-	@IsNotEmpty({ message: 'ph_id must not be empty' })
-	ph_id!: string
+    @IsUUID('4', { message: 'Ph_id must be a valid UUID' })
+    @IsNotEmpty({ message: 'Ph_id must not be empty' })
+    ph_id!: string
 
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
-    email !: string
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
+    email!: string
 
-	@IsString({ message: 'message must be a string' })
-	@IsOptional()
-	message?: string
+    @IsString({ message: 'Message must be a string' })
+    @IsOptional()
+    message?: string
 }
 
 export class getAdminsDto {
-    @IsIn(['admin', 'superadmin'], { message: 'role must be admin or superadmin' })
+    @IsIn(['admin', 'superadmin'], { message: 'Role must be admin or superadmin' })
     @IsOptional()
     role?: 'admin' | 'superadmin'
 }
 
 export class addAdminDto {
-    @Matches(/^[a-zA-Z\s]+$/, {message: 'first name must only contain letters or space' })
-    @MaxLength(20, { message: 'first name must not be more that 20 chracters' })
-    @IsString({ message: 'first name must be a string' })
-    @IsNotEmpty({ message: 'first name not provided' })
+    @Matches(/^[a-zA-Z\s]+$/, { message: 'First name must contain only letters and spaces' })
+    @MaxLength(20, { message: 'First name must not exceed 20 characters' })
+    @IsString({ message: 'First name must be a string' })
+    @IsNotEmpty({ message: 'First name is required' })
     firstName!: string
 
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'first name must only contain letters or space' })
-    @MaxLength(20, { message: 'last name must not be more that 20 chracters' })
-    @IsString({ message: 'last name must be a string' })
-    @IsNotEmpty({ message: 'last name not provided' })
+    @Matches(/^[a-zA-Z\s]+$/, { message: 'Last name must contain only letters and spaces' })
+    @MaxLength(20, { message: 'Last name must not exceed 20 characters' })
+    @IsString({ message: 'Last name must be a string' })
+    @IsNotEmpty({ message: 'Last name is required' })
     lastName!: string
 
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
     email!: string
 
-    @Matches(/^[0-9]+$/, { message: 'phone number must contain numbers only' })
-    @MinLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @MaxLength(10, { message: 'phone number must be 10 or 9 numbers' })
-    @IsString({ message: 'phone number must be a string' })
-    @IsNotEmpty({ message: 'phone number not provided' })
+    @Matches(/^[0-9]+$/, { message: 'Phone number must contain digits only' })
+    @MinLength(10, { message: 'Phone number must be at least 10 digits long' })
+    @MaxLength(10, { message: 'Phone number must not exceed 10 digits' })
+    @IsString({ message: 'Phone number must be a string' })
+    @IsNotEmpty({ message: 'Phone number is required' })
     phone_number!: string
 
-    @IsString({ message: 'region must be a string' })
-    @IsNotEmpty({ message: 'region not provided' })
+    @IsString({ message: 'Region must be a string' })
+    @IsNotEmpty({ message: 'Region is required' })
     region!: string
 
-    @IsString({ message: 'city must be a string' })
-    @IsNotEmpty({ message: 'city not provided' })
+    @IsString({ message: 'City must be a string' })
+    @IsNotEmpty({ message: 'City is required' })
     city!: string
 
-    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
-    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
-    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
-    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
-    @MinLength(8, { message: 'password must be at least 8 characters' })
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'Password must contain at least 1 special character' })
+    @Matches(/(?=.*\d)/, { message: 'Password must contain at least 1 number' })
+    @Matches(/(?=.*[A-Z])/, { message: 'Password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'Password must contain at least 1 lowercase letter' })
+    @MinLength(8, { message: 'Password must be at least 8 characters long' })
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
     password!: string
 }
 
 export class UpdateAdminEmailDto {
-    @IsEmail({}, { message: 'email is invalid' })
-    @IsNotEmpty({ message: 'email not provided' })
+    @IsEmail({}, { message: 'Email is invalid' })
+    @IsNotEmpty({ message: 'Email is required' })
     updatedEmail!: string
 
-    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
-    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
-    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
-    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
-    @MinLength(8, { message: 'password must be at least 8 characters' })
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'Password must contain at least 1 special character' })
+    @Matches(/(?=.*\d)/, { message: 'Password must contain at least 1 number' })
+    @Matches(/(?=.*[A-Z])/, { message: 'Password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'Password must contain at least 1 lowercase letter' })
+    @MinLength(8, { message: 'Password must be at least 8 characters long' })
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
     updatedEmailPassword!: string
 }
 
 export class updateAdminPasswordDto {
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @IsString({ message: 'Current password must be a string' })
+    @IsNotEmpty({ message: 'Current password is required' })
     currentPassword!: string
 
-    @Matches(/(?=.*[a-z])/, { message: 'password must contain at least 1 lowercase letter' })
-    @Matches(/(?=.*[A-Z])/, { message: 'password must contain at least 1 uppercase letter' })
-    @Matches(/(?=.*\d)/, { message: 'password must contain at least 1 number' })
-    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'password must contain at least 1 special character' })
-    @MinLength(8, { message: 'password must be at least 8 characters' })
-    @IsString({ message: 'password must be a string' })
-    @IsNotEmpty({ message: 'password not provided' })
+    @Matches(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`])/, { message: 'Password must contain at least 1 special character' })
+    @Matches(/(?=.*\d)/, { message: 'Password must contain at least 1 number' })
+    @Matches(/(?=.*[A-Z])/, { message: 'Password must contain at least 1 uppercase letter' })
+    @Matches(/(?=.*[a-z])/, { message: 'Password must contain at least 1 lowercase letter' })
+    @MinLength(8, { message: 'Password must be at least 8 characters long' })
+    @IsString({ message: 'Password must be a string' })
+    @IsNotEmpty({ message: 'Password is required' })
     newPassword!: string
 }
 
 export class getProductsParamsDto {
-	@IsString({ message: 'page must be a string' })
-	@IsNotEmpty({ message: 'page should not be empty' })
-	page?: string
+    @IsString({ message: 'Page must be a string' })
+    @IsNotEmpty({ message: 'Page must not be empty' })
+    page?: string
 
-	@IsString({ message: 'search must be a string' })
-	@IsOptional()
-	search?: string
+    @IsString({ message: 'Search must be a string' })
+    @IsOptional()
+    search?: string
 
-    @IsIn(['Yes', 'No'], { message: 'verify must be Yes or No' })
+    @IsIn(['Yes', 'No'], { message: 'Verify must be either Yes or No' })
     @IsOptional()
     verify?: string
 
-    @IsIn(['Yes', 'No'], { message: 'is reimbursable must be Yes or No' })
+    @IsIn(['Yes', 'No'], { message: 'IsReimbursable must be either Yes or No' })
     @IsOptional()
     isReimbursable?: string
 
-    @IsDecimal({ decimal_digits: '0,2' }, { message: 'start price must be a number with at most 2 decimals' })
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'Start price must have at most 2 decimal places' })
     @IsOptional()
     ppmStartPrice?: string
 
-    @IsDecimal({ decimal_digits: '0,2' }, { message: 'end price must be a number with at most 2 decimals' })
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'End price must have at most 2 decimal places' })
     @IsOptional()
-    ppmEndPrice?: number
+    ppmEndPrice?: string
+}
+
+export class AddProductDto {
+    @IsString({ message: 'Name must be a string' })
+    @IsNotEmpty({ message: 'Name must not be empty' })
+    name!: string
+
+    @IsString({ message: 'Form must be a string' })
+    @IsNotEmpty({ message: 'Form must not be empty' })
+    form!: string
+
+    @IsString({ message: 'Dosage must be a string' })
+    @IsOptional()
+    dosage?: string
+
+    @IsString({ message: 'Category must be a string' })
+    @IsNotEmpty({ message: 'Category must not be empty' })
+    category!: string
+
+    @IsString({ message: 'Manufacturer must be a string' })
+    @IsNotEmpty({ message: 'Manufacturer must not be empty' })
+    manufacturer!: string
+
+    @IsString({ message: 'Amm number must be a string' })
+    @IsOptional()
+    amm_number?: string
+
+    @IsIn(['A', 'B', 'C'], { message: 'Tableau must be A or B or C' })
+    @IsOptional()
+    tableau?: string
+
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'price must have at most 2 decimal places' })
+    @IsNotEmpty({ message: 'Price must not be empty' })
+    price!: string
+
+    @IsBoolean()
+    @IsNotEmpty({ message: 'Reimbursable must not be empty' })
+    reimbursable!: boolean
+
+    @IsDecimal({ decimal_digits: '0,2' }, { message: 'Base reimbursement must have at most 2 decimal places' })
+    @IsOptional()
+    base_reimbursement?: string
 }
 
 export class verifyRejectProductDto {
-	@IsNotEmpty({ message: 'status must not be empty' })
-	verify!: boolean
+    @IsBoolean({ message: 'Verify must be a boolean' })
+    @IsNotEmpty({ message: 'Verify must not be empty' })
+    verify!: boolean
 
-	@IsUUID('4', { message: 'pr_id is not a valid UUID' })
-	@IsNotEmpty({ message: 'pr_id must not be empty' })
-	pr_id!: string
+    @IsUUID('4', { message: 'Pr_id must be a valid UUID' })
+    @IsNotEmpty({ message: 'Pr_id must not be empty' })
+    pr_id!: string
 }
 
 export class PeriodStockAnalyticsDto {
-    @IsIn(['week', 'month', 'year'])
+    @IsIn(['week', 'month', 'year'], { message: 'Period must be week, month, or year' })
     period!: 'week' | 'month' | 'year'
 
-    @IsBoolean({ message: 'in stock must be a boolean' })
+    @IsBoolean({ message: 'InStock must be a boolean' })
     inStock!: boolean
 }
 
 export class CitiesAnalyticsDto {
-    @IsString({ message: 'region must be a string' })
+    @IsString({ message: 'Region must be a string' })
+    @IsNotEmpty({ message: 'Region is required' })
     region!: string
 }

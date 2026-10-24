@@ -12,15 +12,15 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const request = context.switchToHttp().getRequest()
 			const onbroading_token: string | null = request.cookies.onbroading_token;
 			if (!onbroading_token)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			let payload: any
 			try {
 				payload = await this.jwt.verifyAsync(onbroading_token)
 			} catch {
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			}
 			if (payload.purpose !== 'onbroading')
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			let isBlacklisted = false
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${onbroading_token}`)) === 1
@@ -28,13 +28,13 @@ export class OnbroadingJWTGuard implements CanActivate {
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: onbroading_token } }))
 			}
             if (isBlacklisted)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			return true
 		} catch (error) {
 			console.log('[ONBROADING GUARD ERROR]: ', error)
 			if (error instanceof HttpException)
 				throw error
-			throw new InternalServerErrorException('something went wrong, try again later')
+			throw new InternalServerErrorException('Something went wrong, try again later')
 		}
 	}
 }

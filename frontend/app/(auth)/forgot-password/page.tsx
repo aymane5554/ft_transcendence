@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { FiMail, FiArrowRight, FiLoader } from "react-icons/fi"
+import { FiMail, FiArrowRight } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { poppins, inter } from '@/app/fonts'
 import { set_toast } from '../../../utils/toast'
+import { FaCircleNotch } from "react-icons/fa"
 
 
 export default function ForgotPassword() {
@@ -81,7 +82,7 @@ export default function ForgotPassword() {
                                 {loading ? (
                                     <>
                                         <span>SEND</span>
-                                        <FiLoader className="w-5 h-5 animate-spin" />
+                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
                                     </>
                                 ) : (
                                     <>
