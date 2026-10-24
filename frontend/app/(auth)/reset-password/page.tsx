@@ -7,6 +7,7 @@ import { FaRegCheckCircle } from "react-icons/fa"
 import { set_toast } from '@/utils/toast'
 import Link from 'next/link'
 import { poppins, inter } from '@/app/fonts'
+import { FaCircleNotch } from "react-icons/fa"
 
 export default function ResetPassword() {
 
@@ -23,6 +24,10 @@ export default function ResetPassword() {
     useEffect(() => {
         async function check_token() {
             try {
+                if (!token) {
+                    settokenstatus('invalid')
+                    return
+                }
                 const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-reset-password-token?token=${token}`)
                 if (!response.ok) {
                     settokenstatus('invalid')
@@ -33,8 +38,6 @@ export default function ResetPassword() {
                 settokenstatus('invalid')
             }
         }
-        if (!token)
-            settokenstatus('invalid')
         check_token()
     }, [])
 
@@ -155,7 +158,7 @@ export default function ResetPassword() {
                         {loading ? (
                             <>
                                 <span>SEND</span>
-                                <FiLoader className="w-5 h-5 animate-spin" />
+                                <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>

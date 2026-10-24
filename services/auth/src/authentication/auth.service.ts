@@ -39,14 +39,14 @@ export class AuthService {
                 password: hashed_password
             } })
             this.notifyAnalytics()
-            return { user_id: user.user_id , message: 'user created successfully' }
+            return { user_id: user.user_id , message: 'User created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code == 'P2002')
-                    throw new ConflictException('email already in use')
+                    throw new ConflictException('Email already in use')
             }
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -54,14 +54,14 @@ export class AuthService {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             if (user.delete_at && user.deleted_by_admin)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             else if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
-                throw new UnauthorizedException('email or password incorrect')
+                throw new UnauthorizedException('Email or password incorrect')
             if ((user.role === 'admin' || user.role === 'superadmin') && !user.enable_2fa) {
                 console.log('hello')
                 await this.prisma.users.update({
@@ -103,12 +103,12 @@ export class AuthService {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'user logged successfully', enable_2fa: false })
+            return response.status(200).json({ message: 'User logged in successfully', enable_2fa: false })
         } catch(error) {
             console.log('[LOGIN USER ERROR]: ', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -118,9 +118,9 @@ export class AuthService {
             const request_user: any = request.user
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
             if (!user)
-                throw new UnauthorizedException('invalid or expired session, try to login again')
+                throw new UnauthorizedException('Invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
-                throw new BadRequestException('verification code invalid')
+                throw new BadRequestException('Verification code invalid')
             await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
@@ -148,11 +148,11 @@ export class AuthService {
                 httpOnly: true,
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'user logged successfully' })
+            return response.status(200).json({ message: 'User logged successfully' })
         } catch (error) {
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -160,7 +160,7 @@ export class AuthService {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user)
-                return { message: 'verify link was sent to your email successfully' }
+                return { message: 'Verify link was sent to your email successfully' }
             const token: string = randomBytes(32).toString('hex')
             const expire_time = new Date(Date.now() + 10 * 60 * 1000)
             await this.prisma.users.update({
@@ -168,26 +168,26 @@ export class AuthService {
                 data: { reset_token: token, reset_token_expire_time: expire_time }
             })
             await this.mailer.send_reset_email(user.email, token)
-            return { message: 'verify link was sent to your email successfully' }
+            return { message: 'Verify link was sent to your email successfully' }
         } catch(error) {
             console.log('[FORGOT PASSWORD ERROR]: ', error)
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
     async resetPasswordTokenService(token: string) {
         if (!token)
-            throw new UnauthorizedException('invalid or expired session')
+            throw new UnauthorizedException('Invalid or expired session')
         const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: token} })
         if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
-            throw new UnauthorizedException('invalid or expired session')
+            throw new UnauthorizedException('Invalid or expired session')
     }
 
     async resetPasswordService(dto: resetPasswordDto) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
             if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
-                throw new UnauthorizedException('invalid or expired session')
+                throw new UnauthorizedException('Invalid or expired session')
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.update({
                 where: {user_id: user.user_id},
@@ -197,11 +197,11 @@ export class AuthService {
                     reset_token_expire_time: null
                 }
             })
-            return { message: 'password changed successfully' }
+            return { message: 'Password changed successfully' }
         } catch(error) {
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -237,7 +237,7 @@ export class AuthService {
                         if (error.code == 'P2002') {
                             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { email: google_user.email } })
                             if (!temporary_user)
-                                throw new InternalServerErrorException('something went wrong, try again later')
+                                throw new InternalServerErrorException('Something went wrong, try again later')
                             const onbroading_payload = {
                                 temporary_user_id : temporary_user.user_id,
                                 purpose: 'onbroading'
@@ -253,7 +253,7 @@ export class AuthService {
                             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                         }
                     }
-                    throw new InternalServerErrorException('something went wrong, try again later')
+                    throw new InternalServerErrorException('Something went wrong, try again later')
                 }
             }
             const payload = {
@@ -274,7 +274,7 @@ export class AuthService {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -292,7 +292,7 @@ export class AuthService {
         try {
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: payload.temporary_user_id } })
             if (!temporary_user)
-                throw new InternalServerErrorException('something went wrong, try again later')
+                throw new InternalServerErrorException('Something went wrong, try again later')
             const user = await this.prisma.users.create({
                 data: {
                     first_name: temporary_user.first_name,
@@ -326,12 +326,12 @@ export class AuthService {
                 sameSite: 'lax',
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.status(200).json({ message: 'infos updated successfully' })
+            return response.status(200).json({ message: 'Data updated successfully' })
         } catch(error) {
             console.log('[UPDATE GOOGLE USER ERROR]: ', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 
@@ -354,10 +354,10 @@ export class AuthService {
                     response.clearCookie('access_token')
                 }
             }
-            return response.status(200).json({ message: 'logged out successfully' })
+            return response.status(200).json({ message: 'Logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 }

@@ -1,15 +1,6 @@
 'use client'
-import { PieChart, Pie, Cell, Legend, ResponsiveContainer } from 'recharts'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Label, Rectangle  } from 'recharts'
-
-const COLORS = ['#2563eb', '#b91c1c', '#16a34a', '#9ca3af']
-
-interface propPieInterface {
-    superadmins: number
-    admins: number
-    pharmacies: number
-    clients: number
-}
+import { PieChart, Pie } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Label, LabelList  } from 'recharts'
 
 interface propBarInterface {
     label: string
@@ -41,6 +32,7 @@ export function HorizontalBar({ periodStats }: { periodStats: propBarInterface[]
             data={periodStats}
             layout="vertical"
             barSize={32}
+            margin={{ right: 40 }}
         >
             <XAxis type="number" hide />
             <YAxis type="category" dataKey="label" hide />
@@ -50,30 +42,10 @@ export function HorizontalBar({ periodStats }: { periodStats: propBarInterface[]
                 fill="#81f5b9"
                 radius={6}
                 background={{ radius: 6, fill: '#f0f2f1' }}
-                shape={(props: any) => (
-                    <>
-                        <Rectangle {...props} />
-                        <text
-                            x={props.background.x + 10}
-                            y={props.y + props.height / 2}
-                            dominantBaseline="middle"
-                            fontSize={15}
-                        >
-                            {props.payload.label}
-                        </text>
-                        <text
-                            x={props.background.x + props.background.width - 10}
-                            y={props.y + props.height / 2}
-                            dominantBaseline="middle"
-                            textAnchor="end"
-                            fontSize={15}
-                            fontWeight={600}
-                        >
-                            {props.payload.total}
-                        </text>
-                    </>
-                )}
-            />
+            >
+                <LabelList dataKey="label" position="insideLeft" fontSize={15} fontWeight={600} />
+                <LabelList dataKey="total" position="right" fontSize={15} fontWeight={600} />
+            </Bar>
         </BarChart>
     )
 }

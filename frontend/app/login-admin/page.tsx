@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
-import { FcGoogle } from 'react-icons/fc'
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
 import { set_toast } from '@/utils/toast'
+import { FaCircleNotch } from "react-icons/fa"
 
 export default function AdminLogin() {
 
@@ -112,7 +112,7 @@ export default function AdminLogin() {
                     {loading ? (
                         <>
                             <span>LOGIN AS ADMIN</span>
-                            <FiLoader className="w-5 h-5 animate-spin" />
+                            <FaCircleNotch className="w-5 h-5 animate-spin" />
                         </>
                     ) : (
                         <>

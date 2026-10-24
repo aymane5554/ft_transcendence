@@ -12,15 +12,15 @@ export class JWTGuard implements CanActivate {
 			const request = context.switchToHttp().getRequest()
 			const access_token: string | null = request.cookies.access_token
 			if (!access_token)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			let payload: any
 			try {
 				payload = await this.jwt.verifyAsync(access_token)
 			} catch {
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			}
 			if (payload.purpose !== 'access')
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			request['user'] = payload
 			let isBlacklisted = false
 			try {
@@ -29,17 +29,13 @@ export class JWTGuard implements CanActivate {
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } }))
 			}
             if (isBlacklisted)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			return true
 		} catch (error) {
 			console.log('[JWT GUARD ERROR]: ', error)
-			if (error instanceof Error) {
-				if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')
-					throw new UnauthorizedException('invalid or expired session')
-			}
 			if (error instanceof HttpException)
 				throw error
-			throw new InternalServerErrorException('something went wrong, try again later')
+			throw new InternalServerErrorException('Something went wrong, try again later')
 		}
 	}
 }

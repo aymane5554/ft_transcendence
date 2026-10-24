@@ -16,9 +16,9 @@ import { FaCheck } from "react-icons/fa";
 import { ProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
-import { FiCheckCircle, FiXCircle } from "react-icons/fi"
 import { useRouter } from 'next/navigation'
 import { MdOutlineAddPhotoAlternate } from "react-icons/md";
+import { MdOutlineAdd } from "react-icons/md";
 
 interface Products {
     pr_id: string
@@ -46,6 +46,7 @@ export default function ProductsDashboard() {
     const [tableLoading, setTableLoading] = useState<boolean>(true)
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
+    const [addProductLoading, setAddProductLoading] = useState<boolean>(false)
 
     const [productDelete, setProductDelete] = useState<Products | null>(null)
     const [productOpen, setProductOpen] = useState<Products | null>(null)
@@ -61,6 +62,17 @@ export default function ProductsDashboard() {
     const [ppmEndPrice, setPpmEndPrice] = useState<string>('')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
+
+    const [name, setName] = useState("")
+    const [form, setForm] = useState("")
+    const [dosage, setDosage] = useState("")
+    const [category, setCategory] = useState("")
+    const [baseReimbursement, setBaseReimbursement] = useState("")
+    const [manufacturer, setManufacturer] = useState("")
+    const [ammNumber, setAmmNumber] = useState("")
+    const [tableau, setTableau] = useState("")
+    const [price, setPrice] = useState("")
+    const [reimbursable, setReimbursable] = useState(false)
 
     const [pageVerified, setPageVerified] = useState<boolean>(false)
 
@@ -88,6 +100,19 @@ export default function ProductsDashboard() {
         const timer = setTimeout(() => setDebouncedSearch(search), 500);
         return () => { clearTimeout(timer) }
     }, [search])
+
+    function resetProductForm() {
+        setName("")
+        setForm("")
+        setDosage("")
+        setCategory("")
+        setBaseReimbursement("")
+        setManufacturer("")
+        setAmmNumber("")
+        setTableau("")
+        setPrice("")
+        setReimbursable(false)
+    }
 
     async function NextPreviousClick(flag: number) {
         if (flag === 1) setPage(page + 1)
@@ -137,6 +162,34 @@ export default function ProductsDashboard() {
             console.log(error)
         } finally {
             setDeleteLoading(false)
+        }
+    }
+
+    async function addProduct() {
+        try {
+            setAddProductLoading(true)
+            let body: any
+            if (reimbursable)
+                body = { name, form, dosage, category, manufacturer, amm_number: ammNumber, tableau, price, reimbursable, base_reimbursement: baseReimbursement }
+            else
+                body = { name, form, dosage, category, manufacturer, amm_number: ammNumber, tableau, price, reimbursable }
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/add-product`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(body)
+            })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                return
+            }
+            resetProductForm()
+            await fetchProducts()
+        } catch {
+
+        } finally {
+            setAddProductLoading(false)
         }
     }
 
@@ -197,20 +250,20 @@ export default function ProductsDashboard() {
                                 onClick={() => setFilterOpen(false)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto">
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Verified</label>
+                                <p className={`text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Verified</p>
                                 <DropDown option={['None', 'Yes', 'No']} selected={verify} setSelected={setVerify} />
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Is Reimbursable</label>
+                                <p className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Is Reimbursable</p>
                                 <DropDown option={['None', 'Yes', 'No']} selected={isReimbursable} setSelected={setIsReimbursable} />
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Min Price (MAD)</label>
+                                <p className={`text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Min Price (MAD)</p>
                                 <input
                                     type="number"
                                     min="0"
@@ -222,7 +275,7 @@ export default function ProductsDashboard() {
                                 />
                             </div>
                             <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Max Price (MAD)</label>
+                                <p className={`text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Max Price (MAD)</p>
                                 <input
                                     type="number"
                                     min="0"
@@ -245,13 +298,119 @@ export default function ProductsDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={() => {
-                                    fetchProducts()
+                                onClick={async () => {
                                     setFilterOpen(false)
+                                    await fetchProducts()
                                 }}
-                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="px-5 py-2 text-l text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
+                            </button>
+                        </div>
+                    </motion.div>
+                </motion.div>
+            )}
+            {addProductOpen && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                    onClick={() => setAddProductOpen(false)}
+                >
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 shrink-0">
+                            <h2 className={`text-lg font-bold text-gray-800 truncate pr-4 ${poppins.className}`}>
+                                Add product
+                            </h2>
+                            <button
+                                onClick={() => setAddProductOpen(false)}
+                                className="text-gray-400 text-2xl leading-none hover:text-gray-700 transition-colors cursor-pointer"
+                            >
+                                <FaX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-8 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 overflow-y-auto">
+                            <div className="sm:col-span-2">
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Name*</p>
+                                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Dolipran"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Form*</p>
+                                <input value={form} onChange={(e) => setForm(e.target.value)} placeholder="POUDRE POUR SOLUTION BUVABLE"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Dosage</p>
+                                <input value={dosage} onChange={(e) => setDosage(e.target.value)} placeholder="300 MG"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Category*</p>
+                                <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="PARACETAMOL"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Base Reimbursement</p>
+                                <input type="number" value={baseReimbursement} onChange={(e) => setBaseReimbursement(e.target.value)}
+                                    disabled={!reimbursable} placeholder="12.85"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 disabled:bg-gray-50 disabled:text-gray-300" />
+                            </div>
+
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Manufacturer*</p>
+                                <input value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} placeholder="Opella"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">AMM Number</p>
+                                <input value={ammNumber} onChange={(e) => setAmmNumber(e.target.value)} placeholder="6118000040279"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Tableau</p>
+                                <input value={tableau} onChange={(e) => setTableau(e.target.value)} placeholder="A"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Price (PPM)*</p>
+                                <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="12.85"
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
+                            </div>
+
+                            <p className="flex items-center gap-3 text-gray-900 cursor-pointer">
+                                <input type="checkbox" checked={reimbursable} onChange={(e) => setReimbursable(e.target.checked)}
+                                    className="w-5 h-5 cursor-pointer" />
+                                Reimbursable
+                            </p>
+                        </div>
+
+                        <div className="px-8 py-4 border-t border-gray-200 bg-gray-50 flex justify-end items-center gap-6">
+                            <button
+                                onClick={() => setAddProductOpen(false)}
+                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={addProduct}
+                                disabled={addProductLoading}
+                                className="flex items-center justify-center gap-1 px-6 py-3 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-xl transition-colors cursor-pointer">
+                                Add Product
+                                {
+                                    addProductLoading ? 
+                                        <FaCircleNotch className="animate-spin text-white w-4 h-4" />
+                                    :    
+                                        <MdOutlineAdd className="w-4 w-4"/>
+                                }
                             </button>
                         </div>
                     </motion.div>
@@ -278,7 +437,7 @@ export default function ProductsDashboard() {
                                 onClick={() => setProductOpen(null)}
                                 className="text-gray-400 text-2xl leading-none hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
@@ -425,7 +584,7 @@ export default function ProductsDashboard() {
                                 onClick={() => setProductDelete(null)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6">
@@ -455,7 +614,7 @@ export default function ProductsDashboard() {
                     </motion.div>
                 </motion.div>
             )}
-            <DashTile title="Products Managment" desc="display informations about the Products, accept or reject or remove" />
+            <DashTile title="Products" desc="display informations about the Products, accept or reject or remove" />
             <div className="flex flex-wrap items-center justify-center md:justify-between gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="flex items-center gap-4">
                     <div className="w-full max-w-100 sm:max-w-125 lg:w-125">
@@ -467,7 +626,9 @@ export default function ProductsDashboard() {
                         <IoFilterSharp size={20} />
                     </button>
                 </div>
-                <button className="bg-(--tertiary) hover:opacity-80 cursor-pointer p-3 text-white rounded-xl font-bold">
+                <button
+                    onClick={() => setAddProductOpen(true)}
+                    className="bg-(--tertiary) hover:opacity-80 cursor-pointer p-3 text-white rounded-xl font-bold">
                     + Add Product
                 </button>
             </div>

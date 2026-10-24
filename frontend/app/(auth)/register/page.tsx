@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiLoader, FiEyeOff, FiEye } from "react-icons/fi"
-import SideLogo from '@/components/nav_comps/Logo'
+import { FiLock, FiMail, FiUser, FiArrowRight, FiPhone, FiEyeOff, FiEye } from "react-icons/fi"
 import { set_toast } from '@/utils/toast' 
 import { poppins, inter } from "../../../tools/fonts"
 import { FaStaffSnake } from "react-icons/fa6";
@@ -13,6 +12,7 @@ import { moroccoRegions } from "@/tools/regions"
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
 import { FaGoogle } from "react-icons/fa";
+import { FaCircleNotch } from "react-icons/fa"
 
 export default function Register() {
 
@@ -216,7 +216,7 @@ export default function Register() {
                         {loading ? (
                             <>
                                 <span>REGISTER</span>
-                                <FiLoader className="w-5 h-5 animate-spin" />
+                                <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>

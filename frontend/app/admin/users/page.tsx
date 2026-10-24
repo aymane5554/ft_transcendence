@@ -16,6 +16,7 @@ import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { FaLock } from "react-icons/fa";
+import { FaX } from "react-icons/fa6";
 
 interface Users {
     user_id :string,
@@ -235,7 +236,7 @@ export default function UsersDashboard() {
                                 onClick={() => setFilterOpen(false)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
@@ -331,7 +332,7 @@ export default function UsersDashboard() {
                                 onClick={() => setUserDelete(null)}
                                 className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                             >
-                                x
+                                <FaX className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="p-6">
@@ -394,7 +395,7 @@ export default function UsersDashboard() {
                     </motion.div>
                 </motion.div>
             )}
-            <DashTile title="Users Managment" desc="display informations about the users or remove them" />
+            <DashTile title="Users" desc="display informations about the users, change their roles or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">
                     <SearchBar value={search} onChange={ (e) => { setSearch(e.target.value); setPage(1) } } placeholder="Search users..." />

@@ -8,6 +8,7 @@ import { set_toast } from '../../../utils/toast'
 import { moroccoRegions } from "@/tools/regions"
 import DropDown from "@/components/Dropdown"
 import { FaStaffSnake } from "react-icons/fa6";
+import { FaCircleNotch } from "react-icons/fa"
 
 export default function Onbroaring() {
     
@@ -157,7 +158,7 @@ export default function Onbroaring() {
                         {loading ? (
                             <>
                                 <span>SEND</span>
-                                <FiLoader className="w-5 h-5 animate-spin" />
+                                <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>

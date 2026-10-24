@@ -12,17 +12,17 @@ export class AdminJWTGuard implements CanActivate {
             const request = context.switchToHttp().getRequest()
             const accessToken: string | null = request.cookies.access_token;
             if (!accessToken)
-                throw new UnauthorizedException('invalid or expired session')
+                throw new UnauthorizedException('Invalid or expired session')
             let payload: any
             try {
                 payload = await this.jwt.verifyAsync(accessToken)
             } catch {
-                throw new UnauthorizedException('invalid or expired session')
+                throw new UnauthorizedException('Invalid or expired session')
             }
             if (payload.role !== 'admin' && payload.role !== 'superadmin')
-                throw new ForbiddenException('you are unauthorized for this page')
+                throw new ForbiddenException('You are unauthorized for this page')
 			if (payload.purpose !== 'access')
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
             request['user'] = payload
 			let isBlacklisted = false
 			try {
@@ -31,13 +31,13 @@ export class AdminJWTGuard implements CanActivate {
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: accessToken } }))
 			}
             if (isBlacklisted)
-				throw new UnauthorizedException('invalid or expired session')
+				throw new UnauthorizedException('Invalid or expired session')
 			return true
         } catch (error) {
             console.log('[JWT GUARD ERROR]: ', error)
             if (error instanceof HttpException)
                 throw error
-            throw new InternalServerErrorException('something went wrong, try again later')
+            throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
 }
