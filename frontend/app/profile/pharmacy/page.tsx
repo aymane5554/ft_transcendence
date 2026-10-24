@@ -25,6 +25,7 @@ import {
   MarkerContent,
 } from "@/components/ui/map";
 import Avatar from "@/components/avatar";
+import PharmacySkeleton from "@/components/PharmacySkeleton";
 
 export type PharmacyApiResponse = {
   ph_id: string;
@@ -152,11 +153,7 @@ export default function PharmacyPage() {
   }, []);
   if (pharmacyState) redirect("/");
   if (!profile) {
-    return (
-      <section className="flex min-h-screen items-center justify-center">
-        <p className="text-l text-(--text-caption)">Loading pharmacy...</p>
-      </section>
-    );
+    return <PharmacySkeleton />;
   }
 
   const ownerName = `${profile.ownerFirstName} ${profile.ownerLastName}`.trim();
