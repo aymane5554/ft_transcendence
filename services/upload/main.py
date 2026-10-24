@@ -206,7 +206,8 @@ async def _authenticate_token(token: str) -> dict:
             payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
             user_id = payload.get("user_id")
             role = payload.get("role")
-            if not user_id or not role:
+            purpose = payload.get("purpose")
+            if not user_id or not role or purpose != "access":
                 raise ValueError("Invalid token payload")
             user_uuid = parse_uuid(user_id)
             database_user = await db.get(Users, user_uuid)
