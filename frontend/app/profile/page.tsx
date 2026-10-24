@@ -282,9 +282,9 @@ export default function ProfilePage() {
 
 function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
-    <div className="flex items-center gap-2 text-(--primary)">
+    <div className="flex items-center gap-2">
       {icon}
-      <h2 className="text-xl sm:text-2xl font-semibold text-(--text-(--tertiary))">
+      <h2 className="text-xl sm:text-2xl font-semibold">
         {title}
       </h2>
     </div>
