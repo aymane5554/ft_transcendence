@@ -73,7 +73,7 @@ export default function ProfileMenu({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Profile menu"
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-(--tertiary) text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+        className="flex h-10 w-10 items-center relative justify-center rounded-full bg-(--tertiary) text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
       >
         <Image
           src={imageSrc}
