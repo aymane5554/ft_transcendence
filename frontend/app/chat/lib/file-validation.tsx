@@ -3,10 +3,7 @@ const ALLOWED_FILE_TYPES: Record<string, string[]> = {
   "image/png": [".png"],
   "image/webp": [".webp"],
   "image/gif": [".gif"],
-  "application/pdf": [".pdf"],
-  "audio/mpeg": [".mp3"],
-  "audio/wav": [".wav"],
-  "audio/flac": [".flac"],
+  "application/pdf": [".pdf"]
 };
 
 export const ACCEPTED_FILE_TYPES = Object.entries(ALLOWED_FILE_TYPES)
