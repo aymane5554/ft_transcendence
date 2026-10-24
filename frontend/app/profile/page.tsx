@@ -157,7 +157,7 @@ export default function ProfilePage() {
       );
       const data = await res.json();
       if (!res.ok) {
-        set_toast(data.message ?? data.error ?? "Password update failed.", 0);
+        set_toast(data.message ?? "Password update failed.", 0);
         return false;
       }
       set_toast(data.message ?? "Password changed successfully.", 1);

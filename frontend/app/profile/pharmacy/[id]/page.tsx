@@ -152,12 +152,15 @@ export default function PublicPharmacyProfile() {
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="break-words text-3xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
+                <h1 className="wrap-break-word text-3xl font-semibold tracking-tight text-(--tertiary) sm:text-5xl">
                   {pharmacy.name}
                 </h1>
                 <p className="mt-3 flex items-start gap-2 text-sm text-(--text-secondary) sm:mt-4 sm:text-base">
-                  <MapPin size={18} className="mt-0.5 shrink-0 text-(--primary)" />
-                  <span className="break-words">{address}</span>
+                  <MapPin
+                    size={18}
+                    className="mt-0.5 shrink-0 text-(--primary)"
+                  />
+                  <span className="wrap-break-word">{address}</span>
                 </p>
               </div>
             </div>
@@ -306,18 +309,14 @@ function TodayHoursPanel({
   const guard = hours?.guard;
 
   return (
-    <section
-      className="custom-border mt-8 bg-white p-6 sm:p-8"
-    >
+    <section className="custom-border mt-8 bg-white p-6 sm:p-8">
       <div className="flex flex-col gap-4 border-b border-(--borders) pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-(--primary)">
             <Clock3 size={20} />
           </div>
           <div>
-            <h2
-              className="text-xl font-semibold text-(--tertiary)"
-            >
+            <h2 className="text-xl font-semibold text-(--tertiary)">
               Today&apos;s availability
             </h2>
             <p className="mt-1 text-sm text-(--text-caption)">{today}</p>
@@ -359,8 +358,8 @@ function TodayHoursPanel({
                 Guard duty scheduled today
               </p>
               <p className="mt-1 text-sm leading-5 text-(--text-caption)">
-                {formatGuardType(guard.type)}. Contact the pharmacy before visiting
-                to confirm the arrangement.
+                {formatGuardType(guard.type)}. Contact the pharmacy before
+                visiting to confirm the arrangement.
               </p>
             </div>
           </div>
@@ -397,7 +396,9 @@ function HourWindow({
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-(--borders) bg-slate-50 px-4 py-3.5">
-      <span className="text-sm font-medium text-(--text-secondary)">{label}</span>
+      <span className="text-sm font-medium text-(--text-secondary)">
+        {label}
+      </span>
       <span className="text-sm font-semibold text-(--tertiary)">
         {hasHours ? `${open} - ${close}` : "Closed"}
       </span>
