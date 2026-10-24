@@ -1,7 +1,10 @@
-import { type Request, type Response } from "express";
+import { type Response } from "express";
 import { type EnhancedRequest } from "../middleware/PharmacyMiddleware";
 import prisma from "../prisma";
 import z from "zod";
+
+const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
+const phonePattern = /^\+?[0-9\s().-]+$/;
 
 export default async function updatePharmacy(
   req: EnhancedRequest,
@@ -19,6 +22,14 @@ export default async function updatePharmacy(
   const result = updatedPharma.parse(req.body);
   if (!result) {
     return res.status(401).json({ message: "invalid data" });
+  }
+  if (
+    typeof result.phone_number !== "string" ||
+    !namePattern.test(result.phone_number) ||
+    typeof result.name !== "string" ||
+    !phonePattern.test(result.name)
+  ) {
+    return res.status(401).json({ message: "invalid body data" });
   }
   const { name, phone_number, city, region, latitude, longitude } = result;
   try {

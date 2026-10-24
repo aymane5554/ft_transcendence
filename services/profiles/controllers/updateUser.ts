@@ -3,6 +3,9 @@ import { type AuthRequest } from "../middleware/AuthMiddleware";
 import { z } from "zod";
 import prisma from "../prisma";
 
+const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
+const phonePattern = /^\+?[0-9\s().-]+$/;
+
 export default async function updateUser(req: AuthRequest, res: Response) {
   const uid = req.user?.id;
   if (!uid) {
@@ -20,6 +23,14 @@ export default async function updateUser(req: AuthRequest, res: Response) {
   if (!result) {
     res.status(400).json({ message: "invalid data" });
     return;
+  }
+  if (
+    typeof result.first_name !== "string" ||
+    !namePattern.test(result.first_name) ||
+    typeof result.last_name !== "string" ||
+    !namePattern.test(result.last_name)
+  ) {
+    return res.status(401).json({ message: "invalid data" });
   }
   const { first_name, last_name, phone, city, region } = result;
   try {
