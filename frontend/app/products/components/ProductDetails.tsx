@@ -36,7 +36,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                         </div>
                         <h4 className="text-base tracking-wide text-mist-600 pt-1">
                             {medicament.products?.manufacturer ? <>
-                                medicament.products.manufacturer
+                                {medicament.products.manufacturer}
                             </> :
                                 <>Manufacturer not provided</>
                             }
