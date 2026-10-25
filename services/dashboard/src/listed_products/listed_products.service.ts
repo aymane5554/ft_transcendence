@@ -220,6 +220,17 @@ export class ListedProductsService {
             }
         });
 
+        // try{
+        //     const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+        //         { method: 'post', body: JSON.stringify({ lpr_id: insert.id, message: `${product.name} Is In Stock` })});
+
+        //     if (!notif.ok)
+        //         throw new Error();
+        // }catch (err: unknown)
+        // {
+        //     console.log("notif failed");
+        // }
+
         return insert;
     } 
 

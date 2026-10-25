@@ -158,4 +158,11 @@ export class AdminController {
     {
         return this.adminService.requestData(req);
     }
+
+    @Get('/analytics/export')
+    @UseGuards(AdminJWTGuard)
+    export_analytics()
+    {
+        return this.adminService.exportanaliticstocsv();
+    }
 }
