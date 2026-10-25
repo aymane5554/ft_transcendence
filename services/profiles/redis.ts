@@ -12,10 +12,4 @@ redisClient.on("ready", () => {
 redisClient.on("error", (err) => {
   console.log("Redis error", err);
 });
-(async function () {
-  try {
-    await redisClient.connect();
-  } catch (error) {
-    console.log("Failed to connect to redis", error);
-  }
-})();
+
