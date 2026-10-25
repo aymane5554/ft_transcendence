@@ -485,8 +485,6 @@ export class ListedProductsService {
             method: 'DELETE'
         })
 
-        console.log('content-type:', JSON.stringify(type), '->', check_ext_type(type));
-
         try{
             if (check_ext_type(type) == 'csv')
             {
