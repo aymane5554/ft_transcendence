@@ -13,12 +13,12 @@ export type Medicament ={
     taux_remboursement?: string | number;
     amm_number? : string;
   };
-  pharmacies?: {
+  pharmacies: {
     name?: string;
     city?: string;
     phone?: string,
     region?: string,
-    ph_id?: string | number,
+    ph_id: string | number,
   };
   quantity?: number;
   in_stock?: boolean;

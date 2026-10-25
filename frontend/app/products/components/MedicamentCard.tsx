@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { type Medicament } from "../types/productPageTypes";
 import { getSubscriptionState, subscribe, unsubscribe } from "@/lib/notif";
+import Link from "next/link";
+
 
 type MedicamentCardProps = {
   medicament: Medicament;
@@ -67,14 +69,14 @@ export default function MedicamentCard({
             </div>
 
             <div className="flex flex-col gap-2 pb-3 pt-3 text-base sm:text-lg xl:flex-row xl:items-center xl:gap-6">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="material-symbols-outlined shrink-0 text-xl text-gray-700 sm:text-2xl">
+              <Link href={"/profile/pharmacy/" + medicament.pharmacies.ph_id} className="flex min-w-0 items-center gap-2 ">
+                <span className="material-symbols-outlined shrink-0 text-xl text-gray-700  sm:text-2xl">
                   local_pharmacy
                 </span>
-                <h3 className="min-w-0 break-words text-sm sm:text-base">
+                <div  className="min-w-0 break-words text-sm sm:text-base">
                   {medicament.pharmacies?.name}
-                </h3>
-              </div>
+                </div>
+              </Link>
 
               <div className="flex min-w-0 items-center gap-2">
                 <span className="material-symbols-outlined shrink-0 text-xl text-green-600 sm:text-2xl">
