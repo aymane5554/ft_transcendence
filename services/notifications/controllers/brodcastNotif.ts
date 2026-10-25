@@ -1,13 +1,10 @@
-import { type AuthRequest } from "../middleware/AuthMiddleware";
-import { type Response } from "express";
+import { type Request, type Response } from "express";
 import prisma from "../prisma";
 import { getIO } from "../socket";
 
-export default async function BroadcastNotif(req: AuthRequest, res: Response) {
+export default async function BroadcastNotif(req: Request, res: Response) {
   const { prId, message } = req.body;
   const internalHeader = req.header("x-internal-secret");
-  const role = req.user?.role;
-  const u_id = req.user?.id;
   if (!internalHeader || internalHeader !== process.env.INTERNAL_SECRET_NOTIF) {
     return res.status(401).json({ message: "invalid or missing header" });
   }
@@ -20,31 +17,7 @@ export default async function BroadcastNotif(req: AuthRequest, res: Response) {
     return res
       .status(400)
       .json({ message: "invalid prId or notification message" });
-  if (!u_id || !role) return res.status(401).json({ message: "Unauthorized" });
-  if (role != "pharmacy") {
-    return res.status(403).json({ message: "Forbidden" });
-  }
   try {
-    const pharmacy = await prisma.pharmacies.findUnique({
-      where: {
-        user_id: u_id,
-      },
-      select: {
-        ph_id: true,
-      },
-    });
-    if (!pharmacy)
-      return res.status(404).json({ message: "pharmacy not found" });
-    const pharmacy_ownership = await prisma.listed_products.findFirst({
-      where: { id: prId, ph_id: pharmacy.ph_id },
-      select: {
-        id: true,
-      },
-    });
-    if (!pharmacy_ownership)
-      return res
-        .status(403)
-        .json({ message: "this product is not available on your pharmacy" });
     const subs = await prisma.product_watchers.findMany({
       where: { lpr_id: prId },
     });
