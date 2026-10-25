@@ -323,6 +323,7 @@ export class ListedProductsService {
         const lp_check = await this.prisma.listed_products.findUnique({
             where: { id: id, ph_id: ph_id },
             select: {
+                quantity: true,
                 products: {
                     select: {
                         name: true
@@ -335,9 +336,11 @@ export class ListedProductsService {
                 }
             }
         });
-
+        
         if (!lp_check)
             throw new NotFoundException("The Product Is Not Listed");
+        
+        const old_status = lp_check.quantity > 0 ? (lp_check.quantity > 10 ? "Is In Stock" : "Is About To run out Of Stock") : "Is Out Of Stock";
 
         const update = await this.prisma.listed_products.update({
             where: { id: id, ph_id: ph_id },
@@ -347,26 +350,31 @@ export class ListedProductsService {
                 updated_at: new Date()
             }
         })
+        
+        let status = update.quantity > 0 ? (update.quantity > 10 ? "Is In Stock" : "Is About To run out Of Stock") : "Is Out Of Stock";
 
-        try{
-            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
-                {
-                    method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} 
-                    ${ update.quantity > 0 ? (update.quantity > 10 ? "Is In Stock" : "Is About To Be Out Of Stock") : "Is Out Of Stock"} At ${lp_check.pharmacies?.name}` })
-        });
-
-        if (!notif.ok)
-            {
-                const json = await notif.json();
-                throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
-            }
-        }catch (err: any)
+        if (old_status !== status)
         {
-            console.log("[notif failed]:" + err.message);
+            try{
+                const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+                    {
+                        method: 'post',
+                        headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} 
+                        ${status} At ${lp_check.pharmacies?.name}` })
+            });
+    
+            if (!notif.ok)
+                {
+                    const json = await notif.json();
+                    throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
+                }
+            }catch (err: any)
+            {
+                console.log("[notif failed]:" + err.message);
+            }
         }
 
         return update;
@@ -393,13 +401,6 @@ export class ListedProductsService {
         if (!lp_check)
             throw new NotFoundException("The Product Is Not Listed");
 
-        await this.prisma.listed_products.delete({
-            where: {
-                id: id,
-                ph_id: ph_id
-            }
-        })
-
 
         try{
 
@@ -421,6 +422,13 @@ export class ListedProductsService {
         {
             console.log("[notif failed]:" + err.message);
         }
+
+        await this.prisma.listed_products.delete({
+            where: {
+                id: id,
+                ph_id: ph_id
+            }
+        })
 
         return {}
     }
