@@ -154,8 +154,7 @@ export class MailService {
 
                             <tr>
                             <td align="center" style="padding-bottom: 24px;">
-                                <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #166534;">Pharmacy Rejected</h1>
-                                <p style="margin: 8px 0 0 0; font-size: 14px; color: #4b5563;">Your Pharmacy has been Rejected.</p>
+                                <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #166534;">Account Deletion Request</h1>
                             </td>
                             </tr>
 

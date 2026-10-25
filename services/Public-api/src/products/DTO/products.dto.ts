@@ -51,8 +51,7 @@ export class products_dto
     is_reimbursable?: boolean = false;
 
     @IsOptional()
-    @IsNumber()
-    amm_number?: number | null;
+    amm_number?: string | null;
     
     @IsOptional()
     @IsNumber()

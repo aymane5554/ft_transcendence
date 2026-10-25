@@ -1,4 +1,4 @@
-import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException, StreamableFile } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
 import { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
@@ -13,7 +13,8 @@ import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
-import { pdfgeneration } from './gdpr_info_gen'
+import { pdfgeneration } from './gdpr_info_gen';
+import * as csv from "fast-csv";
 
 @Injectable()
 export class AdminService {
@@ -790,6 +791,30 @@ export class AdminService {
             listedProductsStats,
             regions, cities
         }
+    }
+
+    async exportanaliticstocsv() {
+        const now = new Date();
+        const thisMonth = new Date(now.getFullYear(), now.getMonth());
+
+        const totalUsers = await this.prisma.users.count();
+        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } });
+        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } });
+        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } });
+        
+        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } });
+        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } });
+        const totalClients = await this.prisma.users.count({ where: { role: 'client' } });
+        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } });
+
+        const obj = {
+            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+            totalSuperadmins, totalAdmins, totalClients, totalPharmacies
+        };
+
+        const buff = await csv.writeToBuffer([obj], {headers: true});
+
+        return new StreamableFile(buff);
     }
 
     async deleteuser(req: Request)

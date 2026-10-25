@@ -74,6 +74,33 @@ export default function AnalyticsDashboard() {
         )
     }
 
+    async function export_csv()
+    {
+        try{
+           const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
+
+           if (!res.ok)
+           {
+               set_toast("Failed to Export Data", 0);
+                return ;
+           }
+
+           const file = await res.blob();
+           const url = window.URL.createObjectURL(file);
+
+           const link = document.createElement('a');
+           link.href = url;
+           link.download = 'analytics.csv';
+           link.click();
+
+           link.remove();
+           window.URL.revokeObjectURL(url);
+        }catch (err: any)
+        {
+            set_toast("Failed to Export Data", 0);
+        }
+    }
+
     function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
         socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
             (data: any) => {
@@ -130,7 +157,8 @@ export default function AnalyticsDashboard() {
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
             <div className="flex items-center justify-end mx-5 my-5">
-                <button className="bg-white border border-gray-500 hover:opacity-80 px-5 py-1.5 rounded-xl text-sm text-gray-500 cursor-pointer ">Export CSV</button>
+                <button className="bg-white border border-gray-500 hover:opacity-80 px-5 py-1.5 rounded-xl text-sm text-gray-500 cursor-pointer "
+                onClick={() => export_csv()}>Export CSV</button>
             </div>
             <div className="mx-5 grid grid-cols-1 lg:grid-cols-4 gap-5">
                 <div className="border-2 shadow-sm border-gray-300 w-full rounded-2xl py-3 px-5 flex flex-col bg-white">
