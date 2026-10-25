@@ -318,7 +318,6 @@ export class ListedProductsService {
         return rows;
     }
 
-    //pharmacy id from token
     async UpdateListedProduct(id: string, body: UpdateListedProduct_dto, ph_id: string): Promise<listed_products>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
@@ -350,20 +349,24 @@ export class ListedProductsService {
         })
 
         try{
-
             const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
                 {
                     method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "" },
-                    body: JSON.stringify({ lpr_id: id, message: `${lp_check[0].products.name} 
-                    ${ update.quantity > 0 ? (update.quantity > 10 ? "Is In Stock" : "Is About To Be Out Of Stock") : "Is Out Of Stock"} At ${lp_check[0].pharmacies.name}` })
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} 
+                    ${ update.quantity > 0 ? (update.quantity > 10 ? "Is In Stock" : "Is About To Be Out Of Stock") : "Is Out Of Stock"} At ${lp_check.pharmacies?.name}` })
         });
 
-            if (!notif.ok)
-                throw new Error();
+        if (!notif.ok)
+            {
+                const json = await notif.json();
+                throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
+            }
         }catch (err: any)
         {
-            console.log("[notif failed]:" + err.name);
+            console.log("[notif failed]:" + err.message);
         }
 
         return update;
@@ -403,15 +406,20 @@ export class ListedProductsService {
             const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
                 {
                     method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "" },
-                    body: JSON.stringify({ lpr_id: id, message: `${lp_check[0].products.name} Is Not Avalaibale Anymore In ${lp_check[0].pharmacies.name}`})
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+                        "Content-Type": "application/json"
+                     },
+                    body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} Is Not Available Anymore In ${lp_check.pharmacies?.name}`})
         });
 
             if (!notif.ok)
-                throw new Error();
+            {
+                const json = await notif.json();
+                throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
+            }
         }catch (err: any)
         {
-            console.log("[notif failed]:" + err.name);
+            console.log("[notif failed]:" + err.message);
         }
 
         return {}
