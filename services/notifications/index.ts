@@ -14,7 +14,8 @@ const PORT = process.env.PORT_NOTIF || 4040;
 const app = express();
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin:
+      process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
     credentials: true,
   }),
 );

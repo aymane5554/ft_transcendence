@@ -48,7 +48,7 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
         return this.adminService.getPeriodStockAnalyticsService(dto)
     }
 
-    @UseGuards(WebsocketGuard) 
+    @UseGuards(WebsocketGuard)
     @SubscribeMessage('cities-analytics')
     async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto) {
         return this.adminService.getCitiesAnalyticsService(dto)

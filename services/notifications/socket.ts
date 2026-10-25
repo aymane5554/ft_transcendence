@@ -15,7 +15,8 @@ interface payloadtype extends jwt.JwtPayload {
 export function initSocket(s: httpServer) {
   io = new Server(s, {
     cors: {
-      origin: "http://localhost:3000",
+      origin:
+        process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
       credentials: true,
     },
   });

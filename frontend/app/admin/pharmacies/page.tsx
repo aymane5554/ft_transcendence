@@ -323,9 +323,9 @@ export default function PharmaciesDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={() => {
-                                    fetchPharmacies()
+                                onClick={async () => {
                                     setFilterOpen(false)
+                                    await fetchPharmacies()
                                 }}
                                 className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >

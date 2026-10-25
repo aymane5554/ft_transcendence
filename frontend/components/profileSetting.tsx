@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { set_toast } from "@/utils/toast";
-import { toast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast";
 
 type ProfileSettingProps = {
   open: boolean;
@@ -49,6 +49,7 @@ export default function ProfileSetting({
   const [passwordMessage, setPasswordMessage] = useState("");
   const [hasOauth, setHasOauth] = useState(false);
   const [deletreq, setDeletreq] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
   useEffect(() => {
     setIsTwoFactorEnabled(initialTwoFactorEnabled);
@@ -122,39 +123,37 @@ export default function ProfileSetting({
     onDeleteAccount?.();
     if (!onDeleteAccount) {
       setDeletreq(true);
-        try
-        {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/deletereq`, {credentials: 'include'});
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/deletereq`,
+          { credentials: "include" },
+        );
 
-          if (!res.ok)
-            throw new Error();
+        if (!res.ok) throw new Error();
 
-          set_toast('Your Request Has Been Sent, Please Check Your Email', 1);
-          onSignOut?.();
-        }catch(err: any)
-        {
-          set_toast('Failed To Send Request, Please Try Again Later', 0);
-        }
-        finally
-        {
-          setDeletreq(false);
-        }
+        set_toast("Your Request Has Been Sent, Please Check Your Email", 1);
+        onSignOut?.();
+      } catch (err: any) {
+        set_toast("Failed To Send Request, Please Try Again Later", 0);
+      } finally {
+        setDeletreq(false);
+      }
     }
     setIsDeleteConfirmationOpen(false);
     onClose();
   };
 
   const request_data = async () => {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/request_data`,
-        { credentials: "include" }
-      );
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/request_data`,
+      { credentials: "include" },
+    );
 
-      if (!res.ok) {
-        throw new Error("Failed To Send Request, Please Try Again Later");
-      }
+    if (!res.ok) {
+      throw new Error("Failed To Send Request, Please Try Again Later");
+    }
 
-      return "Your Request Has Been Sent, Please Check Your Email";
+    return "Your Request Has Been Sent, Please Check Your Email";
   };
 
   const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -185,13 +184,18 @@ export default function ProfileSetting({
     }
 
     if (onChangePassword) {
+      setPasswordLoading(true);
       const wasSaved = await onChangePassword(currPassword, newPassword);
-      if (!wasSaved) return;
+      if (!wasSaved) {
+        setPasswordLoading(false);
+        return;
+      }
 
       setPasswordMessage("Your password has been changed.");
       setCurrPassword("");
       setNewPassword("");
       setConfirmedPassword("");
+      setPasswordLoading(false);
     }
   };
 
@@ -340,7 +344,7 @@ export default function ProfileSetting({
                 type="submit"
                 className="w-full rounded-xl bg-(--primary) px-4 py-3 text-sm font-medium text-white transition hover:opacity-95"
               >
-                Save new password
+                {passwordLoading ? "changing password..." : "Save new password"}
               </button>
             </form>
           ) : (
@@ -357,7 +361,8 @@ export default function ProfileSetting({
               toast.promise(request_data(), {
                 loading: "Loading...",
                 success: (message) => message,
-                error: (err) => (typeof err === "string" ? err : err.message || "Error"),
+                error: (err) =>
+                  typeof err === "string" ? err : err.message || "Error",
               });
             }}
           />
@@ -395,7 +400,7 @@ export default function ProfileSetting({
                       disabled={deletreq}
                       className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white cursor-pointer"
                     >
-                      {deletreq ? "Submitting..." :"Delete account"}
+                      {deletreq ? "Submitting..." : "Delete account"}
                     </button>
                   </div>
                 </div>

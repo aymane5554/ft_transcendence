@@ -301,9 +301,9 @@ export default function UsersDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={() => {
-                                    fetchUsers()
+                                onClick={async () => {
                                     setFilterOpen(false)
+                                    await fetchUsers()
                                 }}
                                 className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
