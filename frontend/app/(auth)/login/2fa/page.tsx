@@ -59,8 +59,8 @@ export default function twofaPage() {
     }
 
 	return (
-		<div className={`flex items-center justify-center min-h-screen pb-80 w-full bg-gray-100 ${inter.className}`}>
-			<div className="p-8 sm:p-10 mx-4 max-w-md w-full text-center">
+		<div className={`flex items-center justify-center min-h-screen pb-40 w-full bg-gray-100 ${inter.className}`}>
+			<div className="p-4 sm:p-10 mx-4 max-w-md w-full text-center">
 				<PinInput size="md">
 					<PinInput.Label className={`text-2xl sm:text-3xl font-extrabold text-(--tertiary) mb-2 block ${poppins.className}`}>
 						Verification Code
@@ -71,17 +71,17 @@ export default function twofaPage() {
 					<PinInput.Group
 						maxLength={6}
 						pattern={REGEXP_ONLY_DIGITS}
-						className="flex justify-center gap-2 sm:gap-4"
-						value={ code }
-						onChange={ (value) => setCode(value) }
+						className="flex justify-center gap-2 w-full"
+						value={code}
+						onChange={(value) => setCode(value)}
 						onComplete={onCompleteHandle}>
 						{[0, 1, 2, 3, 4, 5].map((index) => (
-							<PinInput.Slot 
+							<PinInput.Slot
 								key={index}
-								index={index} 
+								index={index}
 								className="
-									w-11 h-14 sm:w-14 sm:h-16 
-									text-xl sm:text-3xl font-bold text-(--tertiary) 
+									flex-1 min-w-0 max-w-14 h-14 sm:h-16
+									text-xl sm:text-3xl font-bold text-(--tertiary)
 									bg-gray-50 border-2 border-gray-200 rounded-xl
 								"
 							/>
@@ -91,5 +91,4 @@ export default function twofaPage() {
 			</div>
 		</div>
 	)
-
 }

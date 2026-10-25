@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 export const config = {
     matcher: [
-        '/login-admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins',
+        '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins',
         '/login', '/register', '/forgot-password', '/onboarding', '/reset-password',
         '/chat'
     ]

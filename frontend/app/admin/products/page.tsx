@@ -409,7 +409,7 @@ export default function ProductsDashboard() {
                                     addProductLoading ? 
                                         <FaCircleNotch className="animate-spin text-white w-4 h-4" />
                                     :    
-                                        <MdOutlineAdd className="w-4 w-4"/>
+                                        <MdOutlineAdd className="w-4 h-4"/>
                                 }
                             </button>
                         </div>
@@ -614,7 +614,7 @@ export default function ProductsDashboard() {
                     </motion.div>
                 </motion.div>
             )}
-            <DashTile title="Products" desc="display informations about the Products, accept or reject or remove" />
+            <DashTile title="Products" desc="display informations about the Products, accept, reject or remove" />
             <div className="flex flex-wrap items-center justify-center md:justify-between gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="flex items-center gap-4">
                     <div className="w-full max-w-100 sm:max-w-125 lg:w-125">

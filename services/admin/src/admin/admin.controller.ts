@@ -141,7 +141,7 @@ export class AdminController {
     @Post('/analytics')
     getAnalytics(@Headers('send-analytics-key') key: string) {
         if (key !== `${process.env.SEND_ANALYTICS_KEY}`)
-            throw new ForbiddenException('this action is frobidden')
+            throw new ForbiddenException('This action is frobidden')
         return this.adminGateway.sendAnalytics()
     }
 

@@ -61,6 +61,7 @@ export default function AdminLogin() {
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="text-center">
                     <h1 className='text-3xl text-(--tertiary) font-bold'>Administator</h1>
+                    <p className="mt-2 text-sm text-gray-600">Manage users, pharmacies and products.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
                     {/* Email */}
@@ -121,6 +122,7 @@ export default function AdminLogin() {
                         </>
                     )}
                 </button>
+                <Link href="/login" className='text-(--tertiary) text-sm font-bold curso hover:underline'>Back to normal login</Link>
             </div>
         </div>
     )
