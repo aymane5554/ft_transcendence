@@ -21,20 +21,21 @@ model conversations {
   ph_id                              String?    @db.Uuid
   created_at                         DateTime?  @default(now()) @db.Timestamptz(6)
   updated_at                         DateTime?  @default(now()) @db.Timestamptz(6)
-  users_conversations_ph_idTousers   users?     @relation("conversations_ph_idTousers", fields: [ph_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
-  users_conversations_user_idTousers users?     @relation("conversations_user_idTousers", fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  users_conversations_ph_idTousers   users?     @relation("conversations_ph_idTousers", fields: [ph_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  users_conversations_user_idTousers users?     @relation("conversations_user_idTousers", fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   messages                           messages[]
 }
 
 model listed_products {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ph_id            String?            @db.Uuid
-  pr_id            String?            @db.Uuid
+  ph_id            String             @db.Uuid
+  pr_id            String             @db.Uuid
   in_stock         Boolean?           @default(false)
   quantity         Int                @default(0)
   updated_at       DateTime?          @default(now()) @db.Timestamptz(6)
-  pharmacies       pharmacies?        @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
-  products         products?          @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
+  created_at       DateTime?          @default(now()) @db.Timestamptz(6)
+  pharmacies       pharmacies         @relation(fields: [ph_id], references: [ph_id], onDelete: Cascade, onUpdate: NoAction)
+  products         products           @relation(fields: [pr_id], references: [pr_id], onDelete: Cascade, onUpdate: NoAction)
   notifications    notifications[]
   product_watchers product_watchers[]
 
@@ -52,9 +53,9 @@ model messages {
   msg_type                          messagetype?   @default(chat)
   is_read                           Boolean?       @default(false)
   created_at                        DateTime?      @default(now()) @db.Timestamptz(6)
-  conversations                     conversations? @relation(fields: [conv_id], references: [conv_id], onDelete: NoAction, onUpdate: NoAction)
-  users_messages_receiver_idTousers users?         @relation("messages_receiver_idTousers", fields: [receiver_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
-  users_messages_sender_idTousers   users?         @relation("messages_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  conversations                     conversations? @relation(fields: [conv_id], references: [conv_id], onDelete: Cascade, onUpdate: NoAction)
+  users_messages_receiver_idTousers users?         @relation("messages_receiver_idTousers", fields: [receiver_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  users_messages_sender_idTousers   users?         @relation("messages_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 }
 
 model pharmacies {
@@ -85,7 +86,7 @@ model pharmacy_guards {
   ph_id      String?     @db.Uuid
   guard_date DateTime    @db.Date
   type       guard_type
-  pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  pharmacies pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([ph_id, guard_date])
 }
@@ -99,7 +100,7 @@ model pharmacy_standard_hours {
   morning_close DateTime?   @db.Time(6)
   evening_open  DateTime?   @db.Time(6)
   evening_close DateTime?   @db.Time(6)
-  pharmacies    pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: NoAction, onUpdate: NoAction)
+  pharmacies    pharmacies? @relation(fields: [ph_id], references: [ph_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([ph_id, day_of_week])
 }
@@ -190,7 +191,7 @@ model publicapi_clients {
 
 model files {
   id                             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sender_id                      String       @db.Uuid
+  sender_id                      String?      @db.Uuid
   receiver_id                    String?      @db.Uuid
   title                          String       @default("untitled")
   extension                      String       @default("")
@@ -199,7 +200,7 @@ model files {
   media_type                     String
   created_at                     DateTime?    @default(now()) @db.Timestamp(6)
   users_files_receiver_idTousers users?       @relation("files_receiver_idTousers", fields: [receiver_id], references: [user_id], onUpdate: NoAction)
-  users_files_sender_idTousers   users        @relation("files_sender_idTousers", fields: [sender_id], references: [user_id], onDelete: SetNull, onUpdate: NoAction)
+  users_files_sender_idTousers   users?       @relation("files_sender_idTousers", fields: [sender_id], references: [user_id], onUpdate: NoAction)
   pharmacies                     pharmacies[]
   users_users_avatar_idTofiles   users[]      @relation("users_avatar_idTofiles")
 }
