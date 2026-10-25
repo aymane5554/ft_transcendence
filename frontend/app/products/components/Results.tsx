@@ -19,7 +19,6 @@ export default function Results({
 
   const [current, setCurrent] = useState<Medicament | null>(null)
 
-   console.log(displayMedicaments)
   return (
     <>
       <div className="hidden md:flex justify-between">
