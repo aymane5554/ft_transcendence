@@ -220,17 +220,6 @@ export class ListedProductsService {
             }
         });
 
-        // try{
-        //     const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
-        //         { method: 'post', body: JSON.stringify({ lpr_id: insert.id, message: `${product.name} Is In Stock` })});
-
-        //     if (!notif.ok)
-        //         throw new Error();
-        // }catch (err: unknown)
-        // {
-        //     console.log("notif failed");
-        // }
-
         return insert;
     } 
 
@@ -333,7 +322,19 @@ export class ListedProductsService {
     async UpdateListedProduct(id: string, body: UpdateListedProduct_dto, ph_id: string): Promise<listed_products>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: id, ph_id: ph_id }
+            where: { id: id, ph_id: ph_id },
+            select: {
+                products: {
+                    select: {
+                        name: true
+                    }
+                },
+                pharmacies: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
         });
 
         if (!lp_check)
@@ -348,13 +349,42 @@ export class ListedProductsService {
             }
         })
 
+        try{
+
+            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+                {
+                    method: 'post',
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "" },
+                    body: JSON.stringify({ lpr_id: id, message: `${lp_check[0].products.name} 
+                    ${ update.quantity > 0 ? (update.quantity > 10 ? "Is In Stock" : "Is About To Be Out Of Stock") : "Is Out Of Stock"} At ${lp_check[0].pharmacies.name}` })
+        });
+
+            if (!notif.ok)
+                throw new Error();
+        }catch (err: any)
+        {
+            console.log("[notif failed]:" + err.name);
+        }
+
         return update;
     }
 
     async unlistProduct(id: string, ph_id: string) : Promise<{}>
     {
         const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: id, ph_id: ph_id }
+            where: { id: id, ph_id: ph_id },
+            select: {
+                products: {
+                    select: {
+                        name: true
+                    }
+                },
+                pharmacies: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
         });
 
         if (!lp_check)
@@ -366,6 +396,23 @@ export class ListedProductsService {
                 ph_id: ph_id
             }
         })
+
+
+        try{
+
+            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+                {
+                    method: 'post',
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "" },
+                    body: JSON.stringify({ lpr_id: id, message: `${lp_check[0].products.name} Is Not Avalaibale Anymore In ${lp_check[0].pharmacies.name}`})
+        });
+
+            if (!notif.ok)
+                throw new Error();
+        }catch (err: any)
+        {
+            console.log("[notif failed]:" + err.name);
+        }
 
         return {}
     }
