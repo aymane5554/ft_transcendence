@@ -11,8 +11,15 @@ export default async function BroadcastNotif(req: AuthRequest, res: Response) {
   if (!internalHeader || internalHeader !== process.env.INTERNAL_SECRET_NOTIF) {
     return res.status(401).json({ message: "invalid or missing header" });
   }
-  if (!prId || !message)
-    return res.status(400).json({ message: "invalid or empty request body" });
+  if (
+    !prId ||
+    typeof message !== "string" ||
+    message.length > 300 ||
+    message.trim().length === 0
+  )
+    return res
+      .status(400)
+      .json({ message: "invalid prId or notification message" });
   if (!u_id || !role) return res.status(401).json({ message: "Unauthorized" });
   if (role != "pharmacy") {
     return res.status(403).json({ message: "Forbidden" });
@@ -45,7 +52,7 @@ export default async function BroadcastNotif(req: AuthRequest, res: Response) {
     const created = await prisma.notifications.createManyAndReturn({
       data: subs.map((sub) => ({
         user_id: sub.user_id,
-        message,
+        message: message.trim(),
         lpr_id: prId,
       })),
     });
@@ -53,11 +60,11 @@ export default async function BroadcastNotif(req: AuthRequest, res: Response) {
     for (const n of created) {
       io.to(`user: ${n.user_id}`).emit("notification", {
         id: n.id,
-        message: message,
+        message: message.trim(),
         lpr_id: n.lpr_id,
       });
     }
-    res.sendStatus(204);
+    res.status(200).json({ message: "success" });
   } catch {
     return res.status(500).json({ message: "server error" });
   }

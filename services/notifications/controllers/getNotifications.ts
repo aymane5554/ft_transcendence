@@ -14,13 +14,15 @@ export default async function getNotifications(
   try {
     const notif = await prisma.notifications.findMany({
       where: { user_id: userId },
-      orderBy: { created_at: "desc" },
-      take: 20,
+      orderBy: [{ created_at: "desc" }, { id: "desc" }],
+      take: 21,
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     });
+    const hasMore = notif.length > 20;
+    const results = hasMore ? notif.slice(0, 20) : notif;
     res.status(200).json({
-      notif,
-      nextCursor: notif.length === 20 ? notif[notif.length - 1].id : null,
+      notif: results,
+      nextCursor: hasMore ? notif[notif.length - 1].id : null,
     });
   } catch {
     res.status(500).json({ message: "server error" });

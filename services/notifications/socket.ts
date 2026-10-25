@@ -3,12 +3,15 @@ import jwt from "jsonwebtoken";
 import { parse } from "cookie";
 import { Server as httpServer } from "http";
 import fs from "fs";
+import prisma from "./prisma";
+import { redisClient } from "./redis";
 
 let pubkey = fs.readFileSync("/usr/keys/public-key.pem", "utf-8");
 let io: Server | null = null;
 
 interface payloadtype extends jwt.JwtPayload {
   user_id: string;
+  purpose: string;
   role: string;
 }
 
@@ -20,21 +23,33 @@ export function initSocket(s: httpServer) {
       credentials: true,
     },
   });
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const c = parse(socket.handshake.headers.cookie ?? "");
     const token = c.access_token;
     if (!token) {
       return next(new Error("Unauthorized"));
     }
     try {
+      const redis_check = await redisClient.exists(`blacklist:${token}`);
+      if (redis_check) return next(new Error("Invalid token"));
+
+      const db_check = await prisma.blacklisted_tokens.findUnique({
+        where: { token },
+      });
+      if (db_check) return next(new Error("Invalid database"));
+
       const payload = jwt.verify(token, pubkey, {
         algorithms: ["RS256"],
       }) as payloadtype;
-      const userId = payload.user_id;
-      socket.data.user_id = userId;
+
+      if (!payload.user_id || payload.purpose !== "access" || !payload.exp) {
+        return next(new Error("Invalid token"));
+      }
+
+      socket.data.user_id = payload.user_id;
       next();
-    } catch {
-      console.log("error: something went wrong");
+    } catch (error) {
+      console.error("Socket authentication failed:", error);
       next(new Error("Unauthorized"));
     }
   });
