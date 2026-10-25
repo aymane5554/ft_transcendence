@@ -5,8 +5,12 @@ import { getIO } from "../socket";
 
 export default async function BroadcastNotif(req: AuthRequest, res: Response) {
   const { prId, message } = req.body;
+  const internalHeader = req.header("x-internal-secret");
   const role = req.user?.role;
   const u_id = req.user?.id;
+  if (!internalHeader || internalHeader !== process.env.INTERNAL_SECRET_NOTIF) {
+    return res.status(401).json({ message: "invalid or missing header" });
+  }
   if (!prId || !message)
     return res.status(400).json({ message: "invalid or empty request body" });
   if (!u_id || !role) return res.status(401).json({ message: "Unauthorized" });

@@ -45,7 +45,7 @@ export default async function AuthMiddleware(
     if (!u_id || !tokenPayload.role || !tokenPayload.purpose) {
       return res.status(400).json({ message: "invalid token" });
     }
-    console.log(tokenPayload.purpose);
+    
     if (tokenPayload.purpose !== "access")
       return res.status(403).json({ message: "forbidden" });
     req.user = {
