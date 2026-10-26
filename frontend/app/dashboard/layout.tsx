@@ -27,7 +27,7 @@ export default async function dashboardLayout({
       <div className="flex flex-col md:flex-row">
         <SideBar route={'/login'} />
         <MobileTopBar />
-        <div className="flex-1 pb-24 md:pb-0 bg-[#F8F9FA]">
+        <div className="flex-1 pb-24 md:pb-0 bg-[#F8F9FA] min-w-0">
           <Suspense>
             {children}
           </Suspense>

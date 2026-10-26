@@ -74,7 +74,7 @@ export default async function Home() {
                 ))}
             </div>
 
-            <div className="sm:mx-10 flex flex-col rounded-xl border border-slate-200 bg-white sm:min-h-[300px] bg-no-repeat bg-center bg-cover p-6 shadow-sm bg-[url('/map-background.jpeg')]">
+            <div className="sm:mx-5 flex flex-col rounded-xl border border-slate-200 bg-white sm:min-h-[300px] bg-no-repeat bg-center bg-cover p-6 shadow-sm bg-[linear-gradient(to_right,white_30%,transparent_60%),url('/map.png')]">
                 <h3 className="mt-4 text-3xl font-bold text-slate-900">
                     Pharmacy finder
                 </h3>
@@ -135,7 +135,7 @@ export default async function Home() {
                 </div>
             ))}
             </div>
-            <div className="sm:rounded-2xl mt-8 sm:mx-10 bg-slate-900 flex flex-col p-6 text-white bg-[url('/chat-background.jpeg')] min-h-[200px] bg-cover bg-center bg-no-repeat min-h-[220px]">
+            <div className="sm:rounded-2xl mt-8 sm:mx-5 bg-slate-900 flex flex-col p-6 text-white bg-[url('/chat-background.jpeg')] min-h-[200px] bg-cover bg-center bg-no-repeat min-h-[220px]">
                     <h3 className="mt-4 text-3xl font-bold">
                         Pharmacist consult
                     </h3>

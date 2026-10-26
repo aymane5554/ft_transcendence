@@ -165,7 +165,7 @@ export default function Listing_products() {
     };
 
     return (
-        <div className="flex-1 min-h-screen">
+        <div className="flex-1 min-h-screen min-w-0">
             <Template>
                 <Filtermodal filtermodal={filtermodal} setFiltermodal={setFiltermodal} filterparam={filterparam} setFilterparam={setFilterparam}/>
                 <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
@@ -175,14 +175,14 @@ export default function Listing_products() {
                 <ConfirmationModal confirmmodal={confirmclear} setConfirmmodal={setConfirmclear} func={clearListedProducts} id={'-1'} setId={setDeleteid} message="Please confirm the deletion of all listed products"/>
 
                 <div className="flex flex-col md:flex-row md:items-center flex-wrap justify-between gap-4 px-6 min-[3840px]:px-32 mb-6">
-                    <div className="flex items-center gap-4 w-full md:w-auto flex-1 min-w-80">
+                    <div className="flex items-center gap-4 w-full md:w-auto flex-1 min-w-0 sm:min-w-80">
                             <input
                                 autoFocus
                                 type="text"
                                 value={search}
                                 onChange={(e: any) => setSearch(e.target.value)}
                                 placeholder="Search by product name..."
-                                className={`w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-2xl max-w-2xl ${poppins.className}`}
+                                className={`w-full h-12 border border-gray-300  px-3 py-2 text-sm bg-white rounded-2xl max-w-2xl ${poppins.className} `}
                                 />
                         <button className="flex items-center justify-center h-12 w-12 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--tertiary) hover:border-(--tertiary) transition-colors cursor-pointer"
                             onClick={() => {
@@ -215,18 +215,18 @@ export default function Listing_products() {
                     </button>
                 </div>
 
-                <div className="mx-6  min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
-                    <div className="overflow-x-auto lg:overflow-hidden">
-                        <table className="w-full text-left border-collapse">
+                <div className="mx-6 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
+                    <div className="w-full overflow-x-auto">
+                        <table className="w-full min-w-[750px] text-left border-collapse">
                             <thead>
                                 <tr className={`${poppins.className} border-b border-gray-200`}>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider pl-2 min-w-21">Product Name</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Category</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider min-w-21">Status</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-4 min-w-21">Quantity</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right min-w-21">Price</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-center min-w-21">Verified</th>
-                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right pr-2 min-w-21">Actions</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider px-2 min-h-30">Product Name</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider px-2 min-h-30">Category</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider px-2 min-h-30">Status</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right px-2 min-h-30">Quantity</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right px-2 min-h-30">Price</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-center px-2 min-h-30">Verified</th>
+                                    <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider text-right px-2 min-h-30">Actions</th>
                                 </tr>
                             </thead>
                             <motion.tbody 
