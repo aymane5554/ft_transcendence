@@ -321,10 +321,6 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
 
         freed = sum(f.file_size for f in existing)
         await adjust_storage(db, user_id, len(contents) - freed)
-
-        for f in existing:
-            old_paths.append(file_path(f.file_type, f.id, f.extension))
-            await db.delete(f)
         new_row = Files(
             id=new_id,
             sender_id=user_id,
@@ -345,6 +341,9 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
             await db.execute(
                 update(Pharmacies).where(Pharmacies.user_id == user_id).values(ph_avatar_id=new_id)
             )
+        for f in existing:
+            old_paths.append(file_path(f.file_type, f.id, f.extension))
+            await db.delete(f)
         await db.commit()          
         committed = True
     except Exception as e:

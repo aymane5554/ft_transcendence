@@ -43,7 +43,7 @@ CREATE TABLE files (
 
 ALTER TABLE users
 ADD CONSTRAINT users_avatar_id_fkey
-FOREIGN KEY (avatar_id) REFERENCES files(id);
+FOREIGN KEY (avatar_id) REFERENCES files(id) ON DELETE SET NULL;
 
 CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
 
@@ -60,7 +60,7 @@ CREATE TABLE pharmacies (
     region VARCHAR,
     city VARCHAR,
     views INTEGER DEFAULT 0 NOT NULL,
-    ph_avatar_id UUID REFERENCES files(id),
+    ph_avatar_id UUID REFERENCES files(id) ON DELETE SET NULL,
     status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

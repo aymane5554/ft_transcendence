@@ -44,29 +44,23 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     }, [messages]);
 
     useEffect(() => {
-        if (!messageListRef.current || loadingRef.current)
+        const messageList = messageListRef.current;
+        if (!messageList)
             return;
-        loadingRef.current = true;
-        messageListRef.current.addEventListener("scroll", async () => {
-            if (!messageListRef.current)
-                return;
-            if (messageListRef.current.scrollTop <= 0) {
+        const handleScroll = async () => {
+            if (messageList.scrollTop <= 0 && !loadingRef.current) {
+                loadingRef.current = true;
                 setIsLoading(true);
 
                 let cachedMessages: Message[] = [];
                 let limit = 20;
 
-                let lastMessageId;
+                let lastMessageId = "";
                 let lastMessageTimestamp;
-                if (!messagessRef.current.has(conversation.id))
-                {
-                    lastMessageId = undefined;
-                    lastMessageTimestamp = undefined;
-                }
-                else
-                {
-                    lastMessageId = messagessRef.current.get(conversation.id)?.[0]?.id;
-                    lastMessageTimestamp = messagessRef.current.get(conversation.id)![0].timestamp;
+                const currentMessages = messagessRef.current.get(conversation.id) || [];
+                if (currentMessages.length > 0) {
+                    lastMessageId = currentMessages[0].id;
+                    lastMessageTimestamp = currentMessages[0].timestamp;
                 }
                 cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp, limit, dbRef.current as IDBPDatabase<ChatDB>);
                 limit -= cachedMessages.length;
@@ -86,7 +80,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 }
                 if (cachedMessages.length > 0)
                     lastMessageId = "&last_message_id=" + cachedMessages[0].id;
-                else if (messagessRef.current.has(conversation.id) && messagessRef.current.get(conversation.id)!.length > 0)
+                else if (currentMessages.length > 0)
                     lastMessageId = "&last_message_id=" + messagessRef.current.get(conversation.id)![0].id;
                 const response = await fetch(API_BASE + `/previous_messages/${conversation.id}?limit=${limit}${lastMessageId}`, {
                     method: "GET",
@@ -116,8 +110,10 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     setIsLoading(false);
                 }
             }
-        })
-    }, []);
+        };
+        messageList.addEventListener("scroll", handleScroll);
+        return () => messageList.removeEventListener("scroll", handleScroll);
+    }, [conversation.id]);
 
     useEffect(() => {
         const is_scroll = (messageListRef.current && messageListRef.current.scrollHeight > messageListRef.current.clientHeight)

@@ -86,20 +86,17 @@ export default function Home() {
 
   useEffect(() => {
     convRef.current = conversation;
-  
+    if (conversation == null) return;
     const params = new URLSearchParams(searchParams.toString());
-    if (convRef.current != null) {
-      params.set('conversation', convRef.current.id);
-    } else {
-      params.delete('conversation');
-    }
-
+    params.set('conversation', conversation.id);
     router.replace(`${pathname}?${params.toString()}`);
-  }, [conversation]);
+  }, [conversation, pathname, router, searchParams]);
 
   useEffect(() => {
-      setConversation(conversations.find(conv => conv.id === convIdFromParams) || null);
-    }, [conversations]);
+      if (!convIdFromParams) return;
+      const matchingConversation = conversations.find(conv => conv.id === convIdFromParams);
+      if (matchingConversation) setConversation(matchingConversation);
+    }, [conversations, convIdFromParams]);
 
   useEffect(() => {
       const handleResize = () => {
