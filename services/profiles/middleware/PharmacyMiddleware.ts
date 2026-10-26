@@ -17,7 +17,7 @@ export default async function PharmacyMiddleware(
   const role = req.user?.role;
   try {
     if (role != "pharmacy") {
-      res.json({ message: "UnAuthorized" }).status(403);
+      res.status(403).json({ message: "forbidden" });
       return;
     }
     const Pharmacy = await prisma.pharmacies.findUnique({

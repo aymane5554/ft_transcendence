@@ -52,6 +52,7 @@ export default async function updatePharmacy(
     if (!updated) {
       return res.status(404).json({ message: "cannot update profile" });
     }
+    return res.status(200).json(updated);
   } catch (error) {
     console.log(error);
     if (error instanceof ZodError) {

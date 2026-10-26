@@ -54,6 +54,7 @@ export default async function updateUser(req: AuthRequest, res: Response) {
 
     if (!updated) {
       res.status(401).json({ message: "pharmacy not found" });
+      return;
     }
 
     res.status(200).json({ message: "user profile updated succefuly" });

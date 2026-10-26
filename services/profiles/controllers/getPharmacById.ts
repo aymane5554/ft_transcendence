@@ -1,8 +1,18 @@
 import { type Request, type Response } from "express";
 import prisma from "../prisma";
+import z from "zod";
+
+const uuidSchema = z.uuid();
 
 export default async function getPharmacyById(req: Request, res: Response) {
   const id = req.params.id as string;
+  if (!id) {
+    return res.status(400).json({ message: "invalid path param" });
+  }
+  const result = uuidSchema.safeParse(id);
+  if (!result.success) {
+    return res.status(400).json({ message: "invalid uuid format" });
+  }
   try {
     const pharmacy = await prisma.pharmacies.findUnique({
       where: { ph_id: id },

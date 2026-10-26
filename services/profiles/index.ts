@@ -1,12 +1,12 @@
 import "dotenv/config";
-import express, { type Express, type Request, type Response } from "express";
+import express, { type Express } from "express";
 import { usersRouter } from "./routes/usersRouter";
 import { pharmacyRouter } from "./routes/pharmacyRouter";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { redisClient } from "./redis";
 
-const PORT = process.env.PORT_PROFILE || 8000;
+const PORT = process.env.PORT_PROFILES || 8000;
 
 const app: Express = express();
 app.use(
