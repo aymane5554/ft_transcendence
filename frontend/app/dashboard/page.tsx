@@ -83,7 +83,7 @@ export default function Home() {
             const json = await response.json();
 
             if (!response.ok) {
-                set_toast(json.message ?? json.error.message ?? 'Somthing Went Wrong', 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return;
             }
 
@@ -133,7 +133,7 @@ export default function Home() {
                 <div className="w-full flex flex-col lg:flex-row items-stretch justify-between px-6 min-[3840px]:px-32 gap-6 2xl:gap-15 min-[3840px]:gap-30">
 
                     <div className="bg-white border border-gray-300 flex-1 rounded-3xl p-6 2xl:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
-                        onClick={() => { router.push("/dashboard/messages"); }}>
+                        onClick={() => { router.push("/chat"); }}>
                         <div className={`${poppins.className} flex items-center justify-between mb-4`}>
                             <h1 className="text-lg 2xl:text-xl font-bold">Messages</h1>
                             <span className="text-(--tertiary) bg-gray-100 p-2 rounded-full"><HiOutlineEnvelope size={20} /></span>

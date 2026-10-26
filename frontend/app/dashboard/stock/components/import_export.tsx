@@ -115,7 +115,7 @@ export default function Exportimportstock({
         const json = await upload.json();
         if (!upload.ok)
         {
-          set_toast(json.error.message || 'Couldn\'t Your files Import The File', 0);
+          set_toast(json.message || 'Couldn\'t Your files Import The File', 0);
           return;
         }
 

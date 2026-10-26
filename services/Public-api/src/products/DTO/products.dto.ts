@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { IsInt, IsOptional, Min, IsString, IsNotEmpty, IsNumber, IsBoolean, Matches } from 'class-validator';
 
 export class Products_query_dto
@@ -51,6 +51,7 @@ export class products_dto
     is_reimbursable?: boolean = false;
 
     @IsOptional()
+    @Transform(({ value }) => (value ? value.toString() : null))
     amm_number?: string | null;
     
     @IsOptional()

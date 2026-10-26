@@ -54,7 +54,7 @@ export default function Listing_products() {
 
             if (!res.ok)
             {
-                set_toast(json.error.message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return; 
             }
 
@@ -103,7 +103,7 @@ export default function Listing_products() {
             if (!res.ok)
             {
                 const json = await res.json();
-                set_toast(json.error.message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return ;
             }
 
@@ -127,7 +127,7 @@ export default function Listing_products() {
             if (!res.ok)
             {
                 const json = await res.json();
-                set_toast(json.error.message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return ;
             }
 

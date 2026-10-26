@@ -20,9 +20,8 @@ export class HttpExceptionFilter implements ExceptionFilter
         console.error(exception);
 
         response.status(status).json({
-            success: false,
-            timestamp: new Date().toISOString(),
             error: message,
+            timestamp: new Date().toISOString(),
         });
     }
 }

@@ -1,17 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { pharmacy_standard_hoursPayload } from '@prisma/client';
 import { toMilitaryTime } from '../pharmacies_standard_hours/pharmacies_standard_hours.service';
-
-export interface conversations {
-    convId: string | null;
-    senderId: string | null;
-    name: string;
-    initials: string;
-    rawtime: Date | null;
-    preview: string;
-    unread: boolean;
-}
 
 export interface todayschedulepayload
 {
@@ -26,7 +15,6 @@ export interface overview_data
     inStockCount: number;
     outOfStockCount: number;
     unreadMessages: number;
-    conversations: conversations[];
     isOnGuardToday: boolean;
     schedule: todayschedulepayload | null;
 }
@@ -68,21 +56,6 @@ export class OverviewService {
         })
         
         const guard_duty = !guardduty ? false : true;
-        
-        const messages = await this.prisma.messages.findMany({
-            where: { receiver_id: user_id },
-            distinct: ['conv_id'],
-            orderBy: { created_at: 'desc' },
-            take: 5,
-            include: {
-                users_messages_sender_idTousers: {
-                    select: {
-                        first_name: true,
-                        last_name: true,
-                    }
-                }
-            }
-        });
 
         const today_num = new Date().getDay() - 1;
         const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
@@ -104,28 +77,12 @@ export class OverviewService {
             evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
         } : null)
 
-        let conversations_array = messages.map( message => {
-            const firstName = message.users_messages_sender_idTousers?.first_name ?? '';
-            const lastName = message.users_messages_sender_idTousers?.last_name ?? '';
-            const initials = `${firstName[0].toUpperCase()}${lastName[0].toUpperCase()}` || `??`;
-
-            return {
-                convId: message.conv_id,
-                senderId: message.sender_id,
-                name: `${firstName} ${lastName}`.trim() || 'Unknown',
-                initials: initials,
-                rawtime: message.created_at,
-                preview: message.msg,
-                unread: !message.is_read,
-            }; 
-        });
 
         return {
             totalManaged: listedProductcount,
             inStockCount: listproduct_ins_count,
             outOfStockCount: listproduct_ofs_count,
             unreadMessages: unreadmessages,
-            conversations: conversations_array,
             isOnGuardToday: guard_duty,
             schedule: todayshedule
         }
