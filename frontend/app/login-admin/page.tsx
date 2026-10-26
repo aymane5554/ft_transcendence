@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { FiLock, FiMail, FiArrowRight, FiLoader, FiEye, FiEyeOff } from "react-icons/fi"
+import { FiLock, FiMail, FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi"
 import Image from 'next/image';
 import Logo from '@/public/logo.png';
 import { set_toast } from '@/utils/toast'
@@ -20,13 +20,9 @@ export default function AdminLogin() {
 
     useEffect(()=> {
         async function verify_token() {
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                if (response.ok)
-                    router.push('/admin')
-            } catch (error) {
-                console.log(error)
-            }
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+            if (response.ok)
+                router.push('/admin/users')
         }
         verify_token()
     }, [])
@@ -64,7 +60,6 @@ export default function AdminLogin() {
                     <p className="mt-2 text-sm text-gray-600">Manage users, pharmacies and products.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
-                    {/* Email */}
                     <div className="flex flex-col gap-1.5 w-full">
                         <p className="text-sm font-bold text-gray-500">Email Address</p>
                         <div className="relative flex items-center">
@@ -77,7 +72,6 @@ export default function AdminLogin() {
                             />
                         </div>
                     </div>
-                    {/* Password */}
                     <div className="flex flex-col gap-1.5 w-full mt-0">
                         <div className="flex justify-between items-center w-full">
                             <p className="text-sm font-bold text-gray-500">Password</p>

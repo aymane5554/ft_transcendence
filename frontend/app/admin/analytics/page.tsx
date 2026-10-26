@@ -4,7 +4,7 @@ import DashTile from "../../../components/DashTitle"
 import { useEffect, useState } from 'react'
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
-import { poppins, inter } from "../ui/fonts"
+import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import { HiOutlineClock } from "react-icons/hi2";
@@ -33,7 +33,6 @@ interface Stats {
 }
 
 export default function AnalyticsDashboard() {
-    
     const router = useRouter()
 
     const [stats, setStats] = useState<Stats | null>(null)
@@ -47,8 +46,49 @@ export default function AnalyticsDashboard() {
     const [cities, setCities] = useState<{label: string, total: number}[]>([])
 
     const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
+    
+    async function export_csv()
+    {
+        try{
+            const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
 
-    const [pageVerified, setPageVerified] = useState<boolean>(false)
+            if (!res.ok)
+           {
+               set_toast("Failed to Export Data", 0);
+                return ;
+           }
+           
+           const file = await res.blob();
+           const url = window.URL.createObjectURL(file);
+           
+           const link = document.createElement('a');
+           link.href = url;
+           link.download = 'analytics.csv';
+           link.click();
+           
+           link.remove();
+           window.URL.revokeObjectURL(url);
+        }catch (err: any)
+        {
+            set_toast("Failed to Export Data", 0);
+        }
+    }
+    
+    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
+        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
+            (data: any) => {
+                setProductsStats(data.listedProductsStats)
+            }
+        )
+    }
+    
+    function getCitiesStats(getCitiesStatsRegion: string) {
+        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
+            (data: any) => {
+                setCities(data.cities)
+            }
+        )
+    }
 
     function onStats(data: any) {
         setStats(data)
@@ -60,7 +100,21 @@ export default function AnalyticsDashboard() {
         setRegion('Tanger-Tetouan-Al Hoceima')
     }
 
-    function onError(error: any) { set_toast(error, 0) }
+    function onException(error: any) { set_toast(error, 0) }
+
+    function onError(error: any) {
+        console.log(error)
+        set_toast(error.message, 0)
+        router.push('/login-admin')
+    }
+
+    async function onDisconnect(reason: any) {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+        if (!response.ok)
+            router.push('/login-admin')
+        else
+            socket.connect()
+    }
 
     function getStats() {
         socket.emit('analytics',
@@ -73,84 +127,40 @@ export default function AnalyticsDashboard() {
             }
         )
     }
-
-    async function export_csv()
-    {
-        try{
-           const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
-
-           if (!res.ok)
-           {
-               set_toast("Failed to Export Data", 0);
-                return ;
-           }
-
-           const file = await res.blob();
-           const url = window.URL.createObjectURL(file);
-
-           const link = document.createElement('a');
-           link.href = url;
-           link.download = 'analytics.csv';
-           link.click();
-
-           link.remove();
-           window.URL.revokeObjectURL(url);
-        }catch (err: any)
-        {
-            set_toast("Failed to Export Data", 0);
-        }
-    }
-
-    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
-        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
-            (data: any) => {
-                setProductsStats(data.listedProductsStats)
-            }
-        )
-    }
-
-    function getCitiesStats(getCitiesStatsRegion: string) {
-        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
-            (data: any) => {
-                setCities(data.cities)
-            }
-        )
-    }
-
+    
     useEffect(() => {
         async function connectionInit() {
             try {
-                if (!pageVerified) {
-                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                    if (!response.ok) {
-                        router.push('/login-admin')
-                        return false
-                    }
-                    socket.connect()
-                    socket.on('connect', getStats)
-                    socket.on('data', onStats)
-                    socket.on('exception', onError)
-                    setPageVerified(true)
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                if (!response.ok) {
+                    router.push('/login-admin')
+                    return
                 }
-                return true
+                socket.on('connect', getStats)
+                socket.on('data', onStats)
+                socket.on('exception', onException)
+                socket.on('connect_error', onError)
+                socket.on('disconnect', onDisconnect)
+                socket.connect()
             } catch {}
         }
         connectionInit()
-
+        
         return () => {
             socket.off('connect')
             socket.off('data')
             socket.off('exception')
+            socket.off('connect_error')
+            socket.off('disconnect')
             socket.disconnect()
         }
     }, [])
 
     useEffect(() => {
-        if (pageVerified)
-            getCitiesStats(region)
+        getCitiesStats(region)
     }, [region])
 
-    if(pageLoading)
+    if (pageLoading)
         return <AnalyticsSkeleton />
 
     return (

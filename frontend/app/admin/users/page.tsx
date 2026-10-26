@@ -1,7 +1,7 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../ui/nav_comps/searchBar'
+import  SearchBar from '../ui/SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
@@ -9,7 +9,7 @@ import { TbTrash } from "react-icons/tb";
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
-import { poppins, inter } from "../ui/fonts"
+import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
@@ -55,8 +55,6 @@ export default function UsersDashboard() {
     const [newRole, setNewRole] = useState('')
 
     const [requestUserId, setRequestUserId] = useState<string>('')
-
-    const [pageVerified, setPageVerified] = useState<boolean>(false)
     
     const roleColor = (role: string) =>
         role === 'client' ? 'bg-gray-400 text-white' :
@@ -67,17 +65,14 @@ export default function UsersDashboard() {
     useEffect(() => {
         async function verifyToken() {
             try {
-                if (!pageVerified) {
-                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                    const data = await response.json()
-                    if (!response.ok) {
-                        set_toast(data.message, 0)
-                        router.push('/login-admin')
-                        return false
-                    }
-                    setRequestUserId(data.id)
-                    setPageVerified(true)
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const data = await response.json()
+                if (!response.ok) {
+                    set_toast(data.message, 0)
+                    router.push('/login-admin')
+                    return false
                 }
+                setRequestUserId(data.id)
                 fetchUsers()
                 return true
             } catch {}

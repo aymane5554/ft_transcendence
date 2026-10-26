@@ -18,13 +18,9 @@ export default function ForgotPassword() {
 
     useEffect(()=> {
         async function verify_token() {
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
-                if (response.ok)
-                    router.push('/')
-            } catch(error) {
-                console.log(error)
-            }
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
+            if (response.ok)
+                router.push('/')
         }
         verify_token()
     }, [])

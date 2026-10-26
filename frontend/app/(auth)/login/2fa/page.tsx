@@ -17,17 +17,13 @@ export default function twofaPage() {
 
 	useEffect(() => {
 		async function verifyTokens() {
-			try {
-				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
-				if (firstResponse.ok)
-					return router.push('/')
-				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
-				if (!secondResponse.ok)
-					return router.push('/login')
-				settokenstatus('valid')
-			} catch (error) {
-				console.log(error);
-			}
+			const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
+			if (firstResponse.ok)
+				return router.push('/')
+			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
+			if (!secondResponse.ok)
+				return router.push('/login')
+			settokenstatus('valid')
 		}
 		verifyTokens();
 	}, [])

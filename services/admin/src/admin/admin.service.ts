@@ -31,7 +31,6 @@ export class AdminService {
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        console.log(requestUser)
         return {
             message: 'token is valid',
             role: requestUser.role,
@@ -195,7 +194,7 @@ export class AdminService {
                 where: { user_id: user.user_id },
                 data: {
                     deleted_by_admin: true,
-                    delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
+                    delete_at: new Date(Date.now() + (24 * 60 * 60 * 1000))
                 }
             })
             return { message: 'User deleted successfully' }
@@ -485,9 +484,10 @@ export class AdminService {
             const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword, admin.password)
             if (!passwordCheck)
                 throw new UnauthorizedException('Password incorrect')
+            const newHashedPassword = await bcrypt.hash(dto.newPassword, 10)
             await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
-                data: { password: dto.newPassword }
+                data: { password: newHashedPassword }
             })
             return { message: 'Password changed successfully' }
         } catch(error) {
@@ -609,6 +609,7 @@ export class AdminService {
 
     async addProductsService(dto: AddProductDto) {
         try {
+            console.log(dto)
             if (!dto.reimbursable && dto.base_reimbursement)
                 throw new BadRequestException('Can\'t send base reimbursement without selecting reimbursable')
             else if (dto.reimbursable && !dto.base_reimbursement)
@@ -620,7 +621,7 @@ export class AdminService {
             const price = Number(dto.price)
             if (price < 0)
                 throw new BadRequestException('Price can\'t be negative')
-            this.prisma.products.create({
+            await this.prisma.products.create({
                 data: {
                     name: dto.name,
                     form: dto.form,
@@ -635,6 +636,7 @@ export class AdminService {
                     category: dto.category
                 }
             })
+            return { message: 'Product added successfully' }
         } catch(error) {
             console.log('[ADD PRODUCT ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError) {

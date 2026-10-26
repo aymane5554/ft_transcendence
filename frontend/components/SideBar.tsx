@@ -8,7 +8,7 @@ import { nls, nls_type } from './nav_comps/nls';
 import { useRouter, usePathname } from 'next/navigation';
 import { set_toast } from '@/utils/toast';
 import { useEffect, useState } from 'react';
-import { admin_nls } from '@/app/admin/ui/nav_comps/nls';
+import { admin_nls } from '@/app/admin/ui/nls';
 
 
 const Paths = [

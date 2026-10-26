@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
-import { poppins, inter } from "../ui/fonts"
+import { poppins, inter } from "@/tools/fonts"
 import "react-datepicker/dist/react-datepicker.css"
 import { FiUser, FiMail, FiPhone, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import { motion } from "framer-motion";
@@ -75,8 +75,6 @@ export default function AdminsDashboard() {
     const [requestUserFirstname, setRequestUserFirstname] = useState<string>('')
     const [requestUserLastname, setRequestUserLastname] = useState<string>('')
 
-    const [pageVerified, setPageVerified] = useState<boolean>(false)
-
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
     }, [region])
@@ -88,26 +86,18 @@ export default function AdminsDashboard() {
     useEffect(() => {
         async function verifyToken() {
             try {
-                if (!pageVerified) {
-                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                    const data = await response.json()
-                    if (!response.ok) {
-                        set_toast(data.message, 0)
-                        router.push('/login-admin')
-                        return false
-                    }
-                    setPageVerified(true)
-                    setRequestUserRole(data.role)
-                    setRequestUserId(data.id)
-                    setRequestUserEmail(data.email)
-                    setRequestUserFirstname(data.first_name)
-                    setRequestUserLastname(data.last_name)
-                    console.log(data.role)
-                    console.log(data.id)
-                    console.log(data.email)
-                    console.log(data.first_name)
-                    console.log(data.last_name)
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const data = await response.json()
+                if (!response.ok) {
+                    set_toast(data.message, 0)
+                    router.push('/login-admin')
+                    return false
                 }
+                setRequestUserRole(data.role)
+                setRequestUserId(data.id)
+                setRequestUserEmail(data.email)
+                setRequestUserFirstname(data.first_name)
+                setRequestUserLastname(data.last_name)
                 fetchAdmins()
                 return true
             } catch {}

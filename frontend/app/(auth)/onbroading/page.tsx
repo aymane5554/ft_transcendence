@@ -33,15 +33,11 @@ export default function Onbroaring() {
 
     useEffect(()=> {
         async function verify_token() {
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
-                if (response.ok)
-                    settokenstate('valid')
-                else
-                    settokenstate('invalid')
-            } catch (error) {
-                console.log(error)
-            }
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
+            if (response.ok)
+                settokenstate('valid')
+            else
+                settokenstate('invalid')
         }
         verify_token()
     }, [])

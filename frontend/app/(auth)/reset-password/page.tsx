@@ -23,20 +23,16 @@ export default function ResetPassword() {
 
     useEffect(() => {
         async function check_token() {
-            try {
-                if (!token) {
-                    settokenstatus('invalid')
-                    return
-                }
-                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-reset-password-token?token=${token}`)
-                if (!response.ok) {
-                    settokenstatus('invalid')
-                    return
-                }
-                settokenstatus('valid')
-            } catch(error) {
+            if (!token) {
                 settokenstatus('invalid')
+                return
             }
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-reset-password-token?token=${token}`)
+            if (!response.ok) {
+                settokenstatus('invalid')
+                return
+            }
+            settokenstatus('valid')
         }
         check_token()
     }, [])

@@ -1,14 +1,14 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../ui/nav_comps/searchBar'
+import  SearchBar from '../ui/SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
 import { TbTrash } from "react-icons/tb";
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
-import { poppins, inter } from "../ui/fonts"
+import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
 import "react-datepicker/dist/react-datepicker.css"
 import DatePicker from "react-datepicker"
@@ -77,8 +77,6 @@ export default function PharmaciesDashboard() {
     const [rejectMessage, setRejectMessage] = useState<string>('')
     const [cities, setCities] = useState<string[]>([])
 
-    const [pageVerified, setPageVerified] = useState<boolean>(false)
-
     useEffect(() => {
         if (region !== 'All regions')
             setCities(['All cities', ...moroccoRegions.get(region)!])
@@ -90,20 +88,15 @@ export default function PharmaciesDashboard() {
 
     useEffect(() => {
         async function verifyToken() {
-            try {
-                if (!pageVerified) {
-                    const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                    const data = await response.json()
-                    if (!response.ok) {
-                        set_toast(data.message, 0)
-                        router.push('/login-admin')
-                        return false
-                    }
-                    setPageVerified(true)
-                }
-                fetchPharmacies()
-                return true
-            } catch {}
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+            const data = await response.json()
+            if (!response.ok) {
+                set_toast(data.message, 0)
+                router.push('/login-admin')
+                return false
+            }
+            fetchPharmacies()
+            return true
         }
         verifyToken()
     }, [debouncedSearch, page])
@@ -418,15 +411,15 @@ export default function PharmaciesDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Inpe</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.inpe}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Rc</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.rc}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Patente</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.patente}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>

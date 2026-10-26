@@ -231,6 +231,9 @@ export class AddProductDto {
     @IsNotEmpty({ message: 'Form must not be empty' })
     form!: string
 
+    @Matches(/^[0-9]+ [a-zA-Z]+$/, {
+        message: 'please enter a valid dosage value'
+    })
     @IsString({ message: 'Dosage must be a string' })
     @IsOptional()
     dosage?: string

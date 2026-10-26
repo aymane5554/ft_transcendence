@@ -52,7 +52,7 @@ export class AuthService {
 
     async loginUsersService(dto: loginDto, response: Response) {
         try {
-            const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
+            let user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
                 throw new UnauthorizedException('Email or password incorrect')
             if (user.delete_at && user.deleted_by_admin)
@@ -63,8 +63,7 @@ export class AuthService {
             if (!password_check)
                 throw new UnauthorizedException('Email or password incorrect')
             if ((user.role === 'admin' || user.role === 'superadmin') && !user.enable_2fa) {
-                console.log('hello')
-                await this.prisma.users.update({
+                user = await this.prisma.users.update({
                     where: { user_id: user.user_id },
                     data: { enable_2fa: true }
                 })
@@ -256,6 +255,10 @@ export class AuthService {
                     throw new InternalServerErrorException('Something went wrong, try again later')
                 }
             }
+            if (user.delete_at && user.deleted_by_admin)
+                throw new UnauthorizedException('You can\'t login')
+            else if (user.delete_at && !user.deleted_by_admin)
+                await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const payload = {
                 user_id : user.user_id,
                 role: user.role,
