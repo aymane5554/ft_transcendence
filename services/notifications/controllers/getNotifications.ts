@@ -22,7 +22,7 @@ export default async function getNotifications(
     const results = hasMore ? notif.slice(0, 20) : notif;
     res.status(200).json({
       notif: results,
-      nextCursor: hasMore ? notif[notif.length - 1].id : null,
+      nextCursor: hasMore ? results[results.length - 1].id : null,
     });
   } catch(err: any) {
     res.status(500).json({ message: "server error" });
