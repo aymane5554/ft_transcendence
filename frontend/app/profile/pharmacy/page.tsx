@@ -186,7 +186,9 @@ export default function PharmacyPage() {
             }),
           },
         );
+        const data = await res.json();
         if (!res.ok) {
+          throw new Error("Failed to save pharmacy profile");
         }
       } catch (err) {
         console.log(err);
