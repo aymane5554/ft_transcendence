@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { products_dto, Products_query_dto } from './DTO/products.dto'
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class ProductsService {
@@ -14,7 +14,7 @@ export class ProductsService {
         const page = query.page ?? 1;
         const data = this.prisma.products.findMany({
             take: limit,
-            skip: (page - 1) + limit
+            skip: (page - 1) * limit
         })
 
         return data;
@@ -22,6 +22,11 @@ export class ProductsService {
 
     async getProductsByid(id: string)
     {
+        const check = await this.prisma.products.findUnique({
+            where: { pr_id: id },
+        });
+        if (!check)
+            throw new NotFoundException('Product not found');
         const data = this.prisma.products.findUnique({
             where: {pr_id: id}
         });

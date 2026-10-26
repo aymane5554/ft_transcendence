@@ -47,7 +47,7 @@ export class PrismaExceptionfilter implements ExceptionFilter
             );
 
         Response.status(status).json({
-            message,
+            message: message,
             timestamp: new Date().toISOString(),
         });
     }

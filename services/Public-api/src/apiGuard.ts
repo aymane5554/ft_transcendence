@@ -14,7 +14,7 @@ export class apiGuard implements CanActivate
         if (!api_token)
             throw new UnauthorizedException('Please Provide a valid token or contact admin');
 
-        const data = this.prisma.publicapi_clients.findUnique({
+        const data = await this.prisma.publicapi_clients.findUnique({
             where: {token: api_token}
         })
 

@@ -25,7 +25,7 @@
     - `manufacturer` (`string`): The manufacturer of the medicament `required`
     - `ppm_price` (`number`): The price of the medicament `required`
     - `is_reimbursable` (`boolean`): If the medicament is reimbursable by insurance `optional`, `Default: false`
-    - `amm_number` (`number`): Autorisation de Mise sur le Marché (the official registration number legally assigned to every pharmaceutical product) `required`
+    - `amm_number` (`string`): Autorisation de Mise sur le Marché (the official registration number legally assigned to every pharmaceutical product) `required`
     - `base_remboursement` (`number`): Refund percentage `required (if is_reimbursable is true)`
     - `tableau` (`string`: `A | B | C`): Category of medications based on their toxicity and addiction risk `optional`
 

@@ -137,7 +137,7 @@ export default function Listing_products() {
         if (!submit.ok)
         {
             const json = await submit.json();
-            set_toast(json.error.message, 0);
+            set_toast(json.message ?? 'Somthing Went Wrong', 0);
             return ;
         }
 

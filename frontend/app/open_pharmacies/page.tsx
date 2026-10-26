@@ -73,7 +73,7 @@ function PharmacyCardSkeleton() {
 
 export default function open_pharmacies()
 {
-    const [scity, setScity] = useState<string | null>('Agadir');
+    const [scity, setScity] = useState<string>('Agadir');
     const [ll, setLl] = useState<{ latitude: number; longitude: number }>({
         latitude: 30.381083,
         longitude: -9.485167,
@@ -96,7 +96,7 @@ export default function open_pharmacies()
         });
     }
 
-        const fetch_data = async (city: string | null) => {
+        const fetch_data = async (city: string) => {
 
         if (!city)
             set_toast('please enable location to use this functionality', 0);
@@ -149,7 +149,7 @@ export default function open_pharmacies()
                 address.village ??
                 address.municipality ??
                 address.county ??
-                null;
+                'Agadir';
     
             setScity(city)
             

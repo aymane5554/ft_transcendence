@@ -120,8 +120,7 @@ export default function Listing_products() {
                 if (!response.ok)
             {
                 const json = await response.json();
-                const err_message = json.error.message || "Somthing Went Wrong"
-                set_toast(err_message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 fetchTbale();
                 return ;
             }
@@ -142,7 +141,7 @@ export default function Listing_products() {
             if (!response.ok)
             {
                 const json = await response.json();
-                set_toast(json.error.message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return ;
             }
             setUpdate(prev => !prev);
@@ -159,7 +158,7 @@ export default function Listing_products() {
             if (!response.ok)
             {
                 const json = await response.json();
-                set_toast(json.error.message, 0);
+                set_toast(json.message ?? 'Somthing Went Wrong', 0);
                 return ;
             }
             setUpdate(prev => !prev);

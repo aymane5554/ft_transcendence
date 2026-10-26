@@ -326,7 +326,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       const json = await res.json();
       if (!res.ok)
       {
-        set_toast(json.message || json.error.message || 'Failed to add product.Please try again.', 0);
+        set_toast(json.message ?? 'Failed to add product.Please try again.', 0);
         return ;
       } 
 
