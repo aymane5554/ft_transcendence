@@ -156,7 +156,7 @@ CREATE TABLE notifications (
     id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     message    TEXT NOT NULL,
-    lpr_id      UUID REFERENCES listed_products(id) ON DELETE CASCADE,
+    lpr_id      UUID REFERENCES listed_products(id) ON DELETE SET NULL,
     is_read    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
