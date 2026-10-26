@@ -93,9 +93,9 @@ export default function PhPopUp({
     } else if (!phonePattern.test(values.phone.trim())) {
       nextErrors.phone = "Enter a valid phone number.";
     } else {
-      const digitCount = values.phone.replace(/\D/g, "").length;
-      if (digitCount < 7 || digitCount > 15) {
-        nextErrors.phone = "Phone number must contain 7 to 15 digits.";
+      const digitCount = values.phone.replace("+-() ", "").length;
+      if (digitCount < 8 || digitCount > 15) {
+        nextErrors.phone = "Phone number must contain 10 to 15 digits.";
       }
     }
 
