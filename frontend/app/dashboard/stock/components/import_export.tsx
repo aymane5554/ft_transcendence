@@ -26,7 +26,6 @@ export default function Exportimportstock({
   const [mode, setMode] = useState<string>('export');
   const [fileType, setFileType] = useState<string>('xlsx');
   const [file, setFile] = useState<File | null>(null);
-  const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -50,7 +49,6 @@ export default function Exportimportstock({
     setMode('export');
     setFileType('xlsx');
     setFile(null);
-    setDragActive(false);
     setDropdownOpen(false);
     if (downloadurl)
       URL.revokeObjectURL(downloadurl);
@@ -67,12 +65,6 @@ export default function Exportimportstock({
     }
     setFile(selected);
     setFileType(ext === 'csv' ? 'csv' : 'xlsx');
-  }
-
-  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setDragActive(false);
-    handleFileSelect(e.dataTransfer.files?.[0] ?? null);
   }
 
   async function handleSubmit() {
@@ -268,15 +260,8 @@ export default function Exportimportstock({
               </label>
               <div
                 onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors ${
-                  dragActive ? 'border-primary bg-(--secondary)/10' : 'border-gray-300 hover:border-gray-400 bg-gray-50'
-                }`}
+                className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer
+                  transition-colors border-gray-300 hover:border-gray-400 bg-gray-50`}
               >
                 <input
                   ref={fileInputRef}
