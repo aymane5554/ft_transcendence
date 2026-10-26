@@ -127,7 +127,7 @@ export default async function Home() {
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ">
                     <span
                     aria-hidden="true"
-                    className="material-symbols-outlined !text-2xl text-emerald-600 "
+                    className="material-symbols-outlined text-2xl! text-emerald-600 "
                     >
                     {stat.icon}
                     </span>

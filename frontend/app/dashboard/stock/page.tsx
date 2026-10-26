@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DashTile from "../../../components/DashTitle";
 import Template from "../../../components/Template";
 import { poppins, inter } from "../../fonts";
@@ -24,6 +24,12 @@ interface ListedProduct {
     quantity: number;
     ppm_price: number;
     verified: boolean;
+}
+
+interface timer_track
+{
+    id: string;
+    timer: NodeJS.Timeout;
 }
 
 export interface filters{
@@ -52,6 +58,7 @@ export default function Listing_products() {
     const [confirmmodal, setConfirmmodal] = useState<boolean>(false);
     const [deleteid, setDeleteid] = useState<string>('');
     const [confirmclear, setConfirmclear] = useState<boolean>(false);
+    const timer = useRef<timer_track[]>([]);
 
     const fetchTbale = async () => {
         try{
@@ -115,10 +122,11 @@ export default function Listing_products() {
                 const json = await response.json();
                 const err_message = json.error.message || "Somthing Went Wrong"
                 set_toast(err_message, 0);
+                fetchTbale();
                 return ;
             }
 
-            // set_toast("Updated Succesfully", 1);\
+            // set_toast("Updated Succesfully", 1);
             setProducts(prev => prev.map(p => (p.id === id) ? {...p, quantity: value} : p));
             setUpdate(prev => !prev);
         }catch(err: any)
@@ -263,7 +271,25 @@ export default function Listing_products() {
                                                     type="number"
                                                     min={0}
                                                     value={p.quantity}
-                                                    onChange={(e) => updateQuantity(p.id, parseInt(e.target.value) || 0)}
+                                                    onChange={(e) => {
+                                                        const rawValue = e.target.value;
+                                                        const quantity = rawValue === "" ? NaN : parseInt(rawValue, 10);
+                                                        setProducts(prev => prev.map(item => item.id === p.id ? {...item, quantity: Number.isNaN(quantity) ? 0 : quantity} : item));
+
+                                                        const old_timeout = timer.current.findIndex(time => time.id === p.id);
+
+                                                        if (old_timeout !== -1)
+                                                        {
+                                                            clearTimeout(timer.current[old_timeout].timer)
+                                                            timer.current.splice(old_timeout, 1);
+                                                        }
+
+                                                        if (Number.isNaN(quantity) || quantity < 0)
+                                                                return ;
+                                                        
+                                                        timer.current.push({id: p.id,
+                                                            timer: setTimeout(() => updateQuantity(p.id, quantity), 500)});
+                                                    }}
                                                     className="w-20 text-right text-sm bg-transparent border border-gray-300 rounded-md py-1 px-2 focus:border-(--tertiary) focus:ring-1 focus:ring-(--tertiary) outline-none transition-all"
                                                 />
                                             </td>
