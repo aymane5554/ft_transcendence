@@ -100,7 +100,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         messagessRef.current = updatedMessages;
                         return updatedMessages;
                     });
-                    scrollHeightRef.current = messageListRef.current?.scrollHeight;
+                    scrollHeightRef.current = messageListRef.current?.scrollHeight ?? 0;
                     isScrollRef.current = true;
                     loadingRef.current = false;
                     setIsLoading(false);
