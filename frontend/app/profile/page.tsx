@@ -39,6 +39,7 @@ export interface User extends ProfileFormValues {
   createdAt?: string;
   enableTwoFactor: boolean;
   avatarId?: string | null;
+  userRole?: string;
 }
 
 export default function ProfilePage() {
@@ -70,6 +71,7 @@ export default function ProfilePage() {
           avatarId: user.avatar_id,
           city: user.city,
           region: user.region,
+          userRole: user.role,
         }));
       } catch (error) {
         console.log(error);
@@ -122,7 +124,7 @@ export default function ProfilePage() {
       enableTwoFactor: profile?.enableTwoFactor ?? false,
       avatarId: profile?.avatarId ?? null,
       city: nextProfile.city,
-      region: nextProfile.region,
+      region: nextProfile.region
     });
     setIsEditOpen(false);
   };
@@ -274,6 +276,7 @@ export default function ProfilePage() {
         />
       )}
       <ProfileSetting
+        initialRole={profile.userRole}
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onEditProfile={() => setIsEditOpen(true)}

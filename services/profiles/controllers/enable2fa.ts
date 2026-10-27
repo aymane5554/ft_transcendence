@@ -9,6 +9,7 @@ export default async function enable2fa(req: AuthRequest, res: Response) {
       where: { user_id: id },
       select: {
         enable_2fa: true,
+        role: true,
       },
     });
     if (!user) {
@@ -23,6 +24,7 @@ export default async function enable2fa(req: AuthRequest, res: Response) {
     }
     res.status(200).json({
       enable_2fa: toggled.enable_2fa,
+      role: user.role,
     });
   } catch (err) {
     console.log(err);
