@@ -63,17 +63,16 @@ export default function ProductsDashboard() {
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
 
-    const [name, setName] = useState("")
-    const [form, setForm] = useState("")
-    const [dosage, setDosage] = useState("")
-    const [category, setCategory] = useState("")
-    const [baseReimbursement, setBaseReimbursement] = useState("")
-    const [manufacturer, setManufacturer] = useState("")
-    const [ammNumber, setAmmNumber] = useState("")
-    const [tableau, setTableau] = useState("")
-    const [price, setPrice] = useState("")
+    const [name, setName] = useState<string>("")
+    const [form, setForm] = useState<string>("")
+    const [dosage, setDosage] = useState<string>("")
+    const [category, setCategory] = useState<string>("")
+    const [baseReimbursement, setBaseReimbursement] = useState<string>("")
+    const [manufacturer, setManufacturer] = useState<string>("")
+    const [ammNumber, setAmmNumber] = useState<string>("")
+    const [tableau, setTableau] = useState<string>("")
+    const [price, setPrice] = useState<string>("")
     const [reimbursable, setReimbursable] = useState(false)
-
 
     useEffect(() => {
         async function verifyToken() {
@@ -166,9 +165,30 @@ export default function ProductsDashboard() {
             setAddProductLoading(true)
             let body: any
             if (reimbursable)
-                body = { name, form, dosage, category, manufacturer, amm_number: ammNumber, tableau, price, reimbursable, base_reimbursement: baseReimbursement }
+                body = {
+                    name: name.trim(),
+                    form: form.trim(),
+                    dosage: dosage.trim(),
+                    category: category.trim(),
+                    manufacturer: manufacturer.trim(),
+                    amm_number: ammNumber,
+                    tableau: tableau.trim(),
+                    price: price,
+                    reimbursable,
+                    base_reimbursement: baseReimbursement
+                }
             else
-                body = { name, form, dosage, category, manufacturer, amm_number: ammNumber, tableau, price, reimbursable }
+                body = {
+                    name: name.trim(),
+                    form: form.trim(),
+                    dosage: dosage.trim(),
+                    category: category.trim(),
+                    manufacturer: manufacturer.trim(),
+                    amm_number: ammNumber,
+                    tableau: tableau.trim(),
+                    price: price,
+                    reimbursable
+                }
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/add-product`, {
                 method: 'POST',
                 credentials: 'include',
@@ -180,7 +200,9 @@ export default function ProductsDashboard() {
                 set_toast(data.message, 0)
                 return
             }
+            set_toast(data.message, 1)
             resetProductForm()
+            setAddProductOpen(false)
             await fetchProducts()
         } catch {
 
@@ -367,7 +389,7 @@ export default function ProductsDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">AMM Number</p>
-                                <input value={ammNumber} onChange={(e) => setAmmNumber(e.target.value)} placeholder="6118000040279"
+                                <input type="number" value={ammNumber} onChange={(e) => setAmmNumber(e.target.value)} placeholder="6118000040279"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
                             </div>
 
@@ -378,7 +400,7 @@ export default function ProductsDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Price (PPM)*</p>
-                                <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="12.85"
+                                <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="12.85"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
                             </div>
 
@@ -436,63 +458,54 @@ export default function ProductsDashboard() {
                                 <FaX className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
-                            <div className="p-6 shrink-0">
-                                <div className="flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
-                                    <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
+                        <div className="overflow-y-auto">
+                            <div className="p-6 flex items-center gap-6 sm:gap-10">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">PPM Price</p>
+                                    <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                        {productOpen.ppm_price != null ? productOpen.ppm_price : '—'}
+                                    </span>
+                                    <span className="text-gray-500 text-sm">MAD</span>
                                 </div>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center mt-1">Product Photo</p>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Base Remboursement</p>
+                                    <span className="text-2xl font-bold text-gray-900 truncate mr-1">
+                                        {productOpen.base_remboursement != null ? productOpen.base_remboursement : '—'}
+                                    </span>
+                                    <span className="text-gray-500 text-sm">MAD</span>
+                                </div>
                             </div>
-
-                            <div className="flex flex-col flex-1">
-                                <div className="p-6 flex items-center gap-6 sm:gap-10">
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">PPM Price</p>
-                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {productOpen.ppm_price != null ? productOpen.ppm_price.toFixed(2) : '—'}
-                                        </span>
-                                        <span className="text-gray-500 text-sm">MAD</span>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Base Remboursement</p>
-                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {productOpen.base_remboursement != null ? productOpen.base_remboursement.toFixed(2) : '—'}
-                                        </span>
-                                        <span className="text-gray-500 text-sm">MAD</span>
-                                    </div>
+                            <div className="h-px mx-6 bg-gray-200" />
+                            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Form</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.form || '—'}</p>
                                 </div>
-                                <div className="h-px mx-6 bg-gray-200" />
-                                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Form</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.form || '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Dosage</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.dosage || '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Manufacturer</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.manufacturer || '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Category</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.category || '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">AMM Number</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.amm_number ?? '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.code_tarif_reference || '—'}</p>
-                                    </div>
-                                    <div className="sm:col-span-2">
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">
-                                            {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
-                                        </p>
-                                    </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Dosage</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.dosage || '—'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Manufacturer</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.manufacturer || '—'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Category</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.category || '—'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">AMM Number</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.amm_number ?? '—'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.code_tarif_reference || '—'}</p>
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
+                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">
+                                        {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
+                                    </p>
                                 </div>
                             </div>
                         </div>

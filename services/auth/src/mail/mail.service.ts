@@ -17,7 +17,7 @@ export class MailService {
     async send_reset_email(recipient: string, token: string) {
         const reset_link = `http://localhost:3000/reset-password?token=${token}`
         await this.mailer.sendMail({
-            from: 'Pharmap <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: 'Resetting password request',
             html: `
@@ -66,7 +66,7 @@ export class MailService {
     }
     async send2faCodeEmail(recipient: string, code: string) {
         await this.mailer.sendMail({
-            from: 'Pharmap <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: '2 factor authentication code',
             html: `
