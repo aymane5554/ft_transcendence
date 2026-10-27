@@ -16,6 +16,14 @@ import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
 
+export interface UserData {
+    id: string,
+    role: 'admin' | 'superadmin',
+    email: string,
+    first_name: string,
+    last_name: string
+}
+
 @Injectable()
 export class AdminService {
     constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
@@ -31,13 +39,16 @@ export class AdminService {
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        return {
-            message: 'token is valid',
-            role: requestUser.role,
+        const userData: UserData = {
             id: requestUser.user_id,
+            role: requestUser.role,
             email: requestUser.email,
             first_name: requestUser.first_name,
             last_name: requestUser.last_name
+        }
+        return {
+            message: 'token is valid',
+            userData
         }
     }
 
