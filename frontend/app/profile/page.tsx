@@ -77,7 +77,7 @@ export default function ProfilePage() {
     };
     fetchUser();
   }, []);
-  const handleSaveProfile = (nextProfile: ProfileFormValues) => {
+  const handleSaveProfile = async (nextProfile: ProfileFormValues) => {
     const saveProfile = async () => {
       try {
         const updated = await fetch(
@@ -100,14 +100,19 @@ export default function ProfilePage() {
         const data = await updated.json();
         if (!updated.ok) {
           set_toast(data.message ?? data.error ?? "something went wrong", 0);
-          return;
+          return false;
         }
+        return true;
       } catch (error) {
         console.log(error);
-        return;
+        return false;
       }
     };
-    saveProfile();
+    const success = await saveProfile();
+    if (!success) {
+      setIsEditOpen(false);
+      return;
+    }
     setProfile({
       ...profile,
       firstName: nextProfile.firstName,
@@ -284,9 +289,7 @@ function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2">
       {icon}
-      <h2 className="text-xl sm:text-2xl font-semibold">
-        {title}
-      </h2>
+      <h2 className="text-xl sm:text-2xl font-semibold">{title}</h2>
     </div>
   );
 }

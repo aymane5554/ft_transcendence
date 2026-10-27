@@ -164,7 +164,7 @@ export default function PharmacyPage() {
       })
     : "Unknown";
 
-  const handleSaveProfile = (values: PharmacyFormValues) => {
+  const handleSaveProfile = async (values: PharmacyFormValues) => {
     const updatePayload = toPharmacyUpdatePayload(values);
     const updateProfile = async () => {
       try {
@@ -188,13 +188,20 @@ export default function PharmacyPage() {
         );
         const data = await res.json();
         if (!res.ok) {
-          throw new Error("Failed to save pharmacy profile");
+          set_toast(data.message, 0);
+          return false;
         }
+        return true;
       } catch (err) {
         console.log(err);
+        return false;
       }
     };
-    updateProfile();
+    const success = await updateProfile();
+    if (!success) {
+      setIsEditOpen(false);
+      return;
+    }
     setProfile((currentProfile) =>
       currentProfile
         ? {
