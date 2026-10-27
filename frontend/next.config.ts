@@ -4,12 +4,17 @@ import type { NextConfig } from 'next';
 
 config({ path: resolve(__dirname, '../.env') });
 
-module.exports = {
-  allowedDevOrigins: ['e3r2p13', '10.32.75.49'],
-}
-
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: ['e3r2p13', '10.32.75.49'],
+  async redirects() {
+    return [
+      {
+        source: '/admin',
+        destination: '/admin/users',
+        permanent: true
+      }
+    ]
+  }
 };
 
 export default nextConfig;
