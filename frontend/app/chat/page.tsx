@@ -90,7 +90,7 @@ export default function Home() {
     const params = new URLSearchParams(searchParams.toString());
     params.set('conversation', conversation.id);
     router.replace(`${pathname}?${params.toString()}`);
-  }, [conversation, pathname, router, searchParams]);
+  }, [conversation]);
 
   useEffect(() => {
       if (!convIdFromParams) return;

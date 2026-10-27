@@ -113,7 +113,7 @@ async def validate_upload(file: UploadFile, kind: str):
         raise HTTPException(413, detail="File too large")
 
     ext = os.path.splitext(file.filename or "")[1].lower()
-    actual_mime = magic.from_buffer(contents, mime=True)   # full buffer; libmagic caps its own read
+    actual_mime = magic.from_buffer(contents, mime=True)
 
     allowed = ALLOWED_BY_KIND.get(kind, ALLOWED_IMAGES)
     if actual_mime not in allowed:
@@ -121,16 +121,6 @@ async def validate_upload(file: UploadFile, kind: str):
     if ext not in allowed[actual_mime]:
         raise HTTPException(415, detail="Extension does not match file type")
     return contents, ext, actual_mime
-
-
-# ------------------------------------------------------------- quota helpers
-# Pattern for every flow that touches the quota:
-#   1. lock_user_storage()   -> per-user mutex (row lock, held until commit/rollback)
-#   2. read whatever must be consistent per user (e.g. existing pictures)
-#   3. adjust_storage()      -> atomic conditional UPDATE (the real quota gate)
-#   4. db.commit()           -> lock released
-# Assumes UsersStorage has a unique/primary-key user_id and storage_used with no other
-# required columns.
 
 async def lock_user_storage(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.execute(
@@ -141,7 +131,7 @@ async def lock_user_storage(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.execute(
         select(UsersStorage.user_id)
         .where(UsersStorage.user_id == user_id)
-        .with_for_update(key_share=True) 
+        .with_for_update()
     )
 
 
@@ -169,7 +159,7 @@ app = FastAPI(lifespan=lifespan)
 origins = [
     "http://localhost",
     "http://localhost:9090",
-    "http://localhost:3000",
+    "http://localhost:3000",    
     "http://localhost:8080"
 ]
 
