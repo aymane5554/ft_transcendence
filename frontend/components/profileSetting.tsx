@@ -19,6 +19,7 @@ type ProfileSettingProps = {
   onClose: () => void;
   onEditProfile: () => void;
   initialTwoFactorEnabled: boolean;
+  initialRole?: string;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
   onChangePassword?: (
@@ -32,6 +33,7 @@ export default function ProfileSetting({
   onClose,
   onEditProfile,
   initialTwoFactorEnabled,
+  initialRole,
   onSignOut,
   onDeleteAccount,
   onChangePassword,
@@ -50,6 +52,7 @@ export default function ProfileSetting({
   const [hasOauth, setHasOauth] = useState(false);
   const [deletreq, setDeletreq] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [userRole, setUserRole] = useState(initialRole);
 
   useEffect(() => {
     setIsTwoFactorEnabled(initialTwoFactorEnabled);
@@ -74,13 +77,15 @@ export default function ProfileSetting({
       }
 
       setIsTwoFactorEnabled(Boolean(data.enable_2fa));
+      setUserRole(data.role);
       set_toast(
         data.enable_2fa
           ? "Two-factor authentication enabled."
           : "Two-factor authentication disabled.",
         1,
       );
-    } catch {
+    } catch (error) {
+      console.log(error);
       set_toast("Unable to connect to the server.", 0);
     }
   };
@@ -228,7 +233,9 @@ export default function ProfileSetting({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-(--text-caption) transition hover:bg-white hover:text-(--text-primary)"
+            className={
+              "rounded-full p-2 text-(--text-caption) transition hover:bg-white hover:text-(--text-primary)"
+            }
             aria-label="Close profile settings"
           >
             <X size={18} />
@@ -251,9 +258,9 @@ export default function ProfileSetting({
             <button
               type="button"
               role="switch"
-              aria-checked={isTwoFactorEnabled}
+              disabled={userRole === "admin" || userRole === "superadmin"}
               onClick={() => handleTwoFa()}
-              className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"}`}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"} ${userRole === "admin" || userRole === "superadmin" ? "cursor-not-allowed" : ""}`}
               aria-label="Toggle two-factor authentication"
             >
               <span

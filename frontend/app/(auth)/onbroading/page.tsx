@@ -62,9 +62,8 @@ export default function Onbroaring() {
             setloading(false)
             set_toast(data.message, 1)
             router.push('/')
-        } catch(error) {
+        } catch {
             setloading(false)
-            console.log(error)
         }
     }
 

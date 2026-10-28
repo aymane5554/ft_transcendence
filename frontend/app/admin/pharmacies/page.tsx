@@ -95,7 +95,7 @@ export default function PharmaciesDashboard() {
                 router.push('/login-admin')
                 return false
             }
-            fetchPharmacies()
+            await fetchPharmacies()
             return true
         }
         verifyToken()

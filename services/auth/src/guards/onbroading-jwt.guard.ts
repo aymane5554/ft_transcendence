@@ -21,6 +21,7 @@ export class OnbroadingJWTGuard implements CanActivate {
 			}
 			if (payload.purpose !== 'onbroading')
 				throw new UnauthorizedException('Invalid or expired session')
+			request['user'] = payload
 			let isBlacklisted = false
 			try {
 				isBlacklisted = (await this.redis.exists(`blacklist:${onbroading_token}`)) === 1

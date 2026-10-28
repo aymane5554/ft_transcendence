@@ -1,6 +1,6 @@
 'use client'
 
-import DashTile from "../../../components/DashTitle"
+import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import '@/app/globals.css'
 import "react-datepicker/dist/react-datepicker.css"
@@ -21,7 +21,11 @@ import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
 
-interface Stats {
+interface GraphStats {
+    listedProductsStats: { label: string, total: number }
+}
+
+interface FullStats {
     totalUsers: number,
     usersThisMonth: number,
     totalAcceptedPharmacies: number,
@@ -29,21 +33,32 @@ interface Stats {
     totalSuperadmins: number,
     totalAdmins: number,
     totalClients: number,
-    totalPharmacies: number
+    totalPharmacies: number,
+    listedProductsStats: GraphStats[],
+    regions: GraphStats[],
+    cities: GraphStats[]
+}
+
+interface CityStats {
+    cities: GraphStats[]
+}
+
+interface ListedProductsStats {
+    listedProductsStats: GraphStats[]
 }
 
 export default function AnalyticsDashboard() {
     const router = useRouter()
 
-    const [stats, setStats] = useState<Stats | null>(null)
+    const [stats, setStats] = useState<FullStats | null>(null)
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
 
-    const [productsStats, setProductsStats] = useState<{label: string, total: number}[]>([])
+    const [productsStats, setProductsStats] = useState<GraphStats[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
     const [inStock, setInStock] = useState<boolean>(true)
-    const [topRegions, setTopRegions] = useState<{label: string, total: number}[]>([])
-    const [cities, setCities] = useState<{label: string, total: number}[]>([])
+    const [topRegions, setTopRegions] = useState<GraphStats[]>([])
+    const [cities, setCities] = useState<GraphStats[]>([])
 
     const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
     
@@ -74,40 +89,14 @@ export default function AnalyticsDashboard() {
         }
     }
     
-    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
-        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
-            (data: any) => {
-                setProductsStats(data.listedProductsStats)
-            }
-        )
-    }
-    
-    function getCitiesStats(getCitiesStatsRegion: string) {
-        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
-            (data: any) => {
-                setCities(data.cities)
-            }
-        )
-    }
-
-    function onStats(data: any) {
-        setStats(data)
-        setProductsStats(data.listedProductsStats)
-        setTopRegions(data.regions)
-        setCities(data.cities)
-        setInStock(true)
-        setPeriodLabel('year')
-        setRegion('Tanger-Tetouan-Al Hoceima')
-    }
-
     function onException(error: any) { set_toast(error, 0) }
-
+    
     function onError(error: any) {
         console.log(error)
         set_toast(error.message, 0)
         router.push('/login-admin')
     }
-
+    
     async function onDisconnect(reason: any) {
         const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
         if (!response.ok)
@@ -116,9 +105,35 @@ export default function AnalyticsDashboard() {
             socket.connect()
     }
 
+    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
+        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
+            (data: ListedProductsStats) => {
+                setProductsStats(data.listedProductsStats)
+            }
+        )
+    }
+
+    function getCitiesStats(getCitiesStatsRegion: string) {
+        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
+            (data: CityStats) => {
+                setCities(data.cities)
+            }
+        )
+    }
+
+    function onStats(data: FullStats) {
+        setStats(data)
+        setProductsStats(data.listedProductsStats)
+        setTopRegions(data.regions)
+        setCities(data.cities)
+        setInStock(true)
+        setPeriodLabel('year')
+        setRegion('Tanger-Tetouan-Al Hoceima')
+    }
+    
     function getStats() {
         socket.emit('analytics',
-            (data: any) => {
+            (data: FullStats) => {
                 setStats(data)
                 setProductsStats(data.listedProductsStats)
                 setTopRegions(data.regions)

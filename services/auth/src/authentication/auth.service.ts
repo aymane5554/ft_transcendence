@@ -42,10 +42,8 @@ export class AuthService {
             return { user_id: user.user_id , message: 'User created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
-            if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                if (error.code == 'P2002')
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002')
                     throw new ConflictException('Email already in use')
-            }
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
@@ -182,8 +180,10 @@ export class AuthService {
             throw new UnauthorizedException('Invalid or expired session')
     }
 
-    async resetPasswordService(dto: resetPasswordDto) {
+    async resetPasswordService(token: string, dto: resetPasswordDto) {
         try {
+            if (!token)
+                throw new UnauthorizedException('Invalid or expired session')
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
             if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
                 throw new UnauthorizedException('Invalid or expired session')
@@ -232,25 +232,23 @@ export class AuthService {
                     return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                 } catch (error) {
                     console.log('[TEMPORARY USERS ERROR]: ', error)
-                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                        if (error.code == 'P2002') {
-                            const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { email: google_user.email } })
-                            if (!temporary_user)
-                                throw new InternalServerErrorException('Something went wrong, try again later')
-                            const onbroading_payload = {
-                                temporary_user_id : temporary_user.user_id,
-                                purpose: 'onbroading'
-                            }
-                            const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
-                                expiresIn: '10m'
-                            })
-                            response.cookie('onbroading_token', onbroading_token, {
-                                httpOnly: true,
-                                sameSite: 'lax',
-                                maxAge: 10 * 60 * 1000
-                            })
-                            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
+                    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002') {
+                        const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { email: google_user.email } })
+                        if (!temporary_user)
+                            throw new InternalServerErrorException('Something went wrong, try again later')
+                        const onbroading_payload = {
+                            temporary_user_id : temporary_user.user_id,
+                            purpose: 'onbroading'
                         }
+                        const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
+                            expiresIn: '10m'
+                        })
+                        response.cookie('onbroading_token', onbroading_token, {
+                            httpOnly: true,
+                            sameSite: 'lax',
+                            maxAge: 10 * 60 * 1000
+                        })
+                        return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                     }
                     throw new InternalServerErrorException('Something went wrong, try again later')
                 }
@@ -282,18 +280,12 @@ export class AuthService {
     }
 
     async updateGoogleUserService(dto: updateGoogleUserDto, request: any, response: Response) {
+        const requestUser: any = request['user']
         const onbroading_token: string | null = request.cookies.onbroading_token
         if (!onbroading_token)
             throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
-        let payload: any
         try {
-            payload = await this.jwt.verifyAsync(onbroading_token)
-        } catch(error) {
-            console.log('[UPDATE GOOGLE USER JWT ERROR]: ', error)
-            throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
-        }
-        try {
-            const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: payload.temporary_user_id } })
+            const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: requestUser.temporary_user_id } })
             if (!temporary_user)
                 throw new InternalServerErrorException('Something went wrong, try again later')
             const user = await this.prisma.users.create({
@@ -308,11 +300,11 @@ export class AuthService {
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', payload.exp - Math.floor(Date.now() / 1000))
+            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: onbroading_token,
-                    expires_at: new Date(payload.exp * 1000)
+                    expires_at: new Date(requestUser.exp * 1000)
                 }
             })
             response.clearCookie('onbroading_token')
@@ -342,24 +334,34 @@ export class AuthService {
         try {
             const access_token: string | null = request.cookies.access_token
             if (access_token) {
-                const decoded_payload = this.jwt.decode(access_token)
-                if (decoded_payload && decoded_payload.exp) {
+                let payload: any
+                try {
+                    payload = await this.jwt.verifyAsync(access_token)
+                } catch {
+                    throw new UnauthorizedException('Invalid or expired session')
+                }
+                if (payload && payload.exp) {
                     const nowInSeconds = Math.floor(Date.now() / 1000)
-                    if (decoded_payload.exp > nowInSeconds) {
-                        await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', decoded_payload.exp)
+                    if (payload.exp > nowInSeconds) {
+                        await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', payload.exp)
                         await this.prisma.blacklisted_tokens.create({
                             data: {
                                 token: access_token,
-                                expires_at: new Date(decoded_payload.exp * 1000)
+                                expires_at: new Date(payload.exp * 1000)
                             }
                         })
                     }
                     response.clearCookie('access_token')
                 }
             }
+            console.log('Logged out successfully')
             return response.status(200).json({ message: 'Logged out successfully' })
         } catch(error) {
             console.log('[LOGOUT USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002')
+                response.status(200).json({ message: 'Logged out successfully' })
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
