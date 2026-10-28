@@ -4,8 +4,9 @@ export const config = {
     matcher: [
         '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins',
         '/login', '/register', '/forgot-password', '/onboarding', '/reset-password',
-        '/chat', '/profile', '/profile/pharmacy',
-        '/dashboard', '/dashboard/stock', '/dashboard/schedule', '/dashboard/guard'
+        '/chat',
+        '/dashboard', '/dashboard/stock', '/dashboard/schedule', '/dashboard/guard',
+        '/profile'
     ]
 }
 
@@ -30,15 +31,17 @@ const pharmacyPages = [
     '/dashboard/stock',
     '/dashboard/schedule',
     '/dashboard/guard',
-    '/profile/pharmacy'
 ]
 
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
-    const isAdminLoginPath = pathname === '/login-admin'
     const isDashboardPath = pharmacyPages.includes(pathname)
     const isAdminPath = adminPages.includes(pathname)
     const isAuthPath = authPages.includes(pathname)
+    const isProfileUserPath = pathname === '/profile'
+    const isProfilePharmacyPath = pathname === '/profile/pharmacy'
+    const isChatPath = pathname === '/chat'
+    const isAdminLoginPath = pathname === '/login-admin'
     const token = request.cookies.get('access_token')?.value
     const loginUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/login`
     const loginAdminUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/login-admin`
@@ -58,7 +61,13 @@ export async function proxy(request: NextRequest) {
     const verifyUrl = (isAdminPath || isAdminLoginPath) ?
         `${adminApi}/admin/verify-token`
     : isDashboardPath ?
-        `${dashboardApi}/guard/auth`
+        `${process.env.NEXT_PUBLIC_DASHBOARD_API}/guard/auth`
+    : isChatPath ?
+        `${process.env.NEXT_PUBLIC_CHAT_BACKEND}/authenticate`
+    : isProfileUserPath ?
+        `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/user/user_available`
+    : isProfilePharmacyPath ?
+        `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy/is_pharmacy_available`
     :
         `${authApi}/auth/verify-token`
     console.log(verifyUrl)
