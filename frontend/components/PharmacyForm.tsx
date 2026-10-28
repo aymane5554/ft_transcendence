@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { moroccoRegions } from "@/tools/regions";
 import DropDown from "./Dropdown";
+import { set_toast } from "@/utils/toast";
 
 const emptyPharmacyForm = {
     name: "",
@@ -220,6 +221,40 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
         }
     }
 
+    async function notifyAnalytics() {
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch {
+            set_toast("Analytics server error", 0)
+        }
+    }
+
+    async function notification()
+    {
+        try{
+
+            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast/new_pharmacy",
+                {
+                    method: 'post',
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+                        "Content-Type": "application/json"
+                     },
+                    body: JSON.stringify({ city: city, message: `Pharmacy Request will be under review`})
+        });
+
+            if (!notif.ok)
+            {
+                const json = await notif.json();
+                throw new Error(json?.error?.message ?? json?.message ??  "Notif server Error");
+            }
+        }catch (err: any)
+        {
+            set_toast(err.message, 0)
+        }
+    }
     async function handlePharmacySubmit(event : React.SubmitEvent<HTMLFormElement>)
     {
         event.preventDefault();
@@ -282,6 +317,8 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                 return;
             }
 
+            notifyAnalytics()
+            notification()
             toast.success("Pharmacy request created successfully", {
                 position: "top-right",
                 autoClose: 3000,
