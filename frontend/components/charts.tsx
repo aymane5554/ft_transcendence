@@ -2,11 +2,11 @@
 import { PieChart, Pie } from 'recharts'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Label, LabelList  } from 'recharts'
 
-interface GraphStats {
+interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
 }
 
-export function SimpleBarChart({ periodStats }: { periodStats: GraphStats[] }) {
+export function SimpleBarChart({ periodStats }: { periodStats: GraphStatsInterface[] }) {
     return (
         <BarChart
             style={{ width: '100%', height: 320 }}
@@ -23,7 +23,7 @@ export function SimpleBarChart({ periodStats }: { periodStats: GraphStats[] }) {
     )
 }
 
-export function HorizontalBar({ periodStats }: { periodStats: GraphStats[] }) {
+export function HorizontalBar({ periodStats }: { periodStats: GraphStatsInterface[] }) {
     return (
         <BarChart
             style={{ width: '100%', height: 200 }}

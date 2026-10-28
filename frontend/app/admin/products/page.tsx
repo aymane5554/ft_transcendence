@@ -1,7 +1,7 @@
 'use client'
 
-import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../ui/SearchBar'
+import DashTile from "@/components/DashTitle"
+import  SearchBar from '../SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
@@ -17,10 +17,9 @@ import { ProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
-import { MdOutlineAddPhotoAlternate } from "react-icons/md";
 import { MdOutlineAdd } from "react-icons/md";
 
-interface Products {
+interface ProductsInterface {
     pr_id: string
     name: string,
     form: string | null,
@@ -36,11 +35,24 @@ interface Products {
     category: string | null
 }
 
+interface NewProductInterface {
+    name: string,
+    form: string,
+    dosage: string,
+    category: string,
+    manufacturer: string,
+    amm_number: string,
+    tableau: string,
+    price: string,
+    reimbursable: boolean,
+    base_reimbursement?: string
+}
+
 export default function ProductsDashboard() {
 
     const router = useRouter()
 
-    const [products, setProducts] = useState<Products[]>([])
+    const [products, setProducts] = useState<ProductsInterface[]>([])
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(true)
@@ -48,8 +60,8 @@ export default function ProductsDashboard() {
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [addProductLoading, setAddProductLoading] = useState<boolean>(false)
 
-    const [productDelete, setProductDelete] = useState<Products | null>(null)
-    const [productOpen, setProductOpen] = useState<Products | null>(null)
+    const [productDelete, setProductDelete] = useState<ProductsInterface | null>(null)
+    const [productOpen, setProductOpen] = useState<ProductsInterface | null>(null)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [addProductOpen, setAddProductOpen] = useState<boolean>(false)
@@ -114,7 +126,7 @@ export default function ProductsDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function verifyRejectProduct(product: Products, flag: number) {
+    async function verifyRejectProduct(product: ProductsInterface, flag: number) {
         try {
             setAcceptLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-reject-product`, {
@@ -138,7 +150,7 @@ export default function ProductsDashboard() {
         }
     }
 
-    async function deleteProduct(product: Products) {
+    async function deleteProduct(product: ProductsInterface) {
         try {
             setDeleteLoading(true)
             const params = new URLSearchParams()
@@ -163,7 +175,7 @@ export default function ProductsDashboard() {
     async function addProduct() {
         try {
             setAddProductLoading(true)
-            let body: any
+            let body: NewProductInterface
             if (reimbursable)
                 body = {
                     name: name.trim(),

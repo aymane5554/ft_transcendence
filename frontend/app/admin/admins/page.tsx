@@ -1,6 +1,6 @@
 'use client'
 
-import DashTile from "../../../components/DashTitle"
+import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
 import '@/app/globals.css'
@@ -20,7 +20,7 @@ import { useRouter } from 'next/navigation'
 import Segmentedcontrol from "@/components/Segmentedcontrol";
 import { FaX } from "react-icons/fa6";
 
-interface Admins {
+interface AdminsInterface {
     user_id: string,
     first_name: string,
     last_name: string,
@@ -30,7 +30,7 @@ interface Admins {
     delete_at: Date | null
 }
 
-interface UserData {
+interface PayloadInterface {
     id: string,
     role: 'admin' | 'superadmin',
     email: string,
@@ -42,11 +42,11 @@ export default function AdminsDashboard() {
 
     const router = useRouter()
 
-    const [admins, setAdmins] = useState<Admins[]>([])
+    const [admins, setAdmins] = useState<AdminsInterface[]>([])
     
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [addAdminOpen, setAddAdminOpen] = useState<boolean>(false)
-    const [adminDelete, setAdminDelete] = useState<Admins | null>(null)
+    const [adminDelete, setAdminDelete] = useState<AdminsInterface | null>(null)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
     
@@ -77,7 +77,7 @@ export default function AdminsDashboard() {
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
 
-    const [requestUser, setRequestUser] = useState<UserData>()
+    const [requestUser, setRequestUser] = useState<PayloadInterface>()
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -126,7 +126,7 @@ export default function AdminsDashboard() {
         }
     }
 
-    async function deleteAdmin(admin: Admins) {
+    async function deleteAdmin(admin: AdminsInterface) {
         try {
             setDeleteLoading(true)
             const params = new URLSearchParams()
@@ -149,7 +149,7 @@ export default function AdminsDashboard() {
         }
     }
 
-    async function cancelDeleteAdmin(admin: Admins) {
+    async function cancelDeleteAdmin(admin: AdminsInterface) {
         try {
             const params = new URLSearchParams()
             params.append('id', admin.user_id)

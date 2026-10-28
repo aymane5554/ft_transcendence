@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import { Suspense } from "react";
@@ -26,7 +25,9 @@ export default function RootLayout({
     <html lang="en" className={cn("h-full", "antialiased", "font-sans", inter.variable)}>
       <body className="h-screen max-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Nav />
-        {children}
+        <Suspense>
+          {children}
+        </Suspense>
         <Footer />
         <Toaster />
       </body>
