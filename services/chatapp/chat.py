@@ -194,6 +194,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
 
 app.websocket("/ws")(connection)
 
+@app.get("/authenticate")
+async def authenticate(user: dict = Depends(login_required)):
+    return {"detail" : "user is authenticated"}
+
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db), last_message_timestamp: str | None = None) ->list[MessageResponse]:
     from sqlalchemy import or_
