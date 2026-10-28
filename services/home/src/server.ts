@@ -12,6 +12,7 @@ type JwtUser = {
   user_id?: string;
   role?: string;
   iat?: number;
+  purpose?: string;
   exp?: number;
 };
 
@@ -54,29 +55,36 @@ const publicKey = fs.readFileSync("./keys/public-key.pem", "utf8");
 async function authMiddleware(req: Request, _res: Response, next: NextFunction) {
   try {
     const token = req.cookies.access_token;
+    if (!token) {
+      req.user = null;
+      return next();
+    }
 
-    if (!token) 
-      throw false;
+    const payload = jwt.verify(token, publicKey, {
+      algorithms: ["RS256"],
+    }) as JwtUser;
 
-    const payload = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as JwtUser;
-
-    let blacklisted = false
-
+    if (payload.purpose !== "access") {
+      req.user = null;
+      return next();
+    }
+    let blacklisted = false;
     try {
       const exists = await redis.exists(`blacklist:${token}`);
       blacklisted = exists === 1;
     } catch {
       const result = await prisma.blacklisted_tokens.findFirst({
-        where: {
-          token,
-        },
+        where: { token },
       });
+
       blacklisted = result !== null;
     }
-    if (blacklisted)
-      throw false;
-    req.user = payload;
 
+    if (blacklisted) {
+      req.user = null;
+      return next();
+    }
+    req.user = payload;
     return next();
   } catch {
     req.user = null;
@@ -203,10 +211,20 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
       try 
       {
         const linkUrl = new URL(link);
+        
+        const hostname = linkUrl.hostname.toLowerCase();
+
         const isGoogleMapsLink =
-            linkUrl.hostname === "maps.app.goo.gl" ||
-            (linkUrl.hostname.endsWith("google.com") && linkUrl.pathname.startsWith("/maps")) ||
-            (linkUrl.hostname === "goo.gl" && linkUrl.pathname.startsWith("/maps"));
+          linkUrl.protocol === "https:" &&
+          (
+            hostname === "maps.app.goo.gl" ||
+            hostname === "goo.gl" ||
+            (
+              (hostname === "google.com" ||
+                hostname.endsWith(".google.com")) &&
+              linkUrl.pathname.startsWith("/maps")
+            )
+          );
 
         if (!isGoogleMapsLink)
             errors.link = "Please enter a valid Google Maps link";  
