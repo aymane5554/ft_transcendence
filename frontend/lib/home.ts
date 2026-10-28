@@ -18,7 +18,8 @@ const fallback: HomeData = {
 export async function getHomeData(): Promise<HomeData> {
     try {
         const token = (await cookies()).get("access_token")?.value;
-        const res = await fetch(`${process.env.API_URL}/api/home`, {
+        const homeApi = process.env.HOME_INTERNAL_URL ?? process.env.API_URL;
+        const res = await fetch(`${homeApi}/api/home`, {
             headers: token ? { Cookie: `access_token=${token}` } : {},
             cache: "no-store",
         });

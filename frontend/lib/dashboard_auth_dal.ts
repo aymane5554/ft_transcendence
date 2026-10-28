@@ -14,7 +14,8 @@ export const verfyDashboard = cache(async () => {
 
     try {
     
-        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/guard/auth`, {
+        const dashboardApi = process.env.DASHBOARD_INTERNAL_API ?? process.env.NEXT_PUBLIC_DASHBOARD_API;
+        const res = await fetch(`${dashboardApi}/guard/auth`, {
             headers: { Cookie: `access_token=${token}` },
             cache: 'no-store'
         });

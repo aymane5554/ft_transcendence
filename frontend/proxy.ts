@@ -52,12 +52,15 @@ export async function proxy(request: NextRequest) {
             return NextResponse.redirect(loginAdminUrl)
         return NextResponse.redirect(loginUrl)
     }
+    const adminApi = process.env.ADMIN_INTERNAL_URL ?? process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL
+    const dashboardApi = process.env.DASHBOARD_INTERNAL_API ?? process.env.NEXT_PUBLIC_DASHBOARD_API
+    const authApi = process.env.AUTH_INTERNAL_URL ?? process.env.NEXT_PUBLIC_AUTH_BACKEND_URL
     const verifyUrl = (isAdminPath || isAdminLoginPath) ?
-        `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`
+        `${adminApi}/admin/verify-token`
     : isDashboardPath ?
-        `${process.env.NEXT_PUBLIC_DASHBOARD_API}/guard/auth`
+        `${dashboardApi}/guard/auth`
     :
-        `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`
+        `${authApi}/auth/verify-token`
     console.log(verifyUrl)
     try {
         const response = await fetch(verifyUrl, {

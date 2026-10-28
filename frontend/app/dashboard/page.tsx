@@ -103,12 +103,7 @@ export default function Home() {
     const todayschedule = data?.schedule;
 
     const status = getstatus(todayschedule);
-
-    const conversations = data?.conversations || [];
-    conversations?.forEach(conv => {
-        conv.time = new Date(conv.rawtime).toDateString();
-    });
-
+    
     return (
         <div className="flex-1 min-h-screen flex flex-col">
             <Template>
