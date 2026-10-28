@@ -2,11 +2,12 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Unauthor
 import { JwtService, TokenExpiredError } from "@nestjs/jwt";
 import { PrismaService } from "./prisma/prisma.service";
 import type { Request } from "express";
+import { RedisService } from "./redis/redis.service";
 
 @Injectable()
 export class authGuard implements CanActivate
 {
-    constructor(private jwt: JwtService, private prisma: PrismaService) {}
+    constructor(private jwt: JwtService, private prisma: PrismaService, private redis: RedisService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean>
     {
@@ -25,12 +26,19 @@ export class authGuard implements CanActivate
         {
             const payload = await this.jwt.verifyAsync(token);
 
-            const checkblacklist = await this.prisma.blacklisted_tokens.findUnique({
-                where: {token : token}
-            });
+            let checkblacklist = false;
+            try{
+                checkblacklist = (await this.redis.exists(`blacklisted:${token}`)) === 1;
+            }catch(err: any)
+            {
+                console.log(err.message);
+                checkblacklist = !!(this.prisma.blacklisted_tokens.findUnique({
+                    where: { token: token }
+                }))
+            }
+
             if (checkblacklist)
                 throw new UnauthorizedException('Token revoked');
-
 
             if (payload.role != 'pharmacy')
                 throw new ForbiddenException('Pharmacy access only');

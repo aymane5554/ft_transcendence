@@ -16,7 +16,6 @@ interface DashboardOverview
     inStockCount: number;
     outOfStockCount: number;
     unreadMessages: number;
-    conversations: conversations[];
     isOnGuardToday: boolean;
     schedule: todayschedulepayload | null;
 }
@@ -27,17 +26,6 @@ export interface todayschedulepayload
     morning_close: string | null;
     evening_open: string | null;
     evening_close: string | null;
-}
-
-interface conversations{
-    convId: string;
-    senderId: string;
-    name: string;
-    initials: string;
-    rawtime: Date;
-    time: string;
-    preview: string;
-    unread: boolean;
 }
 
 const toMin = (time: string) => {

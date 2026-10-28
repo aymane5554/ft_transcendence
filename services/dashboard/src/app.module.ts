@@ -12,6 +12,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { OverviewModule } from './overview/overview.module';
 import { GuardModule } from './guard/guard.module';
 import { ProductModule } from './product/product.module';
+import { RedisService } from './redis/redis.service';
+
 
 @Module({
     imports: [ConfigModule.forRoot({
@@ -23,6 +25,6 @@ import { ProductModule } from './product/product.module';
     providers: [{
         provide: APP_GUARD,
         useClass: authGuard
-    }],
+    }, RedisService],
 })
 export class AppModule {}
