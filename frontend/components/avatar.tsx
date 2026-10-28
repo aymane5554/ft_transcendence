@@ -89,7 +89,6 @@ export default function Avatar({ alt, avatarId, onUploaded, endpoint }: AvatarPr
         className="group relative h-24 w-24 overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:ring-offset-2 sm:h-30 sm:w-30"
         onClick={() => inputRef.current?.click()}
         disabled={isUploading}
-        aria-label="Change profile picture"
       >
         <Image
           src={imageSrc}
@@ -106,13 +105,12 @@ export default function Avatar({ alt, avatarId, onUploaded, endpoint }: AvatarPr
               <LoaderCircle
                 size={20}
                 className="animate-spin"
-                aria-hidden="true"
               />
               <span>{uploadPercent}%</span>
             </>
           ) : (
             <>
-              <Camera size={20} aria-hidden="true" />
+              <Camera size={20} />
               <span>Edit photo</span>
             </>
           )}
@@ -124,7 +122,6 @@ export default function Avatar({ alt, avatarId, onUploaded, endpoint }: AvatarPr
         accept={PROFILE_TYPES.join(",")}
         onChange={handleFileChange}
         className="sr-only"
-        aria-label="Choose a new profile picture"
       />
       {error && (
         <p className="max-w-32 text-center text-xs text-red-600" role="alert">

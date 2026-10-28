@@ -40,12 +40,9 @@ const Nav = () => {
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
-            aria-label={searchOpen ? "Close search" : "Open search"}
-            aria-expanded={searchOpen}
             className="flex h-10 w-10 items-center justify-center rounded-full text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) md:hidden"
           >
             <span
-              aria-hidden="true"
               className="material-symbols-outlined text-[22px]"
             >
               {searchOpen ? "close" : "search"}

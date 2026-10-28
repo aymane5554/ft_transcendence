@@ -1,7 +1,7 @@
 'use client'
 
-import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../ui/SearchBar'
+import DashTile from "@/components/DashTitle"
+import  SearchBar from '../SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
@@ -23,13 +23,13 @@ import { useRouter } from 'next/navigation'
 import { MdOutlineAddPhotoAlternate } from "react-icons/md"
 import Image from "next/image";
 
-interface Users {
+interface UsersInterface {
     first_name: string,
     last_name: string,
     email: string
 }
 
-interface Pharmacies {
+interface PharmaciesInterface {
     ph_id :string,
     name: string,
     city: string,
@@ -43,14 +43,14 @@ interface Pharmacies {
     status: 'pending' | 'accepted',
     ph_avatar_id: string | null,
     created_at: Date,
-    users: Users
+    users: UsersInterface
 }
 
 export default function PharmaciesDashboard() {
 
     const router = useRouter()
 
-    const [pharmacies, setPharmacies] = useState<Pharmacies[]>([])
+    const [pharmacies, setPharmacies] = useState<PharmaciesInterface[]>([])
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(true)
@@ -58,9 +58,9 @@ export default function PharmaciesDashboard() {
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [sendMessageLoading, setSendMessageLoading] = useState<boolean>(false)
 
-    const [pharmacyDelete, setPharmacyDelete] = useState<Pharmacies | null>(null)
+    const [pharmacyDelete, setPharmacyDelete] = useState<PharmaciesInterface | null>(null)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [pharmacyOpen, setPharmacyOpen] = useState<Pharmacies | null>(null)
+    const [pharmacyOpen, setPharmacyOpen] = useState<PharmaciesInterface | null>(null)
     const [rejectOpen, setRejectOpen] = useState<boolean>(false)
     const [pictureOpen, setPictureOpen] = useState<boolean>(false)
 
@@ -111,7 +111,7 @@ export default function PharmaciesDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function rejectPharmacy(message: string, pharmacy: Pharmacies | null) {
+    async function rejectPharmacy(message: string, pharmacy: PharmaciesInterface | null) {
         try {
             setSendMessageLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/accept-reject-pharmacy`, {
@@ -137,7 +137,7 @@ export default function PharmaciesDashboard() {
         }
     }
 
-    async function acceptPharmacy(pharmacy: Pharmacies) {
+    async function acceptPharmacy(pharmacy: PharmaciesInterface) {
         try {
             setAcceptLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/accept-reject-pharmacy`, {
@@ -161,7 +161,7 @@ export default function PharmaciesDashboard() {
         }
     }
 
-    async function deletePharmacy(pharmacy: Pharmacies) {
+    async function deletePharmacy(pharmacy: PharmaciesInterface) {
         try {
             setDeleteLoading(true)
             const params = new URLSearchParams()

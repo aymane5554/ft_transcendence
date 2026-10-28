@@ -160,7 +160,6 @@ export default function PhPopUp({
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-(--text-caption) transition hover:bg-white hover:text-(--text-primary)"
-            aria-label="Close pharmacy edit profile popup"
           >
             <X size={18} />
           </button>
@@ -295,7 +294,6 @@ function ReadOnlyInput({ label, value }: { label: string; value: string }) {
         className={readOnlyInput}
         value={value}
         readOnly
-        aria-readonly="true"
       />
     </label>
   );

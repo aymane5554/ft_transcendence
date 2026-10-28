@@ -1,7 +1,7 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../ui/SearchBar'
+import  SearchBar from '../SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
@@ -18,7 +18,7 @@ import { useRouter } from 'next/navigation'
 import { FaLock } from "react-icons/fa";
 import { FaX } from "react-icons/fa6";
 
-interface Users {
+interface UsersInterface {
     user_id :string,
     first_name: string,
     last_name: string,
@@ -33,7 +33,7 @@ export default function UsersDashboard() {
     
     const router = useRouter()
 
-    const [users, setUsers] = useState<Users[]>([])
+    const [users, setUsers] = useState<UsersInterface[]>([])
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
@@ -49,9 +49,9 @@ export default function UsersDashboard() {
     const [endDate, setEndDate] = useState<string>('')
 
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
-    const [userDelete, setUserDelete] = useState<Users | null>(null)
+    const [userDelete, setUserDelete] = useState<UsersInterface | null>(null)
 
-    const [pendingUser, setPendingUser] = useState<Users | null>(null)
+    const [pendingUser, setPendingUser] = useState<UsersInterface | null>(null)
     const [newRole, setNewRole] = useState('')
 
     const [requestUserId, setRequestUserId] = useState<string>('')
@@ -85,7 +85,7 @@ export default function UsersDashboard() {
         return () => { clearTimeout(timer) }
     }, [search])
 
-    function askConfirm(user: Users, role: string) {
+    function askConfirm(user: UsersInterface, role: string) {
         if (role === user.role)
             return
         setNewRole(role)
@@ -97,7 +97,7 @@ export default function UsersDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function deleteUser(user: Users) {
+    async function deleteUser(user: UsersInterface) {
         try {
             setDeleteLoading(true)
             const params = new URLSearchParams()
@@ -119,7 +119,7 @@ export default function UsersDashboard() {
         }
     }
 
-    async function cancelDeleteUser(user: Users) {
+    async function cancelDeleteUser(user: UsersInterface) {
         try {
             const params = new URLSearchParams()
             params.append('id', user.user_id)
@@ -150,7 +150,7 @@ export default function UsersDashboard() {
         return `Deletes in ${days} days`
     }
 
-    async function updateRole(user: Users) {
+    async function updateRole(user: UsersInterface) {
         try {
             setTableLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-user-role`, {

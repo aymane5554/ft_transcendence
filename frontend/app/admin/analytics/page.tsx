@@ -21,11 +21,11 @@ import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
 
-interface GraphStats {
+interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
 }
 
-interface FullStats {
+interface FullStatsInterface {
     totalUsers: number,
     usersThisMonth: number,
     totalAcceptedPharmacies: number,
@@ -34,31 +34,31 @@ interface FullStats {
     totalAdmins: number,
     totalClients: number,
     totalPharmacies: number,
-    listedProductsStats: GraphStats[],
-    regions: GraphStats[],
-    cities: GraphStats[]
+    listedProductsStats: GraphStatsInterface[],
+    regions: GraphStatsInterface[],
+    cities: GraphStatsInterface[]
 }
 
 interface CityStats {
-    cities: GraphStats[]
+    cities: GraphStatsInterface[]
 }
 
 interface ListedProductsStats {
-    listedProductsStats: GraphStats[]
+    listedProductsStats: GraphStatsInterface[]
 }
 
 export default function AnalyticsDashboard() {
     const router = useRouter()
 
-    const [stats, setStats] = useState<FullStats | null>(null)
+    const [stats, setStats] = useState<FullStatsInterface | null>(null)
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
 
-    const [productsStats, setProductsStats] = useState<GraphStats[]>([])
+    const [productsStats, setProductsStats] = useState<GraphStatsInterface[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
     const [inStock, setInStock] = useState<boolean>(true)
-    const [topRegions, setTopRegions] = useState<GraphStats[]>([])
-    const [cities, setCities] = useState<GraphStats[]>([])
+    const [topRegions, setTopRegions] = useState<GraphStatsInterface[]>([])
+    const [cities, setCities] = useState<GraphStatsInterface[]>([])
 
     const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
     
@@ -121,7 +121,7 @@ export default function AnalyticsDashboard() {
         )
     }
 
-    function onStats(data: FullStats) {
+    function onStats(data: FullStatsInterface) {
         setStats(data)
         setProductsStats(data.listedProductsStats)
         setTopRegions(data.regions)
@@ -133,7 +133,7 @@ export default function AnalyticsDashboard() {
     
     function getStats() {
         socket.emit('analytics',
-            (data: FullStats) => {
+            (data: FullStatsInterface) => {
                 setStats(data)
                 setProductsStats(data.listedProductsStats)
                 setTopRegions(data.regions)

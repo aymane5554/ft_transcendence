@@ -27,15 +27,19 @@ export default async function AuthMiddleware(
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" });
   }
+
   try {
     const key_exists = await redisClient.exists(`blacklist:${token}`);
 
     if (key_exists) return res.status(401).json({ message: "invalid token" });
-
+  } catch {
     const blacklisted = await prisma.blacklisted_tokens.findUnique({
       where: { token },
     });
     if (blacklisted) return res.status(401).json({ message: "invalid token" });
+  }
+
+  try {
     const tokenPayload = jwt.verify(token, pubkey, {
       algorithms: ["RS256"],
     }) as payloadtype;
@@ -45,7 +49,7 @@ export default async function AuthMiddleware(
     if (!u_id || !tokenPayload.role || !tokenPayload.purpose) {
       return res.status(400).json({ message: "invalid token" });
     }
-    
+
     if (tokenPayload.purpose !== "access")
       return res.status(403).json({ message: "forbidden" });
     req.user = {
