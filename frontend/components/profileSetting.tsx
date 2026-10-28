@@ -236,7 +236,6 @@ export default function ProfileSetting({
             className={
               "rounded-full p-2 text-(--text-caption) transition hover:bg-white hover:text-(--text-primary)"
             }
-            aria-label="Close profile settings"
           >
             <X size={18} />
           </button>
@@ -261,7 +260,6 @@ export default function ProfileSetting({
               disabled={userRole === "admin" || userRole === "superadmin"}
               onClick={() => handleTwoFa()}
               className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"} ${userRole === "admin" || userRole === "superadmin" ? "cursor-not-allowed" : ""}`}
-              aria-label="Toggle two-factor authentication"
             >
               <span
                 className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${isTwoFactorEnabled ? "left-6" : "left-1"}`}

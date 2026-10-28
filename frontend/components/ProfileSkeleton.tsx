@@ -6,7 +6,6 @@ export default function ProfileSkeleton() {
           <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 flex-1 text-center sm:text-left">
             <div
               className="rounded-lg shrink-0 w-24 h-24 sm:w-30 sm:h-30 bg-gray-200 animate-pulse"
-              aria-hidden="true"
             />
             <div className="flex flex-col gap-2 items-center sm:items-start w-full sm:w-auto">
               <div className="h-7 sm:h-8 w-40 sm:w-52 rounded-md bg-gray-200 animate-pulse" />

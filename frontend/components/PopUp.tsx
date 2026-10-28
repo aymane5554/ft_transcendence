@@ -155,7 +155,6 @@ export default function PopUp({
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-(--text-caption) transition hover:bg-white hover:text-(--text-primary)"
-            aria-label="Close edit profile popup"
           >
             <X size={18} />
           </button>

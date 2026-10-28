@@ -1,8 +1,6 @@
 export default function PharmacySkeleton() {
   return (
     <section
-      aria-busy="true"
-      aria-label="Loading pharmacy profile"
       className="flex flex-1 flex-col"
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-6 sm:px-8 lg:mt-8 lg:gap-0 lg:px-16 lg:pb-16 lg:pt-0">
@@ -70,7 +68,6 @@ export default function PharmacySkeleton() {
 function SkeletonBlock({ className }: { className: string }) {
   return (
     <div
-      aria-hidden="true"
       className={`animate-pulse bg-gray-200 ${className}`}
     />
   );
