@@ -66,8 +66,11 @@ app.get("/products", async (req: Request, res: Response) => {
     const regionData = getFirst(rawData.region) ;
     const cityData = getFirst(rawData.city);
 
-    const region = regionData !== 'global' ? regionData : undefined;
-    const city = regionData !== 'global' ? cityData : undefined;
+    const isGlobal = regionData === "global";
+
+
+    const region = isGlobal ? regionData : undefined;
+    const city = isGlobal ? cityData : undefined;
     
 
     const where: Record<string, any> = {
@@ -98,14 +101,18 @@ app.get("/products", async (req: Request, res: Response) => {
       where.OR[0].products.verified = verified;
       where.OR[1].products.verified = verified;
   } 
-  
-  where.pharmacies = {
-      ...(region ? { region: { equals: region, mode: "insensitive" } } : {}),
-      ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
-    };
+  if (region || city)
+  {
+    where.pharmacies = {
+        ...(region ? { region: { equals: region, mode: "insensitive" } } : {}),
+        ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
+      };
+  }
   const totalMedicaments = await prisma.listed_products.count({ where });
   const totalPages = Math.ceil(totalMedicaments / medicamentsPerPage);
-  const page = Number(rawData.curr_page) || 1;
+  const parsedPage = Number(rawData.curr_page);
+
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   const results = await prisma.listed_products.findMany({
     where,
@@ -140,12 +147,10 @@ app.get("/products", async (req: Request, res: Response) => {
       },
     },
   });
-  const locationSearchEmpty = false;
   return res.status(200).json({
     results,
     totalPages,
-    medicamentsPerPage,
-    locationSearchEmpty,
+    medicamentsPerPage
   });
   } catch (error) {
     console.error(error);

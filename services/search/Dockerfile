@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 3003
 
-CMD ["sh", "-c", "npx prisma db pull && npx prisma generate && npm start"]
+CMD ["sh", "-c", "npx prisma generate && npm start"]
