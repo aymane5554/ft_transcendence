@@ -7,6 +7,9 @@ import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
 import { ThrottlerGuard } from '@nestjs/throttler'
+import { OnbroadingUserDecorator, UserDecorator } from '../decoratores/user.decorator';
+import type { OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
+import { TokenDecorator } from '../decoratores/token.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -26,7 +29,7 @@ export class AuthController {
 	loginUser(@Body() dto: loginDto, @Res() response: Response){
 		return this.authService.loginUsersService(dto, response)
 	}
-	
+
 	@Get('/verify-2fa-token')
 	@UseGuards(JWT2faGuard)
 	verify2faToken() {
@@ -35,8 +38,8 @@ export class AuthController {
 	
 	@Post('/verify-2fa-code')
 	@UseGuards(JWT2faGuard)
-	verify2faCode(@Body() dto: code2faDto, @Req() request: Request, @Res() response: Response) {
-		return this.authService.verify2faCodeService(dto, request, response)
+	verify2faCode(@Body() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
+		return this.authService.verify2faCodeService(dto, request_user, token_2fa, response)
 	}
 
 	@Get('/verify-onbroading-token')
@@ -45,8 +48,8 @@ export class AuthController {
 
 	@Patch('/onbroading')
 	@UseGuards(OnbroadingJWTGuard)
-	updateGoogleUser(@Body() dto: updateGoogleUserDto, @Req() request: Request, @Res() response: Response) {
-		return this.authService.updateGoogleUserService(dto, request, response)
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @OnbroadingUserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
+		return this.authService.updateGoogleUserService(dto, request_user, onbroading_token, response)
 	}
 
 	@Post('/forgot-password')
@@ -76,7 +79,7 @@ export class AuthController {
 	}
 
 	@Get('/logout')
-	logoutUser(@Req() request: Request, @Res() response: Response) {
-		return this.authService.logoutUserService(request, response)
+	logoutUser(@TokenDecorator('access_token') access_token: string, @Res() response: Response) {
+		return this.authService.logoutUserService(access_token, response)
 	}
 }

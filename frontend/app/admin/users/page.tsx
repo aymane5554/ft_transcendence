@@ -29,6 +29,17 @@ interface UsersInterface {
     created_at: Date
 }
 
+export interface PayloadInterface {
+    user_id : string,
+    role: 'admin' | 'superadmin',
+    email: string,
+    purpose: string,
+    first_name: string,
+    last_name: string,
+    iat: number,
+    exp: number
+}
+
 export default function UsersDashboard() {
     
     const router = useRouter()
@@ -54,7 +65,7 @@ export default function UsersDashboard() {
     const [pendingUser, setPendingUser] = useState<UsersInterface | null>(null)
     const [newRole, setNewRole] = useState('')
 
-    const [requestUserId, setRequestUserId] = useState<string>('')
+    const [requestUser, setRequestUser] = useState<PayloadInterface>()
     
     const roleColor = (role: string) =>
         role === 'client' ? 'bg-gray-400 text-white' :
@@ -72,7 +83,7 @@ export default function UsersDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUserId(data.id)
+                setRequestUser(data.requestUser)
                 fetchUsers()
                 return true
             } catch {}
@@ -186,9 +197,9 @@ export default function UsersDashboard() {
             if (search?.trim())
                 params.append('search', search.trim())
             if (startDate)
-                params.append('startDate', startDate)
+                params.append('startDate', new Date(startDate).toISOString())
             if (endDate)
-                params.append('endDate', endDate)
+                params.append('endDate', new Date(endDate).toISOString())
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
@@ -453,14 +464,14 @@ export default function UsersDashboard() {
                                             : 'Active'}
                                     </td>
                                     <td className="text-right pr-8">
-                                        {user.user_id !== requestUserId && user.delete_at && (
+                                        {user.user_id !== requestUser?.user_id && user.delete_at && (
                                             <p
                                                 onClick={() => cancelDeleteUser(user)}
                                                 className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
                                                 cancel
                                             </p>
                                         )}
-                                        {user.user_id !== requestUserId && !user.delete_at && (
+                                        {user.user_id !== requestUser?.user_id && !user.delete_at && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setUserDelete(user) }}
                                                 className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"

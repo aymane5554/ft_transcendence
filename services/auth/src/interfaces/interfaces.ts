@@ -1,0 +1,15 @@
+export interface PayloadInterface {
+    user_id : string,
+    role: 'client' | 'pharmacy' | 'admin' | 'superadmin',
+    purpose: string
+    iat: number
+    exp: number
+}
+
+export interface OnboardingPayloadInterface {
+    temporary_user_id : string,
+    purpose: string,
+    iat: number,
+    exp: number
+}
+
