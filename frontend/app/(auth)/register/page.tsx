@@ -68,9 +68,8 @@ export default function Register() {
             setloading(false)
             set_toast(data.message, 1)
             router.push('/login')
-        } catch(error) {
+        } catch {
             setloading(false)
-            console.log(error)
         }
     }
 

@@ -44,6 +44,7 @@ export class AuthController {
 	vrifyOnbroadingToken() { return { message: 'token valid' } }
 
 	@Patch('/onbroading')
+	@UseGuards(OnbroadingJWTGuard)
 	updateGoogleUser(@Body() dto: updateGoogleUserDto, @Req() request: Request, @Res() response: Response) {
 		return this.authService.updateGoogleUserService(dto, request, response)
 	}
@@ -60,8 +61,8 @@ export class AuthController {
 	}
 
 	@Patch('/reset-password')
-	resetPassword(@Body() dto:resetPasswordDto) {
-		return this.authService.resetPasswordService(dto)
+	resetPassword(@Query('token') token: string, @Body() dto:resetPasswordDto) {
+		return this.authService.resetPasswordService(token, dto)
 	}
 
 	@Get('/google')
@@ -78,5 +79,4 @@ export class AuthController {
 	logoutUser(@Req() request: Request, @Res() response: Response) {
 		return this.authService.logoutUserService(request, response)
 	}
-
 }

@@ -16,6 +16,14 @@ import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
 
+export interface UserData {
+    id: string,
+    role: 'admin' | 'superadmin',
+    email: string,
+    first_name: string,
+    last_name: string
+}
+
 @Injectable()
 export class AdminService {
     constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
@@ -31,13 +39,16 @@ export class AdminService {
 
     async verifyTokenService(request: Request) {
         const requestUser: any = request['user']
-        return {
-            message: 'token is valid',
-            role: requestUser.role,
+        const userData: UserData = {
             id: requestUser.user_id,
+            role: requestUser.role,
             email: requestUser.email,
             first_name: requestUser.first_name,
             last_name: requestUser.last_name
+        }
+        return {
+            message: 'token is valid',
+            userData
         }
     }
 
@@ -331,11 +342,11 @@ export class AdminService {
         try {
             if (dto.status === 'rejected') {
                 await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
-                this.mailer.sendRejectEmail(dto.email, dto.message)
+                await this.mailer.sendRejectEmail(dto.email, dto.message)
                 return { message: 'Pharmacy rejected' }
             }
             await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
-            this.mailer.sendAcceptEmail(dto.email)
+            await this.mailer.sendAcceptEmail(dto.email)
             return { message: 'Pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
@@ -727,18 +738,18 @@ export class AdminService {
 
         let listedProductsStats: { label: string, total: number }[] = []
         if (dto.period === 'week') {
-            const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
-            const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+            const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+            const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
             listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
         }
         else if (dto.period === 'month') {
-            const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate())
-            const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+            const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
+            const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
             listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
         }
         else if (dto.period === 'year') {
-            const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
-            const yearEnd = new Date(now.getFullYear(), now.getMonth())
+            const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+            const yearEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
             listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
         }
 
@@ -763,14 +774,14 @@ export class AdminService {
         const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
         const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
         const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
-        
+
         const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
         const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
         const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
         const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
-        
-        const yearStart = new Date(now.getFullYear() - 1, now.getMonth())
-        const yearEnd = new Date(now.getFullYear(), now.getMonth())
+
+        const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+        const yearEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
         const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
 
         const tmpRegions = await this.prisma.pharmacies.groupBy({
@@ -851,7 +862,7 @@ export class AdminService {
                 year: 'numeric',
             })
     
-            this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
+            await this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
         } catch(error) {
             console.log('[GDPR DELETE REQUEST]', error);
             if (error instanceof HttpException)
@@ -877,7 +888,7 @@ export class AdminService {
             const buff = await this.pdfgen.gen(user);
             if (buff)
             {
-                this.mailer.sendDataExport(user.email, buff);
+                await this.mailer.sendDataExport(user.email, buff);
             }
         } catch(error) {
             console.log('[GDPR PDF GENERATION]', error);

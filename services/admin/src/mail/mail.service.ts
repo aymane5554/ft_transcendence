@@ -16,7 +16,7 @@ export class MailService {
 
     async send2faCodeEmail(recipient: string, code: string) {
         await this.mailer.sendMail({
-            from: 'Pharminfo <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: 'Two Factor Authenticate Code',
             html: `
@@ -68,7 +68,7 @@ export class MailService {
     }
     async sendAcceptEmail(recipient: string) {
         await this.mailer.sendMail({
-            from: 'Pharminfo <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: 'Your pharmacy had been accepted',
             html: `
@@ -104,7 +104,7 @@ export class MailService {
     async sendRejectEmail(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'Pharminfo <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: 'Your pharmacy had been Rejected',
             html: `
@@ -141,7 +141,7 @@ export class MailService {
     async send_deletion_notife_Email(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'Pharminfo <contact@transcendence.com>',
+            from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,
             subject: 'Your Deletion Request',
             html: `

@@ -4,16 +4,17 @@ export const config = {
     matcher: [
         '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins',
         '/login', '/register', '/forgot-password', '/onboarding', '/reset-password',
-        '/chat', '/profile', '/profile/pharmacy'
+        '/chat', '/profile', '/profile/pharmacy',
+        '/dashboard', '/dashboard/stock', '/dashboard/schedule', '/dashboard/guard'
     ]
 }
 
 const adminPages = [
-  '/admin/users',
-  '/admin/pharmacies',
-  '/admin/products',
-  '/admin/analytics',
-  '/admin/admins'
+    '/admin/users',
+    '/admin/pharmacies',
+    '/admin/products',
+    '/admin/analytics',
+    '/admin/admins'
 ];
 
 const authPages = [
@@ -24,9 +25,18 @@ const authPages = [
     '/reset-password'
 ]
 
+const pharmacyPages = [
+    '/dashboard',
+    '/dashboard/stock',
+    '/dashboard/schedule',
+    '/dashboard/guard',
+    '/profile/pharmacy'
+]
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
     const isAdminLoginPath = pathname === '/login-admin'
+    const isDashboardPath = pharmacyPages.includes(pathname)
     const isAdminPath = adminPages.includes(pathname)
     const isAuthPath = authPages.includes(pathname)
     const token = request.cookies.get('access_token')?.value
@@ -34,7 +44,7 @@ export async function proxy(request: NextRequest) {
     const loginAdminUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/login-admin`
     const homeUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/`
     const adminUsersUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/admin/users`
-    
+
     if (!token) {
         if (isAuthPath || isAdminLoginPath)
             return NextResponse.next()
@@ -44,8 +54,11 @@ export async function proxy(request: NextRequest) {
     }
     const verifyUrl = (isAdminPath || isAdminLoginPath) ?
         `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`
+    : isDashboardPath ?
+        `${process.env.NEXT_PUBLIC_DASHBOARD_API}/guard/auth`
     :
         `${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`
+    console.log(verifyUrl)
     try {
         const response = await fetch(verifyUrl, {
             method: 'GET',

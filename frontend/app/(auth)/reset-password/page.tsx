@@ -60,9 +60,8 @@ export default function ResetPassword() {
             }
             setloading(false)
             setpasswordreseted(true)
-        } catch(error) {
+        } catch {
             setloading(false)
-            console.log(error)
         }
     }
 

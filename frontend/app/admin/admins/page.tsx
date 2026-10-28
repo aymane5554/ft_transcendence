@@ -30,6 +30,14 @@ interface Admins {
     delete_at: Date | null
 }
 
+interface UserData {
+    id: string,
+    role: 'admin' | 'superadmin',
+    email: string,
+    first_name: string,
+    last_name: string
+}
+
 export default function AdminsDashboard() {
 
     const router = useRouter()
@@ -69,11 +77,7 @@ export default function AdminsDashboard() {
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
 
-    const [requestUserRole, setRequestUserRole] = useState<'admin' | 'superadmin'>('admin')
-    const [requestUserId, setRequestUserId] = useState<string>('')
-    const [requestUserEmail, setRequestUserEmail] = useState<string>('')
-    const [requestUserFirstname, setRequestUserFirstname] = useState<string>('')
-    const [requestUserLastname, setRequestUserLastname] = useState<string>('')
+    const [requestUser, setRequestUser] = useState<UserData>()
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -93,11 +97,7 @@ export default function AdminsDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUserRole(data.role)
-                setRequestUserId(data.id)
-                setRequestUserEmail(data.email)
-                setRequestUserFirstname(data.first_name)
-                setRequestUserLastname(data.last_name)
+                setRequestUser(data.userData)
                 fetchAdmins()
                 return true
             } catch {}
@@ -464,7 +464,7 @@ export default function AdminsDashboard() {
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone</th>
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
                                     {
-                                        requestUserRole === 'superadmin' ?
+                                        requestUser?.role === 'superadmin' ?
                                             <>
                                                 <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
                                                 <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
@@ -501,7 +501,7 @@ export default function AdminsDashboard() {
                                                 }
                                             </td>
                                             {
-                                                requestUserRole === 'superadmin' ?
+                                                requestUser?.role === 'superadmin' ?
                                                     <>
                                                         <td className="text-center text-xs text-gray-500">
                                                             { admin.delete_at ?
@@ -512,7 +512,7 @@ export default function AdminsDashboard() {
                                                         </td>
                                                         <td className="text-center px-2">
                                                             {
-                                                                admin.user_id !== requestUserId && !admin.delete_at && (
+                                                                admin.user_id !== requestUser.id && !admin.delete_at && (
                                                                     <button
                                                                         onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }}
                                                                         className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
@@ -522,7 +522,7 @@ export default function AdminsDashboard() {
                                                                 )
                                                             }
                                                             {
-                                                                admin.user_id !== requestUserId && admin.delete_at && (
+                                                                admin.user_id !== requestUser.id && admin.delete_at && (
                                                                     <p
                                                                         onClick={() => cancelDeleteAdmin(admin)}
                                                                         className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
@@ -554,7 +554,7 @@ export default function AdminsDashboard() {
                         )}
                     </div>
                     {
-                        requestUserRole === 'superadmin' ?
+                        requestUser?.role === 'superadmin' ?
                             <button className="w-full text-2xl bg-white py-2 hover:bg-gray-200 cursor-pointer shrink-0" onClick={() => setAddAdminOpen(true)}>
                                 +
                             </button>
@@ -568,15 +568,20 @@ export default function AdminsDashboard() {
                             <div className="flex items-center gap-2">
                                 <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
                                     {
-                                        requestUserFirstname && requestUserLastname ?
-                                            requestUserFirstname[0] + requestUserLastname[0]
+                                        requestUser?.first_name && requestUser.last_name ?
+                                            requestUser.first_name[0] + requestUser.last_name[0]
                                         :
                                             '—'
                                     }
                                 </div>
                                 <div>
                                     <h2 className={`text-lg font-bold text-(--tertiary) ${poppins.className}`}>My account</h2>
-                                    <p className="text-gray-500">{requestUserEmail}</p>
+                                    {
+                                        requestUser?.email ? 
+                                            <p className="text-gray-500">{requestUser.email}</p>
+                                        :
+                                            '—'
+                                    }
                                 </div>
                             </div>
                         </div>
