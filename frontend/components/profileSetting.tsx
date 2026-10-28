@@ -366,8 +366,7 @@ export default function ProfileSetting({
               toast.promise(request_data(), {
                 loading: "Loading...",
                 success: (message) => message,
-                error: (err) =>
-                  typeof err === "string" ? err : err.message || "Error",
+                error: "Somthing Went Wrong",
               });
             }}
           />

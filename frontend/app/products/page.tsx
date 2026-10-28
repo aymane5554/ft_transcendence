@@ -25,7 +25,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const search = getFirst(params.q);
     const page = Number(getFirst(params.page)) || 1;
 
-    if (Number(getFirst(params.page)) !== page)
+    if (Number(getFirst(params.page)) !== page || page < 1)
     {
         const redirectParams = new URLSearchParams(params as any);
         redirectParams.set("page", "1");
@@ -48,12 +48,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     if (params.verified === "true") {
         query.set("verified", "true");
-    }
-
-
-    const selectedRegion = getFirst(params.region);
-    if (selectedRegion) {
-        query.set("region", selectedRegion);
     }
 
     let data : any = {results: [], totalPages: 0};

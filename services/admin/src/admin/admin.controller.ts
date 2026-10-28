@@ -1,4 +1,4 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
@@ -15,6 +15,8 @@ import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { PayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
+import { status } from '@prisma/client'
+import { public_api_clients_dto } from '../dto/public_api_client.dto'
 
 @Controller('admin')
 export class AdminController {
@@ -167,5 +169,46 @@ export class AdminController {
     export_analytics()
     {
         return this.adminService.exportanaliticstocsv();
+    }
+
+
+    @Get('public_api_clients')
+    @UseGuards(AdminJWTGuard)
+    @HttpCode(HttpStatus.OK)
+    get_Public_api_clients()
+    {
+        return this.adminService.get_public_api_clients();
+    }
+    
+    @Get('public_api_clients/:id')
+    @UseGuards(AdminJWTGuard)
+    @HttpCode(HttpStatus.OK)
+    get_Public_api_clients_byid(@Param('id') id: string)
+    {
+        return this.adminService.get_public_api_clients_byid(id);
+    }
+
+    @Post('public_api_clients')
+    @UseGuards(AdminJWTGuard)
+    @HttpCode(HttpStatus.OK)
+    add_Public_api_clients(@Body() body: public_api_clients_dto)
+    {
+        return this.adminService.add_public_api_clients(body);
+    }
+
+    @Delete('public_api_clients/:id')
+    @UseGuards(AdminJWTGuard)
+    @HttpCode(HttpStatus.OK)
+    delete_Public_api_clients(@Param('id') id: string)
+    {
+        return this.adminService.delete_public_api_clients(id);
+    }
+
+    @Patch('public_api_clients/:id')
+    @UseGuards(AdminJWTGuard)
+    @HttpCode(HttpStatus.OK)
+    reset_Public_api_clients(@Param('id') id: string)
+    {
+        return this.adminService.resete_public_api_clients_token(id);
     }
 }

@@ -27,7 +27,8 @@ import { RedisService } from './redis/redis.service';
     {
       provide: APP_GUARD,
       useClass: tokenThrottlerguard
-    }
+    },
+    RedisService
   ]
 })
 export class AppModule {}

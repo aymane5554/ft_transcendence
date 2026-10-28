@@ -19,13 +19,15 @@ export default function SideBar({route} : {route: string})
 {
     const router = useRouter();
     const path = usePathname();
-    const [links, setLinks] = useState<nls_type[]>(nls)
+    const [links, setLinks] = useState<nls_type[]>([])
 
     useEffect(() => {
         const arr = path.split("/");
         if (arr.some((seg) => Paths.includes(seg))){
             setLinks(admin_nls);
         }
+        else
+            setLinks(nls);
     }, [])
 
 

@@ -11,9 +11,7 @@ import { HttpExceptionFilter } from './httpexception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.setGlobalPrefix('api');
   app.useGlobalFilters(new HttpExceptionFilter(), new PrismaExceptionfilter());
-  
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -23,6 +21,6 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.Public_api_PORT ?? 6543);
 }
 bootstrap();
