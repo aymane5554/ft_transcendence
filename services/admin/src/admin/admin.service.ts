@@ -15,6 +15,7 @@ import { Prisma } from '@prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
+import { public_api_clients_dto } from '../dto/public_api_client.dto'
 
 export interface UserData {
     id: string,
@@ -892,6 +893,115 @@ export class AdminService {
             }
         } catch(error) {
             console.log('[GDPR PDF GENERATION]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async get_public_api_clients(){
+        try{
+            const clients  = await this.prisma.publicapi_clients.findMany();
+
+            return clients;
+        } catch(error) {
+            console.log('[public_api_clients]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async get_public_api_clients_byid(id: string){
+        try{
+            const client  = await this.prisma.publicapi_clients.findUnique({
+                where: { id: id }
+            });
+
+            if (!client)
+                throw new NotFoundException('The Client Does not Exist');
+
+            return client;
+        } catch(error) {
+            console.log('[public_api_clients]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+
+    async add_public_api_clients(body: public_api_clients_dto)
+    {
+        try{
+            const token = crypto.randomBytes(24).toString('hex');
+
+
+            const insert = await this.prisma.publicapi_clients.create({
+                data: {
+                    full_name: body.fullname,
+                    email: body.email,
+                    token: token
+                }
+            });
+
+            await this.redis.set(`${token}`, 1);
+
+            await this.mailer.send_public_api_token(insert.email, token);
+            return insert;
+        } catch(error) {
+            console.log('[add public_api_clients]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async delete_public_api_clients(id: string)
+    {
+        try{
+            const delete_client = await this.prisma.publicapi_clients.delete({
+                where: { id: id }
+            });
+
+            return {};
+        } catch(error) {
+            console.log('[add public_api_clients]', error);
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+
+    async resete_public_api_clients_token(id: string)
+    {
+        try{
+            const client = await this.prisma.publicapi_clients.findUnique({
+                where: {id: id }
+            })
+
+            if (!client)
+                throw new NotFoundException('CLient Not Found');
+
+            const new_token = crypto.randomBytes(24).toString('hex');
+
+            const update_client = await this.prisma.publicapi_clients.update({
+                where: { id: id },
+                data: {
+                    token: new_token
+                }
+            });
+
+            if (client)
+                await this.redis.del(client.token);
+            await this.redis.set(new_token, 1);
+
+            await this.mailer.send_reset_public_api_token(client.email, new_token);
+
+            return {};
+        } catch(error) {
+            console.log('[add public_api_clients]', error);
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')

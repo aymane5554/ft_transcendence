@@ -165,6 +165,7 @@ CREATE TABLE PublicApi_clients(
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     full_name VARCHAR NOT NULL,
     token VARCHAR NOT NULL UNIQUE,
+    email VARCHAR NOT NULL UNIQUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
