@@ -29,15 +29,18 @@ export function initSocket(s: httpServer) {
     if (!token) {
       return next(new Error("Unauthorized"));
     }
+
     try {
       const redis_check = await redisClient.exists(`blacklist:${token}`);
       if (redis_check) return next(new Error("Invalid token"));
-
+    } catch {
       const db_check = await prisma.blacklisted_tokens.findUnique({
         where: { token },
       });
-      if (db_check) return next(new Error("Invalid database"));
+      if (db_check) return next(new Error("Invalid token"));
+    }
 
+    try {
       const payload = jwt.verify(token, pubkey, {
         algorithms: ["RS256"],
       }) as payloadtype;
