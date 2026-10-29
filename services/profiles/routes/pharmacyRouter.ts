@@ -8,7 +8,6 @@ import { isPharmacy } from "../controllers/isUsrLoggedin";
 
 export const pharmacyRouter: Router = express.Router();
 
-pharmacyRouter.get("/:id", getPharmacyById);
 pharmacyRouter.get("/", AuthMiddleware, PharmacyMiddleware, getPharmacy);
 pharmacyRouter.patch("/", AuthMiddleware, PharmacyMiddleware, updatePharmacy);
 pharmacyRouter.get(
@@ -17,3 +16,4 @@ pharmacyRouter.get(
   PharmacyMiddleware,
   isPharmacy
 );
+pharmacyRouter.get("/:id", getPharmacyById);
