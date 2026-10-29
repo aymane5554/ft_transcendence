@@ -364,26 +364,22 @@ export default function PharmacyPage() {
         <ListProducts pharmacyId={profile.ph_id} />
       </div>
 
-      <PhPopUp
-        key={
-          isEditOpen
-            ? `${profile.name}-${profile.phone}-${profile.city}-${profile.region}-${profile.latitude}-${profile.longitude}`
-            : "closed"
-        }
-        open={isEditOpen}
-        initialValues={{
-          name: profile.name,
-          phone: profile.phone,
-          city: profile.city,
-          region: profile.region,
-          latitude: String(profile.latitude),
-          longitude: String(profile.longitude),
-          ownerFirstName: profile.ownerFirstName,
-          ownerLastName: profile.ownerLastName,
-        }}
-        onClose={() => setIsEditOpen(false)}
-        onSave={handleSaveProfile}
-      />
+      {isEditOpen && (
+        <PhPopUp
+          initialValues={{
+            name: profile.name,
+            phone: profile.phone,
+            city: profile.city,
+            region: profile.region,
+            latitude: String(profile.latitude),
+            longitude: String(profile.longitude),
+            ownerFirstName: profile.ownerFirstName,
+            ownerLastName: profile.ownerLastName,
+          }}
+          onClose={() => setIsEditOpen(false)}
+          onSave={handleSaveProfile}
+        />
+      )}
     </section>
   );
 }

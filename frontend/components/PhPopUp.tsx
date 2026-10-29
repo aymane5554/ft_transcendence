@@ -17,7 +17,6 @@ export type PharmacyFormValues = {
 };
 
 type PhPopUpProps = {
-  open: boolean;
   initialValues: PharmacyFormValues;
   onClose: () => void;
   onSave: (values: PharmacyFormValues) => void;
@@ -36,7 +35,6 @@ const phonePattern = /^\+?[0-9\s().-]+$/;
 const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PhPopUp({
-  open,
   initialValues,
   onClose,
   onSave,
@@ -50,8 +48,6 @@ export default function PhPopUp({
   const [city, setCity] = useState(initialValues.city);
 
   useEffect(() => {
-    if (!open) return;
-
     setValues(initialValues);
     setErrors({});
     setRegion(initialValues.region);
