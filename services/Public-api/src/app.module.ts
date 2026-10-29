@@ -7,7 +7,6 @@ import { apiGuard } from './apiGuard';
 import { APP_GUARD } from '@nestjs/core';
 import { tokenThrottlerguard } from './throttlerGuard';
 import { ThrottlerModule } from '@nestjs/throttler'
-import { RedisService } from './redis/redis.service';
 
 @Module({
   imports: [ ConfigModule.forRoot({
@@ -22,13 +21,12 @@ import { RedisService } from './redis/redis.service';
   providers: [
     {
       provide: APP_GUARD,
-      useClass: apiGuard
+      useClass: tokenThrottlerguard
     },
     {
       provide: APP_GUARD,
-      useClass: tokenThrottlerguard
-    },
-    RedisService
+      useClass: apiGuard
+    }
   ]
 })
 export class AppModule {}

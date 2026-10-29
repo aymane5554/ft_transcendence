@@ -1,4 +1,4 @@
-import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException, StreamableFile } from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException, StreamableFile, BadGatewayException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
 import { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
@@ -880,7 +880,14 @@ export class AdminService {
 
     async get_public_api_clients(){
         try{
-            const clients  = await this.prisma.publicapi_clients.findMany();
+            const clients  = await this.prisma.publicapi_clients.findMany({
+                select:{
+                    id: true,
+                    full_name: true,
+                    email: true,
+                    created_at: true
+                }
+            });
 
             return clients;
         } catch(error) {
@@ -891,30 +898,10 @@ export class AdminService {
         }
     }
 
-    async get_public_api_clients_byid(id: string){
-        try{
-            const client  = await this.prisma.publicapi_clients.findUnique({
-                where: { id: id }
-            });
-
-            if (!client)
-                throw new NotFoundException('The Client Does not Exist');
-
-            return client;
-        } catch(error) {
-            console.log('[public_api_clients]', error);
-            if (error instanceof HttpException)
-                throw error
-            throw new InternalServerErrorException('Something went wrong, try again later')
-        }
-    }
-
-
     async add_public_api_clients(body: public_api_clients_dto)
     {
         try{
             const token = crypto.randomBytes(24).toString('hex');
-
 
             const insert = await this.prisma.publicapi_clients.create({
                 data: {
@@ -924,10 +911,15 @@ export class AdminService {
                 }
             });
 
-            await this.redis.set(`${token}`, 1);
+            try{
+                await this.mailer.send_public_api_token(insert.email, token);
+            }
+            catch(err: any)
+            {
+                throw new BadGatewayException("Failed To Send The Token To The Client, Please Try Again Later");
+            }
 
-            await this.mailer.send_public_api_token(insert.email, token);
-            return insert;
+            return {};
         } catch(error) {
             console.log('[add public_api_clients]', error);
             if (error instanceof HttpException)
@@ -939,13 +931,21 @@ export class AdminService {
     async delete_public_api_clients(id: string)
     {
         try{
-            const delete_client = await this.prisma.publicapi_clients.delete({
+            const client = await this.prisma.publicapi_clients.findUnique({
+                where: { id: id }
+            })
+
+            if (!client)
+                throw new NotFoundException("Client Not Found");
+
+            
+            await this.prisma.publicapi_clients.delete({
                 where: { id: id }
             });
 
             return {};
         } catch(error) {
-            console.log('[add public_api_clients]', error);
+            console.log('[delete public_api_clients]', error);
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')
@@ -961,26 +961,27 @@ export class AdminService {
             })
 
             if (!client)
-                throw new NotFoundException('CLient Not Found');
+                throw new NotFoundException('Client Not Found');
 
             const new_token = crypto.randomBytes(24).toString('hex');
 
-            const update_client = await this.prisma.publicapi_clients.update({
+            await this.prisma.publicapi_clients.update({
                 where: { id: id },
                 data: {
                     token: new_token
                 }
             });
 
-            if (client)
-                await this.redis.del(client.token);
-            await this.redis.set(new_token, 1);
-
-            await this.mailer.send_reset_public_api_token(client.email, new_token);
+            try{
+                await this.mailer.send_reset_public_api_token(client.email, new_token);
+            }catch(err: any)
+            {
+                throw new BadGatewayException("Failed To Send The Token To The Client, Please Try Again Later");
+            }
 
             return {};
         } catch(error) {
-            console.log('[add public_api_clients]', error);
+            console.log('[reset public_api_clients token]', error);
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')

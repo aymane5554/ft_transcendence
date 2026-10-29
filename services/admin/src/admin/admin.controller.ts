@@ -179,18 +179,10 @@ export class AdminController {
     {
         return this.adminService.get_public_api_clients();
     }
-    
-    @Get('public_api_clients/:id')
-    @UseGuards(AdminJWTGuard)
-    @HttpCode(HttpStatus.OK)
-    get_Public_api_clients_byid(@Param('id') id: string)
-    {
-        return this.adminService.get_public_api_clients_byid(id);
-    }
 
     @Post('public_api_clients')
     @UseGuards(AdminJWTGuard)
-    @HttpCode(HttpStatus.OK)
+    @HttpCode(HttpStatus.CREATED)
     add_Public_api_clients(@Body() body: public_api_clients_dto)
     {
         return this.adminService.add_public_api_clients(body);

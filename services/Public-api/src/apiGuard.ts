@@ -1,35 +1,29 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "./prisma/prisma.service";
-import { RedisService } from "./redis/redis.service";
 
 
 @Injectable()
 export class apiGuard implements CanActivate
 {
-    constructor (private readonly prisma: PrismaService, private readonly redis: RedisService) {}
+    constructor (private readonly prisma: PrismaService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean>
     {
         const api_token = context.switchToHttp().getRequest().headers['token'];
 
+        if (!api_token || typeof api_token !== 'string' || api_token.length !== 48)
+            throw new UnauthorizedException('Please Provide a valid token or contact admin to get one');
+
         if (!api_token)
-            throw new UnauthorizedException('Please Provide a valid token or contact admin');
+            throw new UnauthorizedException('Please Provide a valid token or contact admin to get one');
 
 
-        let check = false;
-        try
-        {
-            check = await this.redis.exists(`${api_token}`) === 1;
-        } catch(err: any)
-        {
-            console.log("[redis failed]:", err.message);
-            check = !!(await this.prisma.publicapi_clients.findUnique({
+        const check = await this.prisma.publicapi_clients.findUnique({
                 where: { token: api_token }
-            }))
-        }
+            });
 
         if (!check)
-            throw new UnauthorizedException('Please Provide a valid token or contact adminnn');
+            throw new UnauthorizedException('Please Provide a valid token or contact admin to get one');
 
         return true;
     }

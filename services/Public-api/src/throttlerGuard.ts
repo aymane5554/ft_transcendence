@@ -5,12 +5,6 @@ import { ThrottlerGuard } from "@nestjs/throttler";
 export class tokenThrottlerguard extends ThrottlerGuard
 {
     protected getTracker(req: Record<string, any>): Promise<string> {
-        
-        const token = req.headers['token'];
-
-        if (!token)
             return req.ip;
-
-        return token;
     }
 }

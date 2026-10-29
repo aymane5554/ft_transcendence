@@ -21,15 +21,11 @@ interface clientsInterface {
     id: string,
     full_name: string,
     email: string,
-    create_at: string
+    created_at: string
 }
 
-interface bodyInterface {
-    fullname: string;
-    email: string
-}
 
-export default function AdminsDashboard() {
+export default function Public_api_Dashboard() {
 
     const [clients, setClients] = useState<clientsInterface[]>([])
     const [reseting, setReseting] = useState<boolean>(false);
@@ -93,17 +89,20 @@ export default function AdminsDashboard() {
                 set_toast(data.message, 0)
                 return
             }
-            await fetchclients()
             return
         } catch(error) {
             set_toast("Somthing Went Wrong", 0);
         }finally{
+            await fetchclients();
+            setFullname("");
+            setEmail("");
             setSubmiting(false);
         }
     }
 
-    async function reset_token(id: string){
-        try{
+    async function reset_token(id: string) {
+        return new Promise(async (resolve, reject) => {
+            try{
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/public_api_clients/${id}`, {
                 method: 'PATCH',
                 credentials: 'include'
@@ -111,17 +110,18 @@ export default function AdminsDashboard() {
 
             if (!response.ok) {
                 const data = await response.json()
-                set_toast(data.message, 0)
+                reject(data.message);
                 return
             }
-            return
+            resolve(true);
         }catch (err)
         {
-            set_toast("Somthing Went Wrong", 0);
+            reject("Somthing Went Wrong");
         }
         finally{
             setReseting(false);
         }
+        })
     }
 
     if (pageLoading)
@@ -130,7 +130,7 @@ export default function AdminsDashboard() {
     return(
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             <ConfirmationModal setId={setClientid} id={clientid} func={deleteClient} message="Please Confirm Your Deletion Action" confirmmodal={confirmdelete} setConfirmmodal={setConfirmdelete}/>
-            <DashTile title="Public Api Clients" desc="manage public api clients clients" />
+            <DashTile title="Public Api Clients" desc="manage public api clients" />
             <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col h-160 max-h-175 overflow-hidden xl:col-span-3">
                     <div className="flex justify-center items-center px-6 py-4 border-b border-gray-200">
@@ -140,32 +140,38 @@ export default function AdminsDashboard() {
                         <table className={`w-full text-left transition-all duration-200 ${pageLoading ? 'blur-sm' : ''}`}>
                             <thead className="bg-gray-100">
                                 <tr>
-                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>FullName</th>
-                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>Email</th>
-                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>Actions</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>FullName</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>Email</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>Create At</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center ${poppins.className}`}>Actions</th>
                                 </tr>
                             </thead>
                             <tbody className={`${tableLoading ? 'blur' : ''}`}>
                                 { clients.length > 0 ?
                                     clients.map((client) => (
                                         <tr key={client.id}>
-                                            <td className="px-6 py-3">
+                                            <td className="px-6 py-5 text-center">
                                                    <p className="text-md text-gray-800">{client.full_name}</p>
                                             </td>
-                                            <td className="px-6 py-3">
+                                            <td className="px-6 py-5 text-center">
                                                 <p className="text-md text-gray-800">{client.email}</p>
                                             </td>
-                                            <td className="pl-15 py-3">
-                                                <button className={`text-gray-500 text-lg ${reseting ? "hover:text-red-800" :"hover:text-(--primary)"}`} title="Reset Token"
+                                            <td className="px-6 py-5 text-center">
+                                                <p className="text-xs text-gray-500">{new Date(client.created_at).toLocaleString()}</p>
+                                            </td>
+                                            <td className="px-6 py-5 flex gap-2 items-center justify-center">
+                                                <button className={`text-gray-500 text-xl ${reseting ? "hover:text-red-800" :"hover:text-(--primary)"}`} title="Reset Token"
                                                 onClick={() => {
                                                     setReseting(true);
                                                     toast.promise(reset_token(client.id), {
-                                                        loading: "Loading...",
-                                                        success: "New Token Has Been Issused",
-                                                        error: "Somthing Went Wrong",
+                                                        loading: "Reseting Token...",
+                                                        success: `New Token Has Been Issused To ${client.full_name}`,
+                                                        error: (err) => err,
                                                     });
-                                                }}>{reseting ? <ImBlocked />: <MdLockReset /> }</button>
-                                                <button className="text-gray-500 text-lg hover:text-red-800"
+                                                }}
+                                                disabled={reseting}
+                                                >{reseting ? <ImBlocked />: <MdLockReset /> }</button>
+                                                <button className="text-gray-500 text-xl hover:text-red-800"
                                                  onClick={() => { setClientid(client.id); setConfirmdelete(true); }}><TbTrash /></button>
                                             </td>
                                         </tr>

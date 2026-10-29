@@ -42,7 +42,7 @@ interface PharmaciesInterface {
     patente: string,
     status: 'pending' | 'accepted',
     ph_avatar_id: string | null,
-    created_at: Date,
+    created_at: string,
     users: UsersInterface
 }
 
@@ -423,7 +423,7 @@ export default function PharmaciesDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all"> {pharmacyOpen.created_at.toString().substring(0, 10)} </p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all"> {new Date(pharmacyOpen.created_at).toLocaleString()} </p>
                                     </div>
                                 </div>
                             </div>
@@ -630,7 +630,7 @@ export default function PharmaciesDashboard() {
                                             {pharmacy.status}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.created_at.toString().substring(0, 10) } </td>
+                                    <td className="px-6 py-4 text-wrap text-xs text-gray-500"> { new Date(pharmacy.created_at).toLocaleString()} </td>
                                     <td className="text-center">
                                         <button 
                                             onClick={ (e) => { e.stopPropagation(); setPharmacyDelete(pharmacy) } }
