@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  CheckCircle2,
-  CirclePile,
   LayersPlus,
   PackageSearch,
   XCircle,
