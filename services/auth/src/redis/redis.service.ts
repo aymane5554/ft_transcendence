@@ -8,9 +8,7 @@ export class RedisService extends Redis implements OnModuleInit {
         super({
             host: process.env.REDIS_HOST || 'redis',
             port: Number(process.env.REDIS_PORT) || 6379,
-            enableOfflineQueue: false,
-            maxRetriesPerRequest: 1,
-            retryStrategy: (times) => Math.min(times * 200, 3000), // needs to be asked about
+            enableOfflineQueue: false
         })
     }
 
@@ -27,7 +25,7 @@ export class RedisService extends Redis implements OnModuleInit {
         if (!tokens.length)
             return
         for (const token of tokens) {
-            this.set(`blacklist:${token.token}`, 1, 'EXAT', token.expires_at.getTime() / 1000)
+            this.set(`blacklist:${token.token}`, 1, 'EXAT', Math.floor(token.expires_at.getTime() / 1000))
         }
     }
 }

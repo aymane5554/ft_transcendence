@@ -26,7 +26,7 @@ interface UsersInterface {
     phone: string,
     role: 'superadmin' | 'admin' | 'client' | 'pharmacy',
     delete_at: Date | null,
-    created_at: Date
+    created_at: string
 }
 
 export interface PayloadInterface {
@@ -457,7 +457,7 @@ export default function UsersDashboard() {
                                             </div>
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-900">{user.created_at.toString().substring(0, 10)}</td>
+                                    <td className="px-6 py-4 text-wrap text-xs text-gray-500"> { new Date(user.created_at).toLocaleString()} </td>
                                     <td className="px-6 py-4 text-sm text-center font-medium text-gray-900">
                                         {user.delete_at
                                             ? <p className="text-sm font-semibold text-orange-700">{deleteIn(user.delete_at)}</p>

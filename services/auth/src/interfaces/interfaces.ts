@@ -13,3 +13,8 @@ export interface OnboardingPayloadInterface {
     exp: number
 }
 
+export interface GooglePayloadInterface {
+    email: string,
+    first_name: string,
+    last_name: string
+}

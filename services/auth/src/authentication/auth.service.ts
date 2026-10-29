@@ -9,7 +9,7 @@ import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
-import { OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
+import { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class AuthService {
@@ -112,7 +112,6 @@ export class AuthService {
 
     async verify2faCodeService(dto: code2faDto, request_user: PayloadInterface, token_2fa: string, response: Response) {
         try {
-            console.log(request_user)
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
             if (!user)
                 throw new UnauthorizedException('Invalid or expired session, try to login again')
@@ -204,9 +203,10 @@ export class AuthService {
         }
     }
 
-    async googleAuthCallbackService(request: any, response: Response) {
+    async googleAuthCallbackService(google_user: GooglePayloadInterface, response: Response) {
         try {
-            const google_user: any = request.user
+            if (!google_user || !google_user.email)
+                throw new InternalServerErrorException('Something went wrong, try again later')
             const user: users | null = await this.prisma.users.findUnique({ where: { email: google_user.email } })
             if (!user) {
                 try {
@@ -273,7 +273,7 @@ export class AuthService {
                 sameSite: 'lax',
                 maxAge: 24 * 60 * 60 * 1000
             })
-            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/`)
+            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
             if (error instanceof HttpException)
@@ -337,7 +337,7 @@ export class AuthService {
     async logoutUserService(access_token: string, response: Response) {
         try {
             if (access_token) {
-                let payload: any
+                let payload: PayloadInterface
                 try {
                     payload = await this.jwt.verifyAsync(access_token)
                 } catch {
@@ -346,13 +346,15 @@ export class AuthService {
                 if (payload && payload.exp) {
                     const nowInSeconds = Math.floor(Date.now() / 1000)
                     if (payload.exp > nowInSeconds) {
-                        await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', payload.exp)
                         await this.prisma.blacklisted_tokens.create({
                             data: {
                                 token: access_token,
                                 expires_at: new Date(payload.exp * 1000)
                             }
                         })
+                        try {
+                            await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', payload.exp)
+                        } catch {}
                     }
                     response.clearCookie('access_token')
                 }

@@ -7,8 +7,8 @@ import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
 import { ThrottlerGuard } from '@nestjs/throttler'
-import { OnbroadingUserDecorator, UserDecorator } from '../decoratores/user.decorator';
-import type { OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
+import { GoogleUserGmailDecorator, OnbroadingUserDecorator, UserDecorator } from '../decoratores/user.decorator';
+import type { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
 
 @Controller('auth')
@@ -74,8 +74,8 @@ export class AuthController {
 
 	@Get('/google/callback')
 	@UseGuards(AuthGuard('google'))
-	googleAuthCallback(@Req() request: Request, @Res() response: Response) {
-		return this.authService.googleAuthCallbackService(request, response)
+	googleAuthCallback(@GoogleUserGmailDecorator() google_user: GooglePayloadInterface, @Res() response: Response) {
+		return this.authService.googleAuthCallbackService(google_user, response)
 	}
 
 	@Get('/logout')
