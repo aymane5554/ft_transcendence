@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, PackageSearch, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  CirclePile,
+  LayersPlus,
+  PackageSearch,
+  XCircle,
+} from "lucide-react";
 
 type ListedProduct = {
   id: string;
@@ -107,7 +113,7 @@ export default function ListProducts({ pharmacyId }: { pharmacyId: string }) {
                   {product.name || "Unnamed product"}
                 </h3>
                 {product.in_stock ? (
-                  <CheckCircle2
+                  <LayersPlus
                     size={18}
                     className="shrink-0 text-emerald-700"
                     aria-label="In stock"
