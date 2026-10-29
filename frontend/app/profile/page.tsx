@@ -16,7 +16,7 @@ import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
 import Avatar from "../../components/avatar";
 import { set_toast } from "@/utils/toast";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 
 function combineName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
@@ -43,6 +43,7 @@ export interface User extends ProfileFormValues {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [errState, setErrState] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -124,7 +125,7 @@ export default function ProfilePage() {
       enableTwoFactor: profile?.enableTwoFactor ?? false,
       avatarId: profile?.avatarId ?? null,
       city: nextProfile.city,
-      region: nextProfile.region
+      region: nextProfile.region,
     });
     setIsEditOpen(false);
   };
@@ -143,7 +144,7 @@ export default function ProfilePage() {
     } catch {
       console.log("error while trying to logout");
     }
-    redirect("/login");
+    router.push("/login");
   }
 
   async function handleChangePassword(currpassword: string, password: string) {
@@ -174,7 +175,7 @@ export default function ProfilePage() {
       return false;
     }
   }
-  if (errState) redirect("/login");
+  if (errState) router.push("/login");
   if (!profile) {
     return <ProfileSkeleton />;
   }
