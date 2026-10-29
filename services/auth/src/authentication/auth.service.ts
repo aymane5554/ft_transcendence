@@ -9,6 +9,7 @@ import type { Response, Request } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
+import { OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class AuthService {
@@ -109,10 +110,9 @@ export class AuthService {
         }
     }
 
-    async verify2faCodeService(dto: code2faDto, request: Request, response: Response) {
+    async verify2faCodeService(dto: code2faDto, request_user: PayloadInterface, token_2fa: string, response: Response) {
         try {
-            const token_2fa = request.cookies.token_2fa
-            const request_user: any = request.user
+            console.log(request_user)
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
             if (!user)
                 throw new UnauthorizedException('Invalid or expired session, try to login again')
@@ -259,8 +259,11 @@ export class AuthService {
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const payload = {
                 user_id : user.user_id,
+                purpose: 'access',
                 role: user.role,
-                purpose: 'access'
+                email: user.email,
+                first_name: user.first_name,
+                last_name: user.last_name
             }
             const access_token: string = await this.jwt.signAsync(payload, {
                 expiresIn: '1d'
@@ -279,13 +282,11 @@ export class AuthService {
         }
     }
 
-    async updateGoogleUserService(dto: updateGoogleUserDto, request: any, response: Response) {
-        const requestUser: any = request['user']
-        const onbroading_token: string | null = request.cookies.onbroading_token
+    async updateGoogleUserService(dto: updateGoogleUserDto, request_user: OnboardingPayloadInterface, onbroading_token: string, response: Response) {
         if (!onbroading_token)
             throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
         try {
-            const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: requestUser.temporary_user_id } })
+            const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: request_user.temporary_user_id } })
             if (!temporary_user)
                 throw new InternalServerErrorException('Something went wrong, try again later')
             const user = await this.prisma.users.create({
@@ -300,18 +301,21 @@ export class AuthService {
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
+            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: onbroading_token,
-                    expires_at: new Date(requestUser.exp * 1000)
+                    expires_at: new Date(request_user.exp * 1000)
                 }
             })
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
+                purpose: 'access',
                 role: user.role,
-                purpose: 'access'
+                email: user.email,
+                first_name: user.first_name,
+                last_name: user.last_name
             }
             const access_token: string = await this.jwt.signAsync(new_payload, {
                 expiresIn: '1d'
@@ -330,9 +334,8 @@ export class AuthService {
         }
     }
 
-    async logoutUserService(request: Request, response: Response) {
+    async logoutUserService(access_token: string, response: Response) {
         try {
-            const access_token: string | null = request.cookies.access_token
             if (access_token) {
                 let payload: any
                 try {

@@ -30,12 +30,15 @@ interface AdminsInterface {
     delete_at: Date | null
 }
 
-interface PayloadInterface {
-    id: string,
+export interface PayloadInterface {
+    user_id : string,
     role: 'admin' | 'superadmin',
     email: string,
+    purpose: string,
     first_name: string,
-    last_name: string
+    last_name: string,
+    iat: number,
+    exp: number
 }
 
 export default function AdminsDashboard() {
@@ -97,14 +100,15 @@ export default function AdminsDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUser(data.userData)
+                setRequestUser(data.requestUser)
+                console.log(data.requestUser)
                 fetchAdmins()
                 return true
             } catch {}
         }
         verifyToken()
     }, [selectedRole])
-
+    
     async function fetchAdmins() {
         try {
             setTableLoading(true)
@@ -512,7 +516,7 @@ export default function AdminsDashboard() {
                                                         </td>
                                                         <td className="text-center px-2">
                                                             {
-                                                                admin.user_id !== requestUser.id && !admin.delete_at && (
+                                                                admin.user_id !== requestUser.user_id && !admin.delete_at && (
                                                                     <button
                                                                         onClick={(e) => { e.stopPropagation(); setAdminDelete(admin) }}
                                                                         className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
@@ -522,7 +526,7 @@ export default function AdminsDashboard() {
                                                                 )
                                                             }
                                                             {
-                                                                admin.user_id !== requestUser.id && admin.delete_at && (
+                                                                admin.user_id !== requestUser.user_id && admin.delete_at && (
                                                                     <p
                                                                         onClick={() => cancelDeleteAdmin(admin)}
                                                                         className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">

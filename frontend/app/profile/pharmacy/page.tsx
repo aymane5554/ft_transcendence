@@ -15,7 +15,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { set_toast } from "@/utils/toast";
-import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import ListProducts from "@/components/ListProducts";
 import {
@@ -115,7 +114,6 @@ export function toPharmacyUpdatePayload(
 export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [profile, setProfile] = useState<PharmacyProfile | null>(null);
-  const [pharmacyState, setPharmacyState] = useState(false);
   const [todayWorkingHours, setTodayWorkingHours] =
     useState<TodayWorkingHoursResponse | null>(null);
   useEffect(() => {
@@ -128,7 +126,6 @@ export default function PharmacyPage() {
         const data = await res.json();
         if (!res.ok) {
           set_toast(data.message, 0);
-          setPharmacyState(true);
           return;
         }
         const pharmacy = mapPharmacyResponse(data);
@@ -151,7 +148,6 @@ export default function PharmacyPage() {
     }
     fetchPharmacy();
   }, []);
-  if (pharmacyState) redirect("/");
   if (!profile) {
     return <PharmacySkeleton />;
   }

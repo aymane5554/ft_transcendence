@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsUUID, IsBoolean, IsDecimal } from 'class-validator'
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional, IsEnum, IsUUID, IsBoolean, IsDecimal, IsDateString } from 'class-validator'
 import { role, status } from '@prisma/client'
 
 export class loginDto {
@@ -36,11 +36,11 @@ export class getUsersParamsDto {
     @IsIn(['asc', 'desc'], { message: 'Orderby must be either asc or desc' })
     orderby?: 'asc' | 'desc'
 
-    @IsString({ message: 'Start date must be a string' })
+    @IsDateString({}, { message: 'Start date is not a valid date' })
     @IsOptional()
     startDate?: string
 
-    @IsString({ message: 'End date must be a string' })
+    @IsDateString({}, { message: 'End date is not a valid date' })
     @IsOptional()
     endDate?: string
 }
@@ -85,11 +85,11 @@ export class getPharmaciesParamsDto {
     @IsIn(['asc', 'desc'], { message: 'Orderby must be either asc or desc' })
     orderby?: 'asc' | 'desc'
 
-    @IsString({ message: 'Start date must be a string' })
+    @IsDateString({}, { message: 'Start date is not a valid date' })
     @IsOptional()
     startDate?: string
 
-    @IsString({ message: 'End date must be a string' })
+    @IsDateString({}, { message: 'End date is not a valid date' })
     @IsOptional()
     endDate?: string
 }

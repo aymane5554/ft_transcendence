@@ -198,9 +198,9 @@ export default function PharmaciesDashboard() {
             if (city !== 'All cities')
                 params.append('city', city)
             if (startDate)
-                params.append('startDate', startDate)
+                params.append('startDate', new Date(startDate).toISOString())
             if (endDate)
-                params.append('endDate', endDate)
+                params.append('startDate', new Date(startDate).toISOString())
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
