@@ -153,10 +153,7 @@ const Notif = () => {
         is_read: false,
       };
       setRedDot(true);
-      setNotifications((current) => [
-        incoming,
-        ...current.filter((item) => item.id !== incoming.id),
-      ]);
+      setNotifications((current) => [incoming, ...current]);
     };
 
     socket.on("notification", handleLiveNotification);
