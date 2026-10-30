@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState} from "react";
 import {
   ChevronRight,
   Download,
@@ -161,7 +161,9 @@ export default function ProfileSetting({
     return "Your Request Has Been Sent, Please Check Your Email";
   };
 
-  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handlePasswordSubmit = async (
+    event: React.SubmitEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     setPasswordError("");
     setPasswordMessage("");

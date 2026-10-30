@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Save, X } from "lucide-react";
 import { moroccoRegions } from "@/tools/regions";
 import DropDown from "./Dropdown";
@@ -80,7 +80,7 @@ export default function PopUp({
     return null;
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const nextErrors: Partial<Record<keyof ProfileFormValues, string>> = {};
@@ -166,7 +166,6 @@ export default function PopUp({
               <Field label="First Name">
                 <input
                   className={`${inputBase} ${errors.firstName ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
-
                   value={values.firstName}
                   onChange={(event) =>
                     updateField("firstName", event.target.value)
@@ -178,7 +177,6 @@ export default function PopUp({
               <Field label="Last Name">
                 <input
                   className={`${inputBase} ${errors.lastName ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
-
                   value={values.lastName}
                   onChange={(event) =>
                     updateField("lastName", event.target.value)
@@ -216,7 +214,6 @@ export default function PopUp({
               <input
                 className={`${inputBase} ${errors.phone ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""}`}
                 type="tel"
-
                 value={values.phone}
                 onChange={(event) => updateField("phone", event.target.value)}
                 placeholder="+212 676767919"
