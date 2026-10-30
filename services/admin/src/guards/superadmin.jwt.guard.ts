@@ -10,7 +10,7 @@ export class SuperadminJWTGuard implements CanActivate {
     async canActivate(context: ExecutionContext) {
         try {
             const request = context.switchToHttp().getRequest()
-            const accessToken: string | null = request.cookies.access_token;
+            const accessToken: string | null = request.cookies.access_token
             if (!accessToken)
                 throw new UnauthorizedException('Invalid or expired session')
             let payload: any

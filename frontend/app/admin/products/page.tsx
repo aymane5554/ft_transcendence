@@ -283,7 +283,7 @@ export default function ProductsDashboard() {
                                 <FaX className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto">
+                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
                             <div>
                                 <p className={`text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Verified</p>
                                 <DropDown option={['None', 'Yes', 'No']} selected={verify} setSelected={setVerify} />

@@ -80,13 +80,8 @@ export class AuthService {
                     user_id: user.user_id,
                     purpose: '2fa'
                 }
-                const token: string = await this.jwt.signAsync(payload, {
-                    expiresIn: '5m'
-                })
-                response.cookie('token_2fa', token, {
-                    httpOnly: true,
-                    maxAge: 5 * 60 * 1000
-                })
+                const token: string = await this.jwt.signAsync(payload, { expiresIn: '5m' })
+                response.cookie('token_2fa', token, { maxAge: 5 * 60 * 1000 })
                 return response.status(200).json({ message: '2fa code sent successfully', enable_2fa: true })
             }
             const payload = {
@@ -94,13 +89,8 @@ export class AuthService {
                 role: user.role,
                 purpose: 'access'
             }
-            const token : string = await this.jwt.signAsync(payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', token, {
-                httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const token : string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
+            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.status(200).json({ message: 'User logged in successfully', enable_2fa: false })
         } catch(error) {
             console.log('[LOGIN USER ERROR]: ', error)
@@ -137,13 +127,8 @@ export class AuthService {
                 last_name: user.last_name,
                 purpose: 'access'
             }
-            const token : string = await this.jwt.signAsync(new_payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', token, {
-                httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const token : string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
+            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.status(200).json({ message: 'User logged successfully' })
         } catch (error) {
             if (error instanceof HttpException)
@@ -221,14 +206,8 @@ export class AuthService {
                         temporary_user_id : temporary_user.user_id,
                         purpose: 'onbroading'
                     }
-                    const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
-                        expiresIn: '10m'
-                    })
-                    response.cookie('onbroading_token', onbroading_token, {
-                        httpOnly: true,
-                        sameSite: 'lax',
-                        maxAge: 10 * 60 * 1000
-                    })
+                    const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
+                    response.cookie('onbroading_token', onbroading_token, { maxAge: 10 * 60 * 1000 })
                     return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                 } catch (error) {
                     console.log('[TEMPORARY USERS ERROR]: ', error)
@@ -240,14 +219,8 @@ export class AuthService {
                             temporary_user_id : temporary_user.user_id,
                             purpose: 'onbroading'
                         }
-                        const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, {
-                            expiresIn: '10m'
-                        })
-                        response.cookie('onbroading_token', onbroading_token, {
-                            httpOnly: true,
-                            sameSite: 'lax',
-                            maxAge: 10 * 60 * 1000
-                        })
+                        const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
+                        response.cookie('onbroading_token', onbroading_token, { maxAge: 10 * 60 * 1000 })
                         return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
                     }
                     throw new InternalServerErrorException('Something went wrong, try again later')
@@ -265,14 +238,8 @@ export class AuthService {
                 first_name: user.first_name,
                 last_name: user.last_name
             }
-            const access_token: string = await this.jwt.signAsync(payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', access_token, {
-                httpOnly: true,
-                sameSite: 'lax',
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const access_token: string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
+            response.cookie('access_token', access_token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
@@ -317,14 +284,8 @@ export class AuthService {
                 first_name: user.first_name,
                 last_name: user.last_name
             }
-            const access_token: string = await this.jwt.signAsync(new_payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', access_token, {
-                httpOnly: true,
-                sameSite: 'lax',
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const access_token: string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
+            response.cookie('access_token', access_token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.status(200).json({ message: 'Data updated successfully' })
         } catch(error) {
             console.log('[UPDATE GOOGLE USER ERROR]: ', error)

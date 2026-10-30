@@ -6,17 +6,18 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 export class TokenCleanService {
     constructor( private prisma:PrismaService ) {}
 
-    @Cron(CronExpression.EVERY_HOUR)
+    @Cron(CronExpression.EVERY_10_SECONDS)
     async removeTokensCron() {
         try {
-            await this.prisma.blacklisted_tokens.deleteMany({
+            const { count } = await this.prisma.blacklisted_tokens.deleteMany({
                 where: {
                     expires_at: {
                         lte: new Date()
                     }
                 }
             })
-            console.log('tokens removed')
+            if (count > 0)
+                console.log(`${count} tokens are removed`)
         } catch(error) {
             console.log(error)
             throw new InternalServerErrorException('something went wrong, try again later') 

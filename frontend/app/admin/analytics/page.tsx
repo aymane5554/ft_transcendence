@@ -20,6 +20,7 @@ import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
+import { resolveNftOutputPath } from "next/dist/build/nft";
 
 interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
@@ -45,6 +46,11 @@ interface CityStats {
 
 interface ListedProductsStats {
     listedProductsStats: GraphStatsInterface[]
+}
+
+interface ExceptionInterface {
+    status: string,
+    message: string
 }
 
 export default function AnalyticsDashboard() {
@@ -89,21 +95,17 @@ export default function AnalyticsDashboard() {
         }
     }
     
-    function onException(error: any) { set_toast(error, 0) }
-    
-    function onError(error: any) {
-        console.log(error)
+    function onException(error: ExceptionInterface) {
         set_toast(error.message, 0)
-        router.push('/login-admin')
+        router.push('/')
     }
-    
-    async function onDisconnect(reason: any) {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-        if (!response.ok)
-            router.push('/login-admin')
-        else
-            socket.connect()
+
+    function onError(error: Error) {
+        set_toast(error.message, 0)
+        router.push('/')
     }
+
+    async function onDisconnect() { router.push('/') }
 
     function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
         socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
