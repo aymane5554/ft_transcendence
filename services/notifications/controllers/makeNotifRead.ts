@@ -12,7 +12,7 @@ export default async function markAsRead(req: AuthRequest, res: Response) {
       where: { user_id: userId, is_read: false },
       data: { is_read: true },
     });
-    res.status(204).json({ message: "notification all read" });
+    res.status(200).json({ message: "notification all read" });
   } catch {
     res.status(500).json({ message: "server error" });
   }

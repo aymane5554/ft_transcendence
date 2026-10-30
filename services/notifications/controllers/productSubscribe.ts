@@ -24,7 +24,7 @@ export default async function SubscribeUser(req: AuthRequest, res: Response) {
       create: { user_id: id, lpr_id: prId },
       update: {},
     });
-    res.status(201).json({ watching: true });
+    res.status(200).json({ watching: true });
   } catch {
     res.status(500).json({ message: "server error" });
   }
