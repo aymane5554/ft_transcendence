@@ -96,7 +96,7 @@ def unlink_all(paths) -> None:
         try:
             p.unlink(missing_ok=True)
         except:
-            continue # add orphan handling 
+            pass # add orphan handling 
 
 
 async def save_file_locally(contents: bytes, dest: Path) -> None:
@@ -344,7 +344,10 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
         raise as_http_error(e)
     finally:
         if not committed and new_path is not None:
-            new_path.unlink(missing_ok=True)
+            try:
+                new_path.unlink(missing_ok=True)
+            except:
+                pass
     unlink_all(old_paths)
     return to_response(new_row)
 
@@ -411,8 +414,11 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     size = file.file_size
     await db.delete(file)
     await adjust_storage(db, user_id, -size)          
-    await db.commit()                                 
-    path.unlink(missing_ok=True)                
+    await db.commit()       
+    try:                          
+        path.unlink(missing_ok=True)
+    except:
+        pass           
     return {"detail": "File deleted successfully"}
 
 
