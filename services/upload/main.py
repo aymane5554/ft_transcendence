@@ -1,4 +1,4 @@
-from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request, Depends, Body
+from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request, Depends, Body, Header
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +8,7 @@ from pathlib import Path
 from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy import select, update, func
+from sqlalchemy import select, update, func, delete
 from pydantic import BaseModel
 from typing import Optional
 from os import getenv
@@ -93,7 +93,10 @@ def file_path(file_type: str, file_id: uuid.UUID, ext: str) -> Path:
 
 def unlink_all(paths) -> None:
     for p in paths:
-        p.unlink(missing_ok=True)
+        try:
+            p.unlink(missing_ok=True)
+        except:
+            continue # add orphan handling 
 
 
 async def save_file_locally(contents: bytes, dest: Path) -> None:
@@ -469,30 +472,23 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
         headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Content-Type": file.media_type},
     )
 
+DELETE_SECRET_KEY=getenv("DELETE_USERS_FILES_KEY")
+
 @app.delete("/delete-all-user-files")
 async def delete_all_user_files(
     background_tasks: BackgroundTasks,
-    user: dict = Depends(login_required),
+    delete_users_files_key : str = Header(),
+    user_ids : list[str] = Body(),
     db: AsyncSession = Depends(get_db),
 ):
-    user_id = user["user_id"]
-    try:
-        user_uuid = parse_uuid(user_id)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid user ID") from None
-
-    await lock_user_storage(db, user_uuid)              
-    result = await db.execute(select(Files).where(Files.sender_id == user_uuid))
-    files = result.scalars().all()
-    if not files:
-        return {"detail": "No files found for the user"}
-
-    total_freed = sum(f.file_size for f in files)
-    paths = [file_path(file.file_type, file.id, file.extension) for file in files]
+    if delete_users_files_key != DELETE_SECRET_KEY:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    statement = delete(Files).where(Files.sender_id.in_(user_ids)).returning(Files)
+    ret = await db.execute(statement)
+    files : list[Files] = ret.scalars().all()
+    await db.commit()
+    paths = []
     for file in files:
-        await db.delete(file)
-
-    await adjust_storage(db, user_uuid, -total_freed)          
-    await db.commit()                                 
+        paths.append(file_path(file.file_type, file.id, file.ext))
     background_tasks.add_task(unlink_all, paths)
-    return {"detail": f"Deleted {len(files)} files and freed {total_freed} bytes of storage"}
+    return {"detail": f"files deleted"}
