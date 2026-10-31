@@ -5,7 +5,7 @@ import { MailService } from '../mail/mail.service'
 import { users, Prisma, temporary_users } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt'
 import { randomBytes } from 'crypto'
-import type { Response, Request } from 'express'
+import type { Response } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
@@ -107,13 +107,13 @@ export class AuthService {
                 throw new UnauthorizedException('Invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('Verification code invalid')
-            await this.redis.set(`blacklist:${token_2fa}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: token_2fa,
                     expires_at: new Date(request_user.exp * 1000)
                 }
             })
+            await this.redis.blacklist(token_2fa, request_user.exp)
             response.clearCookie('token_2fa')
             await this.prisma.users.update({
                 where: { user_id: request_user.user_id },
@@ -255,7 +255,7 @@ export class AuthService {
         try {
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: request_user.temporary_user_id } })
             if (!temporary_user)
-                throw new InternalServerErrorException('Something went wrong, try again later')
+                throw new InternalServerErrorException('Something went wrong, try again later1')
             const user = await this.prisma.users.create({
                 data: {
                     first_name: temporary_user.first_name,
@@ -268,13 +268,13 @@ export class AuthService {
                 }
             })
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
-            await this.redis.set(`blacklist:${onbroading_token}`, 1, 'EX', request_user.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: onbroading_token,
                     expires_at: new Date(request_user.exp * 1000)
                 }
             })
+            await this.redis.blacklist(onbroading_token, request_user.exp)
             response.clearCookie('onbroading_token')
             const new_payload = {
                 user_id : user.user_id,
@@ -313,9 +313,7 @@ export class AuthService {
                                 expires_at: new Date(payload.exp * 1000)
                             }
                         })
-                        try {
-                            await this.redis.set(`blacklist:${access_token}`, 1, 'EXAT', payload.exp)
-                        } catch {}
+                        await this.redis.blacklist(access_token, payload.exp)
                     }
                     response.clearCookie('access_token')
                 }

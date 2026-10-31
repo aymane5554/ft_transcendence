@@ -1,5 +1,5 @@
 import { PrismaService } from "../prisma/prisma.service"
-import { Injectable, InternalServerErrorException } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { Cron, CronExpression } from '@nestjs/schedule'
 
 @Injectable()
@@ -15,31 +15,34 @@ export class UserCleanService {
         } catch(error) {}
     }
 
-    @Cron(CronExpression.EVERY_10_SECONDS)
+    @Cron(CronExpression.EVERY_MINUTE)
     async deleteUsersCron() {
         try {
-            const { count } = await this.prisma.users.deleteMany({
-                where: {
-                    delete_at: {
-                        lte: new Date()
-                    }
-                }
+            const now = new Date()
+            const users = await this.prisma.users.findMany({
+                where: { delete_at: { lte: now } },
+                select: { user_id: true }
             })
-            if (count > 0) {
-                console.log(process.env.NEXT_PUBLIC_UPLOAD_URL)
-                const response = await fetch( `${process.env.NEXT_PUBLIC_UPLOAD_CONTAINER_URL}/delete-all-user-files`, {
-                        method: "DELETE",
-                        credentials: "include"
+            if (!users.length)
+                return
+            const userIds = users.map((user) => (user.user_id))
+            const response = await fetch( `${process.env.UPLOAD_URL_TRANS_NETWORK}/delete-all-user-files`, {
+                    method: "POST",
+                    headers: {
+                        'content-type': 'application/json',
+                        'delete-users-files-key': `${process.env.DELETE_USERS_FILES_KEY}`
                     },
-                );
-                const data = await response.json()
-                console.log(data.detail)
-                console.log('users deleted')
+                    body: JSON.stringify({ userIds })
+                },
+            )
+            if (response.ok) {
+                await this.prisma.users.deleteMany({
+                    where: { delete_at: { lte: now } }
+                })
                 await this.notifyAnalytics()
             }
         } catch(error) {
             console.log('[USER CRON ERROR]', error)
-            throw new InternalServerErrorException('something went wrong, try again later') 
         }
     }
 }

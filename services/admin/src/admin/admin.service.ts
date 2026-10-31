@@ -82,13 +82,13 @@ export class AdminService {
                 throw new UnauthorizedException('Invalid or expired session, try to login again')
             if (user.code_2fa !== dto.code)
                 throw new BadRequestException('Verification code invalid')
-            await this.redis.set(`blacklist:${token2fa}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
             await this.prisma.blacklisted_tokens.create({
                 data: {
                     token: token2fa,
                     expires_at: new Date(requestUser.exp * 1000)
                 }
             })
+            await this.redis.blacklist(token2fa, requestUser.exp)
             response.clearCookie('token_2fa')
             await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
             const new_payload = {
@@ -559,13 +559,13 @@ export class AdminService {
                 data: { email: dto.updatedEmail }
             })
             if (access_token) {
-                await this.redis.set(`blacklist:${access_token}`, 1, 'EX', requestUser.exp - Math.floor(Date.now() / 1000))
                 await this.prisma.blacklisted_tokens.create({
                     data: {
                         token: access_token,
                         expires_at: new Date(requestUser.exp * 1000)
                     }
                 })
+                await this.redis.blacklist(access_token, requestUser.exp)
                 response.clearCookie('access_token')
             }
             const payload = {
@@ -710,17 +710,17 @@ export class AdminService {
         let listedProductsStats: { label: string, total: number }[] = []
         if (dto.period === 'week') {
             const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
-            const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
+            const weekEnd = new Date(now.getTime())
             listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
         }
         else if (dto.period === 'month') {
             const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
-            const monthEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
+            const monthEnd = new Date(now.getTime())
             listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
         }
         else if (dto.period === 'year') {
             const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-            const yearEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
+            const yearEnd = new Date(now.getTime())
             listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
         }
 
@@ -752,7 +752,7 @@ export class AdminService {
         const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
 
         const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-        const yearEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())
+        const yearEnd = new Date(now.getTime())
         const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
 
         const tmpRegions = await this.prisma.pharmacies.groupBy({

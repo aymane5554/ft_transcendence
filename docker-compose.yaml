@@ -51,8 +51,6 @@ services:
     image: redis:8.8
     container_name: redis
     restart: always
-    command:
-      ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     networks:
       - trans
     volumes:

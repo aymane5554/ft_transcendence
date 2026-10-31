@@ -10,4 +10,12 @@ export class RedisService extends Redis {
             enableOfflineQueue: false
         })
     }
+
+    async blacklist(token: string, exp: number) {
+        try {
+            await this.set(`blacklist:${token}`, 1, 'EXAT', exp)
+        } catch(error) {
+            console.log('[REDIS BLACKLIST TOKEN ERROR]:', error)
+        }
+    }
 }

@@ -1,4 +1,4 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, UnauthorizedException, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
+import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
 import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
@@ -15,7 +15,6 @@ import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { PayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
-import { status } from '@prisma/client'
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
 
 @Controller('admin')

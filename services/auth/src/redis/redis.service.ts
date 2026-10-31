@@ -28,4 +28,12 @@ export class RedisService extends Redis implements OnModuleInit {
             this.set(`blacklist:${token.token}`, 1, 'EXAT', Math.floor(token.expires_at.getTime() / 1000))
         }
     }
+
+    async blacklist(token: string, exp: number) {
+        try {
+            await this.set(`blacklist:${token}`, 1, 'EXAT', exp)
+        } catch(error) {
+            console.log('[REDIS BLACKLIST TOKEN ERROR]:', error)
+        }
+    }
 }
