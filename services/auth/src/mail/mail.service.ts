@@ -15,7 +15,7 @@ export class MailService {
     })
 
     async send_reset_email(recipient: string, token: string) {
-        const reset_link = `http://localhost:3000/reset-password?token=${token}`
+        const reset_link = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/reset-password?token=${token}`
         await this.mailer.sendMail({
             from: 'PHARMINFO <contact@transcendence.com>',
             to: recipient,

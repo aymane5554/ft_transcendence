@@ -164,9 +164,9 @@ export class AuthService {
             throw new UnauthorizedException('Invalid or expired session')
     }
 
-    async resetPasswordService(token: string, dto: resetPasswordDto) {
+    async resetPasswordService(dto: resetPasswordDto) {
         try {
-            if (!token)
+            if (!dto.token)
                 throw new UnauthorizedException('Invalid or expired session')
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
             if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
