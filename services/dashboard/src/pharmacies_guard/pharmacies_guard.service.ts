@@ -15,8 +15,6 @@ export class PharmaciesGuardService
 {
     constructor(private prisma: PrismaService) {}
 
-
-
     async get_guards(id: string) : Promise<guards[]>
     {
         const today = new Date();

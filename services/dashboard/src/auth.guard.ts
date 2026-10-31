@@ -3,20 +3,21 @@ import { JwtService, TokenExpiredError } from "@nestjs/jwt";
 import { PrismaService } from "./prisma/prisma.service";
 import type { Request } from "express";
 import { RedisService } from "./redis/redis.service";
+import { Reflector } from "@nestjs/core";
+import { IS_PUBLIC } from './Decorators/Public.decorator';
 
 @Injectable()
 export class authGuard implements CanActivate
 {
-    constructor(private jwt: JwtService, private prisma: PrismaService, private redis: RedisService) {}
+    constructor(private jwt: JwtService, private prisma: PrismaService, private redis: RedisService, private reflector: Reflector) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean>
     {
         const token = context.switchToHttp().getRequest<Request>().cookies['access_token'];
         const url = context.switchToHttp().getRequest<Request>().originalUrl;
+        const isPublic = this.reflector.get<boolean>('isPublic', context.getHandler());
 
-        if (url.includes('/dashboard/pharmacies_standard_hours/open_pharmacies_now')
-            || url.includes('/dashboard/pharmacies_standard_hours/today_working_hours')
-            || url.includes('/dashboard/listed_products/public_Table_Product'))
+        if (isPublic)
             return true;
 
         if (!token)
@@ -28,11 +29,11 @@ export class authGuard implements CanActivate
 
             let checkblacklist = false;
             try{
-                checkblacklist = (await this.redis.exists(`blacklisted:${token}`)) === 1;
+                checkblacklist = (await this.redis.exists(`blacklist:${token}`)) === 1;
             }catch(err: any)
             {
                 console.log(err.message);
-                checkblacklist = !!(this.prisma.blacklisted_tokens.findUnique({
+                checkblacklist = !!(await this.prisma.blacklisted_tokens.findUnique({
                     where: { token: token }
                 }))
             }

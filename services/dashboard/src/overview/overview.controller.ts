@@ -12,5 +12,4 @@ export class OverviewController {
     {
         return this.overviewService.dashboardoverview(id, user_id);
     }
-
 }

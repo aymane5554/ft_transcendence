@@ -8,6 +8,7 @@ export class list_product_dto {
     
     @IsInt()
     @IsNotEmpty()
+    @Min(0)
     quantity!: number;
 }
 

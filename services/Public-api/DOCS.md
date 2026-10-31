@@ -6,17 +6,17 @@
 
 ### Medicaments
 
-* **{ /api/products, GET }:** Get all registered medicaments' info in the PHARMINFO master database.
+* **{ /products, GET }:** Get all registered medicaments' info in the PHARMINFO master database.
   #### Queries:
     - `page`: `optional`, `Default: 1`
     - `limit`: `optional`, `Default: 15`
 
-* **{ /api/products/:id, GET }:** Get a specific registered medicament's info from the PHARMINFO master database.
+* **{ /products/:id, GET }:** Get a specific registered medicament's info from the PHARMINFO master database.
   #### Queries:
     - `page`: `optional`, `Default: 1`
     - `limit`: `optional`, `Default: 15`
 
-* **{ /api/products, POST }:** Add a new medicament to the PHARMINFO master database ***The product will be added as unverified and won't appear as trusted until an admin reviews it***.
+* **{ /products, POST }:** Add a new medicament to the PHARMINFO master database ***The product will be added as unverified and won't appear as trusted until an admin reviews it***.
   #### Body:
     - `name` (`string`): The name of the medicament `required`
     - `form` (`string`): The form of the medicament `required`
@@ -35,12 +35,12 @@
 
 ### Open Pharmacies
 
-* **{ /api/open-pharmacies, GET }:** Get all the open pharmacies at the time of the request.
+* **{ /open-pharmacies, GET }:** Get all the open pharmacies at the time of the request.
   #### Queries:
     - `page`: `optional`, `Default: 1`
     - `limit`: `optional`, `Default: 15`
 
-* **{ /api/open-pharmacies/city/:city, GET }:** Get all the open pharmacies in a specific city at the time of the request.
+* **{ /open-pharmacies/city/:city, GET }:** Get all the open pharmacies in a specific city at the time of the request.
   #### Params:
     - `:city`: Filtering the open pharmacies by city 
 
@@ -48,7 +48,7 @@
     - `page`: `optional`, `Default: 1`
     - `limit`: `optional`, `Default: 15`
 
-* **{ /api/open-pharmacies/region/:region, GET }:** Get all the open pharmacies in a specific region at the time of the request.
+* **{ /open-pharmacies/region/:region, GET }:** Get all the open pharmacies in a specific region at the time of the request.
   #### Params:
     - `:region`: Filtering the open pharmacies by region 
 

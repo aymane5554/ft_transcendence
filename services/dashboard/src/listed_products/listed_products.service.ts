@@ -110,7 +110,7 @@ function parse_csv(buff: Buffer) : Promise<Product[]> {
             category: row.category,
             price: Number(row.ppm_price),
             verified: row.verified === 'true',
-            inStock: row.in_stock === 'true',
+            inStock: parseInt(row.quantity, 10) > 0,
             quantity: parseInt(row.quantity, 10),
         }))
         .validate(is_valid_product)
@@ -161,7 +161,7 @@ function parse_xlsx(buff: ArrayBuffer) : Promise<(Product | undefined)[]>
                     category: to_str(row?.[4]),
                     price: to_number(row?.[5]),
                     verified: to_bool(row?.[6]),
-                    inStock: to_bool(row?.[7]),
+                    inStock: to_number(row?.[8]) > 0,
                     quantity: to_number(row?.[8]),
                 }
             }).filter((p) => p !== undefined);
@@ -227,7 +227,6 @@ export class ListedProductsService {
 
     async Table_Product(@Query() query: table_product_query__dto, id: string) : Promise<{ totalpages: number, data: table_data[]}>
     {
-
         const search = query.q || "";
         const sortby = query.sortby ?? 'name';
         const sortorder = query.sortorder ?? 'asc'
@@ -236,20 +235,16 @@ export class ListedProductsService {
         const [data, totalItems] = await this.prisma.$transaction([
             this.prisma.listed_products.findMany({
                 where: { ph_id: id,
-                    ...(search && {
-                        products:
-                        {
-                            name:{
-                                contains: search,
-                                mode: "insensitive"
-                            }
-                        }
-                    }),
+                    products:
+                    {
+                        ...(search && { name:{
+                            contains: search,
+                            mode: "insensitive"
+                        }}),
+                        ...(unverfied === false && { verified: true }),
+                    },
                     in_stock: instock,
-                    ...(unverfied === false && {
-                        products: { verified: true }
-                    })
-                 },
+                },
                 take: query.limit,
                 skip: (query.page - 1) * query.limit,
                 select: {
@@ -274,22 +269,110 @@ export class ListedProductsService {
 
            this.prisma.listed_products.count({
                 where: { ph_id: id,
-                    ...(search && {
-                        products:
-                        {
-                            name:{
-                                contains: search,
-                                mode: "insensitive"
-                            }
-                        }
-                    }),
+                    products:
+                    {
+                        ...(search && {name:{
+                            contains: search,
+                            mode: "insensitive"
+                        }}),
+                        ...(unverfied === false && {
+                            verified: true
+                        })
+                    },
                     in_stock: instock,
-                    ...(unverfied === false && {
-                        products: { verified: true }
-                    })
                  }
             })
-        ])
+        ]);
+
+        const totalPages = Math.ceil(totalItems / query.limit);
+
+        const flatobj = data.map(item => {
+            const { products, quantity, ...rest } = item;
+
+            return {
+                ...rest,
+                quantity,
+                ...products
+            }
+        });
+
+        return {
+            totalpages: totalPages,
+            data: flatobj
+        };
+    }
+
+    async Public_Table_Product(@Query() query: table_product_query__dto, id: string) : Promise<{ totalpages: number, data: table_data[]}>
+    {
+        if (!id)
+            throw new BadRequestException("Non Valid UUID");
+
+        const pharmacy = await this.prisma.pharmacies.findUnique({
+            where: { ph_id: id }
+        })
+
+        if (!pharmacy)
+            throw new NotFoundException("Pharmacy Not Found");
+
+        if (pharmacy.status !== 'accepted')
+            throw new NotFoundException("Pharmacy Not Found");
+
+        const search = query.q || "";
+        const sortby = query.sortby ?? 'name';
+        const sortorder = query.sortorder ?? 'asc'
+        const instock = query.instock ?? undefined;
+        const unverfied = query.unverfied ?? true;
+       const [data, totalItems] = await this.prisma.$transaction([
+            this.prisma.listed_products.findMany({
+                where: { ph_id: id,
+                    products:
+                    {
+                        ...(search && { name:{
+                            contains: search,
+                            mode: "insensitive"
+                        }}),
+                        ...(unverfied === false && { verified: true }),
+                    },
+                    in_stock: instock,
+                },
+                take: query.limit,
+                skip: (query.page - 1) * query.limit,
+                select: {
+                    id: true,
+                    products: {
+                        select: {
+                            name: true,
+                            form: true,
+                            dosage: true,
+                            category: true,
+                            ppm_price: true,
+                            verified: true
+                        },
+                    },
+                    in_stock: true,
+                    quantity: true,
+                },
+                orderBy: sortby === 'updated_at' ? { [sortby] : sortorder } : { products: {
+                    [sortby]: sortorder
+                }}
+            }),
+
+           this.prisma.listed_products.count({
+                where: { ph_id: id,
+                    products:
+                    {
+                        ...(search && {name:{
+                            contains: search,
+                            mode: "insensitive"
+                        }}),
+                        ...(unverfied === false && {
+                            verified: true
+                        })
+                    },
+                    in_stock: instock,
+                 }
+            })
+        ]);
 
         const totalPages = Math.ceil(totalItems / query.limit);
 
@@ -554,7 +637,7 @@ export class ListedProductsService {
         
         const buff = await get_file.arrayBuffer();
 
-        const delete_file = await fetch(`http://upload:9000/private-file/${file_id}`, {
+        const delete_file = await fetch(`http://upload:9000/file/${file_id}`, {
             headers: { Cookie: `access_token=${access_token}`},
             method: 'DELETE'
         })

@@ -34,14 +34,12 @@ export class PharmaciesStandardHoursService {
     async getPharmacyWorkingHours(ph_id: string): Promise<formated_pharmacy_standard_hours[]> 
     {
 
-
-
         const data = await this.prisma.pharmacy_standard_hours.findMany({
             where: { ph_id: ph_id },
             orderBy: { day_of_week: 'asc'}
         });
 
-        if (!data)
+        if (!data.length)
             throw new NotFoundException("the pharmacy didn't setup the working hours");
 
         const formatedData = data.map<formated_pharmacy_standard_hours>((hours) => ({
@@ -134,12 +132,18 @@ export class PharmaciesStandardHoursService {
 
     async todayworkinghours(id: string)
     {
+        if (!id)
+            throw new BadRequestException("Not Vliad UUID");
+        
         const pharmacy = await this.prisma.pharmacies.findUnique({
             where: { ph_id: id }
         })
 
         if (!pharmacy)
-            throw new NotFoundException('Pharmacy Not Found');
+            throw new NotFoundException("Pharmacy Not Found");
+
+        if (pharmacy.status !== 'accepted')
+            throw new BadRequestException("The Pharmacy Status is still pending");
 
         const current_date = new Date();
 

@@ -3,6 +3,7 @@ import { ListedProductsService } from './listed_products.service'
 import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { currentUser } from '../Decorators/jwtPayload.decorator';
 import type { Response, Request } from 'express';
+import { Public } from '../Decorators/Public.decorator';
 
 @Controller('listed_products')
 export class ListedProductsController {
@@ -20,10 +21,11 @@ export class ListedProductsController {
         return this.ListedProductsService.Table_Product(query, id);
     }
 
+    @Public()
     @Get('public_Table_Product/:id')
     public_Table_Product(@Query() query: table_product_query__dto, @Param('id') id: string)
     {
-        return this.ListedProductsService.Table_Product(query, id);
+        return this.ListedProductsService.Public_Table_Product(query, id);
     }
     
     @Post()

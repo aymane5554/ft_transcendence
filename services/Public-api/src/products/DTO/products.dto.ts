@@ -1,5 +1,5 @@
-import { Type, Transform } from 'class-transformer';
-import { IsInt, IsOptional, Min, IsString, IsNotEmpty, IsNumber, IsBoolean, Matches } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, Min, IsString, IsNotEmpty, MaxLength } from 'class-validator';
 
 export class Products_query_dto
 {
@@ -16,49 +16,22 @@ export class Products_query_dto
     limit: number = 15;
 }
 
-export class products_dto
+export class Products_query_search_dto
 {
-    @IsString()
-    @IsNotEmpty()
-    name!: string;
-
-    @IsNotEmpty()
-    @IsString()
-    form!: string;
+    @IsOptional()
+    @IsInt()
+    @Type(() => Number)
+    @Min(1)
+    page: number = 1;
 
     @IsOptional()
-    @IsString()
-    @Matches(/^[0-9]+ [a-zA-Z]+$/, {
-        message: 'please enter a valid dosage value'
-    })
-    dosage?: string;
+    @IsInt()
+    @Type(() => Number)
+    @Min(1)
+    limit: number = 15;
 
     @IsNotEmpty()
     @IsString()
-    category!: string;
-
-    @IsNotEmpty()
-    @IsString()
-    manufacturer!: string;
-
-    @IsNumber()
-    @IsNotEmpty()
-    @Min(0)
-    ppm_price!: number;
-
-    @IsOptional()
-    @IsBoolean()
-    is_reimbursable?: boolean = false;
-
-    @IsOptional()
-    @Transform(({ value }) => (value ? value.toString() : null))
-    amm_number?: string | null;
-    
-    @IsOptional()
-    @IsNumber()
-    base_remboursement?: number | null;
-
-    @IsOptional()
-    @IsString()
-    tableau?: string | null;
+    @MaxLength(100)
+    q!: string;
 }

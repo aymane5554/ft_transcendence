@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs
 import { PharmaciesStandardHoursService } from './pharmacies_standard_hours.service';
 import { workingHoursWeek_dto } from './DTO/psh.dto';
 import { currentUser } from '../Decorators/jwtPayload.decorator';
+import { Public } from '../Decorators/Public.decorator';
 
 @Controller('pharmacies_standard_hours')
 export class PharmaciesStandardHoursController {
@@ -21,7 +22,7 @@ export class PharmaciesStandardHoursController {
         return this.PharmaciesStandardHoursService.UpsertPharmacyWorkingHours(id, body);
     }
 
-
+    @Public()
     @Get('/today_working_hours/:id')
     @HttpCode(HttpStatus.OK)
     async todayworkinghours(@Param('id') id: string)
@@ -30,6 +31,7 @@ export class PharmaciesStandardHoursController {
     }
 
 
+    @Public()
     @Get('open_pharmacies_now/:city')
     @HttpCode(HttpStatus.OK)
     open_pharmacies_now(@Param('city') city: string)
