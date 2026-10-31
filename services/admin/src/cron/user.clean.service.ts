@@ -18,22 +18,27 @@ export class UserCleanService {
     @Cron(CronExpression.EVERY_10_SECONDS)
     async deleteUsersCron() {
         try {
-            await this.prisma.users.deleteMany({
+            const { count } = await this.prisma.users.deleteMany({
                 where: {
                     delete_at: {
                         lte: new Date()
                     }
                 }
             })
-            await fetch( `${process.env.NEXT_PUBLIC_UPLOAD_URL}/delete-all-user-files`, {
-                    method: "DELETE",
-                    credentials: "include"
-                },
-            );
-            console.log('users deleted')
-            await this.notifyAnalytics()
+            if (count > 0) {
+                console.log(process.env.NEXT_PUBLIC_UPLOAD_URL)
+                const response = await fetch( `${process.env.NEXT_PUBLIC_UPLOAD_CONTAINER_URL}/delete-all-user-files`, {
+                        method: "DELETE",
+                        credentials: "include"
+                    },
+                );
+                const data = await response.json()
+                console.log(data.detail)
+                console.log('users deleted')
+                await this.notifyAnalytics()
+            }
         } catch(error) {
-            console.log(error)
+            console.log('[USER CRON ERROR]', error)
             throw new InternalServerErrorException('something went wrong, try again later') 
         }
     }

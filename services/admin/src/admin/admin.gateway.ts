@@ -7,8 +7,6 @@ import { WebsocketGuard } from '../guards/websocket.guard';
 
 @UsePipes(new ValidationPipe({
     stopAtFirstError: true,
-    whitelist: true,
-    transform: true,
     exceptionFactory: (errors) => {
         const constraints = errors[0]?.constraints || {}
         const message = Object.values(constraints)[0] || 'validation failed'

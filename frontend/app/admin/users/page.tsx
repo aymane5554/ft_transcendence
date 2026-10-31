@@ -414,7 +414,7 @@ export default function UsersDashboard() {
             </div>
             <div className="mx-6 2xl:mx-16 min-[3840px]:mx-32 min-w-0 bg-white rounded-xl border border-gray-300 shadow-sm">
                 <div className="relative overflow-x-auto">
-                    <table className="w-full table-auto min-w-200 text-left border-collapse">
+                    <table className="w-full min-w-200 text-left border-collapse">
                         <thead className="border-b border-gray-200 bg-gray-100">
                             <tr>
                                 <th className={`px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap rounded-tl-xl ${poppins.className}`}>name</th>
@@ -426,7 +426,7 @@ export default function UsersDashboard() {
                             </tr>
                         </thead>
                         <tbody className={`divide-y divide-gray-200 ${tableLoading ? 'blur' : ''}`}>
-                            {users.length > 0 ? users.map((user, index) => (
+                            {users.length > 0 ? users.map((user) => (
                                 <tr key={user.user_id}>
                                     <td className="px-3 xl:px-6 py-4 text-sm font-medium text-gray-900">
                                         <div className="flex items-center gap-4">

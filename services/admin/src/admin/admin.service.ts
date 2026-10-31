@@ -51,7 +51,7 @@ export class AdminService {
             if (!passwordCheck)
                 throw new UnauthorizedException('Email or password incorrect')
             if (user.role !== 'admin' && user.role !== 'superadmin')
-                throw new UnauthorizedException('Email or password incorrect')
+                throw new ForbiddenException('You don\'t have access to this page')
             const code: number = crypto.randomInt(100000, 999999)
             const updatedUser: users | null = await this.prisma.users.update({
                 where: { user_id: user.user_id },
@@ -64,13 +64,8 @@ export class AdminService {
                 user_id: user.user_id,
                 purpose: '2fa'
             }
-            const token = await this.jwt.signAsync(payload, {
-                expiresIn: '5m'
-            })
-            response.cookie('token_2fa', token, {
-                httpOnly: true,
-                maxAge: 5 * 60 * 1000
-            })
+            const token = await this.jwt.signAsync(payload, { expiresIn: '5m' })
+            response.cookie('token_2fa', token, { maxAge: 5 * 60 * 1000 })
             return response.status(200).json('Logged in successfully')
         } catch(error) {
             console.log('[LOGIN ADMIN ERROR]', error)
@@ -104,13 +99,8 @@ export class AdminService {
                 last_name: user.last_name,
                 purpose: 'access'
             }
-            const token = await this.jwt.signAsync(new_payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', token, {
-                httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const token = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
+            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.status(200).json({ message: 'User logged successfully' })
         } catch (error) {
             if (error instanceof HttpException)
@@ -129,11 +119,14 @@ export class AdminService {
                 if (searchContainsNumbers)
                     whereFilters.phone = { contains: dto.search, mode: 'insensitive' }
                 else {
-                    whereFilters.OR = [
-                        { first_name: { contains: dto.search, mode: 'insensitive' } },
-                        { last_name: { contains: dto.search, mode: 'insensitive' } },
-                        { email: { contains: dto.search, mode: 'insensitive' } }
-                    ]
+                    const words = dto.search.split(/\s+/)
+                    whereFilters.AND = words.map(word => ({
+                        OR: [
+                            { first_name: { contains: word, mode: 'insensitive' } },
+                            { last_name: { contains: word, mode: 'insensitive' } },
+                            { email: { contains: word, mode: 'insensitive' } }
+                        ]
+                    }))
                 }
             }
             if (dto.startDate && dto.endDate) {
@@ -263,15 +256,18 @@ export class AdminService {
                 if (searchContainsNumbers)
                     whereFilters.users = { phone: { contains: dto.search, mode: 'insensitive' } }
                 else {
-                    whereFilters.OR = [
-                        { name: { contains: dto.search, mode: 'insensitive' } },
-                        { users: {
-                            OR: [
-                                { first_name: { contains: dto.search, mode: 'insensitive' } },
-                                { last_name: { contains: dto.search, mode: 'insensitive' } }
-                            ]
-                        } }
-                    ]
+                    const words = dto.search.split(/\s+/)
+                    whereFilters.AND = words.map(word => ({
+                        OR: [
+                            { name: { contains: word, mode: 'insensitive' } },
+                            { users: {
+                                OR: [
+                                    { first_name: { contains: word, mode: 'insensitive' } },
+                                    { last_name: { contains: word, mode: 'insensitive' } }
+                                ]
+                            }}
+                        ]
+                    }))
                 }
             }
             if (dto.startDate && dto.endDate) {
@@ -580,13 +576,8 @@ export class AdminService {
                 last_name: updatedAdmin.last_name,
                 purpose: 'access'
             }
-            const token = await this.jwt.signAsync(payload, {
-                expiresIn: '1d'
-            })
-            response.cookie('access_token', token, {
-                httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
-            })
+            const token = await this.jwt.signAsync(payload, { expiresIn: '1d' })
+            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
             return response.status(200).json({ message: 'Email updated successfully' })
         } catch(error) {
             console.log('[UPDATE ADMIN EMAIL ERROR]', error)
@@ -635,7 +626,7 @@ export class AdminService {
                 where: { user_id: admin.user_id },
                 data: {
                     deleted_by_admin: true,
-                    delete_at: new Date(Date.now() + (3 * 24 * 60 * 60 * 1000))
+                    delete_at: new Date(Date.now() + (24 * 60 * 60 * 1000))
                 }
             })
             return { message: 'Admin deleted successfully' }

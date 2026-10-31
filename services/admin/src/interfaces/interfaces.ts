@@ -27,11 +27,13 @@ interface NumberFilter {
 export interface UsersFiltersInterface {
     role?: 'client' | 'pharmacy' | 'admin' | 'superadmin'
     phone?: StringFilter
-    OR?: Array<{
-        first_name?: StringFilter
-        last_name?: StringFilter
-        email?: StringFilter
-    }>
+    AND?: {
+        OR: {
+            first_name?: StringFilter,
+            last_name?: StringFilter,
+            email?: StringFilter
+        }[] 
+    }[]
     created_at?: DateFilter
 }
 
@@ -40,15 +42,17 @@ export interface PharmaciesFiltersInterface {
     region?: string
     city?: string
     users?: { phone: StringFilter }
-    OR?: Array<{
-        name?: StringFilter
-        users?: {
-            OR: Array<{
-                first_name?: StringFilter
-                last_name?: StringFilter
-            }>
-        }
-    }>
+    AND?: {
+        OR?: {
+            name?: StringFilter,
+            users?: {
+                OR: {
+                    first_name?: StringFilter
+                    last_name?: StringFilter
+                }[]
+            }
+        }[]
+    }[]
     created_at?: DateFilter
 }
 

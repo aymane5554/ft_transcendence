@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Save, X } from "lucide-react";
 import { moroccoRegions } from "@/tools/regions";
 import DropDown from "./Dropdown";
@@ -23,7 +23,12 @@ type PhPopUpProps = {
 };
 
 type EditableField =
-  "name" | "phone" | "city" | "region" | "latitude" | "longitude";
+  | "name"
+  | "phone"
+  | "city"
+  | "region"
+  | "latitude"
+  | "longitude";
 
 type FormErrors = Partial<Record<EditableField, string>>;
 
@@ -76,7 +81,7 @@ export default function PhPopUp({
 
   if (!open) return null;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: FormErrors = {};
 
@@ -286,11 +291,7 @@ function ReadOnlyInput({ label, value }: { label: string; value: string }) {
   return (
     <label className="block space-y-2">
       <span className="text-sm font-medium text-(--text-primary)">{label}</span>
-      <input
-        className={readOnlyInput}
-        value={value}
-        readOnly
-      />
+      <input className={readOnlyInput} value={value} readOnly />
     </label>
   );
 }
