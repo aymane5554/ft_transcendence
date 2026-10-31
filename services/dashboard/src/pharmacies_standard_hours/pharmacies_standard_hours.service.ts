@@ -31,7 +31,7 @@ const checkdayornight = (militarytime: string): boolean => {
 export class PharmaciesStandardHoursService {
     constructor(private prisma: PrismaService){ }
     
-    async getPharmacyWorkingHours(ph_id: string): Promise<formated_pharmacy_standard_hours[]> 
+    async getPharmacyWorkingHours(ph_id: string): Promise<formated_pharmacy_standard_hours[] | []> 
     {
 
         const data = await this.prisma.pharmacy_standard_hours.findMany({
@@ -40,7 +40,7 @@ export class PharmaciesStandardHoursService {
         });
 
         if (!data.length)
-            throw new NotFoundException("the pharmacy didn't setup the working hours");
+            return [];
 
         const formatedData = data.map<formated_pharmacy_standard_hours>((hours) => ({
             day: hours.day_of_week,

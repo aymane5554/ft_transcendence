@@ -13,6 +13,6 @@ NotifRouter.get("/", AuthMiddleware, getNotifications); //get all the notificati
 NotifRouter.get("/count-unread", AuthMiddleware, getNotifCount); //count unread notifications
 NotifRouter.patch("/read", AuthMiddleware, markAsRead); //make all the notifications read
 NotifRouter.post("/internal/broadcast", BroadcastNotif);
-NotifRouter.post("/internal/broadcast/new_pharmacy", BroadcastCreation);
+NotifRouter.post("/internal/broadcast/new_listed_product", BroadcastCreation);
 
 export default NotifRouter;

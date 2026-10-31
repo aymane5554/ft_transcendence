@@ -46,7 +46,6 @@ export default function AddStockModal({
   const [submitting, setSubmitting] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // debounced search
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -406,7 +405,18 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <input
               type="text" 
               inputMode="numeric"  
-              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('base_remboursement', e.target.value)}}
+              onChange={(e) => {update('base_remboursement', e.target.value)}}
+              onBlur={(e) => {
+                  const value =  e.target.value;
+
+                  if (!value) return ;
+
+                  if (!value.match(/^[0-9]+(?:\.[0-9]+)?$/))
+                  {
+                    update('base_remboursement', '');
+                    set_toast('Please provide a valid base remboursement', 0);
+                  }
+              }}
               disabled={!form.is_reimbursable}
               value={form.base_remboursement}
               className={`mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:opacity-50 ${(error && form.is_reimbursable && !form.base_remboursement)? 'border-red-500' : 'border-gray-300'}`}
@@ -466,7 +476,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
 
                   if (!value) return ;
 
-                  if (!value.match(/[0-9]+.?[0-9]+?$/))
+                  if (!value.match(/^[0-9]+(?:\.[0-9]+)?$/))
                   {
                     update('ppm_price', '');
                     set_toast('Please provide a valid price', 0);

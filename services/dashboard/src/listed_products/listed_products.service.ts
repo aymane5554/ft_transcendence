@@ -220,6 +220,26 @@ export class ListedProductsService {
             }
         });
 
+        try{
+            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast/new_listed_product",
+                {
+                    method: 'post',
+                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+                        "Content-Type": "application/json"
+                     },
+                    body: JSON.stringify({ city: ph.city, message: `${ph.name} Has Listed New Medicament: ${product.name} [${insert.quantity} Is Available]`})
+        });
+
+            if (!notif.ok)
+            {
+                const json = await notif.json();
+                throw new Error(json?.error?.message ?? json?.message ??  `fetch returned ${notif.status}`);
+            }
+        }catch (err: any)
+        {
+            console.log("[notif failed]:" + err.message);
+        }
+
         return insert;
     } 
 
