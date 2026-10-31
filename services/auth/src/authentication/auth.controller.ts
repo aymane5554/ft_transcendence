@@ -20,12 +20,12 @@ export class AuthController {
 	verifyToken() { return { message: 'token valid' } }
 	
 	@Post('/register')
-	@HttpCode(201)
 	registerUser(@Body() dto:registerDto) {
 		return this.authService.registerUsersService(dto)
 	}
 
 	@Post('/login')
+	@UseGuards(ThrottlerGuard)
 	loginUser(@Body() dto: loginDto, @Res() response: Response){
 		return this.authService.loginUsersService(dto, response)
 	}
