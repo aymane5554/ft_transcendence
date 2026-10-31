@@ -177,8 +177,12 @@ export class AdminService {
                 throw new NotFoundException('User not found')
             if (user.user_id === requestUser.user_id)
                 throw new ForbiddenException('Admin can\'t delete theirselfs')
+            if (user.role === 'superadmin')
+                throw new ForbiddenException('This action is forbidden')
+            if (user.role === 'admin' && requestUser.role !== 'superadmin')
+                throw new ForbiddenException('This action is forbidden')
             await this.prisma.users.update({
-                where: { user_id: user.user_id },
+                where: { user_id },
                 data: {
                     deleted_by_admin: true,
                     delete_at: new Date(Date.now() + (24 * 60 * 60 * 1000))
@@ -193,8 +197,13 @@ export class AdminService {
         }
     }
 
-    async cancelDeleteUserService(user_id: string) {
+    async cancelDeleteUserService(user_id: string, requestUser: PayloadInterface) {
         try {
+            const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
+            if (!user)
+                throw new NotFoundException('User not found')
+            if (user.role === 'admin' && requestUser.role !== 'superadmin')
+                throw new ForbiddenException('This action is forbidden')
             await this.prisma.users.update({
                 where: { user_id },
                 data: {

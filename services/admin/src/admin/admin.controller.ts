@@ -58,8 +58,8 @@ export class AdminController {
 
     @Patch('/cancel-delete-user')
     @UseGuards(AdminJWTGuard)
-    cancelDeleteUsers(@Query() dto: deleteIdDto) {
-        return this.adminService.cancelDeleteUserService(dto.id)
+    cancelDeleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: PayloadInterface) {
+        return this.adminService.cancelDeleteUserService(dto.id, requestUser)
     }
 
     @Patch('update-user-role')
@@ -127,7 +127,7 @@ export class AdminController {
     }
 
     @Patch('/cancel-delete-admin')
-    @UseGuards(AdminJWTGuard)
+    @UseGuards(SuperadminJWTGuard)
     cancelDeleteAdmin(@Query() dto: deleteIdDto) {
         return this.adminService.cancelDeleteAdminService(dto.id)
     }

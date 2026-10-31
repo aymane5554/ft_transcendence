@@ -30,7 +30,7 @@ export default function ForgotPassword() {
             return
         setloading(true)
         try {
-            const response = await fetch('http://localhost:4000/auth/forgot-password', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ email })

@@ -64,8 +64,8 @@ export class AuthController {
 	}
 
 	@Patch('/reset-password')
-	resetPassword(@Query('token') token: string, @Body() dto:resetPasswordDto) {
-		return this.authService.resetPasswordService(token, dto)
+	resetPassword(@Body() dto:resetPasswordDto) {
+		return this.authService.resetPasswordService(dto)
 	}
 
 	@Get('/google')
