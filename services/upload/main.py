@@ -489,7 +489,7 @@ async def delete_all_user_files(
 ):
     if delete_users_files_key != DELETE_SECRET_KEY:
         raise HTTPException(status_code=403, detail="Unauthorized")
-    statement = delete(Files).where(Files.sender_id.in_(user_ids)).returning(Files)
+    statement = delete(Files).where(Files.sender_id.in_(userIds)).returning(Files)
     ret = await db.execute(statement)
     files : list[Files] = ret.scalars().all()
     await db.commit()
