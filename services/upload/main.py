@@ -484,7 +484,7 @@ DELETE_SECRET_KEY=getenv("DELETE_USERS_FILES_KEY")
 async def delete_all_user_files(
     background_tasks: BackgroundTasks,
     delete_users_files_key : str = Header(),
-    user_ids : list[str] = Body(),
+    userIds : list[str] = Body(),
     db: AsyncSession = Depends(get_db),
 ):
     if delete_users_files_key != DELETE_SECRET_KEY:
