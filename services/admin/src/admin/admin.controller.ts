@@ -16,6 +16,7 @@ import { UserDecorator } from '../decoratores/user.decorator';
 import type { PayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
+import { ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('admin')
 export class AdminController {
@@ -28,6 +29,7 @@ export class AdminController {
     }
 
     @Post('/login')
+	@UseGuards(ThrottlerGuard)
     loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
         return this.adminService.loginAdminService(dto, response)
     }
@@ -84,6 +86,30 @@ export class AdminController {
         return this.adminService.deletePharmacyService(dto.id)
     }
 
+    @Get('/products')
+    @UseGuards(AdminJWTGuard)
+    getProducts(@Query() dto: getProductsParamsDto) {
+        return this.adminService.getProductsService(dto)
+    }
+
+    @Post('/add-product')
+    @UseGuards(AdminJWTGuard)
+    addProducts(@Body() dto: AddProductDto) {
+        return this.adminService.addProductsService(dto)
+    }
+
+    @Patch('/verify-reject-product')
+    @UseGuards(AdminJWTGuard)
+    verifyRejectProduct(@Body() dto: verifyRejectProductDto) {
+        return this.adminService.verifyRejectProductService(dto)
+    }
+
+    @Delete('/delete-product')
+    @UseGuards(AdminJWTGuard)
+    deleteProduct(@Query() dto: deleteIdDto) {
+        return this.adminService.deleteProductService(dto.id)
+    }
+
     @Get('/admins')
     @UseGuards(AdminJWTGuard)
     getAdmins(@Query() dto: getAdminsDto) { return this.adminService.getAdminsService(dto) }
@@ -116,30 +142,6 @@ export class AdminController {
     @UseGuards(AdminJWTGuard)
     updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface) {
         return this.adminService.updateAdminPasswordService(dto, requestUser)
-    }
-
-    @Get('/products')
-    @UseGuards(AdminJWTGuard)
-    getProducts(@Query() dto: getProductsParamsDto) {
-        return this.adminService.getProductsService(dto)
-    }
-
-    @Post('/add-product')
-    @UseGuards(AdminJWTGuard)
-    addProducts(@Body() dto: AddProductDto) {
-        return this.adminService.addProductsService(dto)
-    }
-
-    @Patch('/verify-reject-product')
-    @UseGuards(AdminJWTGuard)
-    verifyRejectProduct(@Body() dto: verifyRejectProductDto) {
-        return this.adminService.verifyRejectProductService(dto)
-    }
-
-    @Delete('/delete-product')
-    @UseGuards(AdminJWTGuard)
-    deleteProduct(@Query() dto: deleteIdDto) {
-        return this.adminService.deleteProductService(dto.id)
     }
 
     @Post('/analytics')

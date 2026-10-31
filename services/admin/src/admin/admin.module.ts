@@ -12,9 +12,15 @@ import { pdfgeneration } from './gdpr_info_gen';
 import { WebsocketGuard } from '../guards/websocket.guard';
 import { TokenCleanService } from '../cron/token.clean.service';
 import { ScheduleModule } from '@nestjs/schedule'
+import { ThrottlerModule } from '@nestjs/throttler';
+
 
 @Module({
 	imports: [
+		ThrottlerModule.forRoot({
+			throttlers: [{ ttl: 60000, limit: 3 }],
+			errorMessage: 'too many attempts, try again in 1 minute'
+		}),
 		JwtModule.register({
 			privateKey: readFileSync('../keys/private-key.pem', 'utf-8'),
 			publicKey: readFileSync('../keys/public-key.pem', 'utf-8'),
