@@ -525,16 +525,19 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
 
 DELETE_SECRET_KEY=getenv("DELETE_USERS_FILES_KEY")
 
-@app.delete("/delete-all-user-files")
+class DeleteUsersFilesRequest(BaseModel):
+    userIds: list[str]
+
+@app.post("/delete-all-user-files")
 async def delete_all_user_files(
     background_tasks: BackgroundTasks,
+    request: DeleteUsersFilesRequest,
     delete_users_files_key : str = Header(),
-    userIds : list[str] = Body(),
     db: AsyncSession = Depends(get_db),
 ):
     if delete_users_files_key != DELETE_SECRET_KEY:
         raise HTTPException(status_code=403, detail="Unauthorized")
-    statement = delete(Files).where(Files.sender_id.in_(userIds)).returning(Files)
+    statement = delete(Files).where(Files.sender_id.in_(request.userIds)).returning(Files)
     ret = await db.execute(statement)
     files : list[Files] = ret.scalars().all()
     await db.commit()
