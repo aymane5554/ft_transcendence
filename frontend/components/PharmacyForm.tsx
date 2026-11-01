@@ -66,21 +66,11 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                 return;
 
 
-            document.addEventListener("click", (e) => {
-                if (formRef.current && !formRef.current.contains(e.target as Node))
-                {
-                    setShowPharmacyForm(false);
-                }
-            } )
-            return () => {
-                document.removeEventListener("click", (e) => {
-                if (formRef.current && !formRef.current.contains(e.target as Node))
-                {
-                    setShowPharmacyForm(false);
-                    
-                }
-            } )
-            }
+            const onDown = (e: MouseEvent) => {
+                if (formRef.current && !formRef.current.contains(e.target as Node)) setShowPharmacyForm(false);
+            };
+            document.addEventListener("mousedown", onDown);
+            return () => document.removeEventListener("mousedown", onDown);
         }, [showPharmacyForm]);
 
 
@@ -176,17 +166,25 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
             errors.link = "Google map link is required"
         else {
             try {
-                const linkUrl = new URL(link);
-                const isGoogleMapsLink =
-                    linkUrl.hostname === "maps.app.goo.gl" ||
-                    (linkUrl.hostname.endsWith("google.com") && linkUrl.pathname.startsWith("/maps")) ||
-                    (linkUrl.hostname === "goo.gl" && linkUrl.pathname.startsWith("/maps"));
+    const linkUrl = new URL(link);
+    const hostname = linkUrl.hostname.toLowerCase();
 
-                if (!isGoogleMapsLink)
-                    errors.link = "Please enter a valid Google Maps link";
-            } catch {
-                errors.link = "Please enter a valid Google Maps link";
-            }
+    const isGoogleMapsLink =
+        linkUrl.protocol === "https:" &&
+        (
+            hostname === "maps.app.goo.gl" ||
+            hostname === "goo.gl" ||
+            (
+                (hostname === "google.com" || hostname.endsWith(".google.com")) &&
+                linkUrl.pathname.startsWith("/maps")
+            )
+        );
+
+        if (!isGoogleMapsLink)
+            errors.link = "Please enter a valid Google Maps link";
+        } catch {
+            errors.link = "Please enter a valid Google Maps link";
+        }
         }
 
         return (errors);
@@ -209,53 +207,22 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
 
             const uploaded = await uploadRes.json();
             if (!uploadRes.ok) {
-                console.error("Pharmacy avatar upload failed:", uploaded);
+                
                 setPharmacySubmitError(uploaded.detail || "Failed to upload pharmacy image.");
                 return null;
             }
 
-            return uploaded.file_id ?? null;
+            const fileId = uploaded.file_id ?? null;
+            if (!fileId) {
+                setPharmacySubmitError("Failed to upload pharmacy image.");
+            }
+            return fileId;
         } catch (error) {
-            console.error("Pharmacy avatar upload error:", error);
             setPharmacySubmitError("Failed to upload pharmacy image.");
             return null;
         }
     }
 
-    async function notifyAnalytics() {
-        try {
-            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
-                method: 'POST',
-                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
-            })
-        } catch {
-            set_toast("Analytics server error", 0)
-        }
-    }
-
-    async function notification()
-    {
-        try{
-
-            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast/new_pharmacy",
-                {
-                    method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
-                        "Content-Type": "application/json"
-                     },
-                    body: JSON.stringify({ city: city, message: `Pharmacy Request will be under review`})
-        });
-
-            if (!notif.ok)
-            {
-                const json = await notif.json();
-                throw new Error(json?.error?.message ?? json?.message ??  "Notif server Error");
-            }
-        }catch (err: any)
-        {
-            set_toast(err.message, 0)
-        }
-    }
     async function handlePharmacySubmit(event : React.SubmitEvent<HTMLFormElement>)
     {
         event.preventDefault();
@@ -274,8 +241,6 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
             if (avatarFile) {
                 uploadedFileId = await sendFileUpload();
                 if (!uploadedFileId) {
-                    setIsSubmittingPharmacy(false);
-                    setPharmacySubmitError("Failed to upload your image")
                     return;
                 }
                 setUploadedAvatarId(uploadedFileId);
@@ -317,9 +282,6 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                 }
                 return;
             }
-
-            notifyAnalytics()
-            notification()
             toast.success("Pharmacy request created successfully", {
                 position: "top-right",
                 autoClose: 3000,

@@ -55,6 +55,7 @@ export default function FiltersDesktop()
     const params = new URLSearchParams(searchParams.toString());
     params.set("region", region);
     params.set("city", city);
+    params.set("page", "1");
     router.push(`?${params.toString()}`);
   }
 
@@ -85,8 +86,9 @@ export default function FiltersDesktop()
                 type="radio"
                 id="price_asc"
                 name="Sort"
-                value="Price ascending"
-                onChange={(event) => handleFilter("Sort", "Price asc", event.target.checked)}
+                value="Price asc"
+                checked={searchParams.get("Sort") === "Price asc"}
+                onChange={() => handleFilter("Sort", "Price asc", true)}
               />
               <label className={`${inter.className} text-base sm:text-lg`} htmlFor="price_asc">
                 Price ascending
@@ -99,14 +101,15 @@ export default function FiltersDesktop()
                 type="radio"
                 id="price_des"
                 name="Sort"
-                value="price descending"
-                onChange={(event) => handleFilter("Sort", "Price desc", event.target.checked)}
+                value="Price desc"
+                checked={searchParams.get("Sort") === "Price desc"}
+                onChange={() => handleFilter("Sort", "Price desc", true)}
               />
               <label className={`${inter.className} text-base sm:text-lg`} htmlFor="price_des">
                 Price descending
               </label>
             </div>
-          </div>
+                      </div>
           <hr />
 
           <h2 className={`${poppins.className} text-sm font-semibold uppercase tracking-wide text-gray-500`}>Availability</h2>

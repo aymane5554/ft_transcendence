@@ -107,7 +107,11 @@ function extractCoordinates(candidateUrl: string): [number, number] | null {
     return null;
   }
 
-  const decodedUrl = decodeURIComponent(candidateUrl);
+  let decodedUrl = candidateUrl;
+  try {
+      decodedUrl = decodeURIComponent(candidateUrl); //throws on certain inputs
+    } catch {
+  }
 
   const patterns = [
     /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
@@ -129,6 +133,38 @@ function extractCoordinates(candidateUrl: string): [number, number] | null {
   }
 
   return null;
+}
+
+
+async function notifyAnalytics() {
+  try {
+    const res = await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+      method: "POST",
+      headers: { "send-analytics-key": process.env.SEND_ANALYTICS_KEY ?? "" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) console.error("Analytics responded with status", res.status);
+  } catch (err) {
+    console.error("Analytics server error:", err);
+  }
+}
+
+async function notifyNewPharmacy(city: string) {
+  try {
+    const base = process.env.NEXT_PUBLIC_NOTIF_URL ?? "http://notifications:4040";
+    const res = await fetch(`${base}/notifications/internal/broadcast/new_pharmacy`, {
+      method: "POST",
+      headers: {
+        "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ city, message: "A new pharmacy in will be created in your area" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) console.error("Notifications responded with status", res.status);
+  } catch (err) {
+    console.error("Notifications server error:", err);
+  }
 }
 
 async function resolveCoordinates(
@@ -195,6 +231,28 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
     const avatarId = typeof rawData.avatar_id === "string" ? rawData.avatar_id : null;
 
 
+    if (avatarId)
+    {
+      try{
+        const validAvatar = await prisma.files.findFirst({
+          where: {
+            id: avatarId,
+            sender_id: userId,
+            file_type: "pharmacy",
+            pharmacies: { none: {} },
+          },
+          select: { id: true },
+        });
+        if (!validAvatar)
+        {
+          return res.status(400).json({ message: "Invalid pharmacy image." });
+        }
+      }
+      catch // non UUID format make prisma throw
+      {
+          return res.status(400).json({ message: "Invalid pharmacy image." });
+      }
+    }
     const errors: Record<string, string> = {};
 
     if (!name) errors.name = "Pharmacy name is required";
@@ -270,6 +328,9 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
         ph_avatar_id: avatarId ?? undefined,
       },
     });
+
+    void notifyAnalytics();
+    void notifyNewPharmacy(city);
 
     return res.status(201).json({
       message: "pharmacy listed successfully awaiting confirmation",
