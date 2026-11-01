@@ -2,7 +2,7 @@ from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-import magic, os, aiofiles, uuid, jwt, logging, asyncio
+import magic, os, aiofiles, aiofiles.os, uuid, jwt, logging, asyncio
 import redis.asyncio as redis
 from pathlib import Path
 from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, OrphanFiles
