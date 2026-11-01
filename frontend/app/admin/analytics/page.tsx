@@ -20,7 +20,6 @@ import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
-import { resolveNftOutputPath } from "next/dist/build/nft";
 
 interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
@@ -94,18 +93,15 @@ export default function AnalyticsDashboard() {
             set_toast("Failed to Export Data", 0);
         }
     }
-    
-    function onException(error: ExceptionInterface) {
-        set_toast(error.message, 0)
-        router.push('/')
-    }
+
+    function onException(error: ExceptionInterface) { set_toast(error.message, 0) }
+
+    async function onDisconnect() { router.push('/') }
 
     function onError(error: Error) {
         set_toast(error.message, 0)
         router.push('/')
     }
-
-    async function onDisconnect() { router.push('/') }
 
     function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
         socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
@@ -240,90 +236,88 @@ export default function AnalyticsDashboard() {
             {stats && (
                 <>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
-                        {productsStats && (
-                            <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2 bg-white">
-                                <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
-                                    <div className="flex items-center gap-2">
-                                        <FaChartSimple className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                        <p className={`text-xl lg:text-xl ${poppins.className}`}>Listed products added</p>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                            <button
-                                                type="button"
-                                                disabled={inStock}
-                                                onClick={() => {
-                                                    setInStock(true)
-                                                    getPeriodStockStats(periodLabel, true,)
-                                                }}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                                }`}
-                                            >
-                                                In stock
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={!inStock}
-                                                onClick={() => {
-                                                    setInStock(false)
-                                                    getPeriodStockStats(periodLabel, false)
-                                                }}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    !inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                                }`}
-                                            >
-                                                Out of stock
-                                            </button>
-                                        </div>
-                                        <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                            <button
-                                                type="button"
-                                                disabled={periodLabel === 'week'}
-                                                onClick={() => {
-                                                    setPeriodLabel('week')
-                                                    getPeriodStockStats('week', inStock)
-                                                }}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'week' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                                }`}
-                                            >
-                                                Week
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={periodLabel === 'month'}
-                                                onClick={() => {
-                                                    setPeriodLabel('month')
-                                                    getPeriodStockStats('month', inStock)
-                                                }}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'month' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                                }`}
-                                            >
-                                                Month
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={periodLabel === 'year'}
-                                                onClick={() => {
-                                                    setPeriodLabel('year')
-                                                    getPeriodStockStats('year', inStock)
-                                                }}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                    periodLabel === 'year' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                                }`}
-                                            >
-                                                Year
-                                            </button>
-                                        </div>
-                                    </div>
+                        <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2 bg-white">
+                            <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
+                                <div className="flex items-center gap-2">
+                                    <FaChartSimple className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                    <p className={`text-xl lg:text-xl ${poppins.className}`}>Listed products added</p>
                                 </div>
-                                <div className="mt-auto w-full">
-                                    <SimpleBarChart periodStats={productsStats} />
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                        <button
+                                            type="button"
+                                            disabled={inStock}
+                                            onClick={() => {
+                                                setInStock(true)
+                                                getPeriodStockStats(periodLabel, true,)
+                                            }}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            In stock
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={!inStock}
+                                            onClick={() => {
+                                                setInStock(false)
+                                                getPeriodStockStats(periodLabel, false)
+                                            }}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                !inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Out of stock
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+                                        <button
+                                            type="button"
+                                            disabled={periodLabel === 'week'}
+                                            onClick={() => {
+                                                setPeriodLabel('week')
+                                                getPeriodStockStats('week', inStock)
+                                            }}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'week' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Week
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={periodLabel === 'month'}
+                                            onClick={() => {
+                                                setPeriodLabel('month')
+                                                getPeriodStockStats('month', inStock)
+                                            }}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'month' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Month
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={periodLabel === 'year'}
+                                            onClick={() => {
+                                                setPeriodLabel('year')
+                                                getPeriodStockStats('year', inStock)
+                                            }}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                                periodLabel === 'year' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                            }`}
+                                        >
+                                            Year
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        )}
+                            <div className="mt-auto w-full">
+                                <SimpleBarChart periodStats={productsStats} />
+                            </div>
+                        </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
                             <div className="flex items-center gap-2 self-start mb-5">
                                 <GrAnalytics className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />

@@ -35,8 +35,9 @@ export class AuthController {
 	verify2faToken() {
 		return { message: 'token valid' }
 	}
-	
+
 	@Post('/verify-2fa-code')
+    @UseGuards(ThrottlerGuard)
 	@UseGuards(JWT2faGuard)
 	verify2faCode(@Body() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
 		return this.authService.verify2faCodeService(dto, request_user, token_2fa, response)

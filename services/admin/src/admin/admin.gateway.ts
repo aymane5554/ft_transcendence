@@ -14,7 +14,7 @@ import { WebsocketGuard } from '../guards/websocket.guard';
     }
 }))
 @WebSocketGateway({ cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true} })
-export class AdminGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
     constructor( private adminService: AdminService, private WsGuard: WebsocketGuard ) {}
     @WebSocketServer() server!: Server
 
@@ -35,24 +35,20 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         client.on('disconnect', () => clearTimeout(timer))
     }
 
-    handleDisconnect(client: Socket) {
-        console.log('client', client.id, 'disconnected')
-    }
-
-    @UseGuards(WebsocketGuard)
     @SubscribeMessage('analytics')
+    @UseGuards(WebsocketGuard)
     async getAnalytics() {
         return await this.adminService.getAnalyticsService()
     }
 
-    @UseGuards(WebsocketGuard) 
     @SubscribeMessage('period-stock-analytics')
+    @UseGuards(WebsocketGuard) 
     async getPeriodStockAnalytics(@MessageBody() dto: PeriodStockAnalyticsDto) {
         return await this.adminService.getPeriodStockAnalyticsService(dto)
     }
 
-    @UseGuards(WebsocketGuard)
     @SubscribeMessage('cities-analytics')
+    @UseGuards(WebsocketGuard)
     async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto) {
         return await this.adminService.getCitiesAnalyticsService(dto)
     }

@@ -39,6 +39,7 @@ export class AdminController {
 	verify2faToken() { return { message: 'token valid' } }
 
 	@Get('/verify-2fa-code')
+    @UseGuards(ThrottlerGuard)
     @UseGuards(JWT2faGuard)
 	verify2faCode(@Query() dto: code2faDto, @UserDecorator() requestUser: PayloadInterface, @TokenDecorator('token_2fa') token2fa: string, @Res() response: Response) {
         return this.adminService.verify2faCodeService(dto, requestUser, token2fa, response)

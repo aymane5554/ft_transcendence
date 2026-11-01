@@ -17,6 +17,7 @@ import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
 import { PayloadInterface, UsersFiltersInterface, PharmaciesFiltersInterface, ProductsFiltersInterface, AdminsFiltersInterface } from '../interfaces/interfaces';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
+import { WsException } from '@nestjs/websockets';
 
 @Injectable()
 export class AdminService {
@@ -714,75 +715,90 @@ export class AdminService {
     }
 
     async getPeriodStockAnalyticsService(dto: PeriodStockAnalyticsDto) {
-        const now = new Date()
-
-        let listedProductsStats: { label: string, total: number }[] = []
-        if (dto.period === 'week') {
-            const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
-            const weekEnd = new Date(now.getTime())
-            listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+        try {
+            const now = new Date()
+    
+            let listedProductsStats: { label: string, total: number }[] = []
+            if (dto.period === 'week') {
+                const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+                const weekEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+            }
+            else if (dto.period === 'month') {
+                const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
+                const monthEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
+            }
+            else if (dto.period === 'year') {
+                const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+                const yearEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
+            }
+    
+            return { listedProductsStats }
+        } catch (error) {
+            console.log('[GET PERIOD STOCK ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
         }
-        else if (dto.period === 'month') {
-            const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
-            const monthEnd = new Date(now.getTime())
-            listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
-        }
-        else if (dto.period === 'year') {
-            const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-            const yearEnd = new Date(now.getTime())
-            listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
-        }
-
-        return { listedProductsStats }
     }
 
     async getCitiesAnalyticsService(dto: CitiesAnalyticsDto) {
-        const tmpCities = await this.prisma.pharmacies.groupBy({
-            by: ["city"],
-            where: { status: 'accepted', region: dto.region },
-            _count: { _all: true }
-        })
-        const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
-        return { cities }
+        try {
+            const tmpCities = await this.prisma.pharmacies.groupBy({
+                by: ["city"],
+                where: { status: 'accepted', region: dto.region },
+                _count: { _all: true }
+            })
+            const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+            return { cities }
+        } catch (error) {
+            console.log('[GET CITIES ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
+        }
     }
 
     async getAnalyticsService() {
-        const now = new Date()
-        const thisMonth = new Date(now.getFullYear(), now.getMonth())
-
-        const totalUsers = await this.prisma.users.count()
-        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
-        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
-        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
-
-        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
-        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
-        const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
-        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
-
-        const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-        const yearEnd = new Date(now.getTime())
-        const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
-
-        const tmpRegions = await this.prisma.pharmacies.groupBy({
-            by: ["region"],
-            where: { status: 'accepted' },
-            _count: { _all: true }
-        })
-        const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
-
-        const tmpCities = await this.prisma.pharmacies.groupBy({
-            by: ["city"],
-            where: { status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' },
-            _count: { _all: true }
-        })
-        const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
-
-        return {
-            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
-            totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
-            listedProductsStats,
-            regions, cities
+        try {
+            const now = new Date()
+            const thisMonth = new Date(now.getFullYear(), now.getMonth())
+    
+            const totalUsers = await this.prisma.users.count()
+            const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
+            const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
+            const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
+    
+            const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
+            const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
+            const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
+            const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
+    
+            const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+            const yearEnd = new Date(now.getTime())
+            const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
+    
+            const tmpRegions = await this.prisma.pharmacies.groupBy({
+                by: ["region"],
+                where: { status: 'accepted' },
+                _count: { _all: true }
+            })
+            const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
+    
+            const tmpCities = await this.prisma.pharmacies.groupBy({
+                by: ["city"],
+                where: { status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' },
+                _count: { _all: true }
+            })
+            const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+    
+            return {
+                totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+                totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+                listedProductsStats,
+                regions, cities
+            }
+        } catch (error) {
+            console.log('[GET ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
         }
     }
 
