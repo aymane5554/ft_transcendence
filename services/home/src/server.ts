@@ -149,23 +149,6 @@ async function notifyAnalytics() {
   }
 }
 
-async function notifyNewPharmacy(city: string) {
-  try {
-    const base = process.env.NEXT_PUBLIC_NOTIF_URL ?? "http://notifications:4040";
-    const res = await fetch(`${base}/notifications/internal/broadcast/new_pharmacy`, {
-      method: "POST",
-      headers: {
-        "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ city, message: "A new pharmacy in will be created in your area" }),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) console.error("Notifications responded with status", res.status);
-  } catch (err) {
-    console.error("Notifications server error:", err);
-  }
-}
 
 async function resolveCoordinates(
   googleMapUrl: string
@@ -330,8 +313,6 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
     });
 
     void notifyAnalytics();
-    void notifyNewPharmacy(city);
-
     return res.status(201).json({
       message: "pharmacy listed successfully awaiting confirmation",
       pharmacy,
