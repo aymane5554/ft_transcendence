@@ -3,6 +3,7 @@ import Pagination from "./components/Pagination";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Results from "./components/Results";
+import { inter } from "../fonts";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
@@ -85,7 +86,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
     }
 
     return (
-        <div className="mx-auto flex-1 w-full px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
+        <div className={`${inter.className} mx-auto flex-1 w-full px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16`}>
             <>
                 <Results
                     search={search}

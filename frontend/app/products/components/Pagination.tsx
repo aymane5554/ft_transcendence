@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inter, poppins } from "../../fonts";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
@@ -38,13 +39,13 @@ export default function Pagination({ totalPages, currentPage, searchParams }: Pa
 
   return (
     <nav
-      className="mt-8 flex flex-wrap items-center justify-center gap-2"
+      className={`${inter.className} mt-8 flex flex-wrap items-center justify-center gap-2`}
       aria-label="Pagination"
     >
       <Link
         href={buildPageHref(searchParams, Math.max(1, currentPage - 1))}
         aria-disabled={currentPage === 1}
-        className={`rounded-full border px-4 py-2 text-sm font-medium transition ${currentPage === 1 ? "pointer-events-none border-mist-200 bg-gray-100 text-gray-400" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
+        className={`${poppins.className} rounded-full border px-4 py-2 text-sm font-medium transition ${currentPage === 1 ? "pointer-events-none border-mist-200 bg-gray-100 text-gray-400" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
       >
         Previous
       </Link>
@@ -66,7 +67,7 @@ export default function Pagination({ totalPages, currentPage, searchParams }: Pa
           key={page}
           href={buildPageHref(searchParams, page)}
           aria-current={page === currentPage ? "page" : undefined}
-          className={`rounded-full border px-4 py-2 text-sm font-medium transition ${page === currentPage ? "border-green-800 bg-green-800 text-white" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
+          className={`${poppins.className} rounded-full border px-4 py-2 text-sm font-medium transition ${page === currentPage ? "border-green-800 bg-green-800 text-white" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
         >
           {page}
         </Link>
@@ -87,7 +88,7 @@ export default function Pagination({ totalPages, currentPage, searchParams }: Pa
       <Link
         href={buildPageHref(searchParams, Math.min(totalPages, currentPage + 1))}
         aria-disabled={currentPage === totalPages}
-        className={`rounded-full border px-4 py-2 text-sm font-medium transition ${currentPage === totalPages ? "pointer-events-none border-mist-200 bg-gray-100 text-gray-400" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
+        className={`${poppins.className} rounded-full border px-4 py-2 text-sm font-medium transition ${currentPage === totalPages ? "pointer-events-none border-mist-200 bg-gray-100 text-gray-400" : "border-mist-300 bg-white text-gray-700 hover:border-green-700 hover:text-green-800"}`}
       >
         Next
       </Link>

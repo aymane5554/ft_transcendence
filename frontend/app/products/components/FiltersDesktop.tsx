@@ -4,6 +4,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import DropDown from "@/components/Dropdown";
 import { moroccoRegions } from "./ProductRegions";
+import { inter, poppins } from "../../fonts";
 
 export default function FiltersDesktop()
 {
@@ -73,10 +74,10 @@ export default function FiltersDesktop()
   }
 
     return (
-        <div className="hidden max-w-sm shrink-0 rounded-2xl border border-mist-200 bg-gray-100 p-4 shadow-sm md:flex md:flex-col md:gap-5 md:p-5 lg:w-80 lg:p-6">
-          <h2 className="text-2xl font-bold">Filters</h2>
+        <div className={`${inter.className} hidden max-w-sm shrink-0 rounded-2xl border border-mist-200 bg-gray-100 p-4 shadow-sm md:flex md:flex-col md:gap-5 md:p-5 lg:w-80 lg:p-6`}>
+          <h2 className={`${poppins.className} text-2xl font-bold`}>Filters</h2>
           <hr />
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Sort by</h2>
+          <h2 className={`${poppins.className} text-sm font-semibold uppercase tracking-wide text-gray-500`}>Sort by</h2>
           <div className="space-y-3 pb-2">
             <div className="flex items-center gap-4">
               <input
@@ -87,7 +88,7 @@ export default function FiltersDesktop()
                 value="Price ascending"
                 onChange={(event) => handleFilter("Sort", "Price asc", event.target.checked)}
               />
-              <label className="text-base sm:text-lg" htmlFor="price_asc">
+              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="price_asc">
                 Price ascending
               </label>
             </div>
@@ -101,14 +102,14 @@ export default function FiltersDesktop()
                 value="price descending"
                 onChange={(event) => handleFilter("Sort", "Price desc", event.target.checked)}
               />
-              <label className="text-base sm:text-lg" htmlFor="price_des">
+              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="price_des">
                 Price descending
               </label>
             </div>
           </div>
           <hr />
 
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Availability</h2>
+          <h2 className={`${poppins.className} text-sm font-semibold uppercase tracking-wide text-gray-500`}>Availability</h2>
           <div className="space-y-3 pb-2">
             <div className="flex items-center gap-4">
               <input
@@ -119,7 +120,7 @@ export default function FiltersDesktop()
                 checked={searchParams.get("stock") === "true"}
                 onChange={(event) => handleToggle("stock", event.target.checked)}
               />
-              <label className="text-base sm:text-lg" htmlFor="stock">
+              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="stock">
                 In Stock Now
               </label>
               <br />
@@ -133,7 +134,7 @@ export default function FiltersDesktop()
                 checked={searchParams.get("verified") === "true"}
                 onChange={(event) => handleToggle("verified", event.target.checked)}
               />
-              <label className="text-base sm:text-lg" htmlFor="stock">
+              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="stock">
                 Verified
               </label>
               <br />
@@ -143,7 +144,7 @@ export default function FiltersDesktop()
 
         <div className="">
           <>
-            <div className="text-sm font-semibold uppercase text-gray-500 pb-3">
+            <div className={`${poppins.className} text-sm font-semibold uppercase text-gray-500 pb-3`}>
               Region
             </div>
             <div className="bg-white  rounded-xl ">
@@ -153,7 +154,7 @@ export default function FiltersDesktop()
           {
             (selectedRegion !== "" && selectedRegion !=="global" ) &&
             <>
-              <div className="text-sm font-semibold uppercase text-gray-500 pb-3 pt-3">
+              <div className={`${poppins.className} text-sm font-semibold uppercase text-gray-500 pb-3 pt-3`}>
                 City
               </div>
               <div className="bg-white  rounded-xl ">

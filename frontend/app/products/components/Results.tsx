@@ -6,6 +6,7 @@ import FiltersDesktop from "./FiltersDesktop";
 import FiltersMobile from "./FiltersMobile";
 import { useState } from "react"
 import ProductDetails from "./ProductDetails";
+import { inter, poppins } from "../../fonts";
 
 type ResultsProps = {
   search: string;
@@ -20,9 +21,9 @@ export default function Results({
   const [current, setCurrent] = useState<Medicament | null>(null)
 
   return (
-    <>
+    <div className={inter.className}>
       <div className="hidden md:flex justify-between">
-        <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
+        <h1 className={`${poppins.className} text-2xl font-bold sm:text-3xl lg:text-4xl`}>
           {search.length > 0 ? <>Results for {search}</> : <>All results</>}
         </h1>
       </div>
@@ -50,6 +51,6 @@ export default function Results({
         
       </div>
       
-    </>
+    </div>
   );
 }

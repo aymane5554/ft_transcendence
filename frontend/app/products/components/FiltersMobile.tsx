@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DropDown from "@/components/Dropdown";
 import { moroccoRegions } from "./ProductRegions";
+import { inter, poppins } from "../../fonts";
 
 
 
@@ -121,12 +122,12 @@ export default function FiltersMobile()
     }, [showFilterMobile]);
 
     return(
-        <div ref={filterRef} className="relative mb-4 overflow-visible md:hidden">
+        <div ref={filterRef} className={`${inter.className} relative mb-4 overflow-visible md:hidden`}>
           <div className="flex gap-3 overflow-x-auto pb-2">
             <button
               type="button"
               onClick={() => setShowFilterMobile((prev) => !prev)}
-              className="whitespace-nowrap rounded-full bg-mist-200 px-5 py-2 text-base font-medium text-gray-700 shadow-sm ring-1 ring-mist-300 inline-flex gap-2 items-center "
+              className={`${poppins.className} whitespace-nowrap rounded-full bg-mist-200 px-5 py-2 text-base font-medium text-gray-700 shadow-sm ring-1 ring-mist-300 inline-flex gap-2 items-center `}
             >
               <span className="material-symbols-outlined">tune</span>
               Filters
@@ -134,7 +135,7 @@ export default function FiltersMobile()
             <button
               type="button"
               onClick={() => handleAvailabilityToggle("stock")}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("stock") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
+              className={`${poppins.className} whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("stock") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
             >
               <span className="material-symbols-outlined">check</span>
               In stock
@@ -142,7 +143,7 @@ export default function FiltersMobile()
             <button
               type="button"
               onClick={() => handleAvailabilityToggle("verified")}
-              className={`whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("verified") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
+              className={`${poppins.className} whitespace-nowrap rounded-full px-5 py-2 text-base font-medium shadow-sm ring-1 inline-flex gap-2 items-center ${searchParams.get("verified") === "true" ? "bg-green-900 text-white ring-green-900" : "bg-mist-200 text-gray-700 ring-mist-300"}`}
             >
               <span className="material-symbols-outlined">verified</span>
               Verified
@@ -151,7 +152,7 @@ export default function FiltersMobile()
 
           {showFilterMobile && (
             <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-visible rounded-2xl border border-mist-300 bg-white shadow-xl">
-              <div className="border-b border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+              <div className={`${poppins.className} border-b border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500`}>
                 Sort by
               </div>
               <div className="divide-y divide-mist-200">
@@ -160,14 +161,14 @@ export default function FiltersMobile()
                     key={option.value}
                     type="button"
                     onClick={() => handleSortSelection(option.value)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition hover:bg-mist-100 ${searchParams.get("Sort") === option.value ? "bg-mist-100 text-green-900" : "text-gray-700"}`}
+                    className={`${inter.className} flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition hover:bg-mist-100 ${searchParams.get("Sort") === option.value ? "bg-mist-100 text-green-900" : "text-gray-700"}`}
                   >
                     <span>{option.label}</span>
                     <span className="material-symbols-outlined text-lg text-green-700">{option.icon}</span>
                   </button>
                 ))}
               </div>
-              <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+              <div className={`${poppins.className} border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500`}>
                 Region
               </div>
               <div className="px-4 py-3">
@@ -179,7 +180,7 @@ export default function FiltersMobile()
               </div>
               {selectedRegion !== "" && selectedRegion !== "global" && (
                 <>
-                  <div className="border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+                  <div className={`${poppins.className} border-t border-mist-200 bg-mist-50 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500`}>
                     City
                   </div>
                   <div className="px-4 py-3 pb-4">

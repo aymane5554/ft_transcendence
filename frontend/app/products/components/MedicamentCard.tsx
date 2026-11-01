@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type Medicament } from "../types/productPageTypes";
 import { getSubscriptionState, subscribe, unsubscribe } from "@/lib/notif";
 import Link from "next/link";
+import { inter, poppins } from "../../fonts";
 
 
 type MedicamentCardProps = {
@@ -47,7 +48,7 @@ export default function MedicamentCard({
     } catch {}
   }
   return (
-    <div className="flex max-w-full min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-mist-300 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:gap-5 lg:p-6 mb-3">
+    <div className={`${inter.className} mb-3 flex max-w-full min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-mist-300 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:gap-5 lg:p-6`}>
       <img
         src="/pic.jpg"
         alt=""
@@ -58,7 +59,7 @@ export default function MedicamentCard({
         <div>
           <div>
             <div className="flex min-w-0 items-center gap-2">
-              <h3 className="min-w-0 break-words text-xl font-semibold sm:text-2xl lg:text-3xl">
+              <h3 className={`${poppins.className} min-w-0 break-words text-xl font-semibold sm:text-2xl lg:text-3xl`}>
                 {medicament.products?.name}
               </h3>
               {medicament.products?.verified && (
@@ -90,7 +91,7 @@ export default function MedicamentCard({
           </div>
         </div>
         <div className="pt-1 flex justify-end">
-          <h1 className="text-xl font-bold text-green-900 sm:text-2xl ">
+          <h1 className={`${poppins.className} text-xl font-bold text-green-900 sm:text-2xl`}>
             {medicament.products?.ppm_price} Dhs
           </h1>
         </div>

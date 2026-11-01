@@ -1,4 +1,5 @@
 import {type Medicament} from "../types/productPageTypes"
+import { inter, poppins } from "../../fonts";
 
 type ProductDetailsProps = {
     medicament: Medicament | null,
@@ -11,7 +12,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
         return null;
     return(
         <div
-            className="fixed overflow-y-auto overscroll-contain flex items-center inset-0 z-50 backdrop-blur-sm p-8"
+            className={`${inter.className} fixed overflow-y-auto overscroll-contain flex items-center inset-0 z-50 backdrop-blur-sm p-8`}
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     setCurrent(null);
@@ -27,14 +28,14 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                 <div className="sm:flex sm:justify-between p-2 pl-6 pr-6 pb-4">
                     <div>
                         <div className="flex gap-2 items-center">
-                            <h3 className="text-2xl font-bold tracking-wide">{medicament.products?.name}</h3>
+                            <h3 className={`${poppins.className} text-2xl font-bold tracking-wide`}>{medicament.products?.name}</h3>
                             {medicament.products?.verified &&
                                 <span className="material-symbols-outlined shrink-0 text-base text-green-600 sm:text-lg">
                                     verified
                                 </span>
                             }
                         </div>
-                        <h4 className="text-base tracking-wide text-mist-600 pt-1">
+                        <h4 className={`${inter.className} text-base tracking-wide text-mist-600 pt-1`}>
                             {medicament.products?.manufacturer ? <>
                                 {medicament.products.manufacturer}
                             </> :
@@ -69,7 +70,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4 border-r border-mist-200">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">pill</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">Form </div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>Form </div>
                                     <span>{medicament.products.form}</span>
                                     
                                 </div>
@@ -79,7 +80,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">pill</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">dosage </div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>dosage </div>
                                     <span>{medicament.products.dosage}</span>
                                     
                                 </div>
@@ -89,7 +90,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4 sm:col-span-2 border-t border-mist-200 pt-3">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">barcode</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">Amm Number </div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>Amm Number </div>
                                     <span>{medicament.products.amm_number}</span>
                                     
                                 </div>
@@ -99,7 +100,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
 
                 </div>
                  <div className="m-4 border border-mist-200 rounded-xl">
-                    <div className="text-xl p-3 font-bold flex items-center gap-2 text-green-900 bg-emerald-50 rounded-xl">
+                    <div className={`${poppins.className} text-xl p-3 font-bold flex items-center gap-2 text-green-900 bg-emerald-50 rounded-xl`}>
                         <span className="material-symbols-outlined">storefront</span>
                         Pharmacy Details:
                     </div>
@@ -108,7 +109,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                              <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">storefront</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">Name</div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>Name</div>
                                     <span>{medicament.pharmacies.name}</span>      
                                 </div>
                             </div>
@@ -117,7 +118,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">phone_in_talk</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">Phone</div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>Phone</div>
                                     <span>{medicament.pharmacies.phone}</span>      
                                 </div>
                             </div>
@@ -126,7 +127,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">location_on</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">City</div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>City</div>
                                     <span>{medicament.pharmacies.city}</span>      
                                 </div>
                             </div>
@@ -135,7 +136,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                  <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">map</span>
                                 <div className="flex flex-col gap-2">
-                                    <div className="font-bold text-mist-500">Region</div>
+                                    <div className={`${poppins.className} font-bold text-mist-500`}>Region</div>
                                     <span>{medicament.pharmacies.region}</span>      
                                 </div>
                             </div>
@@ -144,7 +145,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                  </div>
                  
                  <div className="m-4 border border-mist-200 rounded-xl">
-                    <div className="text-xl p-3 font-bold flex items-center gap-2 text-green-900 bg-emerald-50 rounded-xl">
+                    <div className={`${poppins.className} text-xl p-3 font-bold flex items-center gap-2 text-green-900 bg-emerald-50 rounded-xl`}>
                         <span className="material-symbols-outlined">database</span>
                         Availability:
                     </div>
@@ -153,7 +154,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                         <div className="flex gap-4">
                                 <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">box</span>
                             <div className="flex flex-col gap-2">
-                                <div className="font-bold text-mist-500">quantity</div>
+                                <div className={`${poppins.className} font-bold text-mist-500`}>quantity</div>
                                 <span>{medicament.quantity}</span>      
                             </div>
                         </div>
@@ -162,7 +163,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                                 <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">percent</span>
                                     <div className="flex flex-col gap-2">
-                                        <div className="font-bold text-mist-500">Taux remboursement</div>
+                                        <div className={`${poppins.className} font-bold text-mist-500`}>Taux remboursement</div>
                                         <span>{medicament.products.taux_remboursement} %</span>      
                                     </div>
                                 </div>
@@ -171,7 +172,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                                 <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">payments</span>
                                     <div className="flex flex-col gap-2">
-                                        <div className="font-bold text-mist-500">Base remboursement</div>
+                                        <div className={`${poppins.className} font-bold text-mist-500`}>Base remboursement</div>
                                         <span>{medicament.products.base_remboursement} dh</span>      
                                     </div>
                                 </div>
@@ -180,7 +181,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">attach_money</span>
                                     <div className="flex flex-col gap-2">
-                                        <div className="font-bold text-mist-500">PPM price</div>
+                                        <div className={`${poppins.className} font-bold text-mist-500`}>PPM price</div>
                                         <span>{medicament.products.ppm_price} dh</span>      
                                     </div>
                                 </div>

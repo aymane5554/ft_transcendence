@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { moroccoRegions } from "@/tools/regions";
+import { inter, poppins } from "@/app/fonts";
 import DropDown from "./Dropdown";
 import { set_toast } from "@/utils/toast";
 
@@ -355,12 +356,12 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/45 px-4 py-4 backdrop-blur-sm sm:items-center sm:py-8">
+        <div className={`${inter.className} fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/45 px-4 py-4 backdrop-blur-sm sm:items-center sm:py-8`}>
             <div ref={formRef} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:max-h-[85vh]">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Pharmacy profile</p>
-                            <h2 className="mt-2 text-3xl font-black tracking-wide text-slate-900">List your pharmacy</h2>
+                            <p className={`${poppins.className} text-sm font-semibold uppercase tracking-wide text-emerald-700`}>Pharmacy profile</p>
+                            <h2 className={`${poppins.className} mt-2 text-3xl font-black tracking-wide text-slate-900`}>List your pharmacy</h2>
                         </div>
                         <button
                             type="button"
@@ -379,12 +380,12 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
 
                         <div >
                             <div className="pt-3 pb-3 p-2 bg-mist-100 rounded-2xl">
-                                <h3 className="pt-1 font-bold text-xl tracking-wide pb-3">
+                                <h3 className={`${poppins.className} pt-1 font-bold text-xl tracking-wide pb-3`}>
                                     Administrative Information
                                 </h3>
                                 <div className="grid gap-4 md:grid-cols-2 p-2">
                                     <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="patente">Patente</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="patente">Patente</label>
                                         <input
                                             id="patente"
                                             name="patente"
@@ -397,7 +398,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                     </div>
 
                                     <div >
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="rc">Rc</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="rc">Rc</label>
                                         <input
                                             id="rc"
                                             name="rc"
@@ -410,7 +411,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                     </div>
 
                                     <div className="md:col-span-2">
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="inpe">Inpe</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="inpe">Inpe</label>
                                         <input
                                             id="inpe"
                                             name="inpe"
@@ -425,7 +426,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                             </div>
                             
                             <div className="pt-5 pb-5 p-2 border border-mist-300 mt-4 rounded-2xl ">
-                                <h3 className="font-bold text-xl tracking-wide pb-3">Personnal Information</h3>
+                                <h3 className={`${poppins.className} font-bold text-xl tracking-wide pb-3`}>Personnal Information</h3>
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="sm:col-span-2 justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
                                         <div className="flex items-center gap-3">
@@ -451,12 +452,12 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                                 </label>
                                             </div>
                                             
-                                            <p className="text-sm font-semibold text-slate-700">Profile photo</p>
+                                            <p className={`${inter.className} text-sm font-semibold text-slate-700`}>Profile photo</p>
                                         </div>
                                     </div>
 
                                     <div className="sm:col-span-2">
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="name">Pharmacy name</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="name">Pharmacy name</label>
                                         <input
                                             id="name"
                                             name="name"
@@ -469,7 +470,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                     </div>
                                     
                                     <div >
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="phone">Phone</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="phone">Phone</label>
                                         <input
                                             id="phone"
                                             name="phone"
@@ -481,7 +482,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                         {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
                                     </div>
                                     <div >
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="link">Google map Link</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="link">Google map Link</label>
                                         <input
                                             id="link"
                                             name="link"
@@ -494,13 +495,13 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                                     </div>
 
                                     <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700">Region</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`}>Region</label>
                                         <DropDown option={Array.from(moroccoRegions.keys())} selected={region} setSelected={setRegion} />
                                         {pharmacyErrors.region && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.region}</p>}
                                     </div>
                                     
                                     <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="city">City</label>
+                                        <label className={`${inter.className} mb-2 block text-sm font-medium text-slate-700`} htmlFor="city">City</label>
                                         <DropDown option={cities} selected={city} setSelected={setCity} />
                                         {pharmacyErrors.city && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.city}</p>}
                                     </div>
