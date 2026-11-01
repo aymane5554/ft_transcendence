@@ -134,7 +134,7 @@ export default function FiltersDesktop()
                 checked={searchParams.get("verified") === "true"}
                 onChange={(event) => handleToggle("verified", event.target.checked)}
               />
-              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="stock">
+              <label className={`${inter.className} text-base sm:text-lg`} htmlFor="verified">
                 Verified
               </label>
               <br />

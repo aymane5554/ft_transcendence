@@ -32,6 +32,8 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
             setDisplayBar(false);
             return;
         }
+        const controller = new AbortController();
+
         const timer = setTimeout(async () => {
             try {
                 const response = await fetch(
@@ -45,7 +47,10 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
                 setResults([]);
             }
         }, 500);
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
     }, [searchVal]);
 
     useEffect(() => {

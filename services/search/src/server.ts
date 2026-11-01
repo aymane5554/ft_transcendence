@@ -37,19 +37,21 @@ const medicamentsPerPage = 5;
 
 app.get("/products", async (req: Request, res: Response) => {
   try {
-    const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput => {
-      const sortValue = Array.isArray(sort) ? sort[0] : sort;
+    const filter = (sort?: string | string[]): Prisma.listed_productsOrderByWithRelationInput[] => 
+      {
+        const sortValue = Array.isArray(sort) ? sort[0] : sort;
+        const tiebreaker = { id: Prisma.SortOrder.asc };
 
-      if (sortValue === "Price asc") {
-        return { products: { ppm_price: Prisma.SortOrder.asc } };
-      }
+        if (sortValue === "Price asc") {
+          return [{ products: { ppm_price: Prisma.SortOrder.asc } }, tiebreaker];
+        }
 
-      if (sortValue === "Price desc") {
-        return { products: { ppm_price: Prisma.SortOrder.desc } };
-      }
+        if (sortValue === "Price desc") {
+          return [{ products: { ppm_price: Prisma.SortOrder.desc } }, tiebreaker];
+        }
 
-      return { pr_id: Prisma.SortOrder.asc };
-   };
+        return [{ pr_id: Prisma.SortOrder.asc }, tiebreaker];
+      };
 
     function getFirst(element : QueryElement) : string | undefined
     {
@@ -69,8 +71,8 @@ app.get("/products", async (req: Request, res: Response) => {
     const isGlobal = regionData === "global";
 
 
-    const region = isGlobal ? regionData : undefined;
-    const city = isGlobal ? cityData : undefined;
+    const region = isGlobal ? undefined : regionData;
+  const city = isGlobal ? undefined : cityData;
     
 
     const where: Record<string, any> = {
