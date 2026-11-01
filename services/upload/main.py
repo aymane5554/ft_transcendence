@@ -2,10 +2,10 @@ from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-import magic, os, aiofiles, uuid, jwt, logging
+import magic, os, aiofiles, uuid, jwt, logging, asyncio
 import redis.asyncio as redis
 from pathlib import Path
-from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies
+from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, OrphanFiles
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func, delete
@@ -91,13 +91,48 @@ def file_path(file_type: str, file_id: uuid.UUID, ext: str) -> Path:
     return UPLOAD_DIRS[file_type] / f"{file_id}{ext}"
 
 
-def unlink_all(paths) -> None:
+def unlink_fail(db: AsyncSession, path: Path) -> None:
+    obj = OrphanFiles(path=str(path))
+    db.add(obj)
+
+async def unlink_all(paths : list[Path], db:AsyncSession) -> None:
     for p in paths:
         try:
-            p.unlink(missing_ok=True)
-        except:
-            pass # add orphan handling 
+            await aiofiles.os.unlink(p)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            unlink_fail(db, p)
 
+async def unlink_all_in_background(paths: list[Path]) -> None:
+    async with AsyncSessionLocal() as db:
+        try:
+            await unlink_all(paths, db)
+            await db.commit()
+        except Exception:
+            await db.rollback()
+            log.exception("background file cleanup failed")
+
+async def unlink_orphans():
+    while 1:
+        async with AsyncSessionLocal() as db:
+            try:
+                statement = select(OrphanFiles)
+                files: list[OrphanFiles] = (await db.scalars(statement)).all()
+                for f in files:
+                    try:
+                        await aiofiles.os.unlink(f.path)
+                        await db.delete(f)
+                    except FileNotFoundError:
+                        await db.delete(f)
+                    except OSError:
+                        continue
+                await db.commit()
+            except Exception:
+                await db.rollback()
+                log.exception("orphan file cleanup failed")
+        await asyncio.sleep(1800)
+        
 
 async def save_file_locally(contents: bytes, dest: Path) -> None:
     if dest.resolve().parent != dest.parent.resolve():
@@ -153,9 +188,14 @@ async def adjust_storage(db: AsyncSession, user_id: uuid.UUID, delta: int) -> No
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    yield
-    await engine.dispose()
-    await redis_client.aclose()
+    orphan_task = asyncio.create_task(unlink_orphans())
+    try:
+        yield
+    finally:
+        orphan_task.cancel()
+        await asyncio.gather(orphan_task, return_exceptions=True)
+        await engine.dispose()
+        await redis_client.aclose()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -179,7 +219,6 @@ def parse_uuid(value: object) -> uuid.UUID:
         return value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
     except (AttributeError, TypeError, ValueError) as error:
         raise ValueError("Invalid UUID") from error
-
 
 async def _authenticate_token(token: str) -> dict:
     async with AsyncSessionLocal() as db:
@@ -291,7 +330,8 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
         raise as_http_error(e)
     finally:
         if not committed:
-            unlink_all(written)                    
+            await unlink_all(written, db)
+            await db.commit()
     return [to_response(r) for r in rows]
 
 
@@ -345,10 +385,13 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
     finally:
         if not committed and new_path is not None:
             try:
-                new_path.unlink(missing_ok=True)
-            except:
+                await aiofiles.os.unlink(new_path)
+            except FileNotFoundError:
                 pass
-    unlink_all(old_paths)
+            except OSError:
+                await unlink_all([new_path], db)
+                await db.commit()
+    await unlink_all(old_paths, db)
     return to_response(new_row)
 
 
@@ -415,10 +458,12 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     await db.delete(file)
     await adjust_storage(db, user_id, -size)          
     await db.commit()       
-    try:                          
-        path.unlink(missing_ok=True)
-    except:
-        pass           
+    try:
+        await aiofiles.os.unlink(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        unlink_fail(db, path)
     return {"detail": "File deleted successfully"}
 
 
@@ -493,8 +538,8 @@ async def delete_all_user_files(
     ret = await db.execute(statement)
     files : list[Files] = ret.scalars().all()
     await db.commit()
-    paths = []
+    paths : list[Path] = []
     for file in files:
-        paths.append(file_path(file.file_type, file.id, file.ext))
-    background_tasks.add_task(unlink_all, paths)
+        paths.append(file_path(file.file_type, file.id, file.extension))
+    background_tasks.add_task(unlink_all_in_background, paths)
     return {"detail": f"files deleted"}

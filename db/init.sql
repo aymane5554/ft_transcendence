@@ -45,6 +45,11 @@ ALTER TABLE users
 ADD CONSTRAINT users_avatar_id_fkey
 FOREIGN KEY (avatar_id) REFERENCES files(id) ON DELETE SET NULL;
 
+CREATE TABLE orphan_files(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    path TEXT NOT NULL
+);
+
 CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
 
 CREATE TABLE pharmacies (

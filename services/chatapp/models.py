@@ -63,24 +63,34 @@ class Files(Base):
     __tablename__ = 'files'
     __table_args__ = (
         ForeignKeyConstraint(['receiver_id'], ['users.user_id'], ondelete='SET NULL', name='files_receiver_id_fkey'),
-        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='CASCADE', name='files_sender_id_fkey'),
+        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='SET NULL', name='files_sender_id_fkey'),
         PrimaryKeyConstraint('id', name='files_pkey')
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
-    sender_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     title: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'untitled'::text"))
     extension: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
     file_type: Mapped[FileType] = mapped_column(Enum(FileType, values_callable=lambda cls: [member.value for member in cls], name='file_type'), nullable=False)
     media_type: Mapped[str] = mapped_column(Text, nullable=False)
+    sender_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     receiver_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
 
     receiver: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[receiver_id], back_populates='files_receiver')
-    sender: Mapped['Users'] = relationship('Users', foreign_keys=[sender_id], back_populates='files_sender')
+    sender: Mapped[Optional['Users']] = relationship('Users', foreign_keys=[sender_id], back_populates='files_sender')
     users_avatar: Mapped[list['Users']] = relationship('Users', foreign_keys='[Users.avatar_id]', back_populates='avatar')
     pharmacies: Mapped[list['Pharmacies']] = relationship('Pharmacies', back_populates='ph_avatar')
+
+
+class OrphanFiles(Base):
+    __tablename__ = 'orphan_files'
+    __table_args__ = (
+        PrimaryKeyConstraint('id', name='orphan_files_pkey'),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    path: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class Products(Base):
@@ -96,9 +106,10 @@ class Products(Base):
     form: Mapped[Optional[str]] = mapped_column(String)
     dosage: Mapped[Optional[str]] = mapped_column(String)
     manufacturer: Mapped[Optional[str]] = mapped_column(String)
-    amm_number: Mapped[Optional[int]] = mapped_column(BigInteger)
+    amm_number: Mapped[Optional[str]] = mapped_column(String)
     tableau: Mapped[Optional[str]] = mapped_column(String(1))
     is_reimbursable: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
+    taux_remboursement: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(5, 2))
     code_tarif_reference: Mapped[Optional[str]] = mapped_column(String)
     base_remboursement: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(10, 2))
     verified: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
@@ -111,12 +122,14 @@ class PublicapiClients(Base):
     __tablename__ = 'publicapi_clients'
     __table_args__ = (
         PrimaryKeyConstraint('id', name='publicapi_clients_pkey'),
+        UniqueConstraint('email', name='publicapi_clients_email_key'),
         UniqueConstraint('token', name='publicapi_clients_token_key')
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
     full_name: Mapped[str] = mapped_column(String, nullable=False)
     token: Mapped[str] = mapped_column(String, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False)
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
 
@@ -136,7 +149,7 @@ class TemporaryUsers(Base):
 class Users(Base):
     __tablename__ = 'users'
     __table_args__ = (
-        ForeignKeyConstraint(['avatar_id'], ['files.id'], name='users_avatar_id_fkey'),
+        ForeignKeyConstraint(['avatar_id'], ['files.id'], ondelete='SET NULL', name='users_avatar_id_fkey'),
         PrimaryKeyConstraint('user_id', name='users_pkey'),
         UniqueConstraint('email', name='users_email_key'),
         UniqueConstraint('reset_token', name='users_reset_token_key')
@@ -157,8 +170,8 @@ class Users(Base):
     password: Mapped[Optional[str]] = mapped_column(String)
     reset_token: Mapped[Optional[str]] = mapped_column(String)
     reset_token_expire_time: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
-    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
     avatar_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     files_receiver: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.receiver_id]', back_populates='receiver')
     files_sender: Mapped[list['Files']] = relationship('Files', foreign_keys='[Files.sender_id]', back_populates='sender')
@@ -175,8 +188,8 @@ class Users(Base):
 class Conversations(Base):
     __tablename__ = 'conversations'
     __table_args__ = (
-        ForeignKeyConstraint(['ph_id'], ['users.user_id'], name='conversations_ph_id_fkey'),
-        ForeignKeyConstraint(['user_id'], ['users.user_id'], name='conversations_user_id_fkey'),
+        ForeignKeyConstraint(['ph_id'], ['users.user_id'], ondelete='CASCADE', name='conversations_ph_id_fkey'),
+        ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='conversations_user_id_fkey'),
         PrimaryKeyConstraint('conv_id', name='conversations_pkey')
     )
 
@@ -194,7 +207,7 @@ class Conversations(Base):
 class Pharmacies(Base):
     __tablename__ = 'pharmacies'
     __table_args__ = (
-        ForeignKeyConstraint(['ph_avatar_id'], ['files.id'], name='pharmacies_ph_avatar_id_fkey'),
+        ForeignKeyConstraint(['ph_avatar_id'], ['files.id'], ondelete='SET NULL', name='pharmacies_ph_avatar_id_fkey'),
         ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='pharmacies_user_id_fkey'),
         PrimaryKeyConstraint('ph_id', name='pharmacies_pkey'),
         UniqueConstraint('inpe', name='pharmacies_inpe_key'),
@@ -215,8 +228,8 @@ class Pharmacies(Base):
     latitude: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(9, 6))
     region: Mapped[Optional[str]] = mapped_column(String)
     city: Mapped[Optional[str]] = mapped_column(String)
-    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
     ph_avatar_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
     ph_avatar: Mapped[Optional['Files']] = relationship('Files', back_populates='pharmacies')
     user: Mapped[Optional['Users']] = relationship('Users', back_populates='pharmacies')
@@ -239,21 +252,22 @@ class UsersStorage(Users):
 class ListedProducts(Base):
     __tablename__ = 'listed_products'
     __table_args__ = (
-        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], name='listed_products_ph_id_fkey'),
+        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], ondelete='CASCADE', name='listed_products_ph_id_fkey'),
         ForeignKeyConstraint(['pr_id'], ['products.pr_id'], ondelete='CASCADE', name='listed_products_pr_id_fkey'),
         PrimaryKeyConstraint('id', name='listed_products_pkey'),
         UniqueConstraint('ph_id', 'pr_id', name='listed_products_ph_id_pr_id_key')
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
+    ph_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    pr_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
-    ph_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
-    pr_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     in_stock: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
     updated_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
+    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
-    ph: Mapped[Optional['Pharmacies']] = relationship('Pharmacies', back_populates='listed_products')
-    pr: Mapped[Optional['Products']] = relationship('Products', back_populates='listed_products')
+    ph: Mapped['Pharmacies'] = relationship('Pharmacies', back_populates='listed_products')
+    pr: Mapped['Products'] = relationship('Products', back_populates='listed_products')
     notifications: Mapped[list['Notifications']] = relationship('Notifications', back_populates='lpr')
     product_watchers: Mapped[list['ProductWatchers']] = relationship('ProductWatchers', back_populates='lpr')
 
@@ -261,9 +275,9 @@ class ListedProducts(Base):
 class Messages(Base):
     __tablename__ = 'messages'
     __table_args__ = (
-        ForeignKeyConstraint(['conv_id'], ['conversations.conv_id'], name='messages_conv_id_fkey'),
-        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], name='messages_receiver_id_fkey'),
-        ForeignKeyConstraint(['sender_id'], ['users.user_id'], name='messages_sender_id_fkey'),
+        ForeignKeyConstraint(['conv_id'], ['conversations.conv_id'], ondelete='CASCADE', name='messages_conv_id_fkey'),
+        ForeignKeyConstraint(['receiver_id'], ['users.user_id'], ondelete='CASCADE', name='messages_receiver_id_fkey'),
+        ForeignKeyConstraint(['sender_id'], ['users.user_id'], ondelete='CASCADE', name='messages_sender_id_fkey'),
         PrimaryKeyConstraint('ms_id', name='messages_pkey')
     )
 
@@ -286,7 +300,7 @@ class Messages(Base):
 class PharmacyGuards(Base):
     __tablename__ = 'pharmacy_guards'
     __table_args__ = (
-        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], name='pharmacy_guards_ph_id_fkey'),
+        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], ondelete='CASCADE', name='pharmacy_guards_ph_id_fkey'),
         PrimaryKeyConstraint('id', name='pharmacy_guards_pkey'),
         UniqueConstraint('ph_id', 'guard_date', name='pharmacy_guards_ph_id_guard_date_key')
     )
@@ -303,7 +317,7 @@ class PharmacyStandardHours(Base):
     __tablename__ = 'pharmacy_standard_hours'
     __table_args__ = (
         CheckConstraint('day_of_week >= 0 AND day_of_week <= 4', name='pharmacy_standard_hours_day_of_week_check'),
-        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], name='pharmacy_standard_hours_ph_id_fkey'),
+        ForeignKeyConstraint(['ph_id'], ['pharmacies.ph_id'], ondelete='CASCADE', name='pharmacy_standard_hours_ph_id_fkey'),
         PrimaryKeyConstraint('id', name='pharmacy_standard_hours_pkey'),
         UniqueConstraint('ph_id', 'day_of_week', name='pharmacy_standard_hours_ph_id_day_of_week_key')
     )
@@ -322,7 +336,7 @@ class PharmacyStandardHours(Base):
 class Notifications(Base):
     __tablename__ = 'notifications'
     __table_args__ = (
-        ForeignKeyConstraint(['lpr_id'], ['listed_products.id'], ondelete='CASCADE', name='notifications_lpr_id_fkey'),
+        ForeignKeyConstraint(['lpr_id'], ['listed_products.id'], ondelete='SET NULL', name='notifications_lpr_id_fkey'),
         ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='notifications_user_id_fkey'),
         PrimaryKeyConstraint('id', name='notifications_pkey')
     )
