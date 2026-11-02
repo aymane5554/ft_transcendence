@@ -2,10 +2,12 @@ from datetime import datetime, timezone
 import uuid
 import jwt
 import aiohttp
+import logging
 from fastapi import Request, HTTPException, WebSocket, WebSocketException
 import redis.asyncio as redis
 from sqlalchemy import select, and_, update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from models import BlacklistedTokens, Users, Messages, Conversations, Pharmacies
 from schema import Type, Message
 
@@ -23,6 +25,7 @@ REDIS_HOST = getenv("REDIS_HOST", "redis")
 REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
 
 redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+log = logging.getLogger("chatapp")
 
 
 engine = create_async_engine(
@@ -44,6 +47,21 @@ AsyncSessionLocal = async_sessionmaker(
     autocommit=False,
     autoflush=False,
 )
+
+
+async def rollback_db(session: AsyncSession) -> None:
+    try:
+        await session.rollback()
+    except SQLAlchemyError:
+        log.exception("database rollback failed")
+
+
+def database_error_reason(error: SQLAlchemyError) -> str:
+    log.exception("database operation failed", exc_info=error)
+    if isinstance(error, IntegrityError):
+        return "Database constraint violation"
+    return "Database temporarily unavailable"
+
 
 def parse_uuid(value: object) -> uuid.UUID:
     try:
@@ -102,6 +120,9 @@ async def login_required_websocket(websocket: WebSocket):
         user = await _authenticate_token(token)
     except ValueError as error:
         raise WebSocketException(code=1008, reason=str(error)) from error
+    except SQLAlchemyError as error:
+        reason = database_error_reason(error)
+        raise WebSocketException(code=1011, reason=reason) from error
     return user
 
 async def get_db():
@@ -110,7 +131,7 @@ async def get_db():
             yield session
             await session.commit()
         except Exception:
-            await session.rollback()
+            await rollback_db(session)
             raise
 
 async def store_message(db: AsyncSession,validated_data: Message, user: dict) -> Messages:
@@ -155,7 +176,11 @@ async def store_message(db: AsyncSession,validated_data: Message, user: dict) ->
         created_at=now
     )
     db.add(new_message)
-    await db.commit()
+    try:
+        await db.commit()
+    except SQLAlchemyError as error:
+        await rollback_db(db)
+        raise
     await db.refresh(new_message)
     return new_message
 
@@ -198,7 +223,11 @@ async def mark_messages_as_read(conv_id: str, user: dict, db: AsyncSession):
         raise PermissionError("Access denied")
     statement = update(Messages).where(Messages.conv_id == conv_uuid).where(Messages.receiver_id == user_id).where(Messages.is_read.is_(False)).values(is_read=True)
     await db.execute(statement)
-    await db.commit()
+    try:
+        await db.commit()
+    except SQLAlchemyError as error:
+        await rollback_db(db)
+        raise
 
 async def delete_message_ws(message: Messages, user_id: str, db: AsyncSession, token: str):
     if not message:
