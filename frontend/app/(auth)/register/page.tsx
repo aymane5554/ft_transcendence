@@ -75,7 +75,7 @@ export default function Register() {
 
     return (
         <div className={`flex justify-center md:items-center md:min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 flex flex-col items-center justify-center gap-2 border-2 rounded-4xl max-[600px]:border-none border-gray-300 px-10 py-8 w-160'>
+            <div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-2 rounded-4xl md:border-2 border-gray-300 px-10 py-8 w-160'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <h1 className={`text-3xl text-(--tertiary) font-bold ${poppins.className}`}>Create an Account</h1>
                 <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily.</p>

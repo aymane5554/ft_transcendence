@@ -245,6 +245,7 @@ export class AdminService {
                 },
                 data: { role: dto.role }
             })
+			await this.notifyAnalytics()
             return { message: 'Role updated successfully' }
         } catch(error) {
             console.log('[UPDATE USER ROLE ERROR]:', error)
@@ -332,10 +333,12 @@ export class AdminService {
             if (dto.status === 'rejected') {
                 await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
                 await this.mailer.sendRejectEmail(dto.email, dto.message)
+				await this.notifyAnalytics()
                 return { message: 'Pharmacy rejected' }
             }
             await this.prisma.pharmacies.update({ where: { ph_id: dto.ph_id }, data: { status: dto.status } })
             await this.mailer.sendAcceptEmail(dto.email)
+			await this.notifyAnalytics()
             return { message: 'Pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
@@ -350,6 +353,7 @@ export class AdminService {
     async deletePharmacyService(ph_id: string) {
         try {
             await this.prisma.pharmacies.delete({ where: { ph_id } })
+			await this.notifyAnalytics()
             return { message: 'Pharmacy deleted successfully' }
         } catch(error) {
             console.log('[DELETE PHARMACY ERROR]:', error)
@@ -483,6 +487,7 @@ export class AdminService {
     async deleteProductService(pr_id: string) {
         try {
             await this.prisma.products.delete({ where: { pr_id } })
+			await this.notifyAnalytics()
             return { message: 'Product deleted successfully' }
         } catch(error) {
             console.log('[DELETE PRODUCT ERROR]:', error)
@@ -493,7 +498,7 @@ export class AdminService {
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
-    
+
     async getAdminsService(dto: getAdminsDto) {
         try {
             let whereFilters: AdminsFiltersInterface
@@ -669,7 +674,6 @@ export class AdminService {
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
-
 
     private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
