@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, aiofiles.os, uuid, jwt, logging, asyncio
 import redis.asyncio as redis
 from pathlib import Path
-from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, OrphanFiles
+from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, OrphanFiles, Conversations
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func, delete
@@ -135,9 +135,7 @@ async def unlink_orphans():
         
 
 async def save_file_locally(contents: bytes, dest: Path) -> None:
-    if dest.resolve().parent != dest.parent.resolve():
-        raise HTTPException(400, detail="Invalid filename")
-    async with aiofiles.open(dest, "wb") as f:
+    async with aiofiles.open(dest, "xb") as f:
         await f.write(contents)
 
 
@@ -425,6 +423,16 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(),
         receiver_uuid = uuid.UUID(receiver_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid receiver ID") from None
+    if user["role"] == "pharmacy":
+        stmt = select(Conversations).where(Conversations.ph_id == parse_uuid(user["user_id"]),
+            Conversations.user_id == receiver_uuid)
+    else:
+        stmt = select(Conversations).where(Conversations.user_id == parse_uuid(user["user_id"]),
+            Conversations.ph_id == receiver_uuid)
+    result = await db.execute(stmt)
+    conversation = result.scalar_one_or_none()
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
     return await store_new_files(files, user["user_id"], db, file_type="message",
                                  kind="message", receiver_id=receiver_uuid)
 
