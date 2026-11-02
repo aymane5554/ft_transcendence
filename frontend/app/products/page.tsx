@@ -8,6 +8,39 @@ import { inter } from "../fonts";
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
 
+type ProductResult = {
+    id?: string | number;
+    pr_id?: string | number;
+    in_stock?: boolean;
+    products?: {
+        pr_id?: string | number;
+        name?: string;
+        form?: string;
+        dosage?: string;
+        is_reimbursable?: boolean;
+        base_remboursement?: number | string | null;
+        verified?: boolean;
+        ppm_price?: string | number;
+        category?: string;
+        manufacturer?: string;
+        taux_remboursement?: string | number | null;
+        amm_number?: string;
+    };
+    pharmacies?: {
+        ph_id?: string | number;
+        name?: string;
+        phone?: string;
+        city?: string;
+        region?: string;
+    };
+};
+
+type ProductApiResponse = {
+    results: ProductResult[];
+    totalPages: number;
+    medicamentsPerPage?: number;
+};
+
 type ProductPageProps = {
     searchParams: Promise<SearchParams>;
 }
@@ -18,7 +51,6 @@ function getFirst(value : SearchParamValue)
         return value[0] ?? "";
     return value ?? ""
 }
-
 
 export default async function Products({ searchParams } : ProductPageProps) {
     const params = await searchParams;
@@ -51,10 +83,13 @@ export default async function Products({ searchParams } : ProductPageProps) {
         query.set("verified", "true");
     }
 
-    let data : any = {results: [], totalPages: 0};
+    let data: ProductApiResponse = {
+        results: [],
+        totalPages: 0,
+        medicamentsPerPage: 5
+    };
 
     try {
-        
         const response = await fetch(
             `${process.env.NEXT_PUBLIC_SEARCH_API}/products?${query.toString()}`,
             {
@@ -63,18 +98,17 @@ export default async function Products({ searchParams } : ProductPageProps) {
                 },
                 cache: 'no-store',
             });
-        
+
         if (response.ok) {
-            data = await response.json();
+            data = (await response.json()) as ProductApiResponse;
         }
-        
     } catch {
-        data = { results: [], totalPages: 0 };
+        data = { results: [], totalPages: 0, medicamentsPerPage: 5 };
     }
 
     const displayMedicaments = data.results;
-    const totalPages = data.totalPages;
-    const medicamentsPerPage = data.medicamentsPerPage;
+    const totalPages = data.totalPages ?? 0;
+    const medicamentsPerPage = data.medicamentsPerPage ?? 5;
 
    
 
