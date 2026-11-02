@@ -39,7 +39,7 @@ export class AuthService {
                 role: dto.role,
                 password: hashed_password
             } })
-            this.notifyAnalytics()
+            await this.notifyAnalytics()
             return { user_id: user.user_id , message: 'User created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
@@ -267,6 +267,7 @@ export class AuthService {
                     role: dto.role
                 }
             })
+            await this.notifyAnalytics()
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
             await this.prisma.blacklisted_tokens.create({
                 data: {
