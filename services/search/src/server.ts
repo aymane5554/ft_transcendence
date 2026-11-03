@@ -1,5 +1,4 @@
 import "dotenv/config";
-import cors from "cors";
 import express, {type Request, type Response } from "express";
 
 import { Prisma } from "../generated/prisma/client.js";
