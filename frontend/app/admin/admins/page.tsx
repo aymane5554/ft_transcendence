@@ -37,6 +37,7 @@ export interface PayloadInterface {
     purpose: string,
     first_name: string,
     last_name: string,
+    oauth: boolean,
     iat: number,
     exp: number
 }
@@ -267,16 +268,10 @@ export default function AdminsDashboard() {
     return(
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {addAdminOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setAddAdminOpen(false)}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
@@ -402,18 +397,14 @@ export default function AdminsDashboard() {
                                 )}
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {adminDelete && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setAdminDelete(null)}>
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -450,8 +441,8 @@ export default function AdminsDashboard() {
                                 Delete
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             <DashTile title="Admins" desc="manage admins, change your password" />
             <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-6 px-8 xl:px-20">
@@ -467,12 +458,10 @@ export default function AdminsDashboard() {
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>admin</th>
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>phone</th>
                                     <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>role</th>
+                                    <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
                                     {
                                         requestUser?.role === 'superadmin' ?
-                                            <>
-                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>status</th>
-                                                <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>remove</th>
-                                            </>
+                                            <th className={`px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${poppins.className}`}>action</th>
                                         :
                                             <></>
                                     }
@@ -504,16 +493,16 @@ export default function AdminsDashboard() {
                                                         <p className="font-bold text-center text-(--tertiary) bg-(--secondary) text-sm rounded-2xl w-15">{admin.role}</p>
                                                 }
                                             </td>
+                                            <td className="text-center text-xs text-gray-500">
+                                                { admin.delete_at ?
+                                                        <p className="text-sm font-semibold text-orange-700">{deleteIn(admin.delete_at)}</p>
+                                                    :
+                                                        'Active'
+                                                }
+                                            </td>
                                             {
                                                 requestUser?.role === 'superadmin' ?
                                                     <>
-                                                        <td className="text-center text-xs text-gray-500">
-                                                            { admin.delete_at ?
-                                                                    <p className="text-sm font-semibold text-orange-700">{deleteIn(admin.delete_at)}</p>
-                                                                :
-                                                                    'Active'
-                                                            }
-                                                        </td>
                                                         <td className="text-center px-2">
                                                             {
                                                                 admin.user_id !== requestUser.user_id && !admin.delete_at && (
@@ -544,7 +533,7 @@ export default function AdminsDashboard() {
                                     ))
                                 :
                                     <tr>
-                                        <td colSpan={7} className="h-30 text-center align-middle text-gray-600">
+                                        <td colSpan={requestUser?.role === 'superadmin' ? 5 : 3} className="h-30 text-center align-middle text-gray-600">
                                             No Admins found
                                         </td>
                                     </tr>
@@ -619,10 +608,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.oauth ? 'cursor-not-allowed' : ''}`}
                                                 value={currentPassword}
                                                 type={!showCurrentPassword ? "password" : "text"}
                                                 placeholder='••••••••'
+                                                disabled={requestUser?.oauth}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                             />
                                             <button
@@ -704,10 +694,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className='py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700'
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.oauth ? 'cursor-not-allowed' : ''}`}
                                                 value={updatedEmailPassword}
                                                 type={!showUpdatedEmailPassword ? "password" : "text"}
                                                 placeholder='••••••••'
+                                                disabled={requestUser?.oauth}
                                                 onChange={(e) => setUpdatedEmailPassword(e.target.value)}
                                             />
                                             <button

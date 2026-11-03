@@ -1,8 +1,8 @@
 import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, OnGatewayConnection, WsException, OnGatewayInit, OnGatewayDisconnect } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
-import { AdminService } from './admin.service'
+import { AdminService } from '../admin/admin.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
-import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/admin.dto'
+import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/analytics.dto'
 import { WebsocketGuard } from '../guards/websocket.guard';
 
 @UsePipes(new ValidationPipe({

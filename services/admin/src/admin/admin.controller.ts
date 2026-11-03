@@ -1,16 +1,15 @@
 import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
 import type { Response, Request } from 'express'
 import { AdminService } from './admin.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
-        deleteIdDto, addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto,
-        getProductsParamsDto, verifyRejectProductDto, 
-        getAdminsDto,
-        UpdateUserRoleDto,
-        AddProductDto} from '../dto/admin.dto'
+import { loginDto, code2faDto } from '../dto/auth.dto'
+import { getUsersParamsDto, deleteIdDto, UpdateUserRoleDto } from '../dto/users.dto'
+import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
+import { getProductsParamsDto, verifyRejectProductDto, AddProductDto} from '../dto/products.dto'
+import { addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getAdminsDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
-import { AdminGateway } from './admin.gateway'
+import { AdminGateway } from '../gateway/admin.gateway'
 import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { PayloadInterface } from '../interfaces/interfaces';
@@ -141,8 +140,8 @@ export class AdminController {
 
     @Patch('/update-admin-password')
     @UseGuards(AdminJWTGuard)
-    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface) {
-        return this.adminService.updateAdminPasswordService(dto, requestUser)
+    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface, @TokenDecorator('access_token') access_token: string,  @Res() response: Response) {
+        return this.adminService.updateAdminPasswordService(dto, requestUser, access_token, response)
     }
 
     @Post('/analytics')

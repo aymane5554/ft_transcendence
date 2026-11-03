@@ -262,15 +262,11 @@ export default function ProductsDashboard() {
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => {setFilterOpen(false)}}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -337,19 +333,15 @@ export default function ProductsDashboard() {
                                 Apply filters
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {addProductOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setAddProductOpen(false)}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -443,19 +435,15 @@ export default function ProductsDashboard() {
                                 }
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {productOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setProductOpen(null)}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -561,19 +549,15 @@ export default function ProductsDashboard() {
                                 </div>
                             )}
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {pictureOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => { setPictureOpen(false) }}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -584,18 +568,14 @@ export default function ProductsDashboard() {
                                 className="w-full h-full object-cover rounded-lg cursor-pointer"
                             />
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {productDelete && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setProductDelete(null)}>
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -632,8 +612,8 @@ export default function ProductsDashboard() {
                                 Delete
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             <DashTile title="Products" desc="display informations about the Products, accept, reject or remove" />
             <div className="flex flex-wrap items-center justify-center md:justify-between gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">

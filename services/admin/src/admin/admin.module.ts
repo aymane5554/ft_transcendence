@@ -7,7 +7,7 @@ import { MailService } from '../mail/mail.service';
 import { readFileSync } from 'fs'
 import { UserCleanService } from '../cron/user.clean.service';
 import { RedisService } from '../redis/redis.service'
-import { AdminGateway } from './admin.gateway';
+import { AdminGateway } from '../gateway/admin.gateway';
 import { pdfgeneration } from './gdpr_info_gen';
 import { WebsocketGuard } from '../guards/websocket.guard';
 import { TokenCleanService } from '../cron/token.clean.service';
@@ -18,7 +18,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
 	imports: [
 		ThrottlerModule.forRoot({
-			throttlers: [{ ttl: 60000, limit: 3 }],
+			throttlers: [{ ttl: 60000, limit: 10 }],
 			errorMessage: 'too many attempts, try again in 1 minute'
 		}),
 		JwtModule.register({

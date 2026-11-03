@@ -16,7 +16,7 @@ export default function Onbroaring() {
     const [phone_number, setphonenumber] = useState<string>('')
     const [role, setrole] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
-    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('invalid')
+    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
     const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
@@ -30,17 +30,16 @@ export default function Onbroaring() {
         setCity(cities[0])
     }, [cities])
 
-
-    // useEffect(()=> {
-    //     async function verify_token() {
-    //         const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
-    //         if (response.ok)
-    //             settokenstate('valid')
-    //         else
-    //             settokenstate('invalid')
-    //     }
-    //     verify_token()
-    // }, [])
+    useEffect(()=> {
+        async function verify_token() {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
+            if (response.ok)
+                settokenstate('valid')
+            else
+                settokenstate('invalid')
+        }
+        verify_token()
+    }, [])
 
     async function send_button_handler() {
         try {

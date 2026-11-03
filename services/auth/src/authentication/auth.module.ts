@@ -12,7 +12,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
 	imports: [
 		ThrottlerModule.forRoot({
-			throttlers: [{ ttl: 60000, limit: 3 }],
+			throttlers: [{ ttl: 60000, limit: 10 }],
 			errorMessage: 'too many attempts, try again in 1 minute'
 		}),
 		JwtModule.register({

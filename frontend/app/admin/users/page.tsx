@@ -36,6 +36,7 @@ export interface PayloadInterface {
     purpose: string,
     first_name: string,
     last_name: string,
+    oauth: boolean,
     iat: number,
     exp: number
 }
@@ -224,15 +225,11 @@ export default function UsersDashboard() {
     return (
         <div className={`flex flex-col gap-6 w-full min-w-0 overflow-x-hidden min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => { setFilterOpen(false) }}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-2xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => { e.stopPropagation() }}
                     >
@@ -316,19 +313,15 @@ export default function UsersDashboard() {
                                 Apply filters
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {userDelete && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => {setUserDelete(null)}}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -365,19 +358,15 @@ export default function UsersDashboard() {
                                 Delete
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {pendingUser && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
                     onClick={() => {setPendingUser(null)}}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -398,8 +387,8 @@ export default function UsersDashboard() {
                                 {tableLoading ? 'Saving...' : 'Change role'}
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             <DashTile title="Users" desc="display informations about the users, change their roles or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
@@ -465,19 +454,27 @@ export default function UsersDashboard() {
                                     </td>
                                     <td className="text-right pr-8">
                                         {user.user_id !== requestUser?.user_id && user.delete_at && (
-                                            <p
-                                                onClick={() => cancelDeleteUser(user)}
-                                                className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
-                                                cancel
-                                            </p>
+                                            (user.role === 'admin' || user.role === 'superadmin') && requestUser?.role !== 'superadmin' ?
+                                                <>
+                                                </>
+                                            :
+                                                <p
+                                                    onClick={() => cancelDeleteUser(user)}
+                                                    className="text-md text-(--tertiary) font-semibold hover:underline cursor-pointer">
+                                                    cancel
+                                                </p>
                                         )}
                                         {user.user_id !== requestUser?.user_id && !user.delete_at && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); setUserDelete(user) }}
-                                                className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
-                                            >
-                                                <TbTrash className="w-5 h-5" />
-                                            </button>
+                                            (user.role === 'admin' || user.role === 'superadmin') && requestUser?.role !== 'superadmin' ?
+                                                <>
+                                                </>
+                                            :
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); setUserDelete(user) }}
+                                                    className="cursor-pointer text-gray-500 p-2 rounded-lg hover:bg-red-50 hover:text-red-700"
+                                                >
+                                                    <TbTrash className="w-5 h-5" />
+                                                </button>
                                         )}
                                     </td>
                                 </tr>
