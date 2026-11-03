@@ -37,13 +37,17 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
         const timer = setTimeout(async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_SEARCH_API}/search?q=${encodeURIComponent(searchVal)}`
+                    `${process.env.NEXT_PUBLIC_SEARCH_API}/search?q=${encodeURIComponent(searchVal)}`,
+                    { signal: controller.signal }
                 );
                 const data: unknown = await response.json();
 
                 setResults(Array.isArray(data) ? (data as Medicament[]) : []);
                 setDisplayBar(true);
-            } catch {
+            } catch (error) {
+                if (error instanceof DOMException && error.name === "AbortError") {
+                    return;
+                }
                 setResults([]);
             }
         }, 500);

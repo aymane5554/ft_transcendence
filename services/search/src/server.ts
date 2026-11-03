@@ -25,13 +25,10 @@ declare global {
   }
 }
 
-app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  }),
-);
-app.use(express.json());
+app.use(cors({
+    origin: "http://localhost:3000"
+}));
+
 
 const medicamentsPerPage = 5;
 
@@ -154,8 +151,7 @@ app.get("/products", async (req: Request, res: Response) => {
     totalPages  
   });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error });
+    return res.status(500).json({ error: "internal server error" });
   }
 });
 
@@ -181,7 +177,7 @@ app.get("/search", async (req: Request, res: Response) => {
 
     return res.json(results);
   } catch (error) {
-    return res.status(500).json({ error });
+    return res.status(500).json({ error: "internal server error" });
   }
 });
 

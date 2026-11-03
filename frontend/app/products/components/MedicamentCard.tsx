@@ -32,7 +32,7 @@ export default function MedicamentCard({
       } catch {}
     };
     getSubState();
-  }, []);
+  }, [medicament.id]);
   async function HandleSubscription() {
     if (!medicament.id) return;
     try {

@@ -1,7 +1,6 @@
 
 import Pagination from "./components/Pagination";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import Results from "./components/Results";
 import { inter } from "../fonts";
 import { Medicament } from "./types/productPageTypes";
@@ -41,8 +40,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
         redirect(`?${redirectParams.toString()}`);
     }
 
-    const cookieStore = await cookies();
-
     const query = new URLSearchParams({
         curr_page: String(page),
         search: search,
@@ -68,9 +65,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
         const response = await fetch(
             `${process.env.NEXT_PUBLIC_SEARCH_API}/products?${query.toString()}`,
             {
-                headers: {
-                    cookie: cookieStore.toString(),
-                },
                 cache: 'no-store',
             });
 
@@ -83,9 +77,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages ?? 0;
-
    
-
     if (totalPages !== 0 && (page < 1 || page > totalPages)) {
         const redirectParams = new URLSearchParams(params as any);
         redirectParams.set("page", "1");
@@ -95,20 +87,17 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     return (
         <div className={`${inter.className} mx-auto flex-1 w-full px-4 md:py-8 sm:px-6 lg:px-10 xl:px-12 2xl:px-16`}>
-            <>
-                <Results
-                    search={search}
-                    displayMedicaments={displayMedicaments}
-                />
+      
+            <Results
+                search={search}
+                displayMedicaments={displayMedicaments}
+            />
 
-                <Pagination
-                    totalPages={totalPages}
-                    currentPage={page}
-                    searchParams={params}
-                />
-            </>
-
-
+            <Pagination
+                totalPages={totalPages}
+                currentPage={page}
+                searchParams={params}
+            />
         </div>
     );
 }

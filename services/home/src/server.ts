@@ -103,36 +103,55 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 function extractCoordinates(candidateUrl: string): [number, number] | null {
-  if (!candidateUrl) {
-    return null;
-  }
+    if (!candidateUrl)
+        return null;
 
-  let decodedUrl = candidateUrl;
-  try {
-      decodedUrl = decodeURIComponent(candidateUrl); //throws on certain inputs
-    } catch {
-  }
+    let url = candidateUrl;
 
-  const patterns = [
-    /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
-    /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
-    /[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
-  ];
+    try {
+        url = decodeURIComponent(candidateUrl);
+    } catch {}
 
-  for (const pattern of patterns) {
-    const match = candidateUrl.match(pattern) ?? decodedUrl.match(pattern);
+    // Format: @latitude,longitude
+    const atIndex = url.indexOf("@");
 
-    if (match) {
-      const latitude = Number(match[1]);
-      const longitude = Number(match[2]);
+    if (atIndex !== -1) {
+        const coordinates = url.slice(atIndex + 1).split(",");
+        const latitude = Number(coordinates[0]);
+        const longitude = Number(coordinates[1]);
 
-      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
-        return [latitude, longitude];
-      }
+        if (Number.isFinite(latitude) && Number.isFinite(longitude))
+            return [latitude, longitude];
     }
-  }
 
-  return null;
+    // Format: !3dlatitude!4dlongitude
+    const latIndex = url.indexOf("!3d");
+    const lonIndex = url.indexOf("!4d");
+
+    if (latIndex !== -1 && lonIndex !== -1) {
+        const latitude = Number(url.slice(latIndex + 3, lonIndex));
+        const longitude = Number(url.slice(lonIndex + 3).split("!")[0]);
+
+        if (Number.isFinite(latitude) && Number.isFinite(longitude))
+            return [latitude, longitude];
+    }
+
+    // Format: ?q=latitude,longitude
+    try {
+        const parsedUrl = new URL(url);
+        const coordinates = parsedUrl.searchParams.get("q");
+
+        if (coordinates) {
+            const [lat, lon] = coordinates.split(",");
+            const latitude = Number(lat);
+            const longitude = Number(lon);
+
+            if (Number.isFinite(latitude) && Number.isFinite(longitude))
+                return [latitude, longitude];
+        }
+    } catch {}
+
+    return null;
 }
 
 

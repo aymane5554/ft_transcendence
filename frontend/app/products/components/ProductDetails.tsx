@@ -10,6 +10,15 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
     
     if (medicament === null)
         return null;
+
+    const tauxRemboursement = medicament.products?.taux_remboursement;
+    const baseRemboursement = medicament.products?.base_remboursement;
+    const ppmPrice = medicament.products?.ppm_price;
+
+    const hasTauxRemboursement = tauxRemboursement !== undefined && tauxRemboursement !== null;
+    const hasBaseRemboursement = baseRemboursement !== undefined && baseRemboursement !== null;
+    const hasPpmPrice = ppmPrice !== undefined && ppmPrice !== null;
+
     return(
         <div
             className={`${inter.className} fixed overflow-y-auto overscroll-contain flex items-center inset-0 z-50 backdrop-blur-sm p-8`}
@@ -159,30 +168,30 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             </div>
                         </div>
                     
-                        {medicament.products?.taux_remboursement && (
+                        {hasTauxRemboursement && (
                                 <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">percent</span>
                                     <div className="flex flex-col gap-2">
                                         <div className={`${poppins.className} font-bold text-mist-500`}>Taux remboursement</div>
-                                        <span>{medicament.products.taux_remboursement} %</span>      
+                                        <span>{tauxRemboursement} %</span>
                                     </div>
                                 </div>
                         )}
-                        {medicament.products?.base_remboursement && (
+                        {hasBaseRemboursement && (
                                 <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">payments</span>
                                     <div className="flex flex-col gap-2">
                                         <div className={`${poppins.className} font-bold text-mist-500`}>Base remboursement</div>
-                                        <span>{medicament.products.base_remboursement} dh</span>      
+                                        <span>{baseRemboursement} dh</span>
                                     </div>
                                 </div>
                         )}
-                        {medicament.products?.ppm_price && (
+                        {hasPpmPrice && (
                             <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">attach_money</span>
                                     <div className="flex flex-col gap-2">
                                         <div className={`${poppins.className} font-bold text-mist-500`}>PPM price</div>
-                                        <span>{medicament.products.ppm_price} dh</span>      
+                                        <span>{ppmPrice} dh</span>
                                     </div>
                                 </div>
                         )}
