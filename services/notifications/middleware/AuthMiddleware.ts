@@ -57,8 +57,7 @@ export default async function AuthMiddleware(
       role: tokenPayload.role,
     };
     next();
-  } catch (err) {
-    console.log(err);
+  } catch {
     res.status(401).json({ error: "expired or invalid token" });
   }
 }
