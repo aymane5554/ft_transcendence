@@ -125,7 +125,8 @@ export class AuthService {
                 email: user.email,
                 first_name: user.first_name,
                 last_name: user.last_name,
-                purpose: 'access'
+                purpose: 'access',
+                oauth: user.password ? false : true
             }
             const token : string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
@@ -227,7 +228,7 @@ export class AuthService {
                 }
             }
             if (user.delete_at && user.deleted_by_admin)
-                throw new UnauthorizedException('You can\'t login')
+                return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=You%20can't%20login`)
             else if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
             const payload = {
@@ -236,7 +237,8 @@ export class AuthService {
                 role: user.role,
                 email: user.email,
                 first_name: user.first_name,
-                last_name: user.last_name
+                last_name: user.last_name,
+                oauth: user.password ? false : true
             }
             const access_token: string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, { maxAge: 24 * 60 * 60 * 1000 })
@@ -283,7 +285,8 @@ export class AuthService {
                 role: user.role,
                 email: user.email,
                 first_name: user.first_name,
-                last_name: user.last_name
+                last_name: user.last_name,
+                oauth: user.password ? false : true
             }
             const access_token: string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, { maxAge: 24 * 60 * 60 * 1000 })

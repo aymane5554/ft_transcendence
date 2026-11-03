@@ -2,11 +2,12 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import { Response, Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { getUsersParamsDto, loginDto, code2faDto, getPharmaciesParamsDto, acceptRejectPharmacyDto,
-        addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getProductsParamsDto,
-        verifyRejectProductDto, getAdminsDto, PeriodStockAnalyticsDto, CitiesAnalyticsDto, 
-        UpdateUserRoleDto,
-        AddProductDto} from '../dto/admin.dto'
+import { loginDto, code2faDto } from '../dto/auth.dto'
+import { getUsersParamsDto, UpdateUserRoleDto } from '../dto/users.dto'
+import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
+import { getProductsParamsDto, verifyRejectProductDto, AddProductDto} from '../dto/products.dto'
+import { addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getAdminsDto } from '../dto/admin.dto'
+import { PeriodStockAnalyticsDto, CitiesAnalyticsDto } from '../dto/analytics.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 import { JwtService } from '@nestjs/jwt'
@@ -98,7 +99,8 @@ export class AdminService {
                 email: user.email,
                 first_name: user.first_name,
                 last_name: user.last_name,
-                purpose: 'access'
+                purpose: 'access',
+                oauth: user.password ? false : true
             }
             const token = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
@@ -562,34 +564,35 @@ export class AdminService {
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
                 throw new NotFoundException('User not found')
-            if (!admin.password)
-                throw new UnauthorizedException('Password incorrect')
-            const passwordCheck: boolean = await bcrypt.compare(dto.updatedEmailPassword, admin.password)
-            if (!passwordCheck)
-                throw new UnauthorizedException('Password incorrect')
+            if (!dto.updatedEmailPassword && admin.password)
+                throw new BadRequestException('Password required')
+            if (admin.password) {
+                const passwordCheck: boolean = await bcrypt.compare(dto.updatedEmailPassword!, admin.password)
+                if (!passwordCheck)
+                    throw new UnauthorizedException('Password incorrect')
+            }
             if (dto.updatedEmail === admin.email)
                 throw new BadRequestException('Can\'t update the same email')
             const updatedAdmin = await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
                 data: { email: dto.updatedEmail }
             })
-            if (access_token) {
-                await this.prisma.blacklisted_tokens.create({
-                    data: {
-                        token: access_token,
-                        expires_at: new Date(requestUser.exp * 1000)
-                    }
-                })
-                await this.redis.blacklist(access_token, requestUser.exp)
-                response.clearCookie('access_token')
-            }
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: access_token,
+                    expires_at: new Date(requestUser.exp * 1000)
+                }
+            })
+            await this.redis.blacklist(access_token, requestUser.exp)
+            response.clearCookie('access_token')
             const payload = {
                 user_id : updatedAdmin.user_id,
                 role: updatedAdmin.role,
                 email: updatedAdmin.email,
                 first_name: updatedAdmin.first_name,
                 last_name: updatedAdmin.last_name,
-                purpose: 'access'
+                purpose: 'access',
+                oauth: updatedAdmin.password ? false : true
             }
             const token = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
@@ -604,22 +607,43 @@ export class AdminService {
         }
     }
 
-    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: PayloadInterface) {
+    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: PayloadInterface, access_token: string, response: Response) {
         try {
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
                 throw new NotFoundException('User not found')
-            if (!admin.password)
-                throw new UnauthorizedException('Password incorrect')
-            const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword, admin.password)
-            if (!passwordCheck)
-                throw new UnauthorizedException('Password incorrect')
+            if (!dto.currentPassword && admin.password)
+                throw new BadRequestException('Password required')
+            if (admin.password) {
+                const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword!, admin.password)
+                if (!passwordCheck)
+                    throw new UnauthorizedException('Password incorrect')
+            }
             const newHashedPassword = await bcrypt.hash(dto.newPassword, 10)
-            await this.prisma.users.update({
+            const updatedAdmin = await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
                 data: { password: newHashedPassword }
             })
-            return { message: 'Password changed successfully' }
+            await this.prisma.blacklisted_tokens.create({
+                data: {
+                    token: access_token,
+                    expires_at: new Date(requestUser.exp * 1000)
+                }
+            })
+            await this.redis.blacklist(access_token, requestUser.exp)
+            response.clearCookie('access_token')
+            const payload = {
+                user_id : updatedAdmin.user_id,
+                role: updatedAdmin.role,
+                email: updatedAdmin.email,
+                first_name: updatedAdmin.first_name,
+                last_name: updatedAdmin.last_name,
+                purpose: 'access',
+                oauth: updatedAdmin.password ? false : true
+            }
+            const token = await this.jwt.signAsync(payload, { expiresIn: '1d' })
+            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
+            return response.status(200).json({ message: 'Password changed successfully' })
         } catch(error) {
             console.log('[UPDATE ADMIN password ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')

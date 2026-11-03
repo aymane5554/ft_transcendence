@@ -206,6 +206,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
+    getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost"),
+    "https://localhost",
     "http://localhost",
     "http://localhost:9090",
     "http://localhost:3000",    

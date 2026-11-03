@@ -225,15 +225,11 @@ export default function PharmaciesDashboard() {
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
             {filterOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => {setFilterOpen(false)}}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -325,21 +321,17 @@ export default function PharmaciesDashboard() {
                                 Apply filters
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {pharmacyOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => {
                         setPharmacyOpen(null)
                     }}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-3xl overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -455,19 +447,15 @@ export default function PharmaciesDashboard() {
                                     </div>
                             }
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {pictureOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => { setPictureOpen(false) }}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -478,19 +466,15 @@ export default function PharmaciesDashboard() {
                                 className="w-full h-full object-cover rounded-lg cursor-pointer"
                             />
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {rejectOpen && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => { setRejectOpen(false); setRejectMessage('') }}
                 >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
                         <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
                             <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
@@ -524,18 +508,14 @@ export default function PharmaciesDashboard() {
                                 {!sendMessageLoading ? <IoSend className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             {pharmacyDelete && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
                     onClick={() => setPharmacyDelete(null)}>
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                    <div
                         className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
                         onClick={(e) => {e.stopPropagation()}}
                     >
@@ -572,8 +552,8 @@ export default function PharmaciesDashboard() {
                                 Delete
                             </button>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </div>
             )}
             <DashTile title="Pharmacies" desc="display informations about the pharmacies, accept, reject, or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">

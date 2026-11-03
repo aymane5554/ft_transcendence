@@ -25,11 +25,6 @@ declare global {
   }
 }
 
-app.use(cors({
-    origin: "http://localhost:3000"
-}));
-
-
 const medicamentsPerPage = 5;
 
 app.get("/products", async (req: Request, res: Response) => {
