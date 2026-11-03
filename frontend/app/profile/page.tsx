@@ -74,8 +74,8 @@ export default function ProfilePage() {
           region: user.region,
           userRole: user.role,
         }));
-      } catch (error) {
-        console.log(error);
+      } catch {
+        set_toast("failed to get profile info", 0);
       }
     };
     fetchUser();
@@ -106,8 +106,8 @@ export default function ProfilePage() {
           return false;
         }
         return true;
-      } catch (error) {
-        console.log(error);
+      } catch {
+        set_toast("failed to save profile", 0);
         return false;
       }
     };
@@ -141,10 +141,10 @@ export default function ProfilePage() {
         set_toast(data.error ?? data.message ?? "cant logout", 0);
         return;
       }
+      router.push("/login");
     } catch {
-      console.log("error while trying to logout");
+      set_toast("error while trying to logout", 0);
     }
-    router.push("/login");
   }
 
   async function handleChangePassword(currpassword: string, password: string) {

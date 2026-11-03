@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
-import { parse } from "cookie";
+import { parseCookie } from "cookie";
 import { Server as httpServer } from "http";
 import fs from "fs";
 import prisma from "./prisma";
@@ -24,7 +24,7 @@ export function initSocket(s: httpServer) {
     },
   });
   io.use(async (socket, next) => {
-    const c = parse(socket.handshake.headers.cookie ?? "");
+    const c = parseCookie(socket.handshake.headers.cookie ?? "");
     const token = c.access_token;
     if (!token) {
       return next(new Error("Unauthorized"));
@@ -50,6 +50,7 @@ export function initSocket(s: httpServer) {
       }
 
       socket.data.user_id = payload.user_id;
+      socket.data.expiresAt = payload.exp;
       next();
     } catch (error) {
       console.error("Socket authentication failed:", error);
@@ -58,6 +59,22 @@ export function initSocket(s: httpServer) {
   });
   io?.on("connection", (socket) => {
     socket.join(`user: ${socket.data.user_id}`);
+    const expiresAt = socket.data.expiresAt as number;
+    const delay = expiresAt * 1000 - Date.now();
+
+    let timer: number | undefined;
+
+    if (delay <= 0) {
+      socket.disconnect(true);
+    } else {
+      timer = setTimeout(() => {
+        socket.disconnect(true);
+      }, delay);
+    }
+
+    socket.on("disconnect", () => {
+      clearTimeout(timer);
+    });
   });
   return io;
 }

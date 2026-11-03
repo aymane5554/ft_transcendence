@@ -8,6 +8,7 @@ import aiohttp
 from models import BlacklistedTokens, Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from dependencies import (
     parse_uuid,
     login_required,
@@ -21,10 +22,12 @@ from dependencies import (
     remove_connection,
     websocket_response,
     _authenticate_token,
+    database_error_reason,
     engine,
     redis_client,
     AsyncSessionLocal,
     connections,
+    rollback_db,
 )
 from schema import Type, Message, MessageResponse, OneConversationResponse, ConversationRequest, ConveersationResponse, UserResponse
 
@@ -64,6 +67,15 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(SQLAlchemyError)
+async def handle_database_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+    log_message = "database constraint violation" if isinstance(exc, IntegrityError) else "database operation failed"
+    print(f"{log_message}: {exc}")
+    status_code = 409 if isinstance(exc, IntegrityError) else 503
+    detail = "Database constraint violation" if status_code == 409 else "Database temporarily unavailable"
+    return JSONResponse(status_code=status_code, content={"detail": detail})
+
+
 async def connection(websocket: WebSocket, user: dict = Depends(login_required_websocket), db: AsyncSession = Depends(get_db)):
     user_id = str(parse_uuid(user["user_id"]))
     role = user["role"]
@@ -87,6 +99,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 await websocket.send_json(websocket_response("error", "Authentication expired"))
                 await websocket.close(code=1008, reason=str(error))
                 break
+            except SQLAlchemyError as error:
+                await rollback_db(db)
+                await websocket.close(code=1011, reason=database_error_reason(error))
+                break
             try:
                 validated_data = Message.model_validate(data)
             except Exception:
@@ -98,6 +114,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     await send_to_user(user_id, websocket_response("read_ack", conv_id=str(validated_data.conv_id)))
                 except PermissionError as error:
                     await websocket.send_json(websocket_response("error", str(error)))
+                except SQLAlchemyError as error:
+                    await rollback_db(db)
+                    reason = database_error_reason(error)
+                    await websocket.send_json(websocket_response("error", reason))
                 except Exception as e:
                     print(f"Error marking messages as read for user {user_id} conversation {validated_data.conv_id}: {e}")
                     await websocket.send_json(websocket_response("error", "Failed to mark messages as read"))
@@ -108,10 +128,10 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 except ValueError:
                     await websocket.send_json(websocket_response("error", "Invalid message ID"))
                     continue
-                statement = select(Messages).where(Messages.ms_id == message_uuid)
-                result = await db.execute(statement)
-                message = result.scalar_one_or_none()
                 try:
+                    statement = select(Messages).where(Messages.ms_id == message_uuid)
+                    result = await db.execute(statement)
+                    message = result.scalar_one_or_none()
                     await delete_message_ws(message, user_id, db, user["_token"])
                     delete_request = Messages(
                         msg_type="delete_request",
@@ -136,8 +156,16 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                         message_id=str(message_uuid)
                     ))
                     await send_to_user(user_id, websocket_response("delete_ack", str(message_uuid), conv_id=str(message.conv_id)))
-                except (PermissionError, Exception) as error:
+                except PermissionError as error:
                     await websocket.send_json(websocket_response("error", str(error)))
+                except SQLAlchemyError as error:
+                    await rollback_db(db)
+                    reason = database_error_reason(error)
+                    await websocket.send_json(websocket_response("error", reason))
+                except Exception as error:
+                    await rollback_db(db)
+                    print(f"Error deleting message for user {user_id}: {error}")
+                    await websocket.send_json(websocket_response("error", "Failed to delete message"))
                 continue
             try:
                 validated_data.content = validated_data.content.strip()
@@ -145,6 +173,16 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                     await websocket.send_json(websocket_response("error", "Message content cannot be empty"))
                     continue
                 new_mesage = await store_message(db, validated_data, user)
+            except SQLAlchemyError as e:
+                await rollback_db(db)
+                reason = database_error_reason(e)
+                await websocket.send_json(websocket_response(
+                    "send_error", reason,
+                    sender_id=validated_data.sender_id,
+                    receiver_id=validated_data.receiver_id,
+                    conv_id=validated_data.conv_id
+                ))
+                continue
             except Exception as e:
                 if role == "client":
                     print(f"Error storing message for user {user_id} pharmacy {validated_data.receiver_id}: {e}")
@@ -167,7 +205,6 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 "conv_id": str(new_mesage.conv_id),
                 "timestamp": new_mesage.created_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
             })
-            await db.commit()
             receiver_key = str(new_mesage.receiver_id)
             await send_to_user(receiver_key, {
                     "id": str(new_mesage.ms_id),
@@ -183,7 +220,7 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
         pass
     except Exception as e:
         print(f"WebSocket error for user {user_id}: {e}")
-        await db.rollback()
+        await rollback_db(db)
     finally:
         was_last_connection = remove_connection(user_id, websocket)
         if was_last_connection:

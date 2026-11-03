@@ -65,5 +65,6 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
             }
         }
         this.server.to('admins').emit('data', data)
+        return { message: 'Analytics notified' }
     }
 }

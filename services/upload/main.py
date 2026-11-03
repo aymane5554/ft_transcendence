@@ -1,6 +1,6 @@
 from fastapi import BackgroundTasks, FastAPI, UploadFile, HTTPException, Request, Depends, Body, Header
 from fastapi.concurrency import asynccontextmanager
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, aiofiles.os, uuid, jwt, logging, asyncio
 import redis.asyncio as redis
@@ -9,6 +9,7 @@ from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, Or
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy import select, update, func, delete
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from pydantic import BaseModel
 from typing import Optional
 from os import getenv
@@ -71,13 +72,20 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 
+async def rollback_db(session: AsyncSession) -> None:
+    try:
+        await session.rollback()
+    except SQLAlchemyError:
+        log.exception("database rollback failed")
+
+
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:
             yield session
             await session.commit()
         except Exception:
-            await session.rollback()
+            await rollback_db(session)
             raise
 
 
@@ -110,7 +118,7 @@ async def unlink_all_in_background(paths: list[Path]) -> None:
             await unlink_all(paths, db)
             await db.commit()
         except Exception:
-            await db.rollback()
+            await rollback_db(db)
             log.exception("background file cleanup failed")
 
 async def unlink_orphans():
@@ -129,7 +137,7 @@ async def unlink_orphans():
                         continue
                 await db.commit()
             except Exception:
-                await db.rollback()
+                await rollback_db(db)
                 log.exception("orphan file cleanup failed")
         await asyncio.sleep(1800)
         
@@ -283,8 +291,26 @@ def to_response(f: Files) -> FileResposeModel:
 def as_http_error(e: Exception) -> HTTPException:
     if isinstance(e, HTTPException):
         return e
+    if isinstance(e, IntegrityError):
+        log.exception("database constraint violation", exc_info=e)
+        return HTTPException(status_code=409, detail="Database constraint violation")
+    if isinstance(e, SQLAlchemyError):
+        log.exception("database operation failed", exc_info=e)
+        return HTTPException(status_code=503, detail="Database temporarily unavailable")
     log.exception("upload failed", exc_info=e)
     return HTTPException(status_code=500, detail="Failed to save file")
+
+
+@app.exception_handler(SQLAlchemyError)
+async def handle_database_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+    log.exception("unhandled database error", exc_info=exc)
+    status_code = 409 if isinstance(exc, IntegrityError) else 503
+    detail = (
+        "Database constraint violation"
+        if status_code == 409
+        else "Database temporarily unavailable"
+    )
+    return JSONResponse(status_code=status_code, content={"detail": detail})
 
 async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: AsyncSession,
                           file_type: str, kind: str,
@@ -324,12 +350,16 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
         await db.commit()
         committed = True
     except Exception as e:
-        await db.rollback()
+        await rollback_db(db)
         raise as_http_error(e)
     finally:
         if not committed:
-            await unlink_all(written, db)
-            await db.commit()
+            try:
+                await unlink_all(written, db)
+                await db.commit()
+            except SQLAlchemyError:
+                await rollback_db(db)
+                log.exception("failed to record file cleanup after transaction failure")
     return [to_response(r) for r in rows]
 
 
@@ -378,7 +408,7 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
         await db.commit()          
         committed = True
     except Exception as e:
-        await db.rollback()
+        await rollback_db(db)
         raise as_http_error(e)
     finally:
         if not committed and new_path is not None:
@@ -387,8 +417,12 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
             except FileNotFoundError:
                 pass
             except OSError:
-                await unlink_all([new_path], db)
-                await db.commit()
+                try:
+                    await unlink_all([new_path], db)
+                    await db.commit()
+                except SQLAlchemyError:
+                    await rollback_db(db)
+                    log.exception("failed to record picture cleanup after transaction failure")
     await unlink_all(old_paths, db)
     return to_response(new_row)
 
@@ -455,7 +489,7 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
-    await lock_user_storage(db, user_id)              
+    await lock_user_storage(db, user_id)
     result = await db.execute(select(Files).where(Files.sender_id == user_uuid, Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
@@ -464,8 +498,8 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     path = file_path(file.file_type, file.id, file.extension)
     size = file.file_size
     await db.delete(file)
-    await adjust_storage(db, user_id, -size)          
-    await db.commit()       
+    await adjust_storage(db, user_id, -size)
+    await db.commit()
     try:
         await aiofiles.os.unlink(path)
     except FileNotFoundError:

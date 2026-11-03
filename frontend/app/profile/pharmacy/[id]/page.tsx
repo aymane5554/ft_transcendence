@@ -54,11 +54,13 @@ export default function PublicPharmacyProfile() {
 
     async function fetchPharmacy() {
       try {
-        const response = await fetch(
+        const res = await fetch(
           `${process.env.NEXT_PUBLIC_PROFILES_URL}/profile/pharmacy/${encodeURIComponent(params.id)}`,
           { credentials: "include" },
         );
-        if (!response.ok) throw new Error("Pharmacy not found");
+        if (!res.ok) {
+          throw new Error("failed to fetch");
+        }
 
         const hoursRes = await fetch(
           `${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/today_working_hours/${params.id}`,
@@ -73,8 +75,9 @@ export default function PublicPharmacyProfile() {
 
         setTodayWorkingHours(hoursData);
 
-        setPharmacy(await response.json());
-      } catch {
+        setPharmacy(await res.json());
+      } catch (err) {
+        console.log(err);
         setHasError(true);
       } finally {
         setIsLoading(false);

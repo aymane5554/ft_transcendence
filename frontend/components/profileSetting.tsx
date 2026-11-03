@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronRight,
   Download,
@@ -102,7 +102,9 @@ export default function ProfileSetting({
           return;
         }
         setHasOauth(Boolean(data.hasOauth));
-      } catch (error) {}
+      } catch {
+        set_toast("Unable to check OAuth status", 0);
+      }
     };
     getOauth();
   }, []);
@@ -134,11 +136,11 @@ export default function ProfileSetting({
           { credentials: "include" },
         );
 
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error("failed to fetch");
 
         set_toast("Your Request Has Been Sent, Please Check Your Email", 1);
         onSignOut?.();
-      } catch (err: any) {
+      } catch {
         set_toast("Failed To Send Request, Please Try Again Later", 0);
       } finally {
         setDeletreq(false);

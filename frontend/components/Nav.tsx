@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SideLogo from "./nav_comps/Logo";
 import SearchBar from "./Searchbar";
-import { usePathname, redirect } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { set_toast } from "@/utils/toast";
 import ProfileMenu from "./profileMenu";
@@ -17,7 +17,7 @@ const authPaths = [
   "reset-password",
   "dashboard",
   "login-admin",
-  "admin"
+  "admin",
 ];
 
 const Nav = () => {
@@ -42,9 +42,7 @@ const Nav = () => {
             onClick={() => setSearchOpen((prev) => !prev)}
             className="flex h-10 w-10 items-center justify-center rounded-full text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) md:hidden"
           >
-            <span
-              className="material-symbols-outlined text-[22px]"
-            >
+            <span className="material-symbols-outlined text-[22px]">
               {searchOpen ? "close" : "search"}
             </span>
           </button>
@@ -64,6 +62,7 @@ function ProfileState() {
   const [userState, setUserState] = useState<string | null>(null);
   const [userRole, setUserRole] = useState("");
   const [pharmacyRequest, setPharmacyRequest] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     const fetchUserState = async () => {
@@ -114,10 +113,10 @@ function ProfileState() {
         set_toast(data.error ?? data.message ?? "cant logout", 0);
         return;
       }
+      router.push("/login");
     } catch {
       console.log("error while trying to logout");
     }
-    redirect("/login");
   }
   if (!userState) return null;
   if (userState === "guest") {

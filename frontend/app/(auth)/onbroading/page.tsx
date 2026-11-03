@@ -16,7 +16,7 @@ export default function Onbroaring() {
     const [phone_number, setphonenumber] = useState<string>('')
     const [role, setrole] = useState<string>('')
     const [loading, setloading] = useState<boolean>(false)
-    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('loading')
+    const [tokenstate, settokenstate] = useState<'valid' | 'invalid' | 'loading'>('invalid')
     const [regions, setRegions] = useState<string[]>(Array.from(moroccoRegions.keys()))
     const [region, setRegion] = useState<string>(regions[0])
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
@@ -31,16 +31,16 @@ export default function Onbroaring() {
     }, [cities])
 
 
-    useEffect(()=> {
-        async function verify_token() {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
-            if (response.ok)
-                settokenstate('valid')
-            else
-                settokenstate('invalid')
-        }
-        verify_token()
-    }, [])
+    // useEffect(()=> {
+    //     async function verify_token() {
+    //         const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
+    //         if (response.ok)
+    //             settokenstate('valid')
+    //         else
+    //             settokenstate('invalid')
+    //     }
+    //     verify_token()
+    // }, [])
 
     async function send_button_handler() {
         try {
@@ -77,13 +77,17 @@ export default function Onbroaring() {
     if (tokenstate === 'invalid')
         return (
             <div className={`flex justify-center items-center w-full min-h-screen bg-gray-100 p-4 ${inter.className}`}>
-                <div className='bg-white flex flex-col items-center text-center gap-4 border border-gray-300 rounded-4xl p-10 w-160 shadow-sm mb-10 sm:mb-0'>
+                <div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-5 rounded-4xl md:border-2 border-gray-300 p-6 sm:p-10 w-full max-w-160 mb-10 sm:mb-0'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
-                    <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Onbroading token is expired or invalid</h1>
-                    <p className="text-sm text-gray-600">Onbroading token is either expired or no longer valid. Try registering using google again</p>
-                    <button 
+                    <h1 className={`text-xl font-bold text-center text-(--tertiary) ${poppins.className}`}>
+                        Onboarding token is expired or invalid
+                    </h1>
+                    <p className="text-sm text-center text-gray-600">
+                        Onboarding token is either expired or no longer valid. Try registering using Google again.
+                    </p>
+                    <button
                         onClick={() => router.push('/register')}
-                        className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-colors cursor-pointer"
+                        className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-opacity cursor-pointer"
                     >
                         REGISTER AGAIN
                     </button>
@@ -93,7 +97,7 @@ export default function Onbroaring() {
 
     return (
         <div className={`flex justify-center items-center min-h-screen w-full bg-gray-100 ${inter.className}`}>
-            <div className='bg-white max-[600px]:bg-gray-100 rounded-4xl flex flex-col items-center justify-center gap-10 border-2 max-[600px]:border-none border-gray-300 p-8 w-160 mb-10 sm:mb-0'>
+            <div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-5 rounded-4xl md:border-2 border-gray-300 p-10 w-160 mb-10 sm:mb-0'>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="text-center">
                         <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Please fill out the form</h1>
