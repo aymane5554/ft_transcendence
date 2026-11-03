@@ -151,8 +151,7 @@ app.get("/products", async (req: Request, res: Response) => {
   });
   return res.status(200).json({
     results,
-    totalPages,
-    medicamentsPerPage
+    totalPages  
   });
   } catch (error) {
     console.error(error);

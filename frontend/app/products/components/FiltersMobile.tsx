@@ -81,18 +81,6 @@ export default function FiltersMobile()
         { label: "Price descending", value: "Price desc", icon: "arrow_downward" },
     ];
 
-    const locationOptions = [
-        {
-            label: "Global Search", value: "global", icon: "Globe",
-        },
-        {
-            label: "Region Search", value: "region", icon: "Landscape",
-        },
-        {
-            label: "City Search", value: "city", icon: "Location_city",
-        }
-    ]
-
     function handleSortSelection(value: string) {
         handleFilter("Sort", value, true);
         setShowFilterMobile(false);

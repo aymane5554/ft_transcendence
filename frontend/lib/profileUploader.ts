@@ -1,5 +1,4 @@
-export const UPLOAD_URL =
-  (process.env.NEXT_PUBLIC_UPLOAD_URL ?? "http://localhost:8080")
+export const UPLOAD_URL = process.env.NEXT_PUBLIC_UPLOAD_URL;
 
 export const FILE_MAX_SIZE = 1 * 1024 * 1024;
 export const PROFILE_TYPES = ["image/jpeg", "image/png", "image/webp"];

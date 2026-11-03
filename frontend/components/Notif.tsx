@@ -20,8 +20,7 @@ type NotificationsResponse = {
 
 type LiveNotification = Pick<Notification, "id" | "message" | "lpr_id">;
 
-const NOTIFICATIONS_URL =
-  process.env.NEXT_PUBLIC_NOTIF_URL ?? "http://localhost:4040";
+const NOTIFICATIONS_URL = process.env.NEXT_PUBLIC_NOTIF_URL;
 
 const Notif = () => {
   const [isOpen, setIsOpen] = useState(false);

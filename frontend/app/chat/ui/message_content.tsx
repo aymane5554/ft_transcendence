@@ -30,7 +30,9 @@ export function MessageContent({ message }: { message: Message }) {
                     width={500}
                     height={500}
                     unoptimized
+                    loading="eager"
                     className="cursor-pointer max-w-full max-h-full object-contain"
+                    style={{ width: "auto", height: "auto" }}
                     onClick={() => setIsImageMaximized(true)}
                     onError={() => setFailedImageUrl(imageUrl)}
                 />
@@ -46,6 +48,7 @@ export function MessageContent({ message }: { message: Message }) {
                             height={1200}
                             unoptimized
                             className="max-h-full max-w-full object-contain"
+                            style={{ width: "auto", height: "auto" }}
                             onError={() => setFailedImageUrl(imageUrl)}
                         />
                     </div>

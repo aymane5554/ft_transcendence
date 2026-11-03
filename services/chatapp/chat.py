@@ -4,7 +4,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.concurrency import asynccontextmanager
 import asyncio
 import aiohttp
-
 from models import BlacklistedTokens, Messages, Users, Conversations, Pharmacies
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -265,7 +264,6 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
 
 @app.get("/previous_messages/{conv_id}")
 async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
-    from sqlalchemy import or_
     conv_uuid = parse_uuid(conv_id)
     user_id = str(parse_uuid(user["user_id"]))
     conversation = await db.get(Conversations, conv_uuid)

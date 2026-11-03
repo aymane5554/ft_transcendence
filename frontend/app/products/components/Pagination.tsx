@@ -8,7 +8,6 @@ type PaginationProps = {
   totalPages: number;
   currentPage: number;
   searchParams?: SearchParams;
-  medicamentsPerPage: number;
 };
 
 function buildPageHref(searchParams: SearchParams = {}, page: number) {
