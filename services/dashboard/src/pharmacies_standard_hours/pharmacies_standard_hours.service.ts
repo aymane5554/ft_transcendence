@@ -89,16 +89,6 @@ export class PharmaciesStandardHoursService {
             throw new BadRequestException('Duplicate day_of_week entries in payload.');
         }
 
-        for (const day of week.days) {
-            const morning = Boolean(day.morning_open) !== Boolean(day.morning_close);
-            const evening = Boolean(day.evening_open) !== Boolean(day.evening_close);
-            if (morning || evening) {
-                throw new BadRequestException(
-                    `Day ${day.day}: open/close times must be provided together.`,
-                );
-            }
-        }
-
         const result = await this.prisma.$transaction(
             week.days.map((e) => 
                 this.prisma.pharmacy_standard_hours.upsert({

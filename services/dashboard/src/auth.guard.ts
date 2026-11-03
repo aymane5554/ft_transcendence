@@ -4,7 +4,6 @@ import { PrismaService } from "./prisma/prisma.service";
 import type { Request } from "express";
 import { RedisService } from "./redis/redis.service";
 import { Reflector } from "@nestjs/core";
-import { IS_PUBLIC } from './Decorators/Public.decorator';
 
 @Injectable()
 export class authGuard implements CanActivate
@@ -14,7 +13,6 @@ export class authGuard implements CanActivate
     async canActivate(context: ExecutionContext): Promise<boolean>
     {
         const token = context.switchToHttp().getRequest<Request>().cookies['access_token'];
-        const url = context.switchToHttp().getRequest<Request>().originalUrl;
         const isPublic = this.reflector.get<boolean>('isPublic', context.getHandler());
 
         if (isPublic)
@@ -26,6 +24,9 @@ export class authGuard implements CanActivate
         try
         {
             const payload = await this.jwt.verifyAsync(token);
+
+            if (payload.purpose !== 'access')
+                throw new UnauthorizedException("Invalid Token");
 
             let checkblacklist = false;
             try{
