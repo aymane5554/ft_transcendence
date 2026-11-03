@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { User } from "@/app/profile/page";
+import { set_toast } from "@/utils/toast";
 
 type ProfileMenuProps = {
   onLogout?: () => void;
@@ -42,8 +43,8 @@ export default function ProfileMenu({
           city: user.city,
           region: user.region,
         }));
-      } catch (error) {
-        console.log(error);
+      } catch {
+        set_toast("failed to get user info", 0);
       }
     };
     fetchUser();

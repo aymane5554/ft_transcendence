@@ -113,6 +113,7 @@ export function toPharmacyUpdatePayload(
 
 export default function PharmacyPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [profile, setProfile] = useState<PharmacyProfile | null>(null);
   const [todayWorkingHours, setTodayWorkingHours] =
     useState<TodayWorkingHoursResponse | null>(null);
@@ -126,6 +127,7 @@ export default function PharmacyPage() {
         const data = await res.json();
         if (!res.ok) {
           set_toast(data.message, 0);
+          setHasError(true);
           return;
         }
         const pharmacy = mapPharmacyResponse(data);
@@ -142,12 +144,20 @@ export default function PharmacyPage() {
         }
 
         setTodayWorkingHours(hoursData);
-      } catch (error) {
-        console.log(error);
+      } catch {
+        setHasError(true);
+        set_toast("failed to get pharmacy info", 0);
       }
     }
     fetchPharmacy();
   }, []);
+  if (hasError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p>Unable to load pharmacy information.</p>
+      </div>
+    );
+  }
   if (!profile) {
     return <PharmacySkeleton />;
   }
@@ -188,8 +198,8 @@ export default function PharmacyPage() {
           return false;
         }
         return true;
-      } catch (err) {
-        console.log(err);
+      } catch {
+        set_toast("failed to save pharmacy info", 0);
         return false;
       }
     };
