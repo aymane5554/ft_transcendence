@@ -246,6 +246,7 @@ services:
       ADMIN_INTERNAL_URL: http://admin:4500
       DASHBOARD_INTERNAL_API: http://dashboard:9000/dashboard
       HOME_INTERNAL_URL: http://home:3002
+      SEARCH_INTERNAL_URL: http://search:3003
       PROFILES_INTERNAL_URL: http://profiles:8000
       CHAT_INTERNAL_URL: http://chatapp:9000
     networks:

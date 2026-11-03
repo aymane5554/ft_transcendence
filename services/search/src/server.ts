@@ -1,4 +1,5 @@
 import "dotenv/config";
+import cors from "cors";
 import express, {type Request, type Response } from "express";
 
 import { Prisma } from "../generated/prisma/client.js";
@@ -23,6 +24,13 @@ declare global {
     }
   }
 }
+
+app.use(
+  cors({
+    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
+    credentials: true,
+  }),
+);
 
 const medicamentsPerPage = 5;
 

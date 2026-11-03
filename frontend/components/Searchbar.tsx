@@ -37,7 +37,7 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
         const timer = setTimeout(async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_SEARCH_API}/search?q=${encodeURIComponent(searchVal)}`,
+                    `${process.env.SEARCH_INTERNAL_URL}/search?q=${encodeURIComponent(searchVal)}`,
                     { signal: controller.signal }
                 );
                 const data: unknown = await response.json();

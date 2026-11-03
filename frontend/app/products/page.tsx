@@ -63,7 +63,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     try {
         const response = await fetch(
-            `${process.env.NEXT_PUBLIC_SEARCH_API}/products?${query.toString()}`,
+            `${process.env.SEARCH_INTERNAL_URL}/products?${query.toString()}`,
             {
                 cache: 'no-store',
             });
