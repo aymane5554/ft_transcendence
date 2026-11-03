@@ -62,7 +62,7 @@ export function initSocket(s: httpServer) {
     const expiresAt = socket.data.expiresAt as number;
     const delay = expiresAt * 1000 - Date.now();
 
-    let timer: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     if (delay <= 0) {
       socket.disconnect(true);
