@@ -240,9 +240,17 @@ export class ListedProductsService {
             console.log("[notif failed]:" + err.message);
         }
 
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+
         return insert;
     } 
-
 
 
     async Table_Product(@Query() query: table_product_query__dto, id: string) : Promise<{ totalpages: number, data: table_data[]}>
@@ -526,6 +534,15 @@ export class ListedProductsService {
             console.log("[notif failed]:" + err.message);
         }
 
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+
         await this.prisma.listed_products.delete({
             where: {
                 id: id,
@@ -686,6 +703,15 @@ export class ListedProductsService {
             throw new InternalServerErrorException("Somthing Went Wrong, Please try again");
         }
 
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+
     }
 
     async delete_all(id: string)
@@ -693,6 +719,15 @@ export class ListedProductsService {
         const query = await this.prisma.listed_products.deleteMany({
             where: {ph_id: id}
         });
+
+        try {
+            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
 
         return {};
     }

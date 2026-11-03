@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiCheck, HiChevronDown } from 'react-icons/hi2';
 import { useState, useRef } from 'react';
-import { inter, poppins } from '@/app/fonts'
+import { inter } from '@/app/fonts'
 
 
 export default function DropDown({option, selected, setSelected, className=''} : { option: string[], selected: string, setSelected: (v: string) => void, className?: string})
@@ -35,7 +35,7 @@ export default function DropDown({option, selected, setSelected, className=''} :
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto max-h-50 py-1"
+                className="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto max-h-50 py-1"
                 >
                 {option.map((opt) => (
                     <button

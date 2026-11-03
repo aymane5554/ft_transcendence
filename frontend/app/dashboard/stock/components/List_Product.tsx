@@ -44,7 +44,7 @@ export default function AddStockModal({
   const [selected, setSelected] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState('1');
   const [submitting, setSubmitting] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -181,7 +181,7 @@ export default function AddStockModal({
                   transition={{ ease: 'easeInOut', duration: 0.4 }}
                   key={p.pr_id}
                   onClick={() => pickProduct(p)}
-                  className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 flex justify-between items-center"
+                  className="w-full text-left border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 flex justify-between items-center cursor-pointer"
                 >
                   <div>
                     <p className="text-sm font-medium">{p.name}</p>
@@ -196,7 +196,7 @@ export default function AddStockModal({
 
             <button
               onClick={() => setStep('add-new')}
-              className="mt-3 text-sm text-emerald-700 hover:underline self-start shrink-0"
+              className="mt-3 text-sm text-emerald-700 hover:underline self-start shrink-0 cursor-pointer"
             >
               Can't find it? Add a new product to the database
             </button>
@@ -223,13 +223,13 @@ export default function AddStockModal({
             />
 
             <div className="flex justify-between mt-6">
-              <button onClick={() => setStep('search')} className="px-4 py-2 text-sm rounded-lg border border-gray-300">
+              <button onClick={() => setStep('search')} className="px-4 py-2 text-sm rounded-lg border border-gray-300 cursor-pointer">
                 Back
               </button>
               <button
                 onClick={confirmListing}
                 disabled={submitting}
-                className="px-4 py-2 text-sm rounded-lg bg-emerald-700 text-white disabled:opacity-50"
+                className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
               >
                 {submitting ? 'Adding...' : 'Add to Stock'}
               </button>
