@@ -45,8 +45,8 @@ export async function proxy(request: NextRequest) {
     const isChatPath = pathname === '/chat'
     const isAdminLoginPath = pathname === '/login-admin'
     const token = request.cookies.get('access_token')?.value
-    const homeUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`
-    const adminUsersUrl = `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/admin/users`
+    const homeUrl = new URL('/', request.url)
+    const adminUsersUrl = new URL('/admin/users', request.url)
 
     if (!token) {
         if (isAuthPath || isAdminLoginPath)
@@ -88,7 +88,7 @@ export async function proxy(request: NextRequest) {
             return NextResponse.next()
         if (isProfilePharmacyPath) {
             const data = await response.json()
-            return NextResponse.redirect( homeUrl + '?error=' + data.message )
+            return NextResponse.redirect(new URL('/?error=' + encodeURIComponent(data.message), request.url))
         }
         return NextResponse.redirect(homeUrl)
     } catch {

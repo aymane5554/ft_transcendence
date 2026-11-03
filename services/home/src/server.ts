@@ -42,7 +42,7 @@ const PORT = 3002;
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
     credentials: true,
   }),
 );
