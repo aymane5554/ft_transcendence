@@ -72,8 +72,10 @@ export default function Listing_products() {
             if (filterparam.sortorder) params.set('sortorder', (filterparam.sortorder == 'Ascending') ? 'asc' : 'desc');
             if (!filterparam.unverfied) params.set('unverfied', 'false');
             if (filterparam.instock !== undefined) params.set('instock', filterparam.instock ? 'true' : 'false');
+
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/Table_Product?${params.toString()}`, { credentials: 'include'});
             const data = await response.json();
+            
             if (!response.ok)
             {
                 const err_message = data.error.message || "Somthing Went Wrong"

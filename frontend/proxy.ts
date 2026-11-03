@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 export const config = {
     matcher: [
         '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins', '/admin/Public_api_clients',
-        '/login', '/register', '/forgot-password', '/onboarding', '/reset-password',
+        '/login', '/register', '/forgot-password', '/onbroading', '/reset-password',
         '/chat',
         '/dashboard', '/dashboard/stock', '/dashboard/schedule', '/dashboard/guard',
         '/profile', '/profile/pharmacy'
@@ -11,6 +11,7 @@ export const config = {
 }
 
 const adminPages = [
+    '/admin',
     '/admin/users',
     '/admin/pharmacies',
     '/admin/products',
@@ -23,7 +24,7 @@ const authPages = [
     '/login',
     '/register',
     '/forgot-password',
-    '/onboarding',
+    '/onbroading',
     '/reset-password'
 ]
 
@@ -57,7 +58,7 @@ export async function proxy(request: NextRequest) {
     const adminApi = process.env.ADMIN_INTERNAL_URL ?? process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL
     const dashboardApi = process.env.DASHBOARD_INTERNAL_API ?? process.env.NEXT_PUBLIC_DASHBOARD_API
     const authApi = process.env.AUTH_INTERNAL_URL ?? process.env.NEXT_PUBLIC_AUTH_BACKEND_URL
-    const chatApi = process.env.NEXT_PUBLIC_CHAT_BACKEND
+    const chatApi = process.env.CHAT_INTERNAL_URL ?? process.env.NEXT_PUBLIC_CHAT_BACKEND
     const profileApi = process.env.PROFILES_INTERNAL_URL ?? process.env.NEXT_PUBLIC_PROFILES_URL
     const verifyUrl = (isAdminPath || isAdminLoginPath) ?
         `${adminApi}/admin/verify-token`
