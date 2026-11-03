@@ -19,7 +19,7 @@ export function initSocket(s: httpServer) {
   io = new Server(s, {
     cors: {
       origin:
-        process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
+        process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
       credentials: true,
     },
   });
