@@ -27,6 +27,7 @@ import { set_toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import ListProducts from "@/components/ListProducts";
 import { TodayWorkingHoursResponse } from "../page";
+import PublicPhSkeleton from "@/components/PublicPhSkeleton";
 
 type Pharmacy = {
   name: string;
@@ -107,22 +108,21 @@ export default function PublicPharmacyProfile() {
         return;
       }
       router.push(`/chat?conversation=${encodeURIComponent(data.conv_id)}`);
-    } catch (err) {
-      console.log(err);
+    } catch {
+      set_toast("failed to create conversation", 0);
+      return;
     }
   }
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <PublicPhSkeleton />;
   if (hasError || !pharmacy) return <NotFoundState />;
 
   const latitude = Number(pharmacy.latitude);
   const longitude = Number(pharmacy.longitude);
-  const hasLocation = Number.isFinite(latitude) && Number.isFinite(longitude);
   const city = pharmacy.city?.trim() || "Location unavailable";
   const region = pharmacy.region?.trim();
-  const address = region ? `${city}, ${region}` : city;
-  const owner = [pharmacy.users?.first_name, pharmacy.users?.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const address = `${city}, ${region}`;
+  const owner = `${pharmacy.users?.first_name} ${pharmacy.users?.last_name}`;
+
   const listedSince = pharmacy.created_at
     ? new Intl.DateTimeFormat("en-US", {
         month: "long",
@@ -130,9 +130,7 @@ export default function PublicPharmacyProfile() {
       }).format(new Date(pharmacy.created_at))
     : "Recently listed";
 
-  const mapUrl = hasLocation
-    ? `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
 
   return (
     <main className="flex-1 bg-(--background) text-(--text-(--tertiary))">
@@ -235,36 +233,28 @@ export default function PublicPharmacyProfile() {
               </a>
             </div>
             <div className="mt-6 h-64 overflow-hidden rounded-lg border border-(--borders) sm:h-80">
-              {hasLocation ? (
-                <Card className="h-full w-full rounded-none p-0">
-                  <Map
-                    className="h-full w-full"
-                    center={[longitude, latitude]}
-                    zoom={15}
-                    theme="light"
-                    maxBounds={[
-                      [longitude - 0.1, latitude - 0.1],
-                      [longitude + 0.1, latitude + 0.1],
-                    ]}
-                  >
-                    <MapControls />
-                    <MapMarker longitude={longitude} latitude={latitude}>
-                      <MarkerContent />
-                    </MapMarker>
-                  </Map>
-                </Card>
-              ) : (
-                <div className="flex h-72 items-center justify-center px-8 text-center text-sm text-(--text-caption) sm:h-80">
-                  Map coordinates are not available for this pharmacy.
-                </div>
-              )}
+              <Card className="h-full w-full rounded-none p-0">
+                <Map
+                  className="h-full w-full"
+                  center={[longitude, latitude]}
+                  zoom={15}
+                  theme="light"
+                  maxBounds={[
+                    [longitude - 0.1, latitude - 0.1],
+                    [longitude + 0.1, latitude + 0.1],
+                  ]}
+                >
+                  <MapControls />
+                  <MapMarker longitude={longitude} latitude={latitude}>
+                    <MarkerContent />
+                  </MapMarker>
+                </Map>
+              </Card>
             </div>
             <p className="mt-3 text-sm text-(--text-caption)">{address}</p>
-            {hasLocation && (
-              <p className="mt-1 text-xs text-(--text-caption)">
-                Coordinates: {latitude}, {longitude}
-              </p>
-            )}
+            <p className="mt-1 text-xs text-(--text-caption)">
+              Coordinates: {latitude}, {longitude}
+            </p>
           </section>
         </div>
 
@@ -420,20 +410,6 @@ function formatGuardType(type: string) {
     default:
       return "Special service scheduled";
   }
-}
-
-function LoadingState() {
-  return (
-    <main className="min-h-screen bg-(--background) px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="custom-border h-32 animate-pulse bg-white" />
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.15fr]">
-          <div className="custom-border h-80 animate-pulse bg-white" />
-          <div className="custom-border h-80 animate-pulse bg-white" />
-        </div>
-      </div>
-    </main>
-  );
 }
 
 function NotFoundState() {
