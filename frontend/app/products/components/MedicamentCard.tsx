@@ -27,7 +27,7 @@ export default function MedicamentCard({
     const getSubState = async function () {
       try {
         if (!medicament.id) return;
-        const data = await getSubscriptionState(medicament.id);
+        const data = await getSubscriptionState(String(medicament.id));
         setSubState(Boolean(data.watching));
       } catch {}
     };
@@ -37,11 +37,11 @@ export default function MedicamentCard({
     if (!medicament.id) return;
     try {
       if (subState) {
-        const data = await unsubscribe(medicament.id);
+        const data = await unsubscribe(String(medicament.id));
         setSubState(Boolean(data.watching));
         return;
       } else {
-        const data = await subscribe(medicament.id);
+        const data = await subscribe(String(medicament.id));
         setSubState(Boolean(data.watching));
         return;
       }

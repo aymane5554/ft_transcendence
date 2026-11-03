@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState} from "react";
 import PharmacyForm from "@/components/PharmacyForm";
 import { useRouter } from "next/navigation";
 import { inter, poppins } from "@/app/fonts";
@@ -10,7 +10,6 @@ type Props = { pharmacyRequest: "pending" | "accepted" | null };
 export default function PharmacyActions({ pharmacyRequest }: Props) {
   const [showPharmacyForm, setShowPharmacyForm] = useState(false);
   const router = useRouter();
-  const formRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <>

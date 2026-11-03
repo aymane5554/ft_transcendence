@@ -1,5 +1,5 @@
 export type Medicament ={
-  id?: string;
+  id?: string | number;
   products?: {
     name?: string;
     manufacturer?: string;
@@ -10,7 +10,7 @@ export type Medicament ={
     ppm_price?: string | number;
     is_reimbursable?: boolean;
     pr_id?: string | number;
-    taux_remboursement?: string | number;
+    taux_remboursement?: string | number | null;
     amm_number? : string;
   };
   pharmacies: {

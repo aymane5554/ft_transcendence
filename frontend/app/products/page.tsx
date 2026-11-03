@@ -4,41 +4,16 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Results from "./components/Results";
 import { inter } from "../fonts";
+import { Medicament } from "./types/productPageTypes";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
 
-type ProductResult = {
-    id?: string | number;
-    pr_id?: string | number;
-    in_stock?: boolean;
-    products?: {
-        pr_id?: string | number;
-        name?: string;
-        form?: string;
-        dosage?: string;
-        is_reimbursable?: boolean;
-        base_remboursement?: number | string | null;
-        verified?: boolean;
-        ppm_price?: string | number;
-        category?: string;
-        manufacturer?: string;
-        taux_remboursement?: string | number | null;
-        amm_number?: string;
-    };
-    pharmacies?: {
-        ph_id?: string | number;
-        name?: string;
-        phone?: string;
-        city?: string;
-        region?: string;
-    };
-};
+
 
 type ProductApiResponse = {
-    results: ProductResult[];
+    results: Medicament[];
     totalPages: number;
-    medicamentsPerPage?: number;
 };
 
 type ProductPageProps = {
@@ -86,7 +61,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
     let data: ProductApiResponse = {
         results: [],
         totalPages: 0,
-        medicamentsPerPage: 5
     };
 
     try {
@@ -103,12 +77,11 @@ export default async function Products({ searchParams } : ProductPageProps) {
             data = (await response.json()) as ProductApiResponse;
         }
     } catch {
-        data = { results: [], totalPages: 0, medicamentsPerPage: 5 };
+        data = { results: [], totalPages: 0};
     }
 
     const displayMedicaments = data.results;
     const totalPages = data.totalPages ?? 0;
-    const medicamentsPerPage = data.medicamentsPerPage ?? 5;
 
    
 
@@ -128,7 +101,6 @@ export default async function Products({ searchParams } : ProductPageProps) {
                 />
 
                 <Pagination
-                    medicamentsPerPage={medicamentsPerPage}
                     totalPages={totalPages}
                     currentPage={page}
                     searchParams={params}
