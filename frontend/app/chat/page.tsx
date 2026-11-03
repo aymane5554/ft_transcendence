@@ -86,17 +86,19 @@ export default function Home() {
 
   useEffect(() => {
     convRef.current = conversation;
-    if (conversation == null) return;
+    if (conversation == null || convIdFromParams === conversation.id) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('conversation', conversation.id);
     router.replace(`${pathname}?${params.toString()}`);
-  }, [conversation]);
+  }, [conversation, convIdFromParams, pathname, router, searchParams]);
 
   useEffect(() => {
-      if (!convIdFromParams) return;
-      const matchingConversation = conversations.find(conv => conv.id === convIdFromParams);
-      if (matchingConversation) setConversation(matchingConversation);
-    }, [conversations, convIdFromParams]);
+    if (!convIdFromParams) return;
+    const matchingConversation = conversations.find(conv => conv.id === convIdFromParams);
+    if (matchingConversation && conversation?.id !== matchingConversation.id) {
+      setConversation(matchingConversation);
+    }
+  }, [conversations, convIdFromParams, conversation?.id]);
 
   useEffect(() => {
       const handleResize = () => {
@@ -125,8 +127,6 @@ export default function Home() {
       socketRef.current = socket;
 
       socket.addEventListener('open', () => {
-        // React may unmount the page while this socket is still connecting.
-        // Closing a CONNECTING socket causes the browser warning reported here.
         if (disposed) {
           socket.close(1000, 'Component unmounted');
           return;
