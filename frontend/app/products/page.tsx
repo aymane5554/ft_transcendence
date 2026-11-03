@@ -31,9 +31,10 @@ export default async function Products({ searchParams } : ProductPageProps) {
     const params = await searchParams;
 
     const search = getFirst(params.q);
-    const page = Number(getFirst(params.page)) || 1;
+    const rawPage = getFirst(params.page);
+    const page = Number(rawPage) || 1;
 
-    if (Number(getFirst(params.page)) !== page || page < 1)
+    if (params.page !== undefined && (Number(rawPage) !== page || page < 1))
     {
         const redirectParams = new URLSearchParams(params as any);
         redirectParams.set("page", "1");
