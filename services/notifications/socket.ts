@@ -62,12 +62,16 @@ export function initSocket(s: httpServer) {
     const expiresAt = socket.data.expiresAt as number;
     const delay = expiresAt * 1000 - Date.now();
 
-    const timer = setTimeout(
-      () => {
+    let timer: number | undefined;
+
+    if (delay <= 0) {
+      socket.disconnect(true);
+    } else {
+      timer = setTimeout(() => {
         socket.disconnect(true);
-      },
-      Math.max(delay, 0),
-    );
+      }, delay);
+    }
+
     socket.on("disconnect", () => {
       clearTimeout(timer);
     });
