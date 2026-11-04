@@ -95,7 +95,6 @@ for _d in UPLOAD_DIRS.values():
 
 
 def file_path(file_type: str, file_id: uuid.UUID, ext: str) -> Path:
-    """Single source of truth for where a file lives on disk."""
     return UPLOAD_DIRS[file_type] / f"{file_id}{ext}"
 
 
@@ -317,7 +316,6 @@ async def handle_database_error(_: Request, exc: SQLAlchemyError) -> JSONRespons
 async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: AsyncSession,
                           file_type: str, kind: str,
                           receiver_id: Optional[uuid.UUID] = None) -> list[FileResposeModel]:
-    """All-or-nothing: either every file is on disk + in the DB + charged, or none is."""
     if not files:
         raise HTTPException(400, detail="No files provided")
     if len(files) > MAX_FILES_PER_REQUEST:
@@ -353,8 +351,6 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
         committed = True
     except Exception as e:
         await rollback_db(db)
-        raise as_http_error(e)
-    finally:
         if not committed:
             try:
                 await unlink_all(written, db)
@@ -362,12 +358,12 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
             except SQLAlchemyError:
                 await rollback_db(db)
                 log.exception("failed to record file cleanup after transaction failure")
+        raise as_http_error(e)
     return [to_response(r) for r in rows]
 
 
 async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession,
                           file_type: str) -> FileResposeModel:
-    """One picture per user per file_type: new one in, old ones out, quota net-adjusted."""
     new_id = uuid.uuid4()
     new_path: Optional[Path] = None
     old_paths: list[Path] = []
@@ -411,20 +407,14 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
         committed = True
     except Exception as e:
         await rollback_db(db)
-        raise as_http_error(e)
-    finally:
         if not committed and new_path is not None:
             try:
-                await aiofiles.os.unlink(new_path)
-            except FileNotFoundError:
-                pass
-            except OSError:
-                try:
-                    await unlink_all([new_path], db)
-                    await db.commit()
-                except SQLAlchemyError:
-                    await rollback_db(db)
-                    log.exception("failed to record picture cleanup after transaction failure")
+                await unlink_all([new_path], db)
+                await db.commit()
+            except SQLAlchemyError:
+                await rollback_db(db)
+                log.exception("failed to record picture cleanup after transaction failure")
+        raise as_http_error(e)
     await unlink_all(old_paths, db)
     return to_response(new_row)
 
