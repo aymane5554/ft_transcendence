@@ -172,6 +172,11 @@ export class AuthService {
             const user: users | null = await this.prisma.users.findUnique({ where: {reset_token: dto.token} })
             if (!user || !user.reset_token_expire_time || user.reset_token_expire_time < new Date())
                 throw new UnauthorizedException('Invalid or expired session')
+            if (user.password) {
+                const password_match = await bcrypt.compare(dto.password, user.password)
+                if (password_match)
+                    throw new BadRequestException('New password matches the old one')
+            }
             const encrypted_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.update({
                 where: {user_id: user.user_id},

@@ -3,12 +3,11 @@ import { IsEmail, IsNotEmpty, IsString } from "class-validator";
 
 export class public_api_clients_dto
 {
-    @IsNotEmpty()
     @IsString()
+    @IsNotEmpty()
     fullname!: string;
 
-    @IsNotEmpty()
-    @IsString()
     @IsEmail()
+    @IsNotEmpty()
     email!: string;
 }

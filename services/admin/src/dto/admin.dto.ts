@@ -19,7 +19,7 @@ export class addAdminDto {
     @IsNotEmpty({ message: 'Last name is required' })
     lastName!: string
 
-    @IsEmail({}, { message: 'Email is invalid' })
+    @IsEmail({}, { message: 'Invalid email' })
     @IsNotEmpty({ message: 'Email is required' })
     email!: string
 
@@ -49,7 +49,7 @@ export class addAdminDto {
 }
 
 export class UpdateAdminEmailDto {
-    @IsEmail({}, { message: 'Email is invalid' })
+    @IsEmail({}, { message: 'Invalid email' })
     @IsNotEmpty({ message: 'Email is required' })
     updatedEmail!: string
 

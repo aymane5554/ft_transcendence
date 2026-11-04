@@ -618,6 +618,9 @@ export class AdminService {
                 const passwordCheck: boolean = await bcrypt.compare(dto.currentPassword!, admin.password)
                 if (!passwordCheck)
                     throw new UnauthorizedException('Password incorrect')
+                const oldPasswordMatch = await bcrypt.compare(dto.newPassword, admin.password)
+                if (oldPasswordMatch)
+                    throw new BadRequestException('New password matches the old one')
             }
             const newHashedPassword = await bcrypt.hash(dto.newPassword, 10)
             const updatedAdmin = await this.prisma.users.update({

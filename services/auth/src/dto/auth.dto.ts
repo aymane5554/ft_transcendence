@@ -13,7 +13,7 @@ export class registerDto {
     @IsString({ message: 'Last name must be a string' })
     @IsNotEmpty({ message: 'Last name is required' })
     last_name!: string
-    
+
     @IsEmail({}, { message: 'Email is invalid' })
     @IsNotEmpty({ message: 'Email is required' })
     email!: string
