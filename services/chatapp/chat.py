@@ -234,7 +234,6 @@ async def authenticate(user: dict = Depends(login_required)):
 
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db), last_message_timestamp: str | None = None) ->list[MessageResponse]:
-    from sqlalchemy import or_
     user_uuid = parse_uuid(user["user_id"])
     user_id = str(user_uuid)
     last_message = None
