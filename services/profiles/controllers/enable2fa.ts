@@ -15,6 +15,10 @@ export default async function enable2fa(req: AuthRequest, res: Response) {
     if (!user) {
       return res.status(404).json({ message: "user not found" });
     }
+    if (user.role === "admin" || user.role === "superadmin")
+      return res
+        .status(403)
+        .json({ message: "admin or superadmin cant toggle 2fa" });
     const toggled = await prisma.users.update({
       where: { user_id: id },
       data: { enable_2fa: !user.enable_2fa },
