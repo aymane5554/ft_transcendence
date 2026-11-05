@@ -216,11 +216,6 @@ app = FastAPI(lifespan=lifespan)
 
 origins = [
     getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost"),
-    "https://localhost",
-    "http://localhost",
-    "http://localhost:9090",
-    "http://localhost:3000",    
-    "http://localhost:8080"
 ]
 
 app.add_middleware(

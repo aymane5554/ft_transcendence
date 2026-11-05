@@ -11,8 +11,8 @@ import { Uploads } from "./conversation";
 import { set_toast } from "@/utils/toast";
 import type { ChatUser } from "../page";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
-const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL;
 
 export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef, uploads, user }:{ 
     socketRef: React.RefObject<WebSocket | null>;
