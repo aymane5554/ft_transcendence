@@ -27,6 +27,7 @@ redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=Tr
 MAX_SIZE = 1 * 1024 * 1024           # 1 MB per file
 STORAGE_MAX_SIZE = 30 * 1024 * 1024   # 30 MB per user
 MAX_FILES_PER_REQUEST = 5             # also cap the request body in NGINX (client_max_body_size)
+MAGIC_BYTES_SIZE = 4096
 
 ALLOWED_IMAGES = {
     "image/jpeg":  [".jpg", ".jpeg"],
@@ -141,29 +142,38 @@ async def unlink_orphans():
         await asyncio.sleep(1800)
         
 
-async def save_file_locally(contents: bytes, dest: Path) -> None:
+async def save_file_locally(file: UploadFile, dest: Path) -> int:
+    total = 0
+    await file.seek(0)
     async with aiofiles.open(dest, "xb") as f:
-        await f.write(contents)
+        while chunk := await asyncio.to_thread(file.file.read, 64 * 1024):
+            total += len(chunk)
+            if total > MAX_SIZE:
+                raise HTTPException(413, detail="File too large")
+            await f.write(chunk)
+    return total
 
 
 async def validate_upload(file: UploadFile, kind: str):
-    """Pure validation: no DB, no disk. kind is "image", "message" or "document"."""
-    if file.size and file.size > MAX_SIZE:
-        raise HTTPException(413, detail="File too large")
-
-    contents = await file.read()
-    if len(contents) > MAX_SIZE:
+    if file.size is None:
+        raise HTTPException(400, detail="File size is unknown")
+    if file.size > MAX_SIZE:
         raise HTTPException(413, detail="File too large")
 
     ext = os.path.splitext(file.filename or "")[1].lower()
-    actual_mime = magic.from_buffer(contents, mime=True)
+    await file.seek(0)
+    magic_bytes = await asyncio.to_thread(file.file.read, MAGIC_BYTES_SIZE)
+    await file.seek(0)
+    actual_mime = magic.from_buffer(magic_bytes, mime=True)
 
-    allowed = ALLOWED_BY_KIND.get(kind, ALLOWED_IMAGES)
+    allowed = ALLOWED_BY_KIND.get(kind)
+    if allowed is None:
+        raise HTTPException(400, detail="Invalid upload kind")
     if actual_mime not in allowed:
         raise HTTPException(415, detail=f"File type not allowed: {actual_mime}")
     if ext not in allowed[actual_mime]:
         raise HTTPException(415, detail="Extension does not match file type")
-    return contents, ext, actual_mime
+    return ext, actual_mime
 
 async def lock_user_storage(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.execute(
@@ -327,19 +337,19 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
     committed = False
     try:
         for file in files:
-            contents, ext, mime = await validate_upload(file, kind)
+            ext, mime = await validate_upload(file, kind)
             file_id = uuid.uuid4()
             path = file_path(file_type, file_id, ext)
             written.append(path)                  
-            await save_file_locally(contents, path)
-            total += len(contents)
+            file_size = await save_file_locally(file, path)
+            total += file_size
             rows.append(Files(
                 id=file_id,
                 sender_id=user_id,
                 receiver_id=receiver_id,
                 extension=ext,
                 title=file.filename or "untitled",
-                file_size=len(contents),
+                file_size=file_size,
                 file_type=file_type,
                 media_type=mime,
             ))
@@ -369,9 +379,9 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
     old_paths: list[Path] = []
     committed = False
     try:
-        contents, ext, mime = await validate_upload(file, "image")
+        ext, mime = await validate_upload(file, "image")
         new_path = file_path(file_type, new_id, ext)
-        await save_file_locally(contents, new_path)
+        file_size = await save_file_locally(file, new_path)
 
         await lock_user_storage(db, user_id)      
         existing = (await db.execute(             
@@ -379,13 +389,13 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
         )).scalars().all()
 
         freed = sum(f.file_size for f in existing)
-        await adjust_storage(db, user_id, len(contents) - freed)
+        await adjust_storage(db, user_id, file_size - freed)
         new_row = Files(
             id=new_id,
             sender_id=user_id,
             extension=ext,
             title=file.filename or "untitled",
-            file_size=len(contents),
+            file_size=file_size,
             file_type=file_type,
             media_type=mime,
         )
