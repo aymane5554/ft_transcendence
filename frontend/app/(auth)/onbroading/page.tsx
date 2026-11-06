@@ -41,16 +41,31 @@ export default function Onbroaring() {
         verify_token()
     }, [])
 
+    function validate() {
+        if (!phone_number.trim()) {
+            set_toast("Phone number is required", 0)
+            return false
+        }
+        const phone_regex = /^\d{10}$/
+        if (!phone_regex.test(phone_number.trim())) {
+            set_toast("Phone number is not valid", 0)
+            return false
+        }
+        return true
+    }
+
     async function send_button_handler() {
+        if (loading)
+            return
+        if (!validate)
+            return
         try {
-            if (loading)
-                return
             setloading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/onbroading`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ phone_number, role, region, city })
+                body: JSON.stringify({ phone_number: phone_number.trim(), role, region, city })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -102,13 +117,12 @@ export default function Onbroaring() {
                         <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Please fill out the form</h1>
                     </div>
                     <div className="flex flex-col gap-1.5 w-full">
-                        {/* Phone number */}
                         <p className="text-sm font-bold text-gray-500">Phone Number</p>
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
                             <input
                                 className='py-3 pr-3 pl-10 text-sm text-black outline-none rounded-xl border border-gray-300 w-full font-inter focus:border-green-700'
-                                type="text" 
+                                type="text"
                                 placeholder='0000000000'
                                 onChange={(e) => {setphonenumber(e.target.value)}}
                             />
@@ -123,7 +137,6 @@ export default function Onbroaring() {
                                 <DropDown option={cities} selected={city} setSelected={setCity} />
                             </div>
                         </div>
-                        {/* Role */}
                         <p className="text-sm font-bold text-gray-500">Create account as:</p>
                         <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
                             <button

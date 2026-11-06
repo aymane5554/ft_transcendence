@@ -29,16 +29,35 @@ export default function Login() {
         verify_token()
     }, [])
 
+    function validate() {
+        if (!email.trim()) {
+            set_toast("Email is empty", 0)
+            return false
+        }
+        const email_regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/
+        if (!email_regex.test(email.trim())) {
+            set_toast("Invalid email", 0)
+            return false
+        }
+        if (!password.trim()) {
+            set_toast("Password is required", 0)
+            return false
+        }
+        return true
+    }
+
     async function login_handler() {
+        if (loading)
+            return
+        if (!validate())
+            return
+        setloading(true)
         try {
-            if (loading)
-                return
-            setloading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/login`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({email, password})
+                body: JSON.stringify({email: email.trim(), password})
             })
             const data = await response.json()
             if (!response.ok) {
@@ -63,7 +82,6 @@ export default function Login() {
                     <p className="mt-2 text-sm text-gray-600">Sign in to manage your prescriptions and wellness.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
-                    {/* Email */}
                     <div className="flex flex-col gap-1.5 w-full">
                         <p className="text-sm font-bold text-gray-500">Email Address</p>
                         <div className="relative flex items-center">
@@ -76,7 +94,6 @@ export default function Login() {
                             />
                         </div>
                     </div>
-                    {/* Password */}
                     <div className="flex flex-col gap-1.5 w-full mt-0">
                         <div className="flex justify-between items-center w-full">
                             <p className="text-sm font-bold text-gray-500">Password</p>

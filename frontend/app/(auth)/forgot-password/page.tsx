@@ -25,15 +25,30 @@ export default function ForgotPassword() {
         verify_token()
     }, [])
 
+    function validate() {
+        if (!email.trim()) {
+            set_toast("Email is empty", 0)
+            return false
+        }
+        const email_regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/
+        if (!email_regex.test(email.trim()))
+            return false
+        return true
+    }
+
     async function send_button_handler() {
         if (loading)
             return
+        if (!validate()) {
+            set_toast('Invalid email', 0)
+            return
+        }
         setloading(true)
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ email })
+                body: JSON.stringify({ email: email.trim() })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -58,7 +73,6 @@ export default function ForgotPassword() {
                                 <h1 className={`text-3xl font-bold text-(--tertiary) ${poppins.className}`}>Enter your email address</h1>
                             </div>
                             <div className="flex flex-col gap-1.5 w-full">
-                                {/* Email */}
                                 <p className="text-sm font-bold text-gray-500">Email Address</p>
                                 <div className="relative flex items-center">
                                     <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />

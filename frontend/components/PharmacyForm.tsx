@@ -149,7 +149,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
             errors.name = "Pharmacy name is required";
         if (!phone)
             errors.phone = "Phone number is required";
-        else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) 
+        else if (!/^(?:0[567]\d{8}|\+212[567]\d{8})$/.test(phone)) 
             errors.phone = "invalid phone number"
         if (!selectedCity)
             errors.city = "City is required"
@@ -299,7 +299,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
             resetPharmacyForm();
             router.refresh();
         }
-        catch (error) {
+        catch  {
             if (uploadedFileId) {
                 await deleteUploadedFile(uploadedFileId);
                 setUploadedAvatarId(null);

@@ -225,6 +225,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      dockerfile: dockerfile
       args:
         NEXT_PUBLIC_AUTH_FRONTEND_URL: ${NEXT_PUBLIC_AUTH_FRONTEND_URL}
         NEXT_PUBLIC_AUTH_BACKEND_URL: ${NEXT_PUBLIC_AUTH_BACKEND_URL}
@@ -265,7 +266,9 @@ services:
       - home
 
   nginx:
-    build: ./tools/nginx
+    build:
+      context: ./tools/nginx
+      dockerfile: dockerfile
     container_name: nginx
     restart: always
     networks:

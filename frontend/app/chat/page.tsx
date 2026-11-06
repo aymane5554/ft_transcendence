@@ -12,8 +12,8 @@ import { set_toast } from "@/utils/toast";
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
-const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL;
 
 export type ChatUser = {
   user_id: string;
@@ -180,7 +180,7 @@ export default function Home() {
               5,
               conv_json.status,
               conv_json.avatar_id ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${conv_json.avatar_id}` : '/avatar.jpg'
-            );
+            ); 
           }
           conversationData().then((res) => {
             const newConversation = res;
@@ -234,7 +234,6 @@ export default function Home() {
         });
       } else if (data.type === 'error') {
         set_toast(data.content || "A chat error occurred", 0);
-      } else if (data.type === 'info') {
       }
       else if (data.type === 'user_connected') {
         setStatus((prevStatus) => {
@@ -275,8 +274,6 @@ export default function Home() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       const socket = socketRef.current;
       socketRef.current = null;
-      // Do not call close() while CONNECTING; the open handler handles a late
-      // connection after teardown.
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.close(1000, 'Component unmounted');
       }

@@ -47,13 +47,12 @@ export async function proxy(request: NextRequest) {
     const token = request.cookies.get('access_token')?.value
     const homeUrl = new URL('/', request.url)
     const adminUsersUrl = new URL('/admin/users', request.url)
+    const adminLoginUrl = new URL('/login-admin', request.url)
 
     if (!token) {
         if (isAuthPath || isAdminLoginPath)
             return NextResponse.next()
-        if (isAdminPath)
-            return NextResponse.redirect(homeUrl)
-        return NextResponse.redirect(homeUrl)
+        return NextResponse.redirect(new URL('/?error=' + encodeURIComponent("You are Unauthenticated"), request.url))
     }
     const adminApi = process.env.ADMIN_INTERNAL_URL ?? process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL
     const dashboardApi = process.env.DASHBOARD_INTERNAL_API ?? process.env.NEXT_PUBLIC_DASHBOARD_API
@@ -90,7 +89,7 @@ export async function proxy(request: NextRequest) {
             const data = await response.json()
             return NextResponse.redirect(new URL('/?error=' + encodeURIComponent(data.message), request.url))
         }
-        return NextResponse.redirect(homeUrl)
+        return NextResponse.redirect(new URL('/?error=' + encodeURIComponent("You are Unauthorized"), request.url))
     } catch {
         if (isAuthPath || isAdminLoginPath)
             return NextResponse.next()

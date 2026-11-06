@@ -1,7 +1,7 @@
 import { getHomeData } from "@/lib/home";
 import PharmacyActions from "@/components/PharmacyActions";
 import Errortoast from "@/components/ErrorToast";
-import { inter, poppins } from "./fonts";
+import { inter, poppins } from "../fonts";
 
 export default async function Home() {
     const { userRole, pharmacyRequest, pharmacyCount, listedProducts } = await getHomeData();

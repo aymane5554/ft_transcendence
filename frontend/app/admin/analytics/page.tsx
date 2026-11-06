@@ -155,7 +155,10 @@ export default function AnalyticsDashboard() {
                 socket.on('connect_error', onError)
                 socket.on('disconnect', onDisconnect)
                 socket.connect()
-            } catch {}
+            } catch {
+                set_toast('Something went wrong', 0)
+                router.push('/login-admin')
+            }
         }
         connectionInit()
         

@@ -13,8 +13,7 @@ const PORT = process.env.PORT_NOTIF || 4040;
 const app = express();
 app.use(
   cors({
-    origin:
-      process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
+    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
     credentials: true,
   }),
 );
@@ -23,16 +22,15 @@ app.use(express.json());
 app.use("/products", prodRouter);
 app.use("/notifications", NotifRouter);
 
-const startServer = async () => {
-  await redisClient.connect();
+const startServer = () => {
   const httpServer: Server = http.createServer(app);
   initSocket(httpServer);
   httpServer.listen(PORT, () => {
     console.log(`server is running on port: ${PORT}`);
   });
+  void redisClient.connect().catch((err) => {
+    console.error("failed to connect to redis: ", err);
+  });
 };
 
-startServer().catch((err) => {
-  console.log("Failed to start the server: ", err);
-  process.exit(1);
-});
+startServer();

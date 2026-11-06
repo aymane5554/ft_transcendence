@@ -57,6 +57,7 @@ export default function PharmaciesDashboard() {
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [sendMessageLoading, setSendMessageLoading] = useState<boolean>(false)
+    const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     const [pharmacyDelete, setPharmacyDelete] = useState<PharmaciesInterface | null>(null)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
@@ -88,15 +89,20 @@ export default function PharmaciesDashboard() {
 
     useEffect(() => {
         async function verifyToken() {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message, 0)
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const data = await response.json()
+                if (!response.ok) {
+                    set_toast(data.message, 0)
+                    router.push('/login-admin')
+                    return false
+                }
+                await fetchPharmacies()
+                return true
+            } catch {
+                set_toast('Something went wrong', 0)
                 router.push('/login-admin')
-                return false
             }
-            await fetchPharmacies()
-            return true
         }
         verifyToken()
     }, [debouncedSearch, page])
@@ -130,7 +136,7 @@ export default function PharmaciesDashboard() {
             setRejectOpen(false)
             setPharmacyOpen(null)
         } catch {
-
+            set_toast('Something went wrong', 0)
         } finally {
             setSendMessageLoading(false)
             setRejectMessage('')
@@ -155,7 +161,7 @@ export default function PharmaciesDashboard() {
             await fetchPharmacies()
             setPharmacyOpen(null)
         } catch {
-        
+            set_toast('Something went wrong', 0)
         } finally {
             setAcceptLoading(false)
         }
@@ -177,7 +183,7 @@ export default function PharmaciesDashboard() {
             }
             await fetchPharmacies()
         } catch {
-        
+            set_toast('Something went wrong', 0)
         } finally {
             setDeleteLoading(false)
         }
@@ -186,6 +192,7 @@ export default function PharmaciesDashboard() {
     async function fetchPharmacies() {
         try {
             setTableLoading(true)
+            setFiltersLoading(true)
             const params = new URLSearchParams()
             params.append('page', page.toString())
             params.append('orderby', orderby)
@@ -211,11 +218,13 @@ export default function PharmaciesDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
+            setFilterOpen(false)
         } catch {
-
+            set_toast('Something went wrong', 0)
         } finally {
             setTableLoading(false)
             setPageLoading(false)
+            setFiltersLoading(false)
         }
     }
 

@@ -7,8 +7,8 @@ export class ConversationClass {
   constructor(public id: string, public receiverId: string, public phId: string, public senderId: string, public name: string, public rating: number, public status: string, public image: string) {}
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
-const WS_BASE = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080';
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL;
 
 export default function Sidebar({ conversation, setConversation, status, setStatus, conversations, setConversations, news }: 
   { conversation: ConversationClass | null;

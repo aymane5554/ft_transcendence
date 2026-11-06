@@ -296,7 +296,6 @@ function TodayHoursPanel({
     weekday: "long",
     month: "long",
     day: "numeric",
-    timeZone: "Africa/Casablanca",
   }).format(new Date());
   const schedule = hours?.todayshedule;
   const guard = hours?.guard;

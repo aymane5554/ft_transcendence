@@ -112,15 +112,19 @@ function extractCoordinates(candidateUrl: string): [number, number] | null {
         url = decodeURIComponent(candidateUrl);
     } catch {}
 
+    let latitude: number;
+    let longitude: number;
+
     // Format: @latitude,longitude
     const atIndex = url.indexOf("@");
 
     if (atIndex !== -1) {
         const coordinates = url.slice(atIndex + 1).split(",");
-        const latitude = Number(coordinates[0]);
-        const longitude = Number(coordinates[1]);
 
-        if (Number.isFinite(latitude) && Number.isFinite(longitude))
+        latitude = Number(coordinates[0]);
+        longitude = Number(coordinates[1]);
+
+        if (coordinates[0]?.trim() && coordinates[1]?.trim())
             return [latitude, longitude];
     }
 
@@ -128,11 +132,14 @@ function extractCoordinates(candidateUrl: string): [number, number] | null {
     const latIndex = url.indexOf("!3d");
     const lonIndex = url.indexOf("!4d");
 
-    if (latIndex !== -1 && lonIndex !== -1) {
-        const latitude = Number(url.slice(latIndex + 3, lonIndex));
-        const longitude = Number(url.slice(lonIndex + 3).split("!")[0]);
+    if (latIndex !== -1 && lonIndex > latIndex) {
+        const latitudeText = url.slice(latIndex + 3, lonIndex);
+        const longitudeText = url.slice(lonIndex + 3).split("!")[0];
 
-        if (Number.isFinite(latitude) && Number.isFinite(longitude))
+        latitude = Number(latitudeText);
+        longitude = Number(longitudeText);
+
+        if (latitudeText.trim() && longitudeText.trim())
             return [latitude, longitude];
     }
 
@@ -142,16 +149,26 @@ function extractCoordinates(candidateUrl: string): [number, number] | null {
         const coordinates = parsedUrl.searchParams.get("q");
 
         if (coordinates) {
-            const [lat, lon] = coordinates.split(",");
-            const latitude = Number(lat);
-            const longitude = Number(lon);
+            const parts = coordinates.split(",");
 
-            if (Number.isFinite(latitude) && Number.isFinite(longitude))
+            latitude = Number(parts[0]);
+            longitude = Number(parts[1]);
+
+            if (parts.length === 2 && parts[0].trim() && parts[1].trim())
                 return [latitude, longitude];
         }
     } catch {}
 
     return null;
+}
+
+function isValidCoordinates(latitude: number, longitude: number): boolean {
+    return (
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        latitude >= -90 && latitude <= 90 &&
+        longitude >= -180 && longitude <= 180
+    );
 }
 
 
@@ -259,7 +276,7 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
 
     if (!name) errors.name = "Pharmacy name is required";
     if (!phone) errors.phone = "Phone number is required";
-    else if (!/^\+?[0-9\s\-()]{7,20}$/.test(phone)) errors.phone = "invalid phone number";
+    else if (!/^(?:0[567]\d{8}|\+212[567]\d{8})$/.test(phone)) errors.phone = "invalid phone number";
     if (!city) errors.city = "City is required";
     if (!region) errors.region = "Region is required";
     if (!rc)  errors.rc = "Rc is required";
@@ -313,6 +330,15 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
 
     const [latitude, longitude] = coordinates;
 
+    if (!isValidCoordinates(latitude, longitude))
+    {
+      return res.status(400).json({
+        message: "malformed Google maps link",
+        errors: {
+          link: "invalid cordinates",
+        },
+      });
+    }
 
 
     const pharmacy = await prisma.pharmacies.create({

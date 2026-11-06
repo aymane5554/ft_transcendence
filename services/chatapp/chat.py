@@ -52,11 +52,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
-    getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost"),
-    "https://localhost",
-    "http://localhost",
-    "http://localhost:3000",
-    "http://localhost:8080"
+    getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost")
 ]
 
 app.add_middleware(
@@ -238,7 +234,6 @@ async def authenticate(user: dict = Depends(login_required)):
 
 @app.get("/pending")
 async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSession = Depends(get_db), last_message_timestamp: str | None = None) ->list[MessageResponse]:
-    from sqlalchemy import or_
     user_uuid = parse_uuid(user["user_id"])
     user_id = str(user_uuid)
     last_message = None
