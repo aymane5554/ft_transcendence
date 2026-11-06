@@ -44,8 +44,8 @@ export default function twofaPage() {
 				return set_toast(data.message, 0)
 			set_toast(data.message, 1)
 			router.push('/admin/users')
-		} catch(error) {
-			console.log(error)
+        } catch {
+            set_toast('Something went wrong', 0)
 		}
 	}
 

@@ -44,8 +44,8 @@ export default function AdminLogin() {
                 return
             }
             router.push('/login-admin/2fa')
-        } catch(error) {
-            console.log(error)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setloading(false)
         }

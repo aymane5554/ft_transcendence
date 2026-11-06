@@ -10,7 +10,7 @@ import DropDown from "@/components/Dropdown"
 import { FaStaffSnake } from "react-icons/fa6";
 import { FaCircleNotch } from "react-icons/fa"
 
-export default function Onbroaring() {
+export default function Onbroarding() {
     
     const router = useRouter()
     const [phone_number, setphonenumber] = useState<string>('')
@@ -32,11 +32,16 @@ export default function Onbroaring() {
 
     useEffect(()=> {
         async function verify_token() {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
-            if (response.ok)
-                settokenstate('valid')
-            else
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
+                if (response.ok)
+                    settokenstate('valid')
+                else
+                    settokenstate('invalid')
+            } catch {
                 settokenstate('invalid')
+                set_toast("Somehing went wrong", 0)
+            }
         }
         verify_token()
     }, [])
@@ -57,7 +62,7 @@ export default function Onbroaring() {
     async function send_button_handler() {
         if (loading)
             return
-        if (!validate)
+        if (!validate())
             return
         try {
             setloading(true)
@@ -69,14 +74,14 @@ export default function Onbroaring() {
             })
             const data = await response.json()
             if (!response.ok) {
-                setloading(false)
                 set_toast(data.message, 0)
                 return
             }
-            setloading(false)
             set_toast(data.message, 1)
             router.push('/')
         } catch {
+            set_toast('Something went wrong', 0)
+        } finally {
             setloading(false)
         }
     }

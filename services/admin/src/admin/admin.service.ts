@@ -33,6 +33,14 @@ export class AdminService {
         } catch(error) {}
     }
 
+    private parseDate(value: string, fieldName: string): Date {
+        const date = new Date(value)
+        if (Number.isNaN(date.getTime())) {
+            throw new BadRequestException(`${fieldName} is not a valid date`)
+        }
+        return date
+    }
+
     async verifyTokenService(requestUser: PayloadInterface) {
         return {
             message: 'token is valid',
@@ -133,17 +141,21 @@ export class AdminService {
                 }
             }
             if (dto.startDate && dto.endDate) {
-                const startDate: Date = new Date(dto.startDate)
-                const endDate: Date = new Date(dto.endDate)
+                const startDate = this.parseDate(dto.startDate, 'Start date')
+                const endDate = this.parseDate(dto.endDate, 'End date')
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
                     throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
-            else if (dto.startDate)
-                whereFilters.created_at = { gte: new Date(dto.startDate) }
-            else if (dto.endDate)
-                whereFilters.created_at = { lte: new Date(dto.endDate) }
+            else if (dto.startDate) {
+                const startDate = this.parseDate(dto.startDate, 'Start date')
+                whereFilters.created_at = { gte: startDate }
+            }
+            else if (dto.endDate) {
+                const endDate = this.parseDate(dto.endDate, 'End date')
+                whereFilters.created_at = { lte: endDate }
+            }
             const [totalUsers, users] = await this.prisma.$transaction([
                 this.prisma.users.count({ where: whereFilters }),
                 this.prisma.users.findMany({
@@ -284,17 +296,21 @@ export class AdminService {
                 }
             }
             if (dto.startDate && dto.endDate) {
-                const startDate: Date = new Date(dto.startDate)
-                const endDate: Date = new Date(dto.endDate)
+                const startDate = this.parseDate(dto.startDate, 'Start date')
+                const endDate = this.parseDate(dto.endDate, 'End date')
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
                     throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
-            else if (dto.startDate)
-                whereFilters.created_at = { gte: new Date(dto.startDate) }
-            else if (dto.endDate)
-                whereFilters.created_at = { lte: new Date(dto.endDate) }
+            else if (dto.startDate) {
+                const startDate = this.parseDate(dto.startDate, 'Start date')
+                whereFilters.created_at = { gte: startDate }
+            }
+            else if (dto.endDate) {
+                const endDate = this.parseDate(dto.endDate, 'End date')
+                whereFilters.created_at = { lte: endDate }
+            }
             const [totalPharmacies, pharmacies] = await this.prisma.$transaction([
                 this.prisma.pharmacies.count({ where: whereFilters }),
                 this.prisma.pharmacies.findMany({

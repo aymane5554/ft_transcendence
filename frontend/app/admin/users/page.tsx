@@ -13,7 +13,6 @@ import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
-import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { FaLock } from "react-icons/fa";
 import { FaX } from "react-icons/fa6";
@@ -311,9 +310,7 @@ export default function UsersDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={async () => {
-                                    await fetchUsers()
-                                }}
+                                onClick={fetchUsers}
                                 className="flex items-center justify-center px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
