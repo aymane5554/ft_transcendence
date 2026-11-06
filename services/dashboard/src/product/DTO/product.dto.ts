@@ -28,6 +28,7 @@ export class products_dto
 
     @IsNumber()
     @IsNotEmpty()
+    @Matches(/^[0-9]+(?:\.[0-9]+)?$/)
     @Min(0)
     ppm_price!: number;
 
@@ -48,3 +49,4 @@ export class products_dto
     @IsString()
     tableau?: string | null;
 }
+
