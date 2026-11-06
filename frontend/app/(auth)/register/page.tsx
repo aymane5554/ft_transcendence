@@ -48,8 +48,110 @@ export default function Register() {
         verify_token()
     }, [])
 
+    function validate_name(name: string, flag: number) {
+        if (!name.trim()) {
+            if (!flag)
+                set_toast("First name is required", 0)
+            else
+                set_toast("Last name is required", 0)
+            return false
+        }
+        if (name.length > 20) {
+            if (!flag)
+                set_toast("First name must not exceed 20 characters", 0)
+            else
+                set_toast("Last name must not exceed 20 characters", 0)
+            return false
+        }
+        const name_regex = /^[a-zA-Z\s]+$/
+        if (!name_regex.test(name)) {
+            if (!flag)
+                set_toast("First name must contain only letters and spaces", 0)
+            else
+                set_toast("Last name must contain only letters and spaces", 0)
+            return false
+        }
+        return true
+    }
+
+    function validate_phone() {
+        if (!phone_number.trim()) {
+            set_toast("Phone number is required", 0)
+            return false
+        }
+        const phone_regex = /^\d{10}$/
+        if (!phone_regex.test(phone_number.trim())) {
+            set_toast("Phone number is not valid", 0)
+            return false
+        }
+        return true
+    }
+
+    function validate_email() {
+        if (!email.trim()) {
+            set_toast("Email is empty", 0)
+            return false
+        }
+        const email_regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/
+        if (!email_regex.test(email.trim())) {
+            set_toast("Invalid email", 0)
+            return false
+        }
+        return true
+    }
+
+    function validate_password() {
+        const PASSWORD_RULES = {
+            special:   /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/,
+            number:    /\d/,
+            uppercase: /[A-Z]/,
+            lowercase: /[a-z]/
+        }
+        if (password.length < 8) {
+            set_toast('Password must be at least 8 characters', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.special.test(password)) {
+            set_toast('Password must contain at least 1 special character', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.number.test(password)) {
+            set_toast('Password must contain at least 1 number', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.uppercase.test(password)) {
+            set_toast('Password must contain at least 1 uppercase letter', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.lowercase.test(password)) {
+            set_toast('Password must contain at least 1 lowercase letter', 0)
+            return false
+        }
+        return true
+    }
+
+    function validate() {
+        if (!validate_name(first_name, 0))
+            return false
+        if (!validate_name(last_name, 1))
+            return false
+        if (!validate_phone())
+            return false
+        if (!validate_email())
+            return false
+        if (!password.trim()) {
+            set_toast("Password is required", 0)
+            return false
+        }
+        if (!validate_password())
+            return false
+        return true
+    }
+
     async function register_handler() {
         if (loading)
+            return
+        if (!validate())
             return
         setloading(true)
         try {
@@ -57,7 +159,16 @@ export default function Register() {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ first_name, last_name, phone_number, email, role, password, region, city })
+                body: JSON.stringify({
+                    first_name: first_name.trim(),
+                    last_name: last_name.trim(),
+                    phone_number: phone_number.trim(),
+                    email: email.trim(),
+                    role,
+                    password,
+                    region,
+                    city
+                })
             })
             const data = await response.json()
             if (!response.ok) {
@@ -81,7 +192,6 @@ export default function Register() {
                 <p className="text-sm text-gray-500">Join Pharminfo to find or manage pharmacies easily.</p>
                 <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-col gap-1.5 w-full">
-                        {/* Name */}
                         <div className="flex gap-3 w-full">
                             <div className="flex flex-col gap-1.5 flex-1">
                                 <label className="text-sm font-bold text-gray-500">First Name</label>
@@ -108,7 +218,6 @@ export default function Register() {
                                 </div>
                             </div>
                         </div>
-                        {/* Phone number */}
                         <p className="text-sm font-bold text-gray-500">Phone Number</p>
                         <div className="relative flex items-center">
                             <FiPhone className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -139,7 +248,6 @@ export default function Register() {
                                 />
                             </div>
                         </div>
-                        {/* Role */}
                         <p className="text-sm font-bold text-gray-500">Create account as:</p>
                         <div className="flex items-center justify-center bg-gray-100 rounded-xl p-1 w-full">
                             <button
@@ -163,7 +271,6 @@ export default function Register() {
                                 Pharmacy
                             </button>
                         </div>
-                        {/* Email */}
                         <p className="text-sm font-bold text-gray-500">Email Address</p>
                         <div className="relative flex items-center">
                             <FiMail className="w-5 h-5 text-gray-400 absolute left-3" />
@@ -174,7 +281,6 @@ export default function Register() {
                                 onChange={(e) => {setemail(e.target.value)}}
                             />
                         </div>
-                        {/* Password */}
                         <p className="text-sm font-bold text-gray-500">Password</p>
                         <div className="relative flex items-center">
                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />

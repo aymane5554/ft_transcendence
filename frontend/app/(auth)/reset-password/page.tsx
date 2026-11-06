@@ -37,15 +37,57 @@ export default function ResetPassword() {
         check_token()
     }, [])
 
+    function validate_password() {
+        const PASSWORD_RULES = {
+            special:   /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/,
+            number:    /\d/,
+            uppercase: /[A-Z]/,
+            lowercase: /[a-z]/
+        }
+        if (password.length < 8) {
+            set_toast('Password must be at least 8 characters', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.special.test(password)) {
+            set_toast('Password must contain at least 1 special character', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.number.test(password)) {
+            set_toast('Password must contain at least 1 number', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.uppercase.test(password)) {
+            set_toast('Password must contain at least 1 uppercase letter', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.lowercase.test(password)) {
+            set_toast('Password must contain at least 1 lowercase letter', 0)
+            return false
+        }
+        return true
+    }
+
+    function validate() {
+        if (!password.trim()) {
+            set_toast("Password is required", 0)
+            return false
+        }
+        if (!validate_password())
+            return false
+        return true
+    }
+
     async function send_button_handler() {
         if (loading)
             return
-        setloading(true)
+        if (!validate())
+            return
         if (confirmedpassword !== password) {
             set_toast('password doens\'t match ', 0)
             setloading(false)
             return
         }
+        setloading(true)
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/reset-password`, {
                 method: 'PATCH',

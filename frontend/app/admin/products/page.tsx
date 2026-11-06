@@ -59,6 +59,7 @@ export default function ProductsDashboard() {
     const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
     const [addProductLoading, setAddProductLoading] = useState<boolean>(false)
+    const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     const [productDelete, setProductDelete] = useState<ProductsInterface | null>(null)
     const [productOpen, setProductOpen] = useState<ProductsInterface | null>(null)
@@ -96,9 +97,12 @@ export default function ProductsDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                fetchProducts()
+                await fetchProducts()
                 return true
-            } catch {}
+            } catch {
+                set_toast('Something went wrong', 0)
+                router.push('/login-admin')
+            }
         }
         verifyToken()
     }, [debouncedSearch, page])
@@ -143,8 +147,8 @@ export default function ProductsDashboard() {
             set_toast(data.message, 1)
             await fetchProducts()
             setProductOpen(null)
-        } catch(error) {
-            console.log(error)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setAcceptLoading(false)
         }
@@ -165,8 +169,8 @@ export default function ProductsDashboard() {
                 return
             }
             await fetchProducts()
-        } catch(error) {
-            console.log(error)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setDeleteLoading(false)
         }
@@ -217,7 +221,7 @@ export default function ProductsDashboard() {
             setAddProductOpen(false)
             await fetchProducts()
         } catch {
-
+            set_toast('Something went wrong', 0)
         } finally {
             setAddProductLoading(false)
         }
@@ -226,6 +230,7 @@ export default function ProductsDashboard() {
     async function fetchProducts() {
         try {
             setTableLoading(true)
+            setFiltersLoading(true)
             const params = new URLSearchParams()
             params.append('page', page.toString())
             if (search?.trim())
@@ -248,11 +253,13 @@ export default function ProductsDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-        } catch(error) {
-            console.log(error)
+            setFilterOpen(false)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setTableLoading(false)
             setPageLoading(false)
+            setFiltersLoading(false)
         }
     }
 
@@ -325,12 +332,17 @@ export default function ProductsDashboard() {
                             </button>
                             <button
                                 onClick={async () => {
-                                    setFilterOpen(false)
                                     await fetchProducts()
                                 }}
-                                className="px-5 py-2 text-l text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center px-5 py-2 text-l text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
+                                {
+                                    filtersLoading ?
+                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
+                                    :
+                                        <></>
+                                }
                             </button>
                         </div>
                     </div>

@@ -50,6 +50,7 @@ export default function UsersDashboard() {
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
     const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
+    const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
     const [debouncedSearch, setDebouncedSearch] = useState<string>('')
@@ -87,7 +88,10 @@ export default function UsersDashboard() {
                 setRequestUser(data.requestUser)
                 fetchUsers()
                 return true
-            } catch {}
+            } catch {
+                set_toast('Something went wrong', 0)
+                router.push('/login-admin')
+            }
         }
         verifyToken()
     }, [debouncedSearch, page])
@@ -124,8 +128,8 @@ export default function UsersDashboard() {
                 return
             }
             await fetchUsers()
-        } catch(error) {
-            console.log(error)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setDeleteLoading(false)
         }
@@ -146,8 +150,8 @@ export default function UsersDashboard() {
             }
             set_toast(data.message, 1)
             await fetchUsers()
-        } catch(error) {
-
+        } catch {
+            set_toast('Something went wrong', 0)
         }
     }
 
@@ -190,6 +194,7 @@ export default function UsersDashboard() {
     async function fetchUsers() {
         try {
             setTableLoading(true)
+            setFiltersLoading(true)
             const params = new URLSearchParams()
             params.append('page', page.toString())
             params.append('orderby', orderby)
@@ -211,11 +216,13 @@ export default function UsersDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-        } catch(error) {
-            console.log(error)
+            setFilterOpen(false)
+        } catch {
+            set_toast('Something went wrong', 0)
         } finally {
             setTableLoading(false)
             setPageLoading(false)
+            setFiltersLoading(false)
         }
     }
 
@@ -305,12 +312,17 @@ export default function UsersDashboard() {
                             </button>
                             <button
                                 onClick={async () => {
-                                    setFilterOpen(false)
                                     await fetchUsers()
                                 }}
-                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
+                                {
+                                    filtersLoading ?
+                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
+                                    :
+                                        <></>
+                                }
                             </button>
                         </div>
                     </div>

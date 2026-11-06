@@ -35,12 +35,10 @@ export class UserCleanService {
                     body: JSON.stringify({ userIds })
                 },
             )
-            if (response.ok) {
-                await this.prisma.users.deleteMany({
-                    where: { delete_at: { lte: now } }
-                })
-                await this.notifyAnalytics()
-            }
+            await this.prisma.users.deleteMany({
+                where: { delete_at: { lte: now } }
+            })
+            await this.notifyAnalytics()
         } catch(error) {
             console.log('[USER CRON ERROR]', error)
         }
