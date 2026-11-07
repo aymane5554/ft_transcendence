@@ -46,7 +46,6 @@ const validate_hours = (open: string, close: string,  label: string, day: number
 
 export default function Listing_products() {
     const [hours, setHours] = useState<DayHours[]>(initialHours);
-    // const [update, setUpdate] = useState(false);
     const [flag, setFlag] = useState<boolean>(false)
 
     function updateHour(idx: number, field: HourField, value: string) {
@@ -74,17 +73,17 @@ export default function Listing_products() {
 
             for (const day of data)
             {
-            const idx = updated.findIndex(e => e.day == day.day);
-            if (idx !== -1)
-            {
-                updated[idx] = {
-                ...updated[idx],
-                morning_open: day.morning_open && day.morning_open !== "--:--" ? day.morning_open : "",
-                morning_close: day.morning_close && day.morning_close !== "--:--" ? day.morning_close : "",
-                evening_open: day.evening_open && day.evening_open !== "--:--" ? day.evening_open : "",
-                evening_close: day.evening_close && day.evening_close !== "--:--" ? day.evening_close : "",
+                const idx = updated.findIndex(e => e.day == day.day);
+                if (idx !== -1)
+                {
+                    updated[idx] = {
+                    ...updated[idx],
+                    morning_open: day.morning_open ? day.morning_open : "",
+                    morning_close: day.morning_close ? day.morning_close : "",
+                    evening_open: day.evening_open ? day.evening_open : "",
+                    evening_close: day.evening_close ? day.evening_close : "",
+                    }
                 }
-            }
             }
 
             setHours(updated);
@@ -102,16 +101,13 @@ export default function Listing_products() {
     const submitData = async () => {
         try
         {
-        let hasEmpty = false;
-        for (const hour of hours) {
-            if (!hour.morning_open || hour.morning_open === "--:--" ||
-                !hour.morning_close || hour.morning_close === "--:--" ||
-                !hour.evening_open || hour.evening_open === "--:--" ||
-                !hour.evening_close || hour.evening_close === "--:--") {
-            hasEmpty = true;
-            break;
+            let hasEmpty = false;
+            for (const hour of hours) {
+                if (!hour.morning_open || !hour.morning_close || !hour.evening_open || !hour.evening_close) {
+                    hasEmpty = true;
+                    break;
+                }
             }
-        }
 
         if (hasEmpty)
         {
@@ -176,14 +172,14 @@ export default function Listing_products() {
                                         type="time"
                                         value={h.morning_open}
                                         onChange={(e) => updateHour(idx, "morning_open", e.target.value)}
-                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.morning_open === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
+                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && !h.morning_open) ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                                     />
                                     <span className="text-[#6F7A72] text-xs">–</span>
                                     <input
                                         type="time"
                                         value={h.morning_close}
                                         onChange={(e) => updateHour(idx, "morning_close", e.target.value)}
-                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.morning_close === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
+                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && !h.morning_close) ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                                     />
                                     </div>
                                 </div>
@@ -196,14 +192,14 @@ export default function Listing_products() {
                                         type="time"
                                         value={h.evening_open}
                                         onChange={(e) => updateHour(idx, "evening_open", e.target.value)}
-                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.evening_open === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
+                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && !h.evening_open) ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                                     />
                                     <span className="text-[#6F7A72] text-xs">–</span>
                                     <input
                                         type="time"
                                         value={h.evening_close}
                                         onChange={(e) => updateHour(idx, "evening_close", e.target.value)}
-                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && h.evening_close === "--:--") ? 'border-red-500' : 'border-[#BEC9C1]'}`}
+                                        className={`w-full border rounded-lg px-2 py-1 text-sm ${(flag && !h.evening_close) ? 'border-red-500' : 'border-[#BEC9C1]'}`}
                                     />
                                     </div>
                                 </div>

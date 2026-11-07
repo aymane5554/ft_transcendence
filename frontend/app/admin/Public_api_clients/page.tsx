@@ -4,14 +4,11 @@ import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
 import '@/app/globals.css'
-import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "@/tools/fonts"
-import "react-datepicker/dist/react-datepicker.css"
 import { TbTrash } from "react-icons/tb";
 import { MdLockReset } from "react-icons/md";
 import { set_toast } from "@/utils/toast";
 import { AdminsPageSkeleton } from "@/components/skeletons";
-import { useRouter } from 'next/navigation';
 import ConfirmationModal from "@/components/Deleteconfirmemodal"
 import { FiUser, FiMail, FiPlus } from "react-icons/fi";
 import { toast } from "@/components/ui/toast";
@@ -35,7 +32,6 @@ export default function Public_api_Dashboard() {
     const [tableLoading, setTableLoading] = useState<boolean>(false)
     const [fullname, setFullname] = useState<string>('')
     const [email, setEmail] = useState<string>('')
-
     const [submiting, setSubmiting] = useState<boolean>(false)
 
     useEffect(() => { fetchclients() }, [])
@@ -109,7 +105,7 @@ export default function Public_api_Dashboard() {
 
             if (!response.ok) {
                 const data = await response.json()
-                reject(data.message ?? "Somthing Went Wrong");
+                reject("Somthing Went Wrong");
                 return
             }
             resolve(true);
@@ -177,7 +173,7 @@ export default function Public_api_Dashboard() {
                                     ))
                                 :
                                     <tr>
-                                        <td colSpan={7} className="h-30 text-center align-middle text-gray-600">
+                                        <td colSpan={4} className="h-30 text-center align-middle text-gray-600">
                                             No Public Api Clients found
                                         </td>
                                     </tr>
