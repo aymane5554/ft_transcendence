@@ -148,8 +148,6 @@ CREATE TABLE blacklisted_tokens(
     expires_at TIMESTAMPTZ NOT NULL
 );
 
-CREATE INDEX indexed_blacklisted_tokens ON blacklisted_tokens(token);
-
 CREATE TABLE product_watchers (
     id      UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,

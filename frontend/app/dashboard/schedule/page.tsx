@@ -25,10 +25,10 @@ const dayNames = [
 
 const initialHours: DayHours[] = dayNames.map((day, idx) => ({
   day: idx,
-  morning_open: "--:--",
-  morning_close: "--:--",
-  evening_open:"--:--",
-  evening_close: "--:--",
+  morning_open: "",
+  morning_close: "",
+  evening_open: "",
+  evening_close: "",
 }));
 
 const formatTime = (time: string): Date => {
@@ -64,10 +64,11 @@ export default function Listing_products() {
 
         if (!response.ok)
         {
-            set_toast(data.error.message, 0);
+            const msg = data?.error?.message ?? data?.message ?? "Something went wrong!";
+            set_toast(Array.isArray(msg) ? msg[0] : msg, 0);
             return;
         }
-        if (data.length)
+        if (Array.isArray(data) && data.length)
         {
             const updated = [...initialHours];
 
@@ -78,10 +79,10 @@ export default function Listing_products() {
             {
                 updated[idx] = {
                 ...updated[idx],
-                morning_open: day.morning_open,
-                morning_close: day.morning_close,
-                evening_open: day.evening_open,
-                evening_close: day.evening_close,
+                morning_open: day.morning_open && day.morning_open !== "--:--" ? day.morning_open : "",
+                morning_close: day.morning_close && day.morning_close !== "--:--" ? day.morning_close : "",
+                evening_open: day.evening_open && day.evening_open !== "--:--" ? day.evening_open : "",
+                evening_close: day.evening_close && day.evening_close !== "--:--" ? day.evening_close : "",
                 }
             }
             }
@@ -91,7 +92,6 @@ export default function Listing_products() {
         }catch (err: any)
         {
             set_toast("somthing went wrong!", 0);
-            console.log(err.message);
         }
     }
 
@@ -104,8 +104,10 @@ export default function Listing_products() {
         {
         let hasEmpty = false;
         for (const hour of hours) {
-            if (hour.morning_open === "--:--" || hour.morning_close === "--:--" ||
-                hour.evening_open === "--:--" || hour.evening_close === "--:--") {
+            if (!hour.morning_open || hour.morning_open === "--:--" ||
+                !hour.morning_close || hour.morning_close === "--:--" ||
+                !hour.evening_open || hour.evening_open === "--:--" ||
+                !hour.evening_close || hour.evening_close === "--:--") {
             hasEmpty = true;
             break;
             }
@@ -137,14 +139,14 @@ export default function Listing_products() {
         if (!submit.ok)
         {
             const json = await submit.json();
-            set_toast(json.message ?? 'Somthing Went Wrong', 0);
+            const msg = json?.error?.message ?? json?.message ?? 'Somthing Went Wrong';
+            set_toast(Array.isArray(msg) ? msg[0] : msg, 0);
             return ;
         }
 
             set_toast('Working Hours Has Been Updated Succefuly', 1);
         }catch (err:any)
         {
-        console.log(err.message);
             set_toast("failed to update Hours, please try again", 0);
         }
     }

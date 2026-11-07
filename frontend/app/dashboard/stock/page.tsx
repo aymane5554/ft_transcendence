@@ -89,7 +89,6 @@ export default function Listing_products() {
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);
-            console.log(err.message);
         }
     }
 
@@ -133,7 +132,6 @@ export default function Listing_products() {
         }catch(err: any)
         {
             set_toast("Somthing Went Wrong", 0);
-            console.log(err.message);
         }
     };
 
@@ -150,7 +148,6 @@ export default function Listing_products() {
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
-            console.log(err.message);
         }
     }
 
@@ -169,7 +166,6 @@ export default function Listing_products() {
         }catch (err: any)
         {
             set_toast("Somthing Went Wrong", 0);
-            console.log(err.message);
         }
     };
 
