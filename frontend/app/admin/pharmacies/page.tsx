@@ -93,7 +93,7 @@ export default function PharmaciesDashboard() {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const data = await response.json()
                 if (!response.ok) {
-                    set_toast(data.message, 0)
+                    set_toast(data.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
@@ -128,7 +128,7 @@ export default function PharmaciesDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -154,7 +154,7 @@ export default function PharmaciesDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -178,7 +178,7 @@ export default function PharmaciesDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             await fetchPharmacies()
@@ -207,11 +207,11 @@ export default function PharmaciesDashboard() {
             if (startDate)
                 params.append('startDate', new Date(startDate).toISOString())
             if (endDate)
-                params.append('startDate', new Date(startDate).toISOString())
+                params.append('endDate', new Date(endDate).toISOString())
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setPharmacies(data.pharmacies)
@@ -311,7 +311,8 @@ export default function PharmaciesDashboard() {
                         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
                             <button 
                                 onClick={() => {
-                                    setStatus("")
+                                    setStatus("All status")
+                                    setRegion("All regions")
                                     setStartDate("")
                                     setEndDate("")
                                     setOrederby("desc")
@@ -321,13 +322,16 @@ export default function PharmaciesDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={async () => {
-                                    setFilterOpen(false)
-                                    await fetchPharmacies()
-                                }}
+                                onClick={fetchPharmacies}
                                 className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
+                                {
+                                    filtersLoading ?
+                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
+                                    :
+                                        <></>
+                                }
                             </button>
                         </div>
                     </div>

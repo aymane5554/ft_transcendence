@@ -28,6 +28,10 @@ export class AuthService {
 
     async registerUsersService(dto: registerDto) {
         try {
+            dto.first_name = dto.first_name.trim()
+            dto.last_name = dto.last_name.trim()
+            dto.email = dto.email.trim()
+            dto.phone_number = dto.phone_number.trim()
             const hashed_password: string = await bcrypt.hash(dto.password, 10)
             const user: users = await this.prisma.users.create({ data: {
                 first_name: dto.first_name,
@@ -51,6 +55,7 @@ export class AuthService {
 
     async loginUsersService(dto: loginDto, response: Response) {
         try {
+            dto.email = dto.email.trim()
             let user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
                 throw new UnauthorizedException('Email or password incorrect')
@@ -140,6 +145,7 @@ export class AuthService {
 
     async forgetPasswordService(dto: forgotPasswordDto) {
         try {
+            dto.email = dto.email.trim()
             const user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user)
                 return { message: 'Verify link was sent to your email successfully' }
@@ -205,12 +211,13 @@ export class AuthService {
                         data: {
                             email: google_user.email,
                             first_name: google_user.first_name,
-                            last_name: google_user.last_name
+                            last_name: google_user.last_name ? google_user.last_name : null
                         }
                     })
                     const onbroading_payload = {
                         temporary_user_id : temporary_user.user_id,
-                        purpose: 'onbroading'
+                        purpose: 'onbroading',
+                        has_last_name: google_user.last_name ? true : false
                     }
                     const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
                     response.cookie('onbroading_token', onbroading_token, { maxAge: 10 * 60 * 1000 })
@@ -223,7 +230,8 @@ export class AuthService {
                             throw new InternalServerErrorException('Something went wrong, try again later')
                         const onbroading_payload = {
                             temporary_user_id : temporary_user.user_id,
-                            purpose: 'onbroading'
+                            purpose: 'onbroading',
+                            has_last_name: google_user.last_name ? true : false
                         }
                         const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
                         response.cookie('onbroading_token', onbroading_token, { maxAge: 10 * 60 * 1000 })
@@ -257,16 +265,22 @@ export class AuthService {
     }
 
     async updateGoogleUserService(dto: updateGoogleUserDto, request_user: OnboardingPayloadInterface, onbroading_token: string, response: Response) {
-        if (!onbroading_token)
-            throw new UnauthorizedException('Onboarding session expired. Please sign up with Google again.')
         try {
+            if (!request_user.has_last_name)
+                dto.last_name = dto.last_name!.trim()
+            dto.phone_number = dto.phone_number.trim()
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: request_user.temporary_user_id } })
             if (!temporary_user)
-                throw new InternalServerErrorException('Something went wrong, try again later1')
+                throw new InternalServerErrorException('Something went wrong, try again later')
+            if (!temporary_user.last_name && !dto.last_name)
+                throw new BadRequestException("Last name required")
+            if (!temporary_user.last_name)
+                dto.last_name = dto.last_name!.trim()
+            dto.phone_number = dto.phone_number.trim()
             const user = await this.prisma.users.create({
                 data: {
                     first_name: temporary_user.first_name,
-                    last_name: temporary_user.last_name,
+                    last_name: temporary_user.last_name ? temporary_user.last_name : dto.last_name!,
                     email: temporary_user.email,
                     region: dto.region,
                     city: dto.city,

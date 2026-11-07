@@ -27,18 +27,22 @@ export default function ResetPassword() {
                 settokenstatus('invalid')
                 return
             }
-            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-reset-password-token?token=${token}`)
-            if (!response.ok) {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-reset-password-token?token=${token}`)
+                if (!response.ok) {
+                    settokenstatus('invalid')
+                    return
+                }
+            } catch {
                 settokenstatus('invalid')
-                return
+                set_toast("Somehing went wrong", 0)
             }
-            settokenstatus('valid')
         }
         check_token()
     }, [])
 
     function validate_password() {
-        const PASSWORD_RULES = {
+        const password_rules = {
             special:   /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/,
             number:    /\d/,
             uppercase: /[A-Z]/,
@@ -48,19 +52,19 @@ export default function ResetPassword() {
             set_toast('Password must be at least 8 characters', 0)
             return false
         }
-        if (!PASSWORD_RULES.special.test(password)) {
+        if (!password_rules.special.test(password)) {
             set_toast('Password must contain at least 1 special character', 0)
             return false
         }
-        if (!PASSWORD_RULES.number.test(password)) {
+        if (!password_rules.number.test(password)) {
             set_toast('Password must contain at least 1 number', 0)
             return false
         }
-        if (!PASSWORD_RULES.uppercase.test(password)) {
+        if (!password_rules.uppercase.test(password)) {
             set_toast('Password must contain at least 1 uppercase letter', 0)
             return false
         }
-        if (!PASSWORD_RULES.lowercase.test(password)) {
+        if (!password_rules.lowercase.test(password)) {
             set_toast('Password must contain at least 1 lowercase letter', 0)
             return false
         }
@@ -96,13 +100,13 @@ export default function ResetPassword() {
             })
             const data = await response.json()
             if (!response.ok) {
-                setloading(false)
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
-            setloading(false)
             setpasswordreseted(true)
         } catch {
+            set_toast('Something went wrong', 0)
+        } finally {
             setloading(false)
         }
     }

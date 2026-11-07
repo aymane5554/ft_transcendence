@@ -11,9 +11,6 @@ export class loginDto {
 }
 
 export class code2faDto {
-    @Matches(/^[0-9]+$/, { message: 'Code must contain digits only' })
-    @MinLength(6, { message: 'Code must be at least 6 digits long' })
-    @MaxLength(6, { message: 'Code must not exceed 6 digits' })
     @IsString({ message: 'Code must be a string' })
     @IsNotEmpty({ message: 'Code is required' })
     code!: string

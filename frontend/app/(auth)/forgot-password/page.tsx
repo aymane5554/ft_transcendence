@@ -52,15 +52,15 @@ export default function ForgotPassword() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
-                setloading(false)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setloading(false)
             setsent(true)
-        } catch(error) {
+        } catch {
+            set_toast('Something went wrong', 0)
+        } finally {
             setloading(false)
-            console.log(error)
         }
     }
 

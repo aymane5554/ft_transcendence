@@ -15,7 +15,6 @@ import { FaX } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa";
 import { ProductPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
-import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { MdOutlineAdd } from "react-icons/md";
 
@@ -93,7 +92,7 @@ export default function ProductsDashboard() {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const data = await response.json()
                 if (!response.ok) {
-                    set_toast(data.message, 0)
+                    set_toast(data.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
@@ -141,7 +140,7 @@ export default function ProductsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -165,7 +164,7 @@ export default function ProductsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             await fetchProducts()
@@ -213,7 +212,7 @@ export default function ProductsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -246,7 +245,7 @@ export default function ProductsDashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/products?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setProducts(data.products)
@@ -325,15 +324,15 @@ export default function ProductsDashboard() {
                                 onClick={() => {
                                     setVerify("None")
                                     setIsReimbursable("None")
+                                    setPpmStartPrice("")
+                                    setPpmEndPrice("")
                                 }}
                                 className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
                             >
                                 Reset filters
                             </button>
                             <button
-                                onClick={async () => {
-                                    await fetchProducts()
-                                }}
+                                onClick={fetchProducts}
                                 className="flex items-center justify-center px-5 py-2 text-l text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters

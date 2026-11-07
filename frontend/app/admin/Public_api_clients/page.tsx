@@ -84,13 +84,13 @@ export default function Public_api_Dashboard() {
                 set_toast(data.message ?? "Somthing Went Wrong", 0)
                 return
             }
+            setFullname("");
+            setEmail("");
             return
-        } catch(error) {
+        } catch {
             set_toast("Somthing Went Wrong", 0);
         }finally{
             await fetchclients();
-            setFullname("");
-            setEmail("");
             setSubmiting(false);
         }
     }

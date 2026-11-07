@@ -17,13 +17,18 @@ export default function twofaPage() {
 
 	useEffect(() => {
 		async function verifyTokens() {
-			const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
-			if (firstResponse.ok)
-				return router.push('/')
-			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
-			if (!secondResponse.ok)
-				return router.push('/login')
-			settokenstatus('valid')
+			try {
+				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
+				if (firstResponse.ok)
+					return router.push('/')
+				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
+				if (!secondResponse.ok)
+					return router.push('/login')
+				settokenstatus('valid')
+            } catch {
+                set_toast("Somehing went wrong", 0)
+				router.push('/login')
+            }
 		}
 		verifyTokens();
 	}, [])
@@ -38,11 +43,11 @@ export default function twofaPage() {
 			})
 			const data = await response.json()
 			if (!response.ok)
-				return set_toast(data.message, 0)
+				return set_toast(data.message ?? "Something went wrong", 0)
 			set_toast(data.message, 1)
 			router.push('/')
-		} catch(error) {
-			console.log(error)
+		} catch {
+			set_toast('Something went wrong', 0)
 		}
 	}
 

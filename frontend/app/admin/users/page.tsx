@@ -13,7 +13,6 @@ import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
 import DropDown from "@/components/Dropdown";
-import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { FaLock } from "react-icons/fa";
 import { FaX } from "react-icons/fa6";
@@ -81,7 +80,7 @@ export default function UsersDashboard() {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const data = await response.json()
                 if (!response.ok) {
-                    set_toast(data.message, 0)
+                    set_toast(data.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
@@ -124,7 +123,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             await fetchUsers()
@@ -145,7 +144,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -177,7 +176,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -209,7 +208,7 @@ export default function UsersDashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setUsers(data.users)
@@ -311,9 +310,7 @@ export default function UsersDashboard() {
                                 Reset filters
                             </button>
                             <button
-                                onClick={async () => {
-                                    await fetchUsers()
-                                }}
+                                onClick={fetchUsers}
                                 className="flex items-center justify-center px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters

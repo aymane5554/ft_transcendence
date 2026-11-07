@@ -63,7 +63,7 @@ export default function Register() {
                 set_toast("Last name must not exceed 20 characters", 0)
             return false
         }
-        const name_regex = /^[a-zA-Z\s]+$/
+        const name_regex = /^\p{L}+(?:[ -]\p{L}+)*$/u
         if (!name_regex.test(name)) {
             if (!flag)
                 set_toast("First name must contain only letters and spaces", 0)
@@ -111,20 +111,20 @@ export default function Register() {
             set_toast('Password must be at least 8 characters', 0)
             return false
         }
-        if (!PASSWORD_RULES.special.test(password)) {
-            set_toast('Password must contain at least 1 special character', 0)
-            return false
-        }
-        if (!PASSWORD_RULES.number.test(password)) {
-            set_toast('Password must contain at least 1 number', 0)
+        if (!PASSWORD_RULES.lowercase.test(password)) {
+            set_toast('Password must contain at least 1 lowercase letter', 0)
             return false
         }
         if (!PASSWORD_RULES.uppercase.test(password)) {
             set_toast('Password must contain at least 1 uppercase letter', 0)
             return false
         }
-        if (!PASSWORD_RULES.lowercase.test(password)) {
-            set_toast('Password must contain at least 1 lowercase letter', 0)
+        if (!PASSWORD_RULES.number.test(password)) {
+            set_toast('Password must contain at least 1 number', 0)
+            return false
+        }
+        if (!PASSWORD_RULES.special.test(password)) {
+            set_toast('Password must contain at least 1 special character', 0)
             return false
         }
         return true
@@ -172,14 +172,15 @@ export default function Register() {
             })
             const data = await response.json()
             if (!response.ok) {
-                setloading(false)
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setloading(false)
             set_toast(data.message, 1)
             router.push('/login')
         } catch {
+            set_toast('Something went wrong', 0)
+        } finally {
             setloading(false)
         }
     }

@@ -1,14 +1,14 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn } from 'class-validator';
+import { IsString, IsEmail, IsNotEmpty, MinLength, MaxLength, Matches, IsIn, IsOptional } from 'class-validator';
 import { role } from '@prisma/client'
 
 export class registerDto {
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'First name must contain only letters and spaces' })
+    @Matches(/^\p{L}+(?:[ -]\p{L}+)*$/u, { message: 'First name must contain only letters and spaces' })
     @MaxLength(20, { message: 'First name must not exceed 20 characters' })
     @IsString({ message: 'First name must be a string' })
     @IsNotEmpty({ message: 'First name is required' })
     first_name!: string
 
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'Last name must contain only letters and spaces' })
+    @Matches(/^\p{L}+(?:[ -]\p{L}+)*$/u, { message: 'Last name must contain only letters and spaces' })
     @MaxLength(20, { message: 'Last name must not exceed 20 characters' })
     @IsString({ message: 'Last name must be a string' })
     @IsNotEmpty({ message: 'Last name is required' })
@@ -87,7 +87,7 @@ export class updateGoogleUserDto {
     @IsString({ message: 'Region must be a string' })
     @IsNotEmpty({ message: 'Region is required' })
     region!: string
-    
+
     @IsString({ message: 'City must be a string' })
     @IsNotEmpty({ message: 'City is required' })
     city!: string
@@ -95,12 +95,15 @@ export class updateGoogleUserDto {
     @IsIn(['client', 'pharmacy'], { message: 'Role must be client or pharmacy only' })
     @IsNotEmpty({ message: 'Role is required' })
     role!: role
+
+    @Matches(/^\p{L}+(?:[ -]\p{L}+)*$/u, { message: 'Last name must contain only letters and spaces' })
+    @MaxLength(20, { message: 'Last name must not exceed 20 characters' })
+    @IsString({ message: 'Last name must be a string' })
+    @IsOptional()
+    last_name?: string
 }
 
 export class code2faDto {
-    @Matches(/^[0-9]+$/, { message: 'Code must contain digits only' })
-    @MinLength(6, { message: 'Code must be at least 6 digits long' })
-    @MaxLength(6, { message: 'Code must not exceed 6 digits' })
     @IsString({ message: 'Code must be a string' })
     @IsNotEmpty({ message: 'Code is required' })
     code!: string

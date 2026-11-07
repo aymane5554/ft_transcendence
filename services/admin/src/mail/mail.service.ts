@@ -16,7 +16,7 @@ export class MailService {
 
     async send2faCodeEmail(recipient: string, code: string) {
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Two Factor Authenticate Code',
             html: `
@@ -68,7 +68,7 @@ export class MailService {
     }
     async sendAcceptEmail(recipient: string) {
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Your pharmacy had been accepted',
             html: `
@@ -104,7 +104,7 @@ export class MailService {
     async sendRejectEmail(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Your pharmacy had been Rejected',
             html: `
@@ -141,7 +141,7 @@ export class MailService {
     async send_deletion_notife_Email(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Your Deletion Request',
             html: `
@@ -176,25 +176,25 @@ export class MailService {
 
     async sendDataExport(to: string, pdf: Buffer) {
         await this.mailer.sendMail({
-        from: `"PHARMINFO" <${process.env.SMTP_USER}>`,
-        to,
-        subject: 'Your personal data export',
-        text: 'Hello,\n\nAs requested, your personal data export is attached.',
-        html: '<p>Hello,</p><p>As requested, your personal data export is attached.</p>',
-        attachments: [
-            {
-                filename: 'my-data.pdf',
-                content: pdf,
-                contentType: 'application/pdf',
-            },
-        ],
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
+            to,
+            subject: 'Your personal data export',
+            text: 'Hello,\n\nAs requested, your personal data export is attached.',
+            html: '<p>Hello,</p><p>As requested, your personal data export is attached.</p>',
+            attachments: [
+                {
+                    filename: 'my-data.pdf',
+                    content: pdf,
+                    contentType: 'application/pdf',
+                },
+            ],
         });
     }
 
-        async send_public_api_token(recipient: string, message: string | undefined) {
+    async send_public_api_token(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Your Public Api Access',
             html: `
@@ -226,10 +226,10 @@ export class MailService {
             `
         })
     }
-        async send_reset_public_api_token(recipient: string, message: string | undefined) {
+    async send_reset_public_api_token(recipient: string, message: string | undefined) {
         const formattedMessage = message?.replace(/\n/g, '<br>');
         await this.mailer.sendMail({
-            from: 'PHARMINFO <contact@transcendence.com>',
+            from: `"PHARMINFO" <${process.env.MAIL_USER}>`,
             to: recipient,
             subject: 'Your Reset Request of Public Api Access',
             html: `
