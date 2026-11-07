@@ -85,7 +85,6 @@ export default function ProfileSetting({
         1,
       );
     } catch (error) {
-      console.log(error);
       set_toast("Unable to connect to the server.", 0);
     }
   };

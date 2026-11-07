@@ -78,7 +78,6 @@ export default function PublicPharmacyProfile() {
 
         setPharmacy(await res.json());
       } catch (err) {
-        console.log(err);
         setHasError(true);
       } finally {
         setIsLoading(false);

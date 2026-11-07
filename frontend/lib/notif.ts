@@ -12,7 +12,6 @@ export async function getSubscriptionState(listedProductId: string) {
     }
     return data;
   } catch (error) {
-    console.log(error);
     set_toast("notif server error", 0);
   }
 }
@@ -32,7 +31,6 @@ export async function subscribe(listedProductId: string) {
     }
     return data;
   } catch (error) {
-    console.log(error);
     set_toast("notif sub server error", 0);
   }
 }
