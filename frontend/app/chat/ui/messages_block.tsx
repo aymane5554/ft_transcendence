@@ -6,10 +6,10 @@ import { Message } from "./conversation";
 import  MessageComponent  from "./message";
 import { addMessage, ChatDB, getConvPrevMessages } from "../lib/libcache";
 import { IDBPDatabase } from "idb/build/entry.js";
-import { DashRing } from "./upload_ui";
 import { Uploads } from "./conversation";
 import { set_toast } from "@/utils/toast";
 import type { ChatUser } from "../page";
+import { LoaderCircle } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL;
@@ -204,7 +204,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
         {
-            (isLoading) ? (<div className="flex justify-center items-center h-fit"><DashRing /></div>) : (<></>)
+            (isLoading) ? (<div className="flex justify-center items-center h-fit"><LoaderCircle className="animate-spin" size={24} /></div>) : (<></>)
         }
         {messages.get(conversation.id)?.map((message, index) => {
             return (

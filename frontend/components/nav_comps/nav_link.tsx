@@ -16,7 +16,7 @@ export default function NavLink({
     className?: string,
 }) {
     return (
-        <Link href={link} className={`${className} block`} onClick={onClick}>
+        <Link href={link} className={`${className} block`} onClick={onClick} prefetch={false}>
             <motion.div
                 whileHover={{ scale: 1.10, x: 4 }}
                 whileTap={{ scale: 0.97 }}

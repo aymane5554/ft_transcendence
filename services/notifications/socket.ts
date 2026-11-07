@@ -6,7 +6,6 @@ import fs from "fs";
 import prisma from "./prisma";
 import { redisClient } from "./redis";
 
-let pubkey = fs.readFileSync("/usr/keys/public-key.pem", "utf-8");
 let io: Server | null = null;
 
 interface payloadtype extends jwt.JwtPayload {
@@ -18,8 +17,7 @@ interface payloadtype extends jwt.JwtPayload {
 export function initSocket(s: httpServer) {
   io = new Server(s, {
     cors: {
-      origin:
-        process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
+      origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
       credentials: true,
     },
   });
@@ -41,6 +39,9 @@ export function initSocket(s: httpServer) {
     }
 
     try {
+      const pubkey_path = process.env.PUBLIC_KEY_EXPRESS;
+      if (!pubkey_path) return next(new Error("public key not found"));
+      const pubkey = fs.readFileSync(pubkey_path, "utf-8");
       const payload = jwt.verify(token, pubkey, {
         algorithms: ["RS256"],
       }) as payloadtype;

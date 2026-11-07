@@ -24,7 +24,7 @@ type PopUpProps = {
 const inputBase =
   "w-full rounded-xl border border-[var(--borders)] bg-white px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2 focus:ring-emerald-100";
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
-const phonePattern = /^\+?[0-9\s().-]+$/;
+const phonePattern =/^\d{10}$/;
 const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PopUp({
@@ -216,7 +216,7 @@ export default function PopUp({
                 type="tel"
                 value={values.phone}
                 onChange={(event) => updateField("phone", event.target.value)}
-                placeholder="+212 676767919"
+                placeholder="0676767919"
               />
               {errors.phone && <FieldError message={errors.phone} />}
             </Field>

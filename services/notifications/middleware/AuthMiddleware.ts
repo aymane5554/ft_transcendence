@@ -22,7 +22,9 @@ export default async function AuthMiddleware(
   res: Response,
   next: NextFunction,
 ) {
-  const pubkey = fs.readFileSync("/usr/keys/public-key.pem", "utf-8");
+  const pubkey_path = process.env.PUBLIC_KEY_EXPRESS;
+  if (!pubkey_path) return res.status(500).json({ message: "no public key" });
+  const pubkey = fs.readFileSync(pubkey_path, "utf-8");
   const token = req.cookies.access_token;
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" });

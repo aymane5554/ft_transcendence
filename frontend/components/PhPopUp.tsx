@@ -36,7 +36,7 @@ const inputBase =
   "w-full rounded-xl border border-(--borders) bg-white px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2 focus:ring-emerald-100";
 const readOnlyInput =
   "w-full cursor-not-allowed rounded-xl border border-(--borders) bg-slate-100 px-4 py-3 text-sm text-(--text-caption) outline-none";
-const phonePattern = /^\+?[0-9\s().-]+$/;
+const phonePattern = /^\d{10}$/;
 const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PhPopUp({
@@ -64,7 +64,7 @@ export default function PhPopUp({
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [initialValues, onClose, open]);
+  }, [initialValues, onClose]);
 
   useEffect(() => {
     const nextCities = moroccoRegions.get(region) ?? [];
@@ -78,8 +78,6 @@ export default function PhPopUp({
         : { ...currentValues, city: nextCities[0] ?? "" },
     );
   }, [region]);
-
-  if (!open) return null;
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

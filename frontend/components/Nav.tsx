@@ -115,7 +115,7 @@ function ProfileState() {
       }
       router.push("/login");
     } catch {
-      console.log("error while trying to logout");
+      set_toast("error while trying to logout", 0);
     }
   }
   if (!userState) return null;

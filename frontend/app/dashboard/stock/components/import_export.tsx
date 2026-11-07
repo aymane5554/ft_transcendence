@@ -117,7 +117,6 @@ export default function Exportimportstock({
         if (!importreq.ok)
         {
           const res = await importreq.json();
-          console.log(res);
           set_toast(res.error.message || 'Couldn\'t Import Your File', 0);
           return;
         }

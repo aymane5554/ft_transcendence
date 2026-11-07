@@ -4,7 +4,7 @@ import { z, ZodError } from "zod";
 import prisma from "../prisma";
 
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
-const phonePattern = /^\+?[0-9\s().-]+$/;
+const phonePattern = /^\d{10}$/;
 
 export default async function updateUser(req: AuthRequest, res: Response) {
   const uid = req.user?.id;
@@ -17,7 +17,7 @@ export default async function updateUser(req: AuthRequest, res: Response) {
     last_name: z.string().min(1).max(50).optional(),
     city: z.string().min(1).max(50).optional(),
     region: z.string().min(1).max(50).optional(),
-    phone: z.string().min(8).max(15).optional(),
+    phone: z.string().min(10).max(10).optional(),
   });
 
   try {

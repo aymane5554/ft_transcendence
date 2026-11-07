@@ -4,7 +4,7 @@ import prisma from "../prisma";
 import z, { ZodError } from "zod";
 
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
-const phonePattern = /^\+?[0-9\s().-]+$/;
+const phonePattern = /^\d{10}$/;
 
 export default async function updatePharmacy(
   req: EnhancedRequest,
@@ -13,7 +13,7 @@ export default async function updatePharmacy(
   const p_id = req.pharmacy?.p_id;
   const updatedPharma = z.object({
     name: z.string().min(1).max(100).optional(),
-    phone: z.string().min(8).max(15).optional(),
+    phone: z.string().min(10).max(10).optional(),
     city: z.string().min(1).max(50).optional(),
     region: z.string().min(1).max(50).optional(),
     latitude: z.number().min(-90).max(90).optional(),

@@ -27,9 +27,8 @@ export class products_dto
     manufacturer!: string;
 
     @IsNumber()
-    @IsNotEmpty()
-    @Matches(/^[0-9]+(?:\.[0-9]+)?$/)
     @Min(0)
+    @IsNotEmpty()
     ppm_price!: number;
 
     @IsOptional()
