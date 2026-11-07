@@ -156,11 +156,11 @@ export default function ProfileSetting({
     );
 
     if (!res.ok) {
-      throw new Error("Failed To Send Request, Please Try Again Later");
+      throw new Error(`Request failed with status ${res.status}`);
     }
 
-    return "Your Request Has Been Sent, Please Check Your Email";
-  };
+    return true;
+};
 
   const handlePasswordSubmit = async (
     event: React.SubmitEvent<HTMLFormElement>,
@@ -366,11 +366,15 @@ export default function ProfileSetting({
             icon={<Download size={18} />}
             label="Request my data"
             onClick={() => {
-              toast.promise(request_data(), {
-                loading: "Loading...",
-                success: (message) => message,
-                error: "Something Went Wrong",
-              });
+             toast.promise(request_data(), {
+                  loading: "Sending request...",
+                  success: "Your request has been sent. Please check your email.",
+                  error: (err) =>
+                    err instanceof Error
+                      ? err.message
+                      : "Failed to send request, please try again later.",
+                })
+                .catch(() => {});
             }}
           />
           <button

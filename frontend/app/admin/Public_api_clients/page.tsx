@@ -46,13 +46,12 @@ export default function Public_api_Dashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/public_api_clients`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Somthing Went Wrong", 0);
                 return
             }
-            console.log(data);
             setClients(data)
-        } catch(error) {
-            console.log(error)
+        } catch {
+            set_toast("Somthing Went Wrong", 0);
         } finally {
             setTableLoading(false)
             setPageLoading(false)
@@ -67,11 +66,11 @@ export default function Public_api_Dashboard() {
             });
             const data = await response.json();
             if (!response.ok) {
-                set_toast(data.message, 0);
+                set_toast(data.message ?? "Somthing Went Wrong", 0);
                 return
             }
             await fetchclients();
-        } catch(error) {
+        } catch {
             set_toast("Somthing Went Wrong", 0);
         }
     }
@@ -86,7 +85,7 @@ export default function Public_api_Dashboard() {
             })
             if (!response.ok) {
                 const data = await response.json()
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Somthing Went Wrong", 0)
                 return
             }
             return
@@ -110,7 +109,7 @@ export default function Public_api_Dashboard() {
 
             if (!response.ok) {
                 const data = await response.json()
-                reject(data.message);
+                reject(data.message ?? "Somthing Went Wrong");
                 return
             }
             resolve(true);
@@ -167,7 +166,7 @@ export default function Public_api_Dashboard() {
                                                         loading: "Reseting Token...",
                                                         success: `New Token Has Been Issused To ${client.full_name}`,
                                                         error: (err) => err,
-                                                    });
+                                                    }).catch(() => {});
                                                 }}
                                                 disabled={reseting}
                                                 >{reseting ? <ImBlocked />: <MdLockReset /> }</button>
