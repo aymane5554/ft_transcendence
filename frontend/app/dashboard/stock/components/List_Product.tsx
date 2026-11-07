@@ -507,6 +507,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             Cancel
           </button>
           <button
+            type='button'
             onClick={handleSubmit}
             disabled={submitting}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}

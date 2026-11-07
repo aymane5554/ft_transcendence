@@ -385,7 +385,7 @@ erDiagram
 | Feature | Description | Team Member(s) |
 | :--- | :--- | :--- |
 | **Authentication & OAuth 2.0** | Email/password signup & login, Google OAuth 2.0 login, multi-step pharmacy onboarding, RS256 JWT cookies, and token blacklisting on logout. | *Tibarike* |
-| **Two-Factor Authentication (2FA)** | Email OTP verification for `admin`/`superadmin` accounts and optional 2FA toggle for users, backed by Redis TTL keys and Nodemailer. | *Tibatike* |
+| **Two-Factor Authentication (2FA)** | Email OTP verification for `admin`/`superadmin` accounts and optional 2FA toggle for users, backed by Redis TTL keys and Nodemailer. | *Tibarike* |
 | **Interactive Pharmacy & Guard Map** | Mapcn(MapLibre GL) map displaying nearby pharmacies, *pharmacies de garde* (`JOUR`, `NUIT`, `24_HEURES`), custom markers, and region/city/radius filters. | *Ihamani* |
 | **Medication Search Engine** | Search medications by commercial name, DCI/category, reimbursement status, and geographical proximity to pharmacies that have them in stock. | *oessoufi* |
 | **Pharmacy Inventory & Bulk Import/Export** | Pharmacist dashboard to list/unlist medications, update stock quantities with debounced inputs, bulk delete, and import/export stock via CSV or Excel. | *Ihamani* |
@@ -426,7 +426,7 @@ erDiagram
 | 2 | Search & Navigation | **Advanced search** (Multi-criteria filters, sorting, geospatial proximity & pagination) | 1 | *oessoufi, Ihamani* |
 | 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0 remote authentication) | 1 | *Tibarike* |
 | 4 | Security | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
-| 5 | Web / Mobile | **PWA** (Progressive Web App manifest & installable experience) | 1 | *oessoufi* |
+| 5 | Web / Compatibility | **Support for additional browsers** (Full compatibility across Google Chrome, Mozilla Firefox & Brave) | 1 | *All the team* |
 | 6 | Privacy | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani, Khoukouj* |
 | 7 | Real-Time / Alerts | **Notification system** (Stock-alert subscribers & real-time back-in-stock push notifications) | 1 | *Khoukouj* |
 | 8 | Data Management | **Data export/import** (Bulk CSV & Excel stock import/export and analytics CSV export) | 1 | *Ihamani, Tibarike* |
@@ -481,9 +481,17 @@ erDiagram
    - *Justification*: Protects sensitive administrative and user accounts with a second verification factor upon login.
    - *Implementation*: Implemented in `services/auth` using time-limited 6-digit OTP codes stored in Redis and delivered via SMTP (`nodemailer`), mandatory for `admin`/`superadmin` accounts and configurable for standard users.
 
-5. **PWA — Progressive Web App (1 pt)**:
-   - *Justification*: Allows patients to install PharmInfo on mobile and desktop devices for quick access when searching for urgent medications or *pharmacies de garde*.
-   - *Implementation*: Configured in `frontend/` with web app manifest metadata, icons, and mobile-first responsive layouts.
+5. **Support for Additional Browsers (1 pt)**:
+   - *Justification*: Patients and pharmacists access healthcare platforms from diverse environments and browser engines (Blink and Gecko), requiring consistent UI/UX and feature parity across browsers.
+   - *Implementation*: Tested and verified across **Google Chrome**, **Mozilla Firefox**, and **Brave**:
+     - **Single-Origin Reverse Proxy (`Nginx` HTTPS)**: Routing all frontend pages, REST APIs (`/api/*`), and WebSockets (`wss://`) through a single origin (`https://localhost:3000`) ensures `access_token` and `refresh_token` cookies are treated as first-party cookies, avoiding third-party cookie blocking in **Firefox Enhanced Tracking Protection (ETP)** and **Brave Shields**.
+     - **Cross-Browser Styling & Components**: Built with **Tailwind CSS v4** (`@tailwindcss/postcss`), standard Flexbox/Grid layouts, and accessible UI primitives (`@base-ui/react`, `react-aria-components`, `react-datepicker`) for consistent rendering across Chrome, Brave, and Mozilla Firefox.
+     - **Standardized Web APIs**: Uses standard `WebSocket`, `Socket.IO`, `IndexedDB` (`idb` with graceful network fallback), and `WebGL2` (`maplibre-gl`) APIs.
+   - *Documented Browser-Specific Limitations*:
+     - **Self-Signed TLS Certificate Store**: Because development uses a self-signed certificate on `https://localhost:3000`, browsers maintain independent certificate stores (e.g., Mozilla Firefox uses its own NSS store while Chrome and Brave use the shared NSS/OS store); users must accept the self-signed certificate prompt in each browser before `wss://` WebSocket connections can establish.
+     - **Geolocation on Mozilla Firefox (Linux)**: `navigator.geolocation` in Firefox on Linux relies on the OS `geoclue` service; if disabled on the host machine or blocked by the user, the application gracefully falls back to default/manual region and city selection.
+     - **Native `<input type="time">` Locale Formatting**: While time values are stored and transmitted strictly in 24-hour `HH:mm` format, native browser time inputs visually display 12-hour (`AM/PM`) or 24-hour format depending on the browser's configured display locale.
+     - **IndexedDB in Strict Private Windows**: In Firefox Private Browsing or Brave Private Windows where persistent `IndexedDB` storage is restricted, the chat module automatically catches the storage exception and falls back to fetching messages directly from the backend API.
 
 6. **GDPR Compliance (1 pt)**:
    - *Justification*: Ensures users retain full ownership and control over their personal data in compliance with privacy regulations.
@@ -529,6 +537,6 @@ erDiagram
 - **shadcn compenents**: [https://ui.shadcn.com](https://ui.shadcn.com);
 
 ### How AI Was Used in This Project
-In accordance with the 42 curriculum guidelines, AI tools were used as an assistive pair-programming and research aid in the following areas:
+In accordance with the 42 curriculum guidelines, AI tools were used in the following areas:
 - **Documentation (`README.md`)**:
-   - Assisted in structuring the project documentation, generating the Mermaid Entity-Relationship diagram from [`db/init.sql`](file:///home/nero/repos/42/ft_transcendence/db/init.sql), and helping in formating and grammar errors.
+   - Assisted in structuring the project documentation, generating the Mermaid Entity-Relationship diagram from db.init and helping in formating and grammar errors.
