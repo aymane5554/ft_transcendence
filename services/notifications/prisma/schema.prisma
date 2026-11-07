@@ -212,6 +212,11 @@ model users_storage {
   users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 }
 
+model orphan_files {
+  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path String
+}
+
 enum guard_type {
   JOUR
   NUIT
