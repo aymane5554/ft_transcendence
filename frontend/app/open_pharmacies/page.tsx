@@ -113,12 +113,10 @@ export default function open_pharmacies()
             }
 
             const json : data = await res.json();
-            console.log(json.data);
 
             setPharmacies(json.data);
         }catch(err: any)
         {
-            console.log(err.message);
             set_toast('somthing went Wrong', 0);
         }
         finally{
