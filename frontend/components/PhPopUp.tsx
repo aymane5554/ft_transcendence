@@ -64,7 +64,7 @@ export default function PhPopUp({
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [initialValues, onClose, open]);
+  }, [initialValues, onClose]);
 
   useEffect(() => {
     const nextCities = moroccoRegions.get(region) ?? [];
@@ -78,8 +78,6 @@ export default function PhPopUp({
         : { ...currentValues, city: nextCities[0] ?? "" },
     );
   }, [region]);
-
-  if (!open) return null;
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

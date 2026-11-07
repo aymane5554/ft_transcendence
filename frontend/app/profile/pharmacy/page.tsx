@@ -398,7 +398,7 @@ function SectionHeader({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2 text-(--primary)">
       {icon}
-      <h2 className="text-xl font-semibold text-(--text-(--tertiary)) sm:text-2xl">
+      <h2 className="text-xl font-semibold text-(--tertiary) sm:text-2xl">
         {title}
       </h2>
     </div>
