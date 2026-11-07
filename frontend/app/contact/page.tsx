@@ -1,5 +1,12 @@
 import { FiMail, FiPhone } from "react-icons/fi";
 import { inter, poppins } from "@/app/fonts";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact PharmInfo",
+  description:
+    "Contact the PharmInfo team for help finding medicines or using our platform.",
+};
 
 export default function ContactPage() {
   return (
@@ -13,7 +20,8 @@ export default function ContactPage() {
           How can we help?
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-slate-600">
-          Whether you need help finding a medicine or have a question about PHARMINFO, reach out and our team will get back to you.
+          Whether you need help finding a medicine or have a question about
+          PHARMINFO, reach out and our team will get back to you.
         </p>
 
         <div className="mx-auto mt-10 grid max-w-xl gap-4 sm:grid-cols-2">

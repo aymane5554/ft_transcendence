@@ -8,11 +8,14 @@ import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "PHARMINFO",
-  description: "PHARMINFO",
+  title: {
+    default: "PharmInfo - Find Medicines and Pharmacies",
+    template: "%s | PharmInfo",
+  },
+  description: "Find medicines, check pharmacy availability, and locate nearby pharmacies with PharmInfo.",
   icons: "/logo.png",
 };
 
@@ -22,12 +25,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("h-full", "antialiased", "font-sans", inter.variable)}>
+    <html
+      lang="en"
+      className={cn("h-full", "antialiased", "font-sans", inter.variable)}
+    >
       <body className="h-screen max-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Nav />
-        <Suspense>
-          {children}
-        </Suspense>
+        <Suspense>{children}</Suspense>
         <Footer />
         <Toaster />
       </body>
