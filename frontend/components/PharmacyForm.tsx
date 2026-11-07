@@ -147,9 +147,11 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
 
         if (!name) 
             errors.name = "Pharmacy name is required";
+        else if (!/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name))
+            errors.name = "Invalid name";
         if (!phone)
             errors.phone = "Phone number is required";
-        else if (!/^(?:0[567]\d{8}|\+212[567]\d{8})$/.test(phone)) 
+        else if (!/^\d{10}$/.test(phone)) 
             errors.phone = "invalid phone number"
         if (!selectedCity)
             errors.city = "City is required"

@@ -27,7 +27,7 @@ declare global {
 
 app.use(
   cors({
-    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
+    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
     credentials: true,
   }),
 );

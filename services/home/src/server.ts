@@ -42,7 +42,7 @@ const PORT = 3002;
 
 app.use(
   cors({
-    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || "http://localhost:3000",
+    origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL ,
     credentials: true,
   }),
 );
@@ -275,8 +275,9 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
     const errors: Record<string, string> = {};
 
     if (!name) errors.name = "Pharmacy name is required";
+    else if (/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) errors.name = "Invalid name";
     if (!phone) errors.phone = "Phone number is required";
-    else if (!/^(?:0[567]\d{8}|\+212[567]\d{8})$/.test(phone)) errors.phone = "invalid phone number";
+    else if (!/^\d{10}$/.test(phone)) errors.phone = "invalid phone number";
     if (!city) errors.city = "City is required";
     if (!region) errors.region = "Region is required";
     if (!rc)  errors.rc = "Rc is required";
