@@ -42,17 +42,7 @@ export class AuthController {
 	verify2faCode(@Body() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
 		return this.authService.verify2faCodeService(dto, request_user, token_2fa, response)
 	}
-
-	@Get('/verify-onbroading-token')
-	@UseGuards(OnbroadingJWTGuard)
-	vrifyOnbroadingToken() { return { message: 'token valid' } }
-
-	@Patch('/onbroading')
-	@UseGuards(OnbroadingJWTGuard)
-	updateGoogleUser(@Body() dto: updateGoogleUserDto, @OnbroadingUserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
-		return this.authService.updateGoogleUserService(dto, request_user, onbroading_token, response)
-	}
-
+	
 	@Post('/forgot-password')
 	@UseGuards(ThrottlerGuard)
 	forgetPassword(@Body() dto:forgotPasswordDto) {
@@ -77,6 +67,19 @@ export class AuthController {
 	@UseGuards(AuthGuard('google'))
 	googleAuthCallback(@GoogleUserGmailDecorator() google_user: GooglePayloadInterface, @Res() response: Response) {
 		return this.authService.googleAuthCallbackService(google_user, response)
+	}
+
+	@Get('/verify-onbroading-token')
+	@UseGuards(OnbroadingJWTGuard)
+	vrifyOnbroadingToken(@OnbroadingUserDecorator() request_user: OnboardingPayloadInterface) {
+		console.log(request_user)
+		return { message: 'token valid', request_user }
+	}
+	
+	@Patch('/onbroading')
+	@UseGuards(OnbroadingJWTGuard)
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @OnbroadingUserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
+		return this.authService.updateGoogleUserService(dto, request_user, onbroading_token, response)
 	}
 
 	@Get('/logout')

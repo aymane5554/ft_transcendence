@@ -11,8 +11,6 @@ model blacklisted_tokens {
   token_id   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   token      String   @unique @db.VarChar
   expires_at DateTime @db.Timestamptz(6)
-
-  @@index([token], map: "indexed_blacklisted_tokens")
 }
 
 model conversations {
@@ -75,7 +73,7 @@ model pharmacies {
   status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
   listed_products         listed_products[]
-  files                   files?                    @relation(fields: [ph_avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  files                   files?                    @relation(fields: [ph_avatar_id], references: [id], onUpdate: NoAction)
   users                   users?                    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   pharmacy_guards         pharmacy_guards[]
   pharmacy_standard_hours pharmacy_standard_hours[]
@@ -124,10 +122,10 @@ model products {
 }
 
 model temporary_users {
-  user_id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  first_name String @db.VarChar
-  last_name  String @db.VarChar
-  email      String @unique @db.VarChar
+  user_id    String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  first_name String  @db.VarChar
+  last_name  String? @db.VarChar
+  email      String  @unique @db.VarChar
 }
 
 model users {
@@ -157,7 +155,7 @@ model users {
   notifications                              notifications[]
   pharmacies                                 pharmacies?
   product_watchers                           product_watchers[]
-  files_users_avatar_idTofiles               files?             @relation("users_avatar_idTofiles", fields: [avatar_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  files_users_avatar_idTofiles               files?             @relation("users_avatar_idTofiles", fields: [avatar_id], references: [id], onUpdate: NoAction)
   users_storage                              users_storage?
 }
 
@@ -168,7 +166,7 @@ model notifications {
   lpr_id          String?          @db.Uuid
   is_read         Boolean          @default(false)
   created_at      DateTime         @default(now()) @db.Timestamptz(6)
-  listed_products listed_products? @relation(fields: [lpr_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  listed_products listed_products? @relation(fields: [lpr_id], references: [id], onUpdate: NoAction)
   users           users            @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 }
 
@@ -186,6 +184,7 @@ model publicapi_clients {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   full_name  String    @db.VarChar
   token      String    @unique @db.VarChar
+  email      String    @unique @db.VarChar
   created_at DateTime? @default(now()) @db.Timestamptz(6)
 }
 
@@ -209,6 +208,11 @@ model users_storage {
   user_id      String  @id @db.Uuid
   storage_used BigInt? @default(0)
   users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model orphan_files {
+  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path String
 }
 
 enum guard_type {

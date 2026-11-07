@@ -100,7 +100,7 @@ export default function ResetPassword() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setpasswordreseted(true)

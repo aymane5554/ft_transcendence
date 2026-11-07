@@ -80,7 +80,7 @@ export default function UsersDashboard() {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const data = await response.json()
                 if (!response.ok) {
-                    set_toast(data.message, 0)
+                    set_toast(data.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
@@ -123,7 +123,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             await fetchUsers()
@@ -144,7 +144,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -176,7 +176,7 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -208,7 +208,7 @@ export default function UsersDashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setUsers(data.users)

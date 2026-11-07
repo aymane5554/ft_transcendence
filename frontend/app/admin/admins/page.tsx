@@ -97,12 +97,11 @@ export default function AdminsDashboard() {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const data = await response.json()
                 if (!response.ok) {
-                    set_toast(data.message, 0)
+                    set_toast(data.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
                 setRequestUser(data.requestUser)
-                console.log(data.requestUser)
                 fetchAdmins()
                 return true
             } catch {
@@ -204,7 +203,7 @@ export default function AdminsDashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admins?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             setAdmins(data.admins)
@@ -227,7 +226,7 @@ export default function AdminsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -249,7 +248,7 @@ export default function AdminsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -287,7 +286,7 @@ export default function AdminsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -323,7 +322,7 @@ export default function AdminsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)
@@ -374,7 +373,7 @@ export default function AdminsDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             set_toast(data.message, 1)

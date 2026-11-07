@@ -61,7 +61,7 @@ export default function Login() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message, 0)
+                set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
             data.enable_2fa ? router.push('/login/2fa') : router.push('/')

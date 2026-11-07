@@ -1,7 +1,7 @@
 CREATE TABLE temporary_users (
     user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     first_name VARCHAR NOT NULL,
-    last_name VARCHAR NOT NULL,
+    last_name VARCHAR,
     email VARCHAR UNIQUE NOT NULL
 );
 

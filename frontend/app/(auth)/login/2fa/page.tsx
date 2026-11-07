@@ -43,7 +43,7 @@ export default function twofaPage() {
 			})
 			const data = await response.json()
 			if (!response.ok)
-				return set_toast(data.message, 0)
+				return set_toast(data.message ?? "Something went wrong", 0)
 			set_toast(data.message, 1)
 			router.push('/')
 		} catch {

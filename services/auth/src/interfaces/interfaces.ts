@@ -9,6 +9,7 @@ export interface PayloadInterface {
 export interface OnboardingPayloadInterface {
     temporary_user_id : string,
     purpose: string,
+    has_last_name: boolean,
     iat: number,
     exp: number
 }
