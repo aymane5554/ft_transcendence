@@ -276,7 +276,7 @@ app.post("/api/pharmacies", authMiddleware, requireAuth, async (req: Request, re
     const errors: Record<string, string> = {};
 
     if (!name) errors.name = "Pharmacy name is required";
-    else if (/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) errors.name = "Invalid name";
+    else if (!/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) errors.name = "Invalid name";
     if (!phone) errors.phone = "Phone number is required";
     else if (!/^\d{10}$/.test(phone)) errors.phone = "invalid phone number";
     if (!city) errors.city = "City is required";
