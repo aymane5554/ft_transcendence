@@ -1,11 +1,50 @@
-import { getHomeData } from "@/lib/home";
+"use client"
 import PharmacyActions from "@/components/PharmacyActions";
 import Errortoast from "@/components/ErrorToast";
 import { inter, poppins } from "../fonts";
+import { useState, useEffect } from "react";
+import { set_toast } from "@/utils/toast";
 
-export default async function Home() {
-    const { userRole, pharmacyRequest, pharmacyCount, listedProducts } = await getHomeData();
+type HomeData = {
+    userRole: string | null;
+    pharmacyRequest: "pending" | "accepted" | null;
+    pharmacyCount: number;
+    listedProducts: number;
+};
 
+const fallback: HomeData = {
+    userRole: null,
+    pharmacyRequest: null,
+    pharmacyCount: 0,
+    listedProducts: 0,
+};
+
+export default function Home() {
+
+    const [homeData, setHomeData] = useState<HomeData>(fallback);
+
+    useEffect(() => {
+        async function fetchHomeData() {
+            try {
+                
+                const res = await fetch(`${process.env.NEXT_PUBLIC_HOME_BACKEND}/api/home`, {
+                    credentials: "include",
+                    cache: "no-store",
+                });
+
+                const response = await res.json();
+
+                if (!res.ok) {
+                    set_toast("Something went wrong", 0);
+                    return;
+                }
+                setHomeData(response);
+            } catch {
+                set_toast("Something went wrong", 0);
+            }
+        }
+        fetchHomeData();
+    }, []);
     return (
         <>
             <Errortoast />
@@ -27,9 +66,9 @@ export default async function Home() {
                         </p>
                     </div>
 
-                    {userRole === "pharmacy" && (
+                    {homeData.userRole === "pharmacy" && (
                         <div className="max-w-xl">
-                            <PharmacyActions pharmacyRequest={pharmacyRequest} />
+                            <PharmacyActions pharmacyRequest={homeData.pharmacyRequest} />
                         </div>
                     )}
                 </div>
@@ -102,12 +141,12 @@ export default async function Home() {
                             label: "Round-the-clock availability",
                         },
                         {
-                            value: pharmacyCount,
+                            value: homeData.pharmacyCount,
                             icon: "storefront",
                             label: "Verified local pharmacies",
                         },
                         {
-                            value: listedProducts,
+                            value: homeData.listedProducts,
                             icon: "pill",
                             label: "Listed Medicaments",
                         }
