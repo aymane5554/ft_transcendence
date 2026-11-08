@@ -10,6 +10,7 @@ import { ThrottlerGuard } from '@nestjs/throttler'
 import { GoogleUserGmailDecorator, OnbroadingUserDecorator, UserDecorator } from '../decoratores/user.decorator';
 import type { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
+import { GoogleGuard } from '../guards/google.guard'
 
 @Controller('auth')
 export class AuthController {
@@ -64,7 +65,7 @@ export class AuthController {
 	googleAuth() {}
 
 	@Get('/google/callback')
-	@UseGuards(AuthGuard('google'))
+	@UseGuards(GoogleGuard)
 	googleAuthCallback(@GoogleUserGmailDecorator() google_user: GooglePayloadInterface, @Res() response: Response) {
 		return this.authService.googleAuthCallbackService(google_user, response)
 	}
@@ -75,7 +76,7 @@ export class AuthController {
 		console.log(request_user)
 		return { message: 'token valid', request_user }
 	}
-	
+
 	@Patch('/onbroading')
 	@UseGuards(OnbroadingJWTGuard)
 	updateGoogleUser(@Body() dto: updateGoogleUserDto, @OnbroadingUserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {

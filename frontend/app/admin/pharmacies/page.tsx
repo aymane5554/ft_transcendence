@@ -63,7 +63,6 @@ export default function PharmaciesDashboard() {
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [pharmacyOpen, setPharmacyOpen] = useState<PharmaciesInterface | null>(null)
     const [rejectOpen, setRejectOpen] = useState<boolean>(false)
-    const [pictureOpen, setPictureOpen] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
     const [debouncedSearch, setDebouncedSearch] = useState<string>('')
@@ -189,6 +188,15 @@ export default function PharmaciesDashboard() {
         }
     }
 
+    function validateDate(date: string, label: string) {
+        const newDate = new Date(date)
+        if (Number.isNaN(newDate.getTime())) {
+            set_toast(`${label} is not a valid date`, 0)
+            return false
+        }
+        return true
+    }
+
     async function fetchPharmacies() {
         try {
             setTableLoading(true)
@@ -204,10 +212,16 @@ export default function PharmaciesDashboard() {
                 params.append('region', region)
             if (city !== 'All cities')
                 params.append('city', city)
-            if (startDate)
+            if (startDate) {
+                if (!validateDate(startDate, "Start date"))
+                    return
                 params.append('startDate', new Date(startDate).toISOString())
-            if (endDate)
+            }
+            if (endDate) {
+                if (!validateDate(endDate, "End date"))
+                    return
                 params.append('endDate', new Date(endDate).toISOString())
+            }
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
@@ -459,25 +473,6 @@ export default function PharmaciesDashboard() {
                                         <p>Accepted</p>
                                     </div>
                             }
-                        </div>
-                    </div>
-                </div>
-            )}
-            {pictureOpen && (
-                <div
-                    className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => { setPictureOpen(false) }}
-                >
-                    <div
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="flex flex-1 justify-center">
-                            <img
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDMyTP9Sn6zLhDCV4mAS8bs1qwgt-t3W5sojq63l_46y9cOIql3P6SSU56&s=10"
-                                alt="Pharmacy"
-                                className="w-full h-full object-cover rounded-lg cursor-pointer"
-                            />
                         </div>
                     </div>
                 </div>

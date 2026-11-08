@@ -112,27 +112,18 @@ export default function AdminsDashboard() {
         verifyToken()
     }, [selectedRole])
 
-    function validate_name(name: string, flag: number) {
+    function validate_name(name: string, label: string) {
         if (!name.trim()) {
-            if (!flag)
-                set_toast("First name is required", 0)
-            else
-                set_toast("Last name is required", 0)
+            set_toast(`${label} is required`, 0)
             return false
         }
         if (name.length > 20) {
-            if (!flag)
-                set_toast("First name must not exceed 20 characters", 0)
-            else
-                set_toast("Last name must not exceed 20 characters", 0)
+            set_toast(`${label} must not exceed 20 characters`, 0)
             return false
         }
         const name_regex = /^\p{L}+(?:[ -]\p{L}+)*$/u
         if (!name_regex.test(name)) {
-            if (!flag)
-                set_toast("First name must contain only letters and spaces", 0)
-            else
-                set_toast("Last name must contain only letters and spaces", 0)
+            set_toast(`${label} must contain only letters and spaces`, 0)
             return false
         }
         return true
@@ -337,9 +328,9 @@ export default function AdminsDashboard() {
     }
 
     function validate() {
-        if (!validate_name(firstName, 0))
+        if (!validate_name(firstName, "First name"))
             return false
-        if (!validate_name(lastName, 1))
+        if (!validate_name(lastName, "Last name"))
             return false
         if (!validate_phone())
             return false

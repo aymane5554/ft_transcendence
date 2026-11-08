@@ -33,6 +33,7 @@ export default function ResetPassword() {
                     settokenstatus('invalid')
                     return
                 }
+                settokenstatus('valid')
             } catch {
                 settokenstatus('invalid')
                 set_toast("Somehing went wrong", 0)
@@ -52,20 +53,20 @@ export default function ResetPassword() {
             set_toast('Password must be at least 8 characters', 0)
             return false
         }
-        if (!password_rules.special.test(password)) {
-            set_toast('Password must contain at least 1 special character', 0)
-            return false
-        }
-        if (!password_rules.number.test(password)) {
-            set_toast('Password must contain at least 1 number', 0)
+        if (!password_rules.lowercase.test(password)) {
+            set_toast('Password must contain at least 1 lowercase letter', 0)
             return false
         }
         if (!password_rules.uppercase.test(password)) {
             set_toast('Password must contain at least 1 uppercase letter', 0)
             return false
         }
-        if (!password_rules.lowercase.test(password)) {
-            set_toast('Password must contain at least 1 lowercase letter', 0)
+        if (!password_rules.number.test(password)) {
+            set_toast('Password must contain at least 1 number', 0)
+            return false
+        }
+        if (!password_rules.special.test(password)) {
+            set_toast('Password must contain at least 1 special character', 0)
             return false
         }
         return true
@@ -125,7 +126,7 @@ export default function ResetPassword() {
                 <div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-5 rounded-4xl md:border-2 border-gray-300 p-10 w-160 mb-10 sm:mb-0'>
                     <FiAlertCircle className="w-12 h-12 text-red-600" />
                     <h1 className={`text-xl font-bold text-(--tertiary) ${poppins.className}`}>Invalid or Expired Link</h1>
-                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Either the link has expired (links are only valid for 15 minutes) or the reset token is invalid.</p>
+                    <p className="text-sm text-gray-600">This password reset link is no longer valid. Either the link has expired (links are only valid for 10 minutes) or the reset token is invalid.</p>
                     <button 
                         onClick={() => router.push('/forgot-password')}
                         className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-colors cursor-pointer"
