@@ -9,7 +9,6 @@ type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
 
 
-
 type ProductApiResponse = {
     results: Medicament[];
     totalPages: number;
@@ -69,7 +68,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
             });
 
         if (response.ok) {
-            data = (await response.json()) as ProductApiResponse;
+            data = (await response.json());
         }
     } catch {
         data = { results: [], totalPages: 0};

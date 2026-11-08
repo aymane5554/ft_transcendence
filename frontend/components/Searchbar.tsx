@@ -21,24 +21,17 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
     const [results, setResults] = useState<Medicament[]>([]);
     const [displayBar, setDisplayBar] = useState(false);
 
-    const display_results = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchVal(event.target.value);
-        setDisplayBar(true);
-    };
-
     useEffect(() => {
         if (!searchVal.trim()) {
             setResults([]);
             setDisplayBar(false);
             return;
         }
-        const controller = new AbortController();
 
         const timer = setTimeout(async () => {
             try {
                 const response = await fetch(
                     `${process.env.NEXT_PUBLIC_SEARCH_API}/search?q=${encodeURIComponent(searchVal)}`,
-                    { signal: controller.signal }
                 );
                 const data: unknown = await response.json();
 
@@ -50,10 +43,9 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
                 }
                 setResults([]);
             }
-        }, 500);
+        }, 350);
         return () => {
             clearTimeout(timer);
-            controller.abort();
         };
     }, [searchVal]);
 
@@ -109,7 +101,10 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
                     name="search"
                     value={searchVal}
                     autoFocus={autoFocus}
-                    onChange={display_results}
+                    onChange={(event) => {
+                        setSearchVal(event.target.value);
+                        setDisplayBar(true);
+                    }}
                     onFocus={() => searchVal.trim() && setDisplayBar(true)}
                     placeholder="Search Medicaments.."
                     className="h-10 w-full rounded-[10px] border border-(--borders) bg-white py-2 pl-10 pr-3 text-sm text-primary outline-none placeholder:text-caption focus:border-(--primary) focus:ring-2 focus:ring-(--secondary)"

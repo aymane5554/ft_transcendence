@@ -22,11 +22,11 @@ export default function Results({
 
   return (
     <div className={inter.className}>
-      <div className="hidden md:flex justify-between">
-        <h1 className={`${poppins.className} text-2xl font-bold sm:text-3xl lg:text-4xl`}>
-          {search.length > 0 ? <>Results for {search}</> : <>All results</>}
+      <div className="hidden md:flex min-w-0 justify-between">
+        <h1 className={`${poppins.className} min-w-0 max-w-full text-2xl font-bold sm:text-3xl lg:text-4xl break-words`}>
+            {search.length > 0 ? <>Results for {search}</> : <>All results</>}
         </h1>
-      </div>
+    </div>
       <div className="p-3 flex flex-col gap-4 md:flex-row md:items-start">
         <FiltersDesktop />
 
