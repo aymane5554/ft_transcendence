@@ -37,10 +37,7 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
 
                 setResults(Array.isArray(data) ? (data as Medicament[]) : []);
                 setDisplayBar(true);
-            } catch (error) {
-                if (error instanceof DOMException && error.name === "AbortError") {
-                    return;
-                }
+            } catch  {
                 setResults([]);
             }
         }, 350);
