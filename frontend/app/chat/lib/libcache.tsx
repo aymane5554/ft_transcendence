@@ -18,17 +18,36 @@ export interface ChatDB extends DBSchema {
 
 export const db_init = async (): Promise<IDBPDatabase<ChatDB>> => {
   const openChatDb = () => openDB<ChatDB>('ft_transcendence', 2, {
-    upgrade(db, _oldVersion, _newVersion, transaction) {
-      const store = db.objectStoreNames.contains('messages')
-        ? transaction.objectStore('messages')
-        : db.createObjectStore('messages', { keyPath: 'id' });
-      if (!store.indexNames.contains('byTimestamp')) {
-        store.createIndex('byTimestamp', 'timestamp');
-      }
-      if (!store.indexNames.contains('byConversation')) {
-        store.createIndex('byConversation', ['conv_id', 'timestamp']);
-      }
+      upgrade(db, _oldVersion, _newVersion, transaction) {
+        let store;
+        
+        if (db.objectStoreNames.contains('messages')) {
+          store = transaction.objectStore('messages');
+        } else {
+          store =  db.createObjectStore('messages', { keyPath: 'id' });
+        }
+        
+        if (!store.indexNames.contains('byTimestamp')) {
+          store.createIndex('byTimestamp', 'timestamp');
+        }
+
+        if (!store.indexNames.contains('byConversation')) {
+          store.createIndex('byConversation', ['conv_id', 'timestamp']);
+        }
     },
+    blocked() {
+      set_toast("Chat cache is blocked", 0);
+    },
+    blocking() {
+      async function handleBlocking() {
+        await deleteDB('ft_transcendence');
+      }
+      handleBlocking();
+      set_toast("Chat cache is blocked", 0);
+    },
+    terminated() {
+      set_toast("Chat cache is terminated", 0);
+    }
   });
 
   try {
