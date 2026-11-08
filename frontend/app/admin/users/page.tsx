@@ -85,7 +85,7 @@ export default function UsersDashboard() {
                     return false
                 }
                 setRequestUser(data.requestUser)
-                fetchUsers()
+                await fetchUsers()
                 return true
             } catch {
                 set_toast('Something went wrong', 0)
@@ -190,6 +190,15 @@ export default function UsersDashboard() {
         }
     }
 
+    function validateDate(date: string, label: string) {
+        const newDate = new Date(date)
+        if (Number.isNaN(newDate.getTime())) {
+            set_toast(`${label} is not a valid date`, 0)
+            return false
+        }
+        return true
+    }
+
     async function fetchUsers() {
         try {
             setTableLoading(true)
@@ -201,10 +210,16 @@ export default function UsersDashboard() {
                 params.append('role', role)
             if (search?.trim())
                 params.append('search', search.trim())
-            if (startDate)
+            if (startDate) {
+                if (!validateDate(startDate, "Start date"))
+                    return
                 params.append('startDate', new Date(startDate).toISOString())
-            if (endDate)
+            }
+            if (endDate) {
+                if (!validateDate(endDate, "End date"))
+                    return
                 params.append('endDate', new Date(endDate).toISOString())
+            }
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok){

@@ -62,7 +62,6 @@ export default function ProductsDashboard() {
 
     const [productDelete, setProductDelete] = useState<ProductsInterface | null>(null)
     const [productOpen, setProductOpen] = useState<ProductsInterface | null>(null)
-    const [pictureOpen, setPictureOpen] = useState<boolean>(false)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
     const [addProductOpen, setAddProductOpen] = useState<boolean>(false)
 
@@ -559,25 +558,6 @@ export default function ProductsDashboard() {
                                     </button>
                                 </div>
                             )}
-                        </div>
-                    </div>
-                </div>
-            )}
-            {pictureOpen && (
-                <div
-                    className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => { setPictureOpen(false) }}
-                >
-                    <div
-                        className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="flex flex-1 justify-center">
-                            <img
-                                src="https://img.magnific.com/premium-vector/capsule_757131-5184.jpg?semt=ais_hybrid&w=740&q=80"
-                                alt="Product"
-                                className="w-full h-full object-cover rounded-lg cursor-pointer"
-                            />
                         </div>
                     </div>
                 </div>

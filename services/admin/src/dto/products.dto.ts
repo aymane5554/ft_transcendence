@@ -3,7 +3,7 @@ import { IsString, IsNotEmpty, Matches, IsIn, IsOptional, IsUUID, IsBoolean, IsD
 export class getProductsParamsDto {
     @IsString({ message: 'Page must be a string' })
     @IsNotEmpty({ message: 'Page must not be empty' })
-    page?: string
+    page!: string
 
     @IsString({ message: 'Search must be a string' })
     @IsOptional()

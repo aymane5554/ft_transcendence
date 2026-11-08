@@ -8,7 +8,7 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { FiLoader } from "react-icons/fi"
 import { PinInput } from "@/components/base/input/pin-input";
 
-export default function twofaPage() {
+export default function TwoFaPage() {
 
 	const router = useRouter()
 

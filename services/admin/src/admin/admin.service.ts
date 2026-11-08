@@ -33,14 +33,6 @@ export class AdminService {
         } catch(error) {}
     }
 
-    private parseDate(value: string, fieldName: string): Date {
-        const date = new Date(value)
-        if (Number.isNaN(date.getTime())) {
-            throw new BadRequestException(`${fieldName} is not a valid date`)
-        }
-        return date
-    }
-
     async verifyTokenService(requestUser: PayloadInterface) {
         return {
             message: 'token is valid',
@@ -50,6 +42,7 @@ export class AdminService {
 
     async loginAdminService(dto: loginDto, response: Response) {
         try {
+            dto.email = dto.email.trim()
             const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
             if (!user || !user.password)
                 throw new UnauthorizedException('Email or password incorrect')
@@ -122,6 +115,7 @@ export class AdminService {
 
     async getUsersService(dto: getUsersParamsDto) {
         try {
+            dto.search = dto.search?.trim()
             let currentPage: number = Number(dto.page)
             const whereFilters: UsersFiltersInterface = { role: dto.role }
             const limit: number = 7
@@ -141,19 +135,19 @@ export class AdminService {
                 }
             }
             if (dto.startDate && dto.endDate) {
-                const startDate = this.parseDate(dto.startDate, 'Start date')
-                const endDate = this.parseDate(dto.endDate, 'End date')
+                const startDate = new Date(dto.startDate)
+                const endDate = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
                     throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate) {
-                const startDate = this.parseDate(dto.startDate, 'Start date')
+                const startDate = new Date(dto.startDate)
                 whereFilters.created_at = { gte: startDate }
             }
             else if (dto.endDate) {
-                const endDate = this.parseDate(dto.endDate, 'End date')
+                const endDate = new Date(dto.endDate)
                 whereFilters.created_at = { lte: endDate }
             }
             const [totalUsers, users] = await this.prisma.$transaction([
@@ -273,6 +267,7 @@ export class AdminService {
 
     async getPharamaciesService(dto: getPharmaciesParamsDto) {
         try {
+            dto.search = dto.search?.trim()
             let currentPage: number = Number(dto.page)
             const limit: number = 7
             const whereFilters: PharmaciesFiltersInterface = { status: dto.status, region: dto.region, city: dto.city }
@@ -296,19 +291,19 @@ export class AdminService {
                 }
             }
             if (dto.startDate && dto.endDate) {
-                const startDate = this.parseDate(dto.startDate, 'Start date')
-                const endDate = this.parseDate(dto.endDate, 'End date')
+                const startDate = new Date(dto.startDate)
+                const endDate = new Date(dto.endDate)
                 endDate.setHours(23, 59, 59, 999)
                 if (endDate < startDate)
                     throw new BadRequestException('The end date can\'t be before the start date')
                 whereFilters.created_at = { gte: startDate, lte: endDate }
             }
             else if (dto.startDate) {
-                const startDate = this.parseDate(dto.startDate, 'Start date')
+                const startDate = new Date(dto.startDate)
                 whereFilters.created_at = { gte: startDate }
             }
             else if (dto.endDate) {
-                const endDate = this.parseDate(dto.endDate, 'End date')
+                const endDate = new Date(dto.endDate)
                 whereFilters.created_at = { lte: endDate }
             }
             const [totalPharmacies, pharmacies] = await this.prisma.$transaction([
@@ -348,6 +343,7 @@ export class AdminService {
 
     async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
         try {
+            dto.message = dto.message?.trim()
             if (dto.status === 'rejected') {
                 await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
                 await this.mailer.sendRejectEmail(dto.email, dto.message)
@@ -370,6 +366,7 @@ export class AdminService {
 
     async deletePharmacyService(ph_id: string) {
         try {
+            ph_id = ph_id.trim()
             await this.prisma.pharmacies.delete({ where: { ph_id } })
 			await this.notifyAnalytics()
             return { message: 'Pharmacy deleted successfully' }
@@ -385,6 +382,7 @@ export class AdminService {
 
     async getProductsService(dto: getProductsParamsDto) {
         try {
+            dto.search = dto.search?.trim()
             let currentPage: number = Number(dto.page)
             const whereFilters: ProductsFiltersInterface = {}
             const limit: number = 7
@@ -446,7 +444,15 @@ export class AdminService {
 
     async addProductsService(dto: AddProductDto) {
         try {
-            console.log(dto)
+            dto.name = dto.name.trim()
+            dto.form = dto.form.trim()
+            dto.dosage = dto.dosage?.trim()
+            dto.category = dto.category.trim()
+            dto.manufacturer = dto.manufacturer.trim()
+            dto.amm_number = dto.amm_number?.trim()
+            dto.tableau = dto.tableau?.trim()
+            dto.price = dto.price.trim()
+            dto.base_reimbursement = dto.base_reimbursement?.trim()
             if (!dto.reimbursable && dto.base_reimbursement)
                 throw new BadRequestException('Can\'t send base reimbursement without selecting reimbursable')
             else if (dto.reimbursable && !dto.base_reimbursement)
@@ -549,6 +555,10 @@ export class AdminService {
 
     async addAdminService(dto: addAdminDto) {
         try {
+            dto.firstName = dto.firstName.trim()
+            dto.lastName = dto.lastName.trim()
+            dto.email = dto.email.trim()
+            dto.phone_number = dto.phone_number.trim()
             const hashed_password: string = await bcrypt.hash(dto.password, 10)
             await this.prisma.users.create({
                 data: {
@@ -577,6 +587,7 @@ export class AdminService {
 
     async updateAdminEmailService(dto: UpdateAdminEmailDto, requestUser: PayloadInterface, access_token: string, response: Response) {
         try {
+            dto.updatedEmail = dto.updatedEmail.trim()
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
                 throw new NotFoundException('User not found')

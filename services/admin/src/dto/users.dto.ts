@@ -4,7 +4,7 @@ import { role } from '@prisma/client'
 export class getUsersParamsDto {
     @IsString({ message: 'Page must be a string' })
     @IsNotEmpty({ message: 'Page must not be empty' })
-    page?: string
+    page!: string
 
     @IsString({ message: 'Search must be a string' })
     @IsOptional()
