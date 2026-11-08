@@ -82,7 +82,7 @@ export default function MessageComponent({message, index, messages, conversation
                 )
             }
             <div className="min-w-0 w-[100%] flex flex-col items-start">
-                <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
+                <div className="max-w-[95%] rounded-2xl rounded-tl-sm bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                     {
                     (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                         <span className="mb-2 block font-semibold">{conversation?.name}</span>

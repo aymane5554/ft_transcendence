@@ -1,11 +1,10 @@
 import {Message} from "./conversation";
-import Image from "next/image";
 import { useState } from "react";
 
 export function MessageContent({ message }: { message: Message }) {
     const [isImageMaximized, setIsImageMaximized] = useState(false);
     const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-    
+
     if (message.type === "image")
     {
         const imageUrl = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`;
@@ -24,15 +23,11 @@ export function MessageContent({ message }: { message: Message }) {
 
         return (
             <>
-                <Image
+                <img
                     src={imageUrl}
                     alt="Shared"
-                    width={500}
-                    height={500}
-                    unoptimized
-                    loading="eager"
-                    className="cursor-pointer max-w-full max-h-full object-contain"
-                    style={{ width: "auto", height: "auto" }}
+                    loading="lazy"
+                    className="cursor-pointer max-w-[60%] max-h-full object-contain"
                     onClick={() => setIsImageMaximized(true)}
                     onError={() => setFailedImageUrl(imageUrl)}
                 />
@@ -41,14 +36,10 @@ export function MessageContent({ message }: { message: Message }) {
                         className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
                         onClick={() => setIsImageMaximized(false)}
                     >
-                        <Image
+                        <img
                             src={imageUrl}
                             alt="Shared"
-                            width={1200}
-                            height={1200}
-                            unoptimized
                             className="max-h-full max-w-full object-contain"
-                            style={{ width: "auto", height: "auto" }}
                             onError={() => setFailedImageUrl(imageUrl)}
                         />
                     </div>
