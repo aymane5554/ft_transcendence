@@ -222,7 +222,7 @@ export default function Listing_products() {
 
                 <div className="mx-6 min-[3840px]:mx-32 bg-white rounded-2xl border border-gray-300 p-6 shadow-sm overflow-hidden my-3">
                     <div className="w-full overflow-x-auto">
-                        <table className="w-full min-w-[750px] text-left border-collapse">
+                        <table className="w-full min-w-187.5 text-left border-collapse">
                             <thead>
                                 <tr className={`${poppins.className} border-b border-gray-200`}>
                                     <th className="text-xs text-gray-500 pb-4 font-semibold uppercase tracking-wider px-2 min-h-30">Product Name</th>

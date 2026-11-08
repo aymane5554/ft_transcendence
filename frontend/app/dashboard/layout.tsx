@@ -2,8 +2,6 @@ import "@/app/globals.css";
 import SideBar from '@/components/SideBar';
 import MobileTopBar from "@/components/nav_comps/mobile_top_bar";
 import MobileBottomNav from "@/components/nav_comps/mobile_bottom_nav";
-import { verfyDashboard } from '@/lib/dashboard_auth_dal';
-import { redirect } from 'next/navigation';
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -20,8 +18,6 @@ export default async function dashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const check = await verfyDashboard();
-  if (!check) redirect('/login');
 
   return (
       <div className="flex flex-col md:flex-row">

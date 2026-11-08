@@ -59,20 +59,26 @@ const REQUIRED_HEADERS = [
 ];
 
 function product_error(p: Product): string | null {
-  if (!p.name) return 'name is empty';
-  if (!Number.isFinite(p.price) || p.price < 0) return 'ppm_price must be a non-negative number';
-  if (!Number.isInteger(p.quantity) || p.quantity < 0) return 'quantity must be a non-negative integer';
+  if (!p.name)
+    return 'name is empty';
+  if (!Number.isFinite(p.price) || p.price < 0)
+    return 'ppm_price must be a non-negative number';
+  if (!Number.isInteger(p.quantity) || p.quantity < 0)
+    return 'quantity must be a non-negative integer';
   return null;
 }
 
 function to_number(v: any): number {
-  if (typeof v === 'number') return v;
-  if (typeof v === 'string') return Number(v.replace(/["'\s]/g, ''));
+  if (typeof v === 'number')
+        return v;
+  if (typeof v === 'string')
+        return Number(v.replace(/["'\s]/g, ''));
   return NaN;
 }
 
 function to_bool(v: any): boolean {
-  if (typeof v === 'boolean') return v;
+  if (typeof v === 'boolean')
+        return v;
   return String(v).trim().toLowerCase() === 'true';
 }
 
@@ -480,7 +486,7 @@ export class ListedProductsService {
             if (!notif.ok)
                 {
                     const json = await notif.json();
-                    throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
+                    throw new Error(json?.error?.message ?? json?.message ??  "The Fetch Request for Notif Failed");
                 }
             }catch (err: any)
             {
@@ -527,7 +533,7 @@ export class ListedProductsService {
             if (!notif.ok)
             {
                 const json = await notif.json();
-                throw new Error(json?.error?.message ?? json?.message ??  "error f backend 3ndo");
+                throw new Error(json?.error?.message ?? json?.message ??  "The Fetch Request for Notif Failed");
             }
         }catch (err: any)
         {
@@ -674,34 +680,35 @@ export class ListedProductsService {
         
         const buff = await get_file.arrayBuffer();
 
-        const delete_file = await fetch(`http://upload:9000/file/${file_id}`, {
-            headers: { Cookie: `access_token=${access_token}`},
-            method: 'DELETE'
-        })
-
-        try{
-            if (check_ext_type(type) == 'csv')
-            {
-                const data : Product[] = await parse_csv(Buffer.from(buff));
-    
-                await this.insert_data(data, ph_id);
-            }
-            else if (check_ext_type(type) == 'xlsx')
-            {
-                const data : (Product | undefined)[] = await parse_xlsx(buff);
-    
-    
-                await this.insert_data(data, ph_id);
-            }
-            else
-                throw new BadRequestException('Invalid File Type');
-        }catch (err: any)
+        try
         {
-            console.log("[import shi]" + err.message)
-            if (err instanceof HttpException)
-                throw err;
-            throw new InternalServerErrorException("Somthing Went Wrong, Please try again");
+            const delete_file = await fetch(`http://upload:9000/file/${file_id}`, {
+                headers: { Cookie: `access_token=${access_token}`},
+                method: 'DELETE'
+            })
+
+            if (!delete_file.ok)
+                throw new Error("Failed To Delete File");
+        } catch(err: any)
+        {
+            console.error("[upload deletion of file failed]:", err.message)
         }
+
+        if (check_ext_type(type) == 'csv')
+        {
+            const data : Product[] = await parse_csv(Buffer.from(buff));
+
+            await this.insert_data(data, ph_id);
+        }
+        else if (check_ext_type(type) == 'xlsx')
+        {
+            const data : (Product | undefined)[] = await parse_xlsx(buff);
+
+            await this.insert_data(data, ph_id);
+        }
+        else
+            throw new BadRequestException('Invalid File Type');
+
 
         try {
             await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
@@ -716,7 +723,7 @@ export class ListedProductsService {
 
     async delete_all(id: string)
     {
-        const query = await this.prisma.listed_products.deleteMany({
+        await this.prisma.listed_products.deleteMany({
             where: {ph_id: id}
         });
 

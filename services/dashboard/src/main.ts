@@ -14,7 +14,7 @@ async function bootstrap() {
     app.use(cookieParser());
 
     app.enableCors({
-        origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL || 'http://localhost:3000',
+        origin: process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL,
         credentials: true,
     });
 
@@ -23,6 +23,6 @@ async function bootstrap() {
         forbidNonWhitelisted: true,
         transform: true,
     }));
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(process.env.PORT ?? 9000);
 }
 bootstrap();

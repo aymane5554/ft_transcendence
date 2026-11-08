@@ -42,7 +42,7 @@ export class PharmaciesStandardHoursService {
         if (!data.length)
             return [];
 
-        const formatedData = data.map<formated_pharmacy_standard_hours>((hours) => ({
+        const formatedData = data.map((hours) => ({
             day: hours.day_of_week,
             morning_open: toMilitaryTime(hours.morning_open),
             morning_close: toMilitaryTime(hours.morning_close),
@@ -85,6 +85,8 @@ export class PharmaciesStandardHoursService {
 
             return day.day
         });
+
+
         if (new Set(days).size !== days.length) {
             throw new BadRequestException('Duplicate day_of_week entries in payload.');
         }
@@ -238,7 +240,7 @@ export class PharmaciesStandardHoursService {
                 city,
                 status: 'accepted',
                 OR: [
-                    ...(todaynum !== -1 ? [{
+                    ...(todaynum !== -1 && isDaytime ? [{
                         pharmacy_standard_hours: {
                             some: {
                                 day_of_week: todaynum,

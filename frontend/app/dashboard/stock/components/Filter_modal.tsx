@@ -26,7 +26,6 @@ export default function Filtermodal({
     const [stock_status, setStock_status] = useState<string>('All');
     const [sortorder, setSortoder] = useState<string>('Ascending');
     const [unverified , setUnverified ] = useState<boolean>(true);
-    // const [prevfilters, setPrevfilters] = useState<filters>({sortby: selopt, sortorder: sortorder, unverfied: unverified, instock: stock_status === 'All' ? undefined : stock_status === 'in Stock'});
     
     function resetfilters()
     {
