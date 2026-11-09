@@ -92,8 +92,8 @@ export default function ProfilePage() {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              first_name: nextProfile.firstName,
-              last_name: nextProfile.lastName,
+              first_name: nextProfile.firstName.trim(),
+              last_name: nextProfile.lastName.trim(),
               phone: nextProfile.phone,
               city: nextProfile.city,
               region: nextProfile.region,
@@ -118,8 +118,8 @@ export default function ProfilePage() {
     }
     setProfile({
       ...profile,
-      firstName: nextProfile.firstName,
-      lastName: nextProfile.lastName,
+      firstName: nextProfile.firstName.trim(),
+      lastName: nextProfile.lastName.trim(),
       email: nextProfile.email,
       phone: nextProfile.phone,
       enableTwoFactor: profile?.enableTwoFactor ?? false,

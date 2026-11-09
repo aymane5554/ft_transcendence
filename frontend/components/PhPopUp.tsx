@@ -37,6 +37,7 @@ const inputBase =
 const readOnlyInput =
   "w-full cursor-not-allowed rounded-xl border border-(--borders) bg-slate-100 px-4 py-3 text-sm text-(--text-caption) outline-none";
 const phonePattern = /^\d{10}$/;
+const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const regionOptions = Array.from(moroccoRegions.keys());
 
 export default function PhPopUp({
@@ -85,6 +86,8 @@ export default function PhPopUp({
 
     if (!values.name.trim()) {
       nextErrors.name = "Pharmacy name is required.";
+    } else if (!namePattern.test(values.name.trim())) {
+      nextErrors.name = "enter a valid name.";
     }
 
     if (!values.phone.trim()) {
