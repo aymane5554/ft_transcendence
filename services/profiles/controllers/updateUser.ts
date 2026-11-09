@@ -36,7 +36,7 @@ export default async function updateUser(req: AuthRequest, res: Response) {
       typeof result.last_name !== "string" ||
       !namePattern.test(result.last_name)
     ) {
-      return res.status(401).json({ message: "invalid data" });
+      return res.status(400).json({ message: "invalid data" });
     }
 
     const { first_name, last_name, phone, city, region } = result;
