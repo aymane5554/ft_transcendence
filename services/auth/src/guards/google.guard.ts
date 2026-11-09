@@ -1,12 +1,7 @@
-import { UnauthorizedException, InternalServerErrorException, CanActivate, ExecutionContext, Injectable, HttpException } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
-import { PrismaService } from '../prisma/prisma.service'
-import { RedisService } from '../redis/redis.service';
+import { ExecutionContext } from '@nestjs/common'
 import { AuthGuard } from '@nestjs/passport';
-import { Observable } from 'rxjs';
 import { Request, Response } from 'express';
 
-@Injectable()
 export class GoogleGuard extends AuthGuard('google') {
     canActivate(context: ExecutionContext) {
         const request = context.switchToHttp().getRequest<Request>()

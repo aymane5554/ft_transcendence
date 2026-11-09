@@ -39,12 +39,12 @@ export default function ForgotPassword() {
     async function send_button_handler() {
         if (loading)
             return
-        if (!validate()) {
-            set_toast('Invalid email', 0)
-            return
-        }
-        setloading(true)
         try {
+            setloading(true)
+            if (!validate()) {
+                set_toast('Invalid email', 0)
+                return
+            }
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },

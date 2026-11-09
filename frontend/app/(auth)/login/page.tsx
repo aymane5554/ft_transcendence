@@ -49,10 +49,10 @@ export default function Login() {
     async function login_handler() {
         if (loading)
             return
-        if (!validate())
-            return
-        setloading(true)
         try {
+            setloading(true)
+            if (!validate())
+                return
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/login`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },

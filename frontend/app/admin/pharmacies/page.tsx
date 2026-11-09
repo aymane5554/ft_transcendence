@@ -15,7 +15,6 @@ import { IoSend } from "react-icons/io5";
 import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
 import DropDown from "@/components/Dropdown";
-import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation'
 import { MdOutlineAddPhotoAlternate } from "react-icons/md"
 import Image from "next/image";
@@ -27,16 +26,16 @@ interface UsersInterface {
 }
 
 interface PharmaciesInterface {
-    ph_id :string,
+    ph_id: string,
     name: string,
-    city: string,
-    region: string,
+    city: string | null,
+    region: string | null,
     phone: string,
-    longitude: string,
-    latitude: string,
-    inpe: string,
-    rc: string,
-    patente: string,
+    longitude: string | null,
+    latitude: string | null,
+    inpe: string | null,
+    rc: string | null,
+    patente: string | null,
     status: 'pending' | 'accepted',
     ph_avatar_id: string | null,
     created_at: string,
@@ -393,13 +392,13 @@ export default function PharmaciesDashboard() {
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Longtitude</p>
                                         <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {pharmacyOpen.longitude}
+                                            {pharmacyOpen.longitude ? pharmacyOpen.longitude : '—'}
                                         </span>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Latitude</p>
                                         <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {pharmacyOpen.latitude}
+                                            {pharmacyOpen.latitude ? pharmacyOpen.latitude : '—'}
                                         </span>
                                     </div>
                                 </div>
@@ -415,11 +414,11 @@ export default function PharmaciesDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Region</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.region}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.region ? pharmacyOpen.region : '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">city</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.city}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.city ? pharmacyOpen.city : '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Email</p>
@@ -427,15 +426,15 @@ export default function PharmaciesDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Inpe</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.inpe}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.inpe ? pharmacyOpen.inpe : '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Rc</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.rc}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.rc ? pharmacyOpen.rc : '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Patente</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.patente}</p>
+                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.patente ? pharmacyOpen.patente : '—'}</p>
                                     </div>
                                     <div>
                                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
@@ -596,8 +595,8 @@ export default function PharmaciesDashboard() {
                                     <td className="px-6 py-4 text-wrap font-bold"> { pharmacy.name } </td>
                                     <td className="px-6 py-4 text-wrap text-gray-900"> { pharmacy.users.first_name + ' ' + pharmacy.users.last_name } </td>
                                     <td className="px-6 py-4 text-wrap font-medium text-gray-900">
-                                        <p className="font-bold">{ pharmacy.city }</p>
-                                        <p className="text-sm text-gray-500">{ pharmacy.region }</p>
+                                        <p className="font-bold">{ pharmacy.city ? pharmacy.city : '—' }</p>
+                                        <p className="text-sm text-gray-500">{ pharmacy.region ? pharmacy.region : '—' }</p>
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className={`inline-flex items-center gap-1 text-wrap font-medium ${

@@ -142,10 +142,10 @@ export default function Register() {
     async function register_handler() {
         if (loading)
             return
-        if (!validate())
-            return
-        setloading(true)
         try {
+            setloading(true)
+            if (!validate())
+                return
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/register`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },

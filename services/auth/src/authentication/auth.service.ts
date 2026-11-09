@@ -273,6 +273,8 @@ export class AuthService {
                 maxAge: 24 * 60 * 60 * 1000,
                 httpOnly: true
             })
+            if (user.role === 'admin' || user.role === 'superadmin')
+                return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/admin/users`)
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)

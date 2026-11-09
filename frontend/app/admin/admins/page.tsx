@@ -258,14 +258,14 @@ export default function AdminsDashboard() {
     }
 
     async function updateEmail() {
-        if (!validate_email(updatedEmail))
-            return
-        if (!updatedEmailPassword.trim()) {
-            set_toast("Password required", 0)
-            return
-        }
-        setUpdateLoading(true)
         try {
+            setUpdateLoading(true)
+            if (!validate_email(updatedEmail))
+                return
+            if (!updatedEmailPassword.trim()) {
+                set_toast("Password required", 0)
+                return
+            }
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-admin-email`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
@@ -341,10 +341,10 @@ export default function AdminsDashboard() {
     }
 
     async function addAdmin() {
-        if (!validate())
-            return
-        setAddAdminLoading(true)
         try {
+            setAddAdminLoading(true)
+            if (!validate())
+                return
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/add-admin`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },

@@ -453,17 +453,16 @@ export class AdminService {
             dto.tableau = dto.tableau?.trim()
             dto.price = dto.price.trim()
             dto.base_reimbursement = dto.base_reimbursement?.trim()
+
             if (!dto.reimbursable && dto.base_reimbursement)
                 throw new BadRequestException('Can\'t send base reimbursement without selecting reimbursable')
-            else if (dto.reimbursable && !dto.base_reimbursement)
-                throw new BadRequestException('Base reimbursement must be provided')
-            if (dto.reimbursable && Number(dto.base_reimbursement) < 0)
-                throw new BadRequestException('Base reimbursement can\'t be negative')
-            if (!dto.tableau)
-                dto.tableau = 'A'
-            const price = Number(dto.price)
-            if (price < 0)
-                throw new BadRequestException('Price can\'t be negative')
+            if (dto.reimbursable) {
+                if (!dto.base_reimbursement)
+                    throw new BadRequestException('Base reimbursement must be provided')
+                if (Number(dto.base_reimbursement) < 0)
+                    throw new BadRequestException('Base reimbursement can\'t be negative')
+            }
+
             await this.prisma.products.create({
                 data: {
                     name: dto.name,

@@ -102,10 +102,10 @@ export default function Onbroarding() {
     async function send_button_handler() {
         if (loading)
             return
-        if (!validate())
-            return
         try {
             setloading(true)
+            if (!validate())
+                return
             let body
             if (request_user && !request_user.has_last_name) {
                 body = {

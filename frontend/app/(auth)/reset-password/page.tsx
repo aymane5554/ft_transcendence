@@ -85,15 +85,15 @@ export default function ResetPassword() {
     async function send_button_handler() {
         if (loading)
             return
-        if (!validate())
-            return
-        if (confirmedpassword !== password) {
-            set_toast('password doens\'t match ', 0)
-            setloading(false)
-            return
-        }
-        setloading(true)
         try {
+            setloading(true)
+            if (!validate())
+                return
+            if (confirmedpassword !== password) {
+                set_toast('password doens\'t match ', 0)
+                setloading(false)
+                return
+            }
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/reset-password`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },

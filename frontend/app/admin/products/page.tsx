@@ -34,14 +34,14 @@ interface ProductsInterface {
 interface NewProductInterface {
     name: string,
     form: string,
-    dosage: string,
+    dosage?: string | null,
     category: string,
     manufacturer: string,
-    amm_number: string,
-    tableau: string,
+    amm_number?: string | null,
+    tableau?: string | null,
     price: string,
     reimbursable: boolean,
-    base_reimbursement?: string
+    base_reimbursement?: string | null
 }
 
 export default function ProductsDashboard() {
@@ -72,15 +72,15 @@ export default function ProductsDashboard() {
     const [totalPages, setTotalPages] = useState<number>(1)
 
     const [name, setName] = useState<string>("")
-    const [form, setForm] = useState<string>("")
-    const [dosage, setDosage] = useState<string>("")
-    const [category, setCategory] = useState<string>("")
-    const [baseReimbursement, setBaseReimbursement] = useState<string>("")
-    const [manufacturer, setManufacturer] = useState<string>("")
-    const [ammNumber, setAmmNumber] = useState<string>("")
-    const [tableau, setTableau] = useState<string>("")
+    const [form, setForm] = useState<string>('')
+    const [dosage, setDosage] = useState<string | null>(null)
+    const [category, setCategory] = useState<string>('')
+    const [baseReimbursement, setBaseReimbursement] = useState<string | null>(null)
+    const [manufacturer, setManufacturer] = useState<string>('')
+    const [ammNumber, setAmmNumber] = useState<string | null>(null)
+    const [tableau, setTableau] = useState<string | null>(null)
     const [price, setPrice] = useState<string>("")
-    const [reimbursable, setReimbursable] = useState(false)
+    const [reimbursable, setReimbursable] = useState<boolean>(false)
 
     useEffect(() => {
         async function verifyToken() {
@@ -126,6 +126,8 @@ export default function ProductsDashboard() {
     }
 
     async function verifyRejectProduct(product: ProductsInterface, flag: number) {
+        if (acceptLoading)
+            return
         try {
             setAcceptLoading(true)
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-reject-product`, {
@@ -150,6 +152,8 @@ export default function ProductsDashboard() {
     }
 
     async function deleteProduct(product: ProductsInterface) {
+        if (deleteLoading)
+            return
         try {
             setDeleteLoading(true)
             const params = new URLSearchParams()
@@ -171,35 +175,98 @@ export default function ProductsDashboard() {
         }
     }
 
+    function validate() {
+        if (!name.trim()) {
+            set_toast("Name is required", 0)
+            return false
+        }
+        if (!form.trim()) {
+            set_toast("Form is required", 0)
+            return false
+        }
+        if (!category.trim()) {
+            set_toast("Category is required", 0)
+            return false
+        }
+        if (!manufacturer.trim()) {
+            set_toast("Manufacturer is required", 0)
+            return false
+        }
+        if (!price.trim()) {
+            set_toast("Price is required", 0)
+            return false
+        } else {
+            const number = Number(price.trim())
+            if (Number.isNaN(number)) {
+                set_toast("Price is invalid", 0)
+                return false
+            }
+            if (number < 0) {
+                set_toast("Price can't be negative", 0)
+                return false
+            }
+        }
+        if (dosage?.trim()) {
+            const dosageRegex = /^[0-9]+ [a-zA-Z]+$/
+            if (!dosageRegex.test(dosage.trim())) {
+                set_toast("Dosage is invalid", 0)
+                return false
+            }
+        }
+        if (ammNumber?.trim()) {
+            const number = Number(ammNumber.trim())
+            if (Number.isNaN(number)) {
+                set_toast("Amm number is invalid", 0)
+                return false
+            }
+            if (number < 0) {
+                set_toast("Amm number can't be negative", 0)
+                return false
+            }
+        }
+        if (tableau?.trim()) {
+            if (tableau.trim() !== 'A' && tableau.trim() !== 'B' && tableau.trim() !== 'C') {
+                set_toast("Tableau can only be A or B or C", 0)
+                return false
+            }
+        }
+        if (reimbursable) {
+            if (!baseReimbursement?.trim()) {
+                set_toast("Base reimbursment is empty", 0)
+                return false
+            }
+            const number = Number(baseReimbursement.trim())
+            if (Number.isNaN(number)) {
+                set_toast("Base reimbursment is invalid", 0)
+                return false
+            }
+            if (number < 0) {
+                set_toast("Base reimbursment can't be negative", 0)
+                return false
+            }
+        }
+        return true
+    }
+
+    function getBody() {
+        const body: NewProductInterface = {name: name.trim(), price: price.trim(), reimbursable, form: form.trim(), manufacturer: manufacturer.trim(), category: category.trim()};
+        if (dosage?.trim())
+            body.dosage = dosage.trim()
+        if (ammNumber?.trim())
+            body.amm_number = ammNumber.trim()
+        if (tableau?.trim())
+            body.tableau = tableau.trim()
+        if (reimbursable)
+            body.base_reimbursement = baseReimbursement?.trim()
+        return body
+    }
+
     async function addProduct() {
         try {
             setAddProductLoading(true)
-            let body: NewProductInterface
-            if (reimbursable)
-                body = {
-                    name: name.trim(),
-                    form: form.trim(),
-                    dosage: dosage.trim(),
-                    category: category.trim(),
-                    manufacturer: manufacturer.trim(),
-                    amm_number: ammNumber,
-                    tableau: tableau.trim(),
-                    price: price,
-                    reimbursable,
-                    base_reimbursement: baseReimbursement
-                }
-            else
-                body = {
-                    name: name.trim(),
-                    form: form.trim(),
-                    dosage: dosage.trim(),
-                    category: category.trim(),
-                    manufacturer: manufacturer.trim(),
-                    amm_number: ammNumber,
-                    tableau: tableau.trim(),
-                    price: price,
-                    reimbursable
-                }
+            if (!validate())
+                return
+            let body: NewProductInterface = getBody()
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/add-product`, {
                 method: 'POST',
                 credentials: 'include',
@@ -377,7 +444,7 @@ export default function ProductsDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Dosage</p>
-                                <input value={dosage} onChange={(e) => setDosage(e.target.value)} placeholder="300 MG"
+                                <input value={dosage ?? ''} onChange={(e) => setDosage(e.target.value)} placeholder="300 MG"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
                             </div>
 
@@ -388,7 +455,7 @@ export default function ProductsDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Base Reimbursement</p>
-                                <input type="number" value={baseReimbursement} onChange={(e) => setBaseReimbursement(e.target.value)}
+                                <input type="number" value={baseReimbursement ?? ''} onChange={(e) => setBaseReimbursement(e.target.value)}
                                     disabled={!reimbursable} placeholder="12.85"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 disabled:bg-gray-50 disabled:text-gray-300" />
                             </div>
@@ -400,13 +467,13 @@ export default function ProductsDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">AMM Number</p>
-                                <input type="number" value={ammNumber} onChange={(e) => setAmmNumber(e.target.value)} placeholder="6118000040279"
+                                <input type="number" value={ammNumber ?? ''} onChange={(e) => setAmmNumber(e.target.value)} placeholder="6118000040279"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
                             </div>
 
                             <div>
                                 <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Tableau</p>
-                                <input value={tableau} onChange={(e) => setTableau(e.target.value)} placeholder="A"
+                                <input value={tableau ?? ''} onChange={(e) => setTableau(e.target.value)} placeholder="A"
                                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600" />
                             </div>
                             <div>
@@ -470,7 +537,7 @@ export default function ProductsDashboard() {
                                 <div>
                                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">PPM Price</p>
                                     <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                        {productOpen.ppm_price != null ? productOpen.ppm_price : '—'}
+                                        {productOpen.ppm_price}
                                     </span>
                                     <span className="text-gray-500 text-sm">MAD</span>
                                 </div>
