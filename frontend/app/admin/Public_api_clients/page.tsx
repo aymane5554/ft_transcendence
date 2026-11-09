@@ -3,7 +3,6 @@
 import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
-import '@/app/globals.css'
 import { poppins, inter } from "@/tools/fonts"
 import { TbTrash } from "react-icons/tb";
 import { MdLockReset } from "react-icons/md";

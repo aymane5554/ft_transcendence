@@ -3,10 +3,7 @@
 import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
-import '@/app/globals.css'
-import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "@/tools/fonts"
-import "react-datepicker/dist/react-datepicker.css"
 import { FiUser, FiMail, FiPhone, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { TbTrash } from "react-icons/tb";

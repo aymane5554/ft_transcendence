@@ -2,11 +2,8 @@
 
 import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
-import '@/app/globals.css'
-import "react-datepicker/dist/react-datepicker.css"
 import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
-import "react-datepicker/dist/react-datepicker.css"
 import { HiOutlineClock } from "react-icons/hi2";
 import { FaCheck } from "react-icons/fa";
 import { FiUser } from "react-icons/fi";
