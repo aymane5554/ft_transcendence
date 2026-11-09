@@ -121,7 +121,7 @@ make up
 ```
 
 Once all containers are healthy, access the application in your browser at:
-- **Web Application (HTTPS)**: `https://localhost:3000` *(HTTP requests to `http://localhost:8080` automatically redirect to `https://localhost:3000`)*
+- **Web Application (HTTPS)**: `https://localhost:3000`
 
 
 ### 4. Makefile Commands & Cleaning Up

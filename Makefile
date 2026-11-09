@@ -11,6 +11,9 @@ down:
 clean:
 	docker compose down -v
 
+keys:
+	bash ./tools/keys.sh
+
 fclean:
 	rm -rf ./keys
 	docker compose down -v --rmi all

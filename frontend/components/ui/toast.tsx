@@ -53,7 +53,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
         "data-[type=error]:bg-red-600 data-[type=error]:border-red-700 data-[type=error]:text-white",
         "data-[type=success]:bg-(--tertiary) data-[type=success]:border-(--primary) data-[type=success]:text-white",
-        "data-[type=loading]:border-(--tertiary) data-[type=loading]:text-(--tertiary)  data-[type=loading]:z-2147483647",
+        "data-[type=loading]:border-(--tertiary) data-[type=loading]:text-(--tertiary)  data-[type=loading]:z-[2147483647]! data-[type=loading]:bg-white/80",
         `${poppins.className}`,
         className
       )}
