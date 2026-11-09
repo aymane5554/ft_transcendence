@@ -37,7 +37,7 @@ export default function Home() {
                 if (!res.ok) {
                     set_toast("Something went wrong", 0);
                     return;
-                }
+                }   
                 setHomeData(response);
             } catch {
                 set_toast("Something went wrong", 0);
