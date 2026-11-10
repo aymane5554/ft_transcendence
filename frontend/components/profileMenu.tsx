@@ -93,6 +93,7 @@ export default function ProfileMenu({
         >
           <Link
             href="/profile"
+            prefetch={false}
             role="menuitem"
             onClick={() => setOpen(false)}
             className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"
@@ -102,6 +103,7 @@ export default function ProfileMenu({
           {userRole == "pharmacy" && pharmacyRequest == "accepted" ? (
             <Link
               href="/dashboard"
+              prefetch={false}
               role="menuitem"
               onClick={() => setOpen(false)}
               className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"
@@ -112,6 +114,7 @@ export default function ProfileMenu({
           {userRole == "pharmacy" ? (
             <Link
               href="/profile/pharmacy"
+              prefetch={false}
               role="menuitem"
               onClick={() => setOpen(false)}
               className="block px-4 py-2 text-sm font-medium text-primary hover:bg-black/5"

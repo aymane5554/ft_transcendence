@@ -308,12 +308,12 @@ export default function Register() {
                     >
                         {loading ? (
                             <>
-                                <span>REGISTER</span>
+                                <span>Register</span>
                                 <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
-                                <span>REGISTER</span>
+                                <span>Register</span>
                                 <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                             </>
                         )}

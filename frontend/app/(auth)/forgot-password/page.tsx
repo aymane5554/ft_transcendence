@@ -91,12 +91,12 @@ export default function ForgotPassword() {
                             >
                                 {loading ? (
                                     <>
-                                        <span>SEND</span>
+                                        <span>Send</span>
                                         <FaCircleNotch className="w-5 h-5 animate-spin" />
                                     </>
                                 ) : (
                                     <>
-                                        <span>SEND</span>
+                                        <span>Send</span>
                                         <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                                     </>
                                 )}

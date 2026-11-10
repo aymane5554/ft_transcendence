@@ -7,8 +7,8 @@ import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
 import { ThrottlerGuard } from '@nestjs/throttler'
-import { GoogleUserGmailDecorator, OnbroadingUserDecorator, UserDecorator } from '../decoratores/user.decorator';
-import type { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
+import { UserDecorator } from '../decoratores/user.decorator';
+import type { GooglePayloadInterface, OnboardingPayloadInterface, TwoFactorPayloadInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
 import { GoogleGuard } from '../guards/google.guard'
 
@@ -46,7 +46,7 @@ export class AuthController {
 	@Get('/verify-2fa-code')
     @UseGuards(ThrottlerGuard)
 	@UseGuards(JWT2faGuard)
-	verify2faCode(@Query() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
+	verify2faCode(@Query() dto: code2faDto, @UserDecorator() request_user: TwoFactorPayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
 		return this.authService.verify2faCodeService(dto, request_user, token_2fa, response)
 	}
 	
@@ -72,20 +72,20 @@ export class AuthController {
 
 	@Get('/google/callback')
 	@UseGuards(GoogleGuard)
-	googleAuthCallback(@GoogleUserGmailDecorator() google_user: GooglePayloadInterface, @Res() response: Response) {
+	googleAuthCallback(@UserDecorator() google_user: GooglePayloadInterface, @Res() response: Response) {
 		return this.authService.googleAuthCallbackService(google_user, response)
 	}
 
 	@Get('/verify-onbroading-token')
 	@UseGuards(OnbroadingJWTGuard)
-	vrifyOnbroadingToken(@OnbroadingUserDecorator() request_user: OnboardingPayloadInterface) {
+	vrifyOnbroadingToken(@UserDecorator() request_user: OnboardingPayloadInterface) {
 		console.log(request_user)
 		return { message: 'token valid', request_user }
 	}
 
 	@Patch('/onbroading')
 	@UseGuards(OnbroadingJWTGuard)
-	updateGoogleUser(@Body() dto: updateGoogleUserDto, @OnbroadingUserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @UserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
 		return this.authService.updateGoogleUserService(dto, request_user, onbroading_token, response)
 	}
 

@@ -36,7 +36,7 @@ export const moroccoRegions = new Map<string, string[]>([
     "Casablanca", "Settat", "Mohammedia", "Berrechid", "El Jadida", 
     "Benslimane", "Sidi Bennour", "Dar Bouazza", "Bouskoura", "Nouaceur", 
     "Mediouna", "Tit Mellil", "Ain Harrouda", "Azemmour", "Had Soualem", 
-    "Deroua", "Bouznika", "Mansouria", "Zemamra", "Oulad Teima", "El Borouj"
+    "Deroua", "Bouznika", "Mansouria", "Zemamra", "El Borouj"
   ]],
 
   ["Marrakech-Safi", [

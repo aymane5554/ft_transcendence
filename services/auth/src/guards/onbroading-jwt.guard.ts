@@ -2,6 +2,7 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { PrismaService } from '../prisma/prisma.service'
 import { RedisService } from '../redis/redis.service';
+import { OnboardingPayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class OnbroadingJWTGuard implements CanActivate {
@@ -13,7 +14,7 @@ export class OnbroadingJWTGuard implements CanActivate {
 			const onbroading_token: string | null = request.cookies.onbroading_token;
 			if (!onbroading_token)
 				throw new UnauthorizedException('Invalid or expired session')
-			let payload: any
+			let payload: OnboardingPayloadInterface
 			try {
 				payload = await this.jwt.verifyAsync(onbroading_token)
 			} catch {
