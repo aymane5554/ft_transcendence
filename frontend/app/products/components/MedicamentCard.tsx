@@ -70,7 +70,7 @@ export default function MedicamentCard({
             </div>
 
             <div className="flex flex-col gap-2 pb-3 pt-3 text-base sm:text-lg xl:flex-row xl:items-center xl:gap-6">
-              <Link href={"/profile/pharmacy/" + medicament.pharmacies.ph_id} className="flex min-w-0 items-center gap-2 ">
+              <Link href={"/profile/pharmacy/" + medicament.pharmacies.ph_id} prefetch={false} className="flex min-w-0 items-center gap-2 ">
                 <span className="material-symbols-outlined shrink-0 text-xl text-gray-700  sm:text-2xl">
                   local_pharmacy
                 </span>

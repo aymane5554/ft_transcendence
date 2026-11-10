@@ -80,6 +80,7 @@ export default function PharmacyCard({pharmacy, className, onHover}: {pharmacy: 
       <div className="mt-4 flex items-center gap-2 border-t border-gray-100 p-4">
         <Link
           href={`/profile/pharmacy/${pharmacy.ph_id}`}
+          prefetch={false}
           className="flex-1 rounded-xl bg-(--tertiary) px-3 py-2 text-center text-sm font-medium text-white transition hover:opacity-80"
         >
           Profile

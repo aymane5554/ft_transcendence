@@ -1,13 +1,31 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiCheck, HiChevronDown } from 'react-icons/hi2';
 import { useState, useRef } from 'react';
-import { inter } from '@/app/fonts'
+import { inter } from '@/app/fonts';
+import { useEffect } from 'react';
 
 
 export default function DropDown({option, selected, setSelected, className=''} : { option: string[], selected: string, setSelected: (v: string) => void, className?: string})
 {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+          if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+            setDropdownOpen(false);
+          }
+        }
+        function handleKeyDown(e: KeyboardEvent) {
+          if (e.key === "Escape") setDropdownOpen(false);
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+          document.removeEventListener("mousedown", handleClickOutside);
+          document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, []);
 
     return (
         <div className="relative" ref={dropdownRef}>

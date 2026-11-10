@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "react-toastify/dist/ReactToastify.css";
 import "react-datepicker/dist/react-datepicker.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import { Suspense } from "react";
 import Nav from "@/components/Nav";
