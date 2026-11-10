@@ -1,4 +1,4 @@
-import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, OnGatewayConnection, WsException, OnGatewayInit, OnGatewayDisconnect } from '@nestjs/websockets'
+import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, OnGatewayConnection, WsException, OnGatewayInit } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
 import { AdminService } from '../admin/admin.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'

@@ -12,19 +12,10 @@ import { pdfgeneration } from './gdpr_info_gen';
 import { WebsocketGuard } from '../guards/websocket.guard';
 import { TokenCleanService } from '../cron/token.clean.service';
 import { ScheduleModule } from '@nestjs/schedule'
-import { ThrottlerModule } from '@nestjs/throttler';
-
 
 @Module({
 	imports: [
-		ThrottlerModule.forRoot({
-			throttlers: [{ ttl: 60000, limit: 10 }],
-			errorMessage: 'too many attempts, try again in 1 minute'
-		}),
-		JwtModule.register({
-			publicKey: readFileSync('/usr/keys/public-key.pem', 'utf-8'),
-			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
-		}),
+		JwtModule.register({ publicKey: readFileSync('/usr/keys/public-key.pem', 'utf-8') }),
 		ScheduleModule.forRoot()
 	],
   providers: [AdminService, PrismaService, MailService, UserCleanService, TokenCleanService, RedisService, AdminGateway, pdfgeneration, WebsocketGuard],

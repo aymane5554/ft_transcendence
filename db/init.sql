@@ -27,6 +27,18 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+INSERT INTO users (first_name, last_name, role, phone, email, city, region, password)
+VALUES (
+    'Pharm',
+    'Info',
+    'superadmin',
+    '0633333333',
+    'pharminfo.contact@gmail.com',
+    'Souss-Massa',
+    'Agadir',
+    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG'
+);
+
 CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
 
 CREATE TABLE files (
