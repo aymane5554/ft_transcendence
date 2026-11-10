@@ -13,7 +13,7 @@ import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
-import { PayloadInterface, UsersFiltersInterface, PharmaciesFiltersInterface, ProductsFiltersInterface, AdminsFiltersInterface } from '../interfaces/interfaces';
+import { RequestUserInterface, UsersFiltersInterface, PharmaciesFiltersInterface, ProductsFiltersInterface, AdminsFiltersInterface, AdminInfosInterface } from '../interfaces/interfaces';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
 import { WsException } from '@nestjs/websockets';
 
@@ -32,20 +32,21 @@ export class AdminService {
         }
     }
 
-    async verifyTokenService(requestUser: PayloadInterface) {
-        return {
-            message: 'token is valid',
-            requestUser
-        }
-    }
-
-    async checkGoogleLoggedService(requestUser: PayloadInterface) {
+    async adminInfoService(requestUser: RequestUserInterface) {
         try {
             let googleLogged = false
-            const user = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
-            if (user && !user.password)
+            const admin = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (admin && !admin.password)
                 googleLogged = true
-            return { googleLogged }
+            const infos: AdminInfosInterface = {
+                user_id: admin!.user_id,
+                role: admin!.role,
+                email: admin!.email,
+                first_name: admin!.first_name,
+                last_name: admin!.last_name,
+                googleLogged,
+            }
+            return { infos }
         } catch(error) {
             console.log("[CHECK GOOGLE LOGGED ERROR]:", error)
             throw new InternalServerErrorException("Something went wrong, try again later")
@@ -118,7 +119,7 @@ export class AdminService {
         }
     }
 
-    async deleteUserService(user_id: string, requestUser: PayloadInterface) {
+    async deleteUserService(user_id: string, requestUser: RequestUserInterface) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
             if (!user)
@@ -145,7 +146,7 @@ export class AdminService {
         }
     }
 
-    async cancelDeleteUserService(user_id: string, requestUser: PayloadInterface) {
+    async cancelDeleteUserService(user_id: string, requestUser: RequestUserInterface) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id } })
             if (!user)
@@ -442,6 +443,8 @@ export class AdminService {
             console.log('[GET USERS ERROR]:', error)
             if (error instanceof HttpException)
                 throw error
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+                throw new NotFoundException('Product not found')
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
@@ -523,7 +526,7 @@ export class AdminService {
         }
     }
 
-    async updateAdminEmailService(dto: UpdateAdminEmailDto, requestUser: PayloadInterface) {
+    async updateAdminEmailService(dto: UpdateAdminEmailDto, requestUser: RequestUserInterface) {
         try {
             dto.updatedEmail = dto.updatedEmail.trim()
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
@@ -553,7 +556,7 @@ export class AdminService {
         }
     }
 
-    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: PayloadInterface) {
+    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: RequestUserInterface) {
         try {
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
@@ -584,7 +587,7 @@ export class AdminService {
         }
     }
     
-    async deleteAdminService(id: string, requestUser: PayloadInterface) {
+    async deleteAdminService(id: string, requestUser: RequestUserInterface) {
         try {
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: id } })
             if (!admin)

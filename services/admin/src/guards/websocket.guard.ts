@@ -5,6 +5,7 @@ import { RedisService } from '../redis/redis.service';
 import { WsException } from '@nestjs/websockets';
 import { Socket } from 'socket.io'
 import { parse } from 'cookie'
+import { PayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class WebsocketGuard implements CanActivate {
@@ -17,7 +18,7 @@ export class WebsocketGuard implements CanActivate {
         const accessToken = parse(cookies)['access_token']
         if (!accessToken)
             throw new WsException('Invalid or expired session')
-        let payload: any
+        let payload: PayloadInterface
         try {
             payload = await this.jwt.verifyAsync(accessToken)
         } catch {

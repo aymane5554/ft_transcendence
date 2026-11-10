@@ -1,12 +1,25 @@
+import { role } from "@prisma/client"
+
 export interface PayloadInterface {
     user_id : string,
+    role: role,
+    purpose: "onbroading" | "access" | "2fa",
+    iat: number
+    exp: number
+}
+
+export interface RequestUserInterface {
+    user_id : string,
     role: 'admin' | 'superadmin',
+}
+
+export interface AdminInfosInterface {
+    user_id : string,
+    role: role,
     email: string,
-    purpose: string,
     first_name: string,
     last_name: string,
-    iat: number,
-    exp: number
+    googleLogged: boolean
 }
 
 interface StringFilter {
@@ -25,7 +38,7 @@ interface NumberFilter {
 }
 
 export interface UsersFiltersInterface {
-    role?: 'client' | 'pharmacy' | 'admin' | 'superadmin'
+    role?: role
     phone?: StringFilter
     AND?: {
         OR: {

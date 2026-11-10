@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { FaCircleNotch } from "react-icons/fa"
 import { poppins, inter } from "@/tools/fonts"
 import { FiUser, FiMail, FiPhone, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
-import { motion } from "framer-motion";
 import { TbTrash } from "react-icons/tb";
 import { MdSystemUpdateAlt } from "react-icons/md";
 import { MdOutlinePersonAddAlt1 } from "react-icons/md";
@@ -16,7 +15,6 @@ import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
 import Segmentedcontrol from "@/components/Segmentedcontrol";
 import { FaX } from "react-icons/fa6";
-import { data } from "react-router-dom";
 
 interface AdminsInterface {
     user_id: string,
@@ -28,15 +26,13 @@ interface AdminsInterface {
     delete_at: Date | null
 }
 
-export interface PayloadInterface {
+export interface AdminInfosInterface {
     user_id : string,
-    role: 'admin' | 'superadmin',
+    role: "admin" | "superadmin",
     email: string,
-    purpose: string,
     first_name: string,
     last_name: string,
-    iat: number,
-    exp: number
+    googleLogged: boolean
 }
 
 export default function AdminsDashboard() {
@@ -78,9 +74,7 @@ export default function AdminsDashboard() {
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
 
-    const [googleLogged, setGoogleLogged] = useState<boolean>(false)
-
-    const [requestUser, setRequestUser] = useState<PayloadInterface>()
+    const [requestUser, setRequestUser] = useState<AdminInfosInterface>()
 
     useEffect(() => {
         setCities(moroccoRegions.get(region)!)
@@ -100,15 +94,15 @@ export default function AdminsDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUser(firstData.requestUser)
-                const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/check-google-logged`, { credentials: 'include' })
+                const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admin-infos`, { credentials: 'include' })
                 const secondData = await secondResponse.json()
                 if (!secondResponse.ok) {
                     set_toast(secondData.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
-                setGoogleLogged(secondData.googleLogged)
+                console.log(secondData.infos)
+                setRequestUser(secondData.infos)
                 await fetchAdmins()
                 return true
             } catch {
@@ -298,7 +292,7 @@ export default function AdminsDashboard() {
     async function changePassword() {
         try {
             setUpdateLoading(true)
-            if (!currentPassword && !googleLogged){
+            if (!currentPassword && !requestUser?.googleLogged){
                 set_toast("Password required", 0)
                 return
             }
@@ -599,7 +593,7 @@ export default function AdminsDashboard() {
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
-                                                        {admin.first_name[0] + admin.last_name[0]}
+                                                        {admin.first_name[0] ? admin.first_name[0] : 'U' + admin.last_name[0] ? admin.last_name[0] : 'K'}
                                                     </div>
                                                     <div className="flex flex-col">
                                                         <p className="text-sm font-medium text-gray-900">{admin.first_name} {admin.last_name}</p>
@@ -658,7 +652,7 @@ export default function AdminsDashboard() {
                                     ))
                                 :
                                     <tr>
-                                        <td colSpan={requestUser?.role === 'superadmin' ? 5 : 3} className="h-30 text-center align-middle text-gray-600">
+                                        <td colSpan={requestUser?.role === 'superadmin' ? 5 : 4} className="h-30 text-center align-middle text-gray-600">
                                             No Admins found
                                         </td>
                                     </tr>
@@ -685,12 +679,7 @@ export default function AdminsDashboard() {
                         <div className="px-6 py-4">
                             <div className="flex items-center gap-2">
                                 <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-green-100 text-sm font-semibold uppercase text-(--primary)">
-                                    {
-                                        requestUser?.first_name && requestUser.last_name ?
-                                            requestUser.first_name[0] + requestUser.last_name[0]
-                                        :
-                                            '—'
-                                    }
+                                    { requestUser?.first_name[0] ? requestUser.first_name[0] : 'U' + requestUser?.last_name[0] ? requestUser?.last_name[0] : 'K' }
                                 </div>
                                 <div>
                                     <h2 className={`text-lg font-bold text-(--tertiary) ${poppins.className}`}>My account</h2>
@@ -733,11 +722,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${googleLogged ? 'cursor-not-allowed' : ''}`}
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.googleLogged ? 'cursor-not-allowed' : ''}`}
                                                 value={currentPassword}
                                                 type={!showCurrentPassword ? "password" : "text"}
                                                 placeholder='••••••••'
-                                                disabled={googleLogged}
+                                                disabled={requestUser?.googleLogged}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                             />
                                             <button
@@ -819,11 +808,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${googleLogged ? 'cursor-not-allowed' : ''}`}
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.googleLogged ? 'cursor-not-allowed' : ''}`}
                                                 value={updatedEmailPassword}
                                                 type={!showUpdatedEmailPassword ? "password" : "text"}
                                                 placeholder='••••••••'
-                                                disabled={googleLogged}
+                                                disabled={requestUser?.googleLogged}
                                                 onChange={(e) => setUpdatedEmailPassword(e.target.value)}
                                             />
                                             <button

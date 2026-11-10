@@ -14,7 +14,7 @@ export default function RootLayout({
         <div className="flex-1 overflow-y-auto pb-14 md:pb-0 bg-[#F8F9FA]">
             {children}
         </div>
-        <MobileBottomNav />
+        <MobileBottomNav route={'/login-admin'} />
       </div>
   );
 }

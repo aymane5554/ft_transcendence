@@ -56,7 +56,7 @@ export default function AdminLogin() {
             <div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-5 rounded-4xl md:border-2 border-gray-300 p-10 w-160 mb-10 sm:mb-0'>
                 <Image src={Logo} alt='logo' width={60} height={60} />
                 <div className="text-center">
-                    <h1 className='text-3xl text-(--tertiary) font-bold'>Administator</h1>
+                    <h1 className='text-3xl text-(--tertiary) font-bold'>Administrator</h1>
                     <p className="mt-2 text-sm text-gray-600">Manage users, pharmacies and products.</p>
                 </div>
                 <div className="flex flex-col gap-4 w-full">
@@ -106,17 +106,17 @@ export default function AdminLogin() {
                 >
                     {loading ? (
                         <>
-                            <span>LOGIN AS ADMIN</span>
+                            <span>Login As Admin</span>
                             <FaCircleNotch className="w-5 h-5 animate-spin" />
                         </>
                     ) : (
                         <>
-                            <span>LOGIN AS ADMIN</span>
+                            <span>Login As Admin</span>
                             <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                         </>
                     )}
                 </button>
-                <Link href="/login" className='text-(--tertiary) text-sm font-bold curso hover:underline'>Back to normal login</Link>
+                <Link href="/login" className='text-(--tertiary) text-sm font-bold cursor-pointer hover:underline'>Back to normal login</Link>
             </div>
         </div>
     )

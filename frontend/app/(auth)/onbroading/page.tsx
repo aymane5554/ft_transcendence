@@ -165,7 +165,7 @@ export default function Onbroarding() {
                         onClick={() => router.push('/register')}
                         className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-opacity cursor-pointer"
                     >
-                        REGISTER AGAIN
+                        Register Again
                     </button>
                 </div>
             </div>
@@ -249,12 +249,12 @@ export default function Onbroarding() {
                     >
                         {loading ? (
                             <>
-                                <span>SEND</span>
+                                <span>Send</span>
                                 <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
-                                <span>SEND</span>
+                                <span>Send</span>
                                 <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                             </>
                         )}

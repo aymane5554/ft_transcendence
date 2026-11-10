@@ -2,6 +2,7 @@ import { UnauthorizedException, InternalServerErrorException, CanActivate, Execu
 import { JwtService } from '@nestjs/jwt'
 import { PrismaService } from '../prisma/prisma.service'
 import { RedisService } from '../redis/redis.service';
+import { PayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class SuperadminJWTGuard implements CanActivate {
@@ -13,7 +14,7 @@ export class SuperadminJWTGuard implements CanActivate {
             const accessToken: string | null = request.cookies.access_token
             if (!accessToken)
                 throw new UnauthorizedException('Invalid or expired session')
-            let payload: any
+            let payload: PayloadInterface
             try {
                 payload = await this.jwt.verifyAsync(accessToken)
             } catch {

@@ -6,14 +6,14 @@ import { set_toast } from '@/utils/toast'
 import { poppins, inter } from '../../../tools/fonts'
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { PinInput } from "@/components/base/input/pin-input";
-import { FiLoader } from "react-icons/fi"
+import { FiAlertCircle, FiLoader } from "react-icons/fi"
 
 export default function twofaPage() {
 
 	const router = useRouter()
 
 	const [code, setCode] = useState<string>('')
-    const [tokenstatus, settokenstatus] = useState<'valid' | 'loading'>('loading')
+    const [tokenstatus, settokenstatus] = useState<'valid' | 'invalid' | 'loading'>('loading')
 
 	useEffect(() => {
 		async function verifyTokens() {
@@ -25,7 +25,7 @@ export default function twofaPage() {
 				}
 				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
 				if (!secondResponse.ok) {
-					router.push('/login-admin')
+					settokenstatus('invalid')
 					return
 				}
 				settokenstatus('valid')
@@ -59,6 +59,27 @@ export default function twofaPage() {
             </div>
         )
     }
+
+	if (tokenstatus === 'invalid')
+		return (
+			<div className={`flex justify-center items-center w-full min-h-screen bg-gray-100 p-4 ${inter.className}`}>
+				<div className='bg-gray-100 md:bg-white flex flex-col items-center justify-center gap-5 rounded-4xl md:border-2 border-gray-300 p-6 sm:p-10 w-full max-w-160 mb-10 sm:mb-0'>
+					<FiAlertCircle className="w-12 h-12 text-red-600" />
+					<h1 className={`text-xl font-bold text-center text-(--tertiary) ${poppins.className}`}>
+						Two factor authentication token is expired or invalid
+					</h1>
+					<p className="text-sm text-center text-gray-600">
+						Two factor authentication token is either expired or no longer valid. Try logging in again.
+					</p>
+					<button
+						onClick={() => router.push('/login-admin')}
+						className="mt-2 p-3 bg-(--tertiary) text-white font-bold rounded-md w-full hover:opacity-80 transition-opacity cursor-pointer"
+					>
+						Login Again
+					</button>
+				</div>
+			</div>
+		)
 
 	return (
 		<div className={`flex items-center justify-center min-h-screen pb-40 w-full bg-gray-100 ${inter.className}`}>

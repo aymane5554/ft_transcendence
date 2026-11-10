@@ -7,13 +7,13 @@ export class getAdminsDto {
 }
 
 export class addAdminDto {
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'First name must contain only letters and spaces' })
+    @Matches(/^\p{L}+(?:[ -]\p{L}+)*$/u, { message: 'First name must contain only letters and spaces' })
     @MaxLength(20, { message: 'First name must not exceed 20 characters' })
     @IsString({ message: 'First name must be a string' })
     @IsNotEmpty({ message: 'First name is required' })
     firstName!: string
 
-    @Matches(/^[a-zA-Z\s]+$/, { message: 'Last name must contain only letters and spaces' })
+    @Matches(/^\p{L}+(?:[ -]\p{L}+)*$/u, { message: 'Last name must contain only letters and spaces' })
     @MaxLength(20, { message: 'Last name must not exceed 20 characters' })
     @IsString({ message: 'Last name must be a string' })
     @IsNotEmpty({ message: 'Last name is required' })

@@ -93,11 +93,11 @@ export default function AnalyticsDashboard() {
 
     function onException(error: ExceptionInterface) { set_toast(error.message, 0) }
 
-    async function onDisconnect() { router.push('/') }
+    async function onDisconnect() { router.push('/login-admin') }
 
     function onError(error: Error) {
         set_toast(error.message, 0)
-        router.push('/')
+        router.push('/login-admin')
     }
 
     function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
