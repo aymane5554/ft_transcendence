@@ -143,7 +143,11 @@ make re       # Full clean and restart (runs fclean followed by up)
 
 ## Project Management
 
+The project was developed collaboratively by a team of five, with responsibilities distributed across different features and services.
 
+- **Task Distribution:** Each member was assigned specific features and responsibilities.
+- **Collaboration:** Team members coordinated their work through discussions and regular communication on Discord.
+- **Version Control:** Git and GitHub were used to manage the codebase and integrate contributions.
 ---
 
 ## Technical Stack
