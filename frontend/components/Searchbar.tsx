@@ -47,10 +47,9 @@ export default function SearchBar({ className = "", autoFocus = false }: SearchB
     }, [searchVal]);
 
     useEffect(() => {
-        function handleOutsideClick(event: MouseEvent | TouchEvent) {
-            const target = event.target;
-
-            if (containerRef.current && target instanceof Node && !containerRef.current.contains(target)) {
+        function handleOutsideClick(e: MouseEvent | TouchEvent) {
+            const target = e.target;
+            if (containerRef.current && !containerRef.current.contains(target as Node)) {
                 setSearchVal("");
                 setResults([]);
                 setDisplayBar(false);
