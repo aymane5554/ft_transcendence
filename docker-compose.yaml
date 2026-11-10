@@ -23,7 +23,7 @@ services:
         condition: service_healthy
     volumes:
       - uploads:/app/uploads
-      - ./keys:/usr/src/keys:ro
+      - ./keys/public-key.pem:/usr/src/keys/public-key.pem:ro
 
   db:
     image: postgres:15
@@ -89,7 +89,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/keys:ro
+      - ./keys/public-key.pem:/usr/keys/public-key.pem:ro
     restart: always
 
   public-api:
@@ -123,7 +123,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/app/keys:ro
+      - ./keys/public-key.pem:/app/keys/public-key.pem:ro
 
   profiles:
     build:
@@ -141,7 +141,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/keys:ro
+      - ./keys/public-key.pem:/usr/keys/public-key.pem:ro
     restart: always
 
   notifications:
@@ -160,7 +160,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/keys:ro
+      - ./keys/public-key.pem:/usr/keys/public-key.pem:ro
     restart: always
 
   chatapp:
@@ -180,7 +180,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/src/keys:ro
+      - ./keys/public-key.pem:/usr/src/keys/public-key.pem:ro
 
   search:
     build:
@@ -196,7 +196,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./keys:/app/keys:ro
+      - ./keys/public-key.pem:/app/keys/public-key.pem:ro
 
   admin:
     build:
@@ -215,7 +215,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./keys:/usr/keys:ro
+      - ./keys/public-key.pem:/usr/keys/public-key.pem:ro
 
   frontend:
     build:

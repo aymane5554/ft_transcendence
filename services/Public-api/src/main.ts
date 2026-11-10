@@ -3,13 +3,12 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { PrismaExceptionfilter } from './prismaexception.filter';
 import { HttpExceptionFilter } from './httpexception.filter';
-
-(BigInt.prototype as any).toJSON = function () {
-  return this.toString();
-};
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.set('trust proxy', 1);
 
   app.useGlobalFilters(new HttpExceptionFilter(), new PrismaExceptionfilter());
 
