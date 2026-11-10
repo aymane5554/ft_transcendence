@@ -126,12 +126,12 @@ export default function Login() {
                     >
                         {loading ? (
                             <>
-                                <span>LOGIN</span>
+                                <span>Login</span>
                                 <FaCircleNotch className="w-5 h-5 animate-spin" />
                             </>
                         ) : (
                             <>
-                                <span>LOGIN</span>
+                                <span>Login</span>
                                 <FiArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                             </>
                         )}

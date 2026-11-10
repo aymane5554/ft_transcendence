@@ -27,7 +27,7 @@ export default async function dashboardLayout({
             {children}
           </Suspense>
         </div>
-        <MobileBottomNav />
+        <MobileBottomNav route={'/login'} />
       </div>
   );
 }

@@ -10,7 +10,7 @@ import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
 import { AdminGateway } from '../gateway/admin.gateway'
 import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
-import type { PayloadInterface } from '../interfaces/interfaces';
+import type { RequestUserInterface } from '../interfaces/interfaces';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
 
 @Controller('admin')
@@ -19,14 +19,14 @@ export class AdminController {
 
     @Get('/verify-token')
     @UseGuards(AdminJWTGuard)
-    verifyToken(@UserDecorator() requestUser: PayloadInterface) {
-        return this.adminService.verifyTokenService(requestUser)
+    verifyToken() {
+        return { message: 'token is valid', }
     }
 
-    @Get('/check-google-logged')
+    @Get('/admin-infos')
     @UseGuards(AdminJWTGuard)
-    checkGoogleLogged(@UserDecorator() requestUser: PayloadInterface) {
-        return this.adminService.checkGoogleLoggedService(requestUser)
+    adminInfos(@UserDecorator() requestUser: RequestUserInterface) {
+        return this.adminService.adminInfoService(requestUser)
     }
 
     @Get('/users')
@@ -37,13 +37,13 @@ export class AdminController {
 
     @Delete('/delete-user')
     @UseGuards(AdminJWTGuard)
-    deleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: PayloadInterface) {
+    deleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
         return this.adminService.deleteUserService(dto.id, requestUser)
     }
 
     @Patch('/cancel-delete-user')
     @UseGuards(AdminJWTGuard)
-    cancelDeleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: PayloadInterface) {
+    cancelDeleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
         return this.adminService.cancelDeleteUserService(dto.id, requestUser)
     }
 
@@ -107,7 +107,7 @@ export class AdminController {
 
     @Delete('/delete-admin')
     @UseGuards(SuperadminJWTGuard)
-    deleteAdmin(@Query() dto: deleteIdDto, @UserDecorator() requestUser: PayloadInterface) {
+    deleteAdmin(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
         return this.adminService.deleteAdminService(dto.id, requestUser)
     }
 
@@ -119,13 +119,13 @@ export class AdminController {
 
     @Patch('/update-admin-email')
     @UseGuards(AdminJWTGuard)
-    updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @UserDecorator() requestUser: PayloadInterface) {
+    updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @UserDecorator() requestUser: RequestUserInterface) {
         return this.adminService.updateAdminEmailService(dto, requestUser)
     }
 
     @Patch('/update-admin-password')
     @UseGuards(AdminJWTGuard)
-    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface) {
+    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: RequestUserInterface) {
         return this.adminService.updateAdminPasswordService(dto, requestUser)
     }
 

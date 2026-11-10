@@ -13,7 +13,7 @@ const Paths = [
   "admin"
 ];
 
-export default function MobileBottomNav() {
+export default function MobileBottomNav({route} : {route: string}) {
     const pathname = usePathname();
     const router = useRouter();
     const [links, setLinks] = useState<nls_type[]>(nls)
@@ -59,7 +59,7 @@ export default function MobileBottomNav() {
                             set_toast(res.message, 0);
                         }
                         else
-                            router.push("/");
+                            router.push(route);
                     }catch(err: any)
                     {
                         set_toast("Somthing Went Wrong", 0);

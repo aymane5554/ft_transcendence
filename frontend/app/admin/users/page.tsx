@@ -26,15 +26,13 @@ interface UsersInterface {
     created_at: string
 }
 
-export interface PayloadInterface {
+export interface AdminInfosInterface {
     user_id : string,
-    role: 'admin' | 'superadmin',
+    role: "admin" | "superadmin",
     email: string,
-    purpose: string,
     first_name: string,
     last_name: string,
-    iat: number,
-    exp: number
+    googleLogged: boolean
 }
 
 export default function UsersDashboard() {
@@ -63,7 +61,7 @@ export default function UsersDashboard() {
     const [pendingUser, setPendingUser] = useState<UsersInterface | null>(null)
     const [newRole, setNewRole] = useState('')
 
-    const [requestUser, setRequestUser] = useState<PayloadInterface>()
+    const [requestUser, setRequestUser] = useState<AdminInfosInterface>()
     
     const roleColor = (role: string) =>
         role === 'client' ? 'bg-gray-400 text-white' :
@@ -74,14 +72,22 @@ export default function UsersDashboard() {
     useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                const data = await response.json()
-                if (!response.ok) {
-                    set_toast(data.message ?? "Something went wrong", 0)
+                const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const firstData = await firstResponse.json()
+                if (!firstResponse.ok) {
+                    set_toast(firstData.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUser(data.requestUser)
+                const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admin-infos`, { credentials: 'include' })
+                const secondData = await secondResponse.json()
+                if (!secondResponse.ok) {
+                    set_toast(secondData.message ?? "Something went wrong", 0)
+                    router.push('/login-admin')
+                    return false
+                }
+                console.log(secondData.infos)
+                setRequestUser(secondData.infos)
                 await fetchUsers()
                 return true
             } catch {

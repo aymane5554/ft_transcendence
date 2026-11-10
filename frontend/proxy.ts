@@ -47,7 +47,6 @@ export async function proxy(request: NextRequest) {
     const token = request.cookies.get('access_token')?.value
     const homeUrl = new URL('/', request.url)
     const adminUsersUrl = new URL('/admin/users', request.url)
-    const adminLoginUrl = new URL('/login-admin', request.url)
 
     if (!token) {
         if (isAuthPath || isAdminLoginPath)

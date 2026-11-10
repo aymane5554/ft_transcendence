@@ -9,7 +9,7 @@ import type { Response } from 'express'
 import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
-import { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface } from '../interfaces/interfaces';
+import { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface, TwoFactorPayloadInterface } from '../interfaces/interfaces';
 
 @Injectable()
 export class AuthService {
@@ -94,11 +94,8 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
-                purpose: 'access',
                 role: user.role,
-                email: user.email,
-                first_name: user.first_name,
-                last_name: user.last_name
+                purpose: 'access',
             }
             const token : string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', token, {
@@ -142,7 +139,10 @@ export class AuthService {
                 purpose: '2fa'
             }
             const token = await this.jwt.signAsync(payload, { expiresIn: '5m' })
-            response.cookie('token_2fa', token, { maxAge: 5 * 60 * 1000 })
+            response.cookie('token_2fa', token, {
+                maxAge: 5 * 60 * 1000,
+                httpOnly: true
+            })
             return response.status(200).json('Logged in successfully')
         } catch(error) {
             console.log('[LOGIN ADMIN ERROR]', error)
@@ -152,7 +152,7 @@ export class AuthService {
         }
     }
 
-    async verify2faCodeService(dto: code2faDto, request_user: PayloadInterface, token_2fa: string, response: Response) {
+    async verify2faCodeService(dto: code2faDto, request_user: TwoFactorPayloadInterface, token_2fa: string, response: Response) {
         try {
             const user: users | null = await this.prisma.users.findUnique({ where: { user_id: request_user.user_id } })
             if (!user)
@@ -174,9 +174,6 @@ export class AuthService {
             const new_payload = {
                 user_id : user.user_id,
                 role: user.role,
-                email: user.email,
-                first_name: user.first_name,
-                last_name: user.last_name,
                 purpose: 'access'
             }
             const token : string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
@@ -302,10 +299,7 @@ export class AuthService {
             const payload = {
                 user_id : user.user_id,
                 purpose: 'access',
-                role: user.role,
-                email: user.email,
-                first_name: user.first_name,
-                last_name: user.last_name
+                role: user.role
             }
             const access_token: string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
@@ -317,7 +311,7 @@ export class AuthService {
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)
-            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Something%20went%wrong,%20try%20again%20later`)
+            return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Something%20went%20wrong,%20try%20again%20later`)
         }
     }
 
@@ -356,10 +350,7 @@ export class AuthService {
             const new_payload = {
                 user_id : user.user_id,
                 purpose: 'access',
-                role: user.role,
-                email: user.email,
-                first_name: user.first_name,
-                last_name: user.last_name
+                role: user.role
             }
             const access_token: string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
