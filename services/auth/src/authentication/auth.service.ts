@@ -1,4 +1,4 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException, ForbiddenException } from '@nestjs/common'
 import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
@@ -94,8 +94,11 @@ export class AuthService {
             }
             const payload = {
                 user_id : user.user_id,
+                purpose: 'access',
                 role: user.role,
-                purpose: 'access'
+                email: user.email,
+                first_name: user.first_name,
+                last_name: user.last_name
             }
             const token : string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', token, {
@@ -105,6 +108,44 @@ export class AuthService {
             return response.status(200).json({ message: 'User logged in successfully', enable_2fa: false })
         } catch(error) {
             console.log('[LOGIN USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
+            throw new InternalServerErrorException('Something went wrong, try again later')
+        }
+    }
+
+    async loginAdminService(dto: loginDto, response: Response) {
+        try {
+            dto.email = dto.email.trim()
+            const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
+            if (!user || !user.password)
+                throw new UnauthorizedException('Email or password incorrect')
+            if (user.delete_at && user.deleted_by_admin)
+                throw new UnauthorizedException('Email or password incorrect')
+            if (user.delete_at && !user.deleted_by_admin)
+                await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
+            const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
+            if (!passwordCheck)
+                throw new UnauthorizedException('Email or password incorrect')
+            if (user.role !== 'admin' && user.role !== 'superadmin')
+                throw new ForbiddenException('You don\'t have access to this page')
+            const code: number = crypto.randomInt(100000, 999999)
+            const updatedUser: users | null = await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: { code_2fa: code.toString() }
+            })
+            if (!updatedUser || !updatedUser.code_2fa)
+                throw ''
+            await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
+            const payload = {
+                user_id: user.user_id,
+                purpose: '2fa'
+            }
+            const token = await this.jwt.signAsync(payload, { expiresIn: '5m' })
+            response.cookie('token_2fa', token, { maxAge: 5 * 60 * 1000 })
+            return response.status(200).json('Logged in successfully')
+        } catch(error) {
+            console.log('[LOGIN ADMIN ERROR]', error)
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')
@@ -136,8 +177,7 @@ export class AuthService {
                 email: user.email,
                 first_name: user.first_name,
                 last_name: user.last_name,
-                purpose: 'access',
-                oauth: user.password ? false : true
+                purpose: 'access'
             }
             const token : string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', token, {
@@ -265,8 +305,7 @@ export class AuthService {
                 role: user.role,
                 email: user.email,
                 first_name: user.first_name,
-                last_name: user.last_name,
-                oauth: user.password ? false : true
+                last_name: user.last_name
             }
             const access_token: string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
@@ -284,8 +323,6 @@ export class AuthService {
 
     async updateGoogleUserService(dto: updateGoogleUserDto, request_user: OnboardingPayloadInterface, onbroading_token: string, response: Response) {
         try {
-            if (!request_user.has_last_name)
-                dto.last_name = dto.last_name!.trim()
             dto.phone_number = dto.phone_number.trim()
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: request_user.temporary_user_id } })
             if (!temporary_user)
@@ -322,8 +359,7 @@ export class AuthService {
                 role: user.role,
                 email: user.email,
                 first_name: user.first_name,
-                last_name: user.last_name,
-                oauth: user.password ? false : true
+                last_name: user.last_name
             }
             const access_token: string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
@@ -366,7 +402,7 @@ export class AuthService {
             if (error instanceof HttpException)
                 throw error
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002')
-                response.status(200).json({ message: 'Logged out successfully' })
+                return response.status(200).json({ message: 'Logged out successfully' })
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }

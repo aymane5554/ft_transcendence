@@ -55,15 +55,6 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
 
     async sendAnalytics() {
         const data = await this.adminService.getAnalyticsService()
-        const sockets = await this.server.in('admins').fetchSockets()
-        for (const socket of sockets) {
-            try {
-                await this.WsGuard.validate(socket)
-                socket.emit('data', data)
-            } catch {
-                socket.disconnect(true)
-            }
-        }
         this.server.to('admins').emit('data', data)
         return { message: 'Analytics notified' }
     }

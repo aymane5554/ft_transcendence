@@ -16,32 +16,35 @@ export default function twofaPage() {
     const [tokenstatus, settokenstatus] = useState<'valid' | 'loading'>('loading')
 
 	useEffect(() => {
-		async function sendCode() {
-			const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-			if (firstResponse.ok) {
-				router.push('/admin/users')
-				return
-			}
-			const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-2fa-token`, { credentials: 'include' })
-			if (!secondResponse.ok) {
+		async function verifyTokens() {
+			try {
+				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+				if (firstResponse.ok) {
+					router.push('/admin/users')
+					return
+				}
+				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
+				if (!secondResponse.ok) {
+					router.push('/login-admin')
+					return
+				}
+				settokenstatus('valid')
+			} catch {
+                set_toast("Somehing went wrong", 0)
 				router.push('/login-admin')
-				return
 			}
-			settokenstatus('valid')
 		}
-		sendCode()
+		verifyTokens()
 	}, [])
 
 	async function onCompleteHandle() {
 		try {
-			const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-2fa-code?code=${code}`, {
-				method: 'GET',
-				headers: {'content-type': 'application/json'},
-				credentials: 'include'
-			})
+			const params = new URLSearchParams()
+			params.append("code", code)
+			const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-code?${params.toString()}`, { credentials: 'include' })
 			const data = await response.json()
 			if (!response.ok)
-				return set_toast(data.message, 0)
+				return set_toast(data.message ?? "Something went wrong", 0)
 			set_toast(data.message, 1)
 			router.push('/admin/users')
         } catch {

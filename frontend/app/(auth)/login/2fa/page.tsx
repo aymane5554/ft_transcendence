@@ -19,11 +19,15 @@ export default function TwoFaPage() {
 		async function verifyTokens() {
 			try {
 				const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
-				if (firstResponse.ok)
-					return router.push('/')
+				if (firstResponse.ok) {
+					router.push('/')
+					return
+				}
 				const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-token`, { credentials: 'include' })
-				if (!secondResponse.ok)
-					return router.push('/login')
+				if (!secondResponse.ok) {
+					router.push('/login')
+					return
+				}
 				settokenstatus('valid')
             } catch {
                 set_toast("Somehing went wrong", 0)
@@ -35,12 +39,9 @@ export default function TwoFaPage() {
 
 	async function onCompleteHandle() {
 		try {
-			const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-code`, {
-				method: 'POST',
-				headers: {'content-type': 'application/json'},
-				credentials: 'include',
-				body: JSON.stringify({ code })
-			})
+			const params = new URLSearchParams()
+			params.append("code", code)
+			const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-2fa-code?${params.toString()}`, { credentials: 'include' })
 			const data = await response.json()
 			if (!response.ok)
 				return set_toast(data.message ?? "Something went wrong", 0)

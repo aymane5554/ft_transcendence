@@ -33,7 +33,6 @@ export interface PayloadInterface {
     purpose: string,
     first_name: string,
     last_name: string,
-    oauth: boolean,
     iat: number,
     exp: number
 }

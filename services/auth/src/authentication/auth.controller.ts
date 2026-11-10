@@ -1,5 +1,5 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, HttpCode } from '@nestjs/common'
-import type { Response, Request } from 'express'
+import { Controller, Res, Get, Post, Patch, Body, UseGuards, Query } from '@nestjs/common'
+import type { Response } from 'express'
 import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { AuthService } from './auth.service'
 import { JWTGuard } from '../guards/jwt.guard'
@@ -31,16 +31,22 @@ export class AuthController {
 		return this.authService.loginUsersService(dto, response)
 	}
 
+	@Post('/login-admin')
+	@UseGuards(ThrottlerGuard)
+    loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
+        return this.authService.loginAdminService(dto, response)
+    }
+
 	@Get('/verify-2fa-token')
 	@UseGuards(JWT2faGuard)
 	verify2faToken() {
 		return { message: 'token valid' }
 	}
 
-	@Post('/verify-2fa-code')
+	@Get('/verify-2fa-code')
     @UseGuards(ThrottlerGuard)
 	@UseGuards(JWT2faGuard)
-	verify2faCode(@Body() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
+	verify2faCode(@Query() dto: code2faDto, @UserDecorator() request_user: PayloadInterface, @TokenDecorator('token_2fa') token_2fa: string, @Res() response: Response) {
 		return this.authService.verify2faCodeService(dto, request_user, token_2fa, response)
 	}
 	

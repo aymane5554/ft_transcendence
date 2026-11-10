@@ -20,6 +20,6 @@ async function bootstrap() {
     origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`,
     credentials: true
   })
-  await app.listen(process.env.NEXT_PUBLIC_AUTH_BACKEND_PORT || 4000)
+  await app.listen(process.env.NEXT_PUBLIC_AUTH_BACKEND_PORT!)
 }
 bootstrap();

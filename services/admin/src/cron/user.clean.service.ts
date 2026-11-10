@@ -26,7 +26,7 @@ export class UserCleanService {
             if (!users.length)
                 return
             const userIds = users.map((user) => (user.user_id))
-            const response = await fetch( `${process.env.UPLOAD_URL_TRANS_NETWORK}/delete-all-user-files`, {
+            await fetch( `${process.env.UPLOAD_URL_TRANS_NETWORK}/delete-all-user-files`, {
                     method: "POST",
                     headers: {
                         'content-type': 'application/json',
@@ -36,7 +36,7 @@ export class UserCleanService {
                 },
             )
             await this.prisma.users.deleteMany({
-                where: { delete_at: { lte: now } }
+                where: { user_id: { in: userIds } }
             })
             await this.notifyAnalytics()
         } catch(error) {

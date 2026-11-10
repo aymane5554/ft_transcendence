@@ -1,21 +1,17 @@
-import { Controller, Req, Res, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
-import type { Response, Request } from 'express'
+import { Controller, Req, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
+import type { Request } from 'express'
 import { AdminService } from './admin.service'
-import { loginDto, code2faDto } from '../dto/auth.dto'
 import { getUsersParamsDto, deleteIdDto, UpdateUserRoleDto } from '../dto/users.dto'
 import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
 import { getProductsParamsDto, verifyRejectProductDto, AddProductDto} from '../dto/products.dto'
 import { addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getAdminsDto } from '../dto/admin.dto'
 import { AdminJWTGuard } from '../guards/admin.jwt.guard'
 import { SuperadminJWTGuard } from '../guards/superadmin.jwt.guard'
-import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AdminGateway } from '../gateway/admin.gateway'
 import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { PayloadInterface } from '../interfaces/interfaces';
-import { TokenDecorator } from '../decoratores/token.decorator';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
-import { ThrottlerGuard } from '@nestjs/throttler'
 
 @Controller('admin')
 export class AdminController {
@@ -27,22 +23,11 @@ export class AdminController {
         return this.adminService.verifyTokenService(requestUser)
     }
 
-    @Post('/login')
-	@UseGuards(ThrottlerGuard)
-    loginAdmin(@Body() dto: loginDto, @Res() response: Response) {
-        return this.adminService.loginAdminService(dto, response)
+    @Get('/check-google-logged')
+    @UseGuards(AdminJWTGuard)
+    checkGoogleLogged(@UserDecorator() requestUser: PayloadInterface) {
+        return this.adminService.checkGoogleLoggedService(requestUser)
     }
-
-	@Get('/verify-2fa-token')
-    @UseGuards(JWT2faGuard)
-	verify2faToken() { return { message: 'token valid' } }
-
-	@Get('/verify-2fa-code')
-    @UseGuards(ThrottlerGuard)
-    @UseGuards(JWT2faGuard)
-	verify2faCode(@Query() dto: code2faDto, @UserDecorator() requestUser: PayloadInterface, @TokenDecorator('token_2fa') token2fa: string, @Res() response: Response) {
-        return this.adminService.verify2faCodeService(dto, requestUser, token2fa, response)
-	}
 
     @Get('/users')
     @UseGuards(AdminJWTGuard)
@@ -134,20 +119,20 @@ export class AdminController {
 
     @Patch('/update-admin-email')
     @UseGuards(AdminJWTGuard)
-    updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @UserDecorator() requestUser: PayloadInterface, @TokenDecorator('access_token') access_token: string, @Res() response: Response) {
-        return this.adminService.updateAdminEmailService(dto, requestUser, access_token, response)
+    updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @UserDecorator() requestUser: PayloadInterface) {
+        return this.adminService.updateAdminEmailService(dto, requestUser)
     }
 
     @Patch('/update-admin-password')
     @UseGuards(AdminJWTGuard)
-    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface, @TokenDecorator('access_token') access_token: string,  @Res() response: Response) {
-        return this.adminService.updateAdminPasswordService(dto, requestUser, access_token, response)
+    updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: PayloadInterface) {
+        return this.adminService.updateAdminPasswordService(dto, requestUser)
     }
 
     @Post('/analytics')
     getAnalytics(@Headers('send-analytics-key') key: string) {
         const expectedKey = process.env.SEND_ANALYTICS_KEY
-        if (!key || expectedKey || key !== `${process.env.SEND_ANALYTICS_KEY}`)
+        if (!key || !expectedKey || key !== expectedKey)
             throw new ForbiddenException('This action is frobidden')
         return this.adminGateway.sendAnalytics()
     }

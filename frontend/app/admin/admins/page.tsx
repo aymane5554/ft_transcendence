@@ -16,6 +16,7 @@ import { AdminsPageSkeleton } from "@/components/skeletons";
 import { useRouter } from 'next/navigation'
 import Segmentedcontrol from "@/components/Segmentedcontrol";
 import { FaX } from "react-icons/fa6";
+import { data } from "react-router-dom";
 
 interface AdminsInterface {
     user_id: string,
@@ -34,7 +35,6 @@ export interface PayloadInterface {
     purpose: string,
     first_name: string,
     last_name: string,
-    oauth: boolean,
     iat: number,
     exp: number
 }
@@ -78,6 +78,8 @@ export default function AdminsDashboard() {
     const [cities, setCities] = useState<string[]>(moroccoRegions.get(region)!)
     const [city, setCity] = useState<string>(cities[0])
 
+    const [googleLogged, setGoogleLogged] = useState<boolean>(false)
+
     const [requestUser, setRequestUser] = useState<PayloadInterface>()
 
     useEffect(() => {
@@ -91,15 +93,23 @@ export default function AdminsDashboard() {
     useEffect(() => {
         async function verifyToken() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
-                const data = await response.json()
-                if (!response.ok) {
-                    set_toast(data.message ?? "Something went wrong", 0)
+                const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
+                const firstData = await firstResponse.json()
+                if (!firstResponse.ok) {
+                    set_toast(firstData.message ?? "Something went wrong", 0)
                     router.push('/login-admin')
                     return false
                 }
-                setRequestUser(data.requestUser)
-                fetchAdmins()
+                setRequestUser(firstData.requestUser)
+                const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/check-google-logged`, { credentials: 'include' })
+                const secondData = await secondResponse.json()
+                if (!secondResponse.ok) {
+                    set_toast(secondData.message ?? "Something went wrong", 0)
+                    router.push('/login-admin')
+                    return false
+                }
+                setGoogleLogged(secondData.googleLogged)
+                await fetchAdmins()
                 return true
             } catch {
                 set_toast('Something went wrong', 0)
@@ -262,7 +272,7 @@ export default function AdminsDashboard() {
             setUpdateLoading(true)
             if (!validate_email(updatedEmail))
                 return
-            if (!updatedEmailPassword.trim()) {
+            if (!updatedEmailPassword) {
                 set_toast("Password required", 0)
                 return
             }
@@ -288,11 +298,11 @@ export default function AdminsDashboard() {
     async function changePassword() {
         try {
             setUpdateLoading(true)
-            if (!currentPassword.trim()){
+            if (!currentPassword && !googleLogged){
                 set_toast("Password required", 0)
                 return
             }
-            if (!newPassword.trim()){
+            if (!newPassword){
                 set_toast("New password required", 0)
                 return
             }
@@ -337,6 +347,8 @@ export default function AdminsDashboard() {
             set_toast("Password is required", 0)
             return false
         }
+        if (!validate_password(password))
+            return
         return true
     }
 
@@ -721,11 +733,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.oauth ? 'cursor-not-allowed' : ''}`}
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${googleLogged ? 'cursor-not-allowed' : ''}`}
                                                 value={currentPassword}
                                                 type={!showCurrentPassword ? "password" : "text"}
                                                 placeholder='••••••••'
-                                                disabled={requestUser?.oauth}
+                                                disabled={googleLogged}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                             />
                                             <button
@@ -807,11 +819,11 @@ export default function AdminsDashboard() {
                                         <div className="relative flex items-center">
                                             <FiLock className="w-5 h-5 text-gray-400 absolute left-3" />
                                             <input
-                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${requestUser?.oauth ? 'cursor-not-allowed' : ''}`}
+                                                className={`py-3 pr-10 pl-10 text-sm text-black bg-white outline-none rounded-lg border-2 border-gray-300 w-full focus:border-green-700 ${googleLogged ? 'cursor-not-allowed' : ''}`}
                                                 value={updatedEmailPassword}
                                                 type={!showUpdatedEmailPassword ? "password" : "text"}
                                                 placeholder='••••••••'
-                                                disabled={requestUser?.oauth}
+                                                disabled={googleLogged}
                                                 onChange={(e) => setUpdatedEmailPassword(e.target.value)}
                                             />
                                             <button

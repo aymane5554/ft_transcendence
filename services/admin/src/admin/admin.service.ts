@@ -1,8 +1,7 @@
 import { BadRequestException, InternalServerErrorException, Injectable, HttpException, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException, StreamableFile, BadGatewayException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
-import { Response, Request } from 'express'
+import { Request } from 'express'
 import { MailService } from '../mail/mail.service'
-import { loginDto, code2faDto } from '../dto/auth.dto'
 import { getUsersParamsDto, UpdateUserRoleDto } from '../dto/users.dto'
 import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
 import { getProductsParamsDto, verifyRejectProductDto, AddProductDto} from '../dto/products.dto'
@@ -10,10 +9,8 @@ import { addAdminDto, UpdateAdminEmailDto, updateAdminPasswordDto, getAdminsDto 
 import { PeriodStockAnalyticsDto, CitiesAnalyticsDto } from '../dto/analytics.dto'
 import { users } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
-import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
-import { RedisService } from '../redis/redis.service';
 import { pdfgeneration } from './gdpr_info_gen';
 import * as csv from "fast-csv";
 import { PayloadInterface, UsersFiltersInterface, PharmaciesFiltersInterface, ProductsFiltersInterface, AdminsFiltersInterface } from '../interfaces/interfaces';
@@ -22,7 +19,7 @@ import { WsException } from '@nestjs/websockets';
 
 @Injectable()
 export class AdminService {
-    constructor( private prisma: PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private readonly pdfgen: pdfgeneration) {}
+    constructor( private prisma: PrismaService, private mailer: MailService, private readonly pdfgen: pdfgeneration) {}
 
     private async notifyAnalytics() {
         try {
@@ -30,7 +27,9 @@ export class AdminService {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
-        } catch(error) {}
+        } catch(error) {
+            console.log("[NOTIFY ANALYTICS ERROR]:", error)
+        }
     }
 
     async verifyTokenService(requestUser: PayloadInterface) {
@@ -40,76 +39,16 @@ export class AdminService {
         }
     }
 
-    async loginAdminService(dto: loginDto, response: Response) {
+    async checkGoogleLoggedService(requestUser: PayloadInterface) {
         try {
-            dto.email = dto.email.trim()
-            const user: users | null = await this.prisma.users.findUnique({ where: { email: dto.email } })
-            if (!user || !user.password)
-                throw new UnauthorizedException('Email or password incorrect')
-            if (user.delete_at && user.deleted_by_admin)
-                throw new UnauthorizedException('Email or password incorrect')
-            if (user.delete_at && !user.deleted_by_admin)
-                await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
-            const passwordCheck: boolean = await bcrypt.compare(dto.password, user.password)
-            if (!passwordCheck)
-                throw new UnauthorizedException('Email or password incorrect')
-            if (user.role !== 'admin' && user.role !== 'superadmin')
-                throw new ForbiddenException('You don\'t have access to this page')
-            const code: number = crypto.randomInt(100000, 999999)
-            const updatedUser: users | null = await this.prisma.users.update({
-                where: { user_id: user.user_id },
-                data: { code_2fa: code.toString() }
-            })
-            if (!updatedUser || !updatedUser.code_2fa)
-                throw ''
-            await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
-            const payload = {
-                user_id: user.user_id,
-                purpose: '2fa'
-            }
-            const token = await this.jwt.signAsync(payload, { expiresIn: '5m' })
-            response.cookie('token_2fa', token, { maxAge: 5 * 60 * 1000 })
-            return response.status(200).json('Logged in successfully')
+            let googleLogged = false
+            const user = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (user && !user.password)
+                googleLogged = true
+            return { googleLogged }
         } catch(error) {
-            console.log('[LOGIN ADMIN ERROR]', error)
-            if (error instanceof HttpException)
-                throw error
-            throw new InternalServerErrorException('Something went wrong, try again later')
-        }
-    }
-
-    async verify2faCodeService(dto: code2faDto, requestUser: PayloadInterface, token2fa: string, response: Response) {
-        try {
-            const user: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
-            if (!user)
-                throw new UnauthorizedException('Invalid or expired session, try to login again')
-            if (user.code_2fa !== dto.code)
-                throw new BadRequestException('Verification code invalid')
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: token2fa,
-                    expires_at: new Date(requestUser.exp * 1000)
-                }
-            })
-            await this.redis.blacklist(token2fa, requestUser.exp)
-            response.clearCookie('token_2fa')
-            await this.prisma.users.update({ where: { user_id: requestUser.user_id }, data: {code_2fa: null} })
-            const new_payload = {
-                user_id : user.user_id,
-                role: user.role,
-                email: user.email,
-                first_name: user.first_name,
-                last_name: user.last_name,
-                purpose: 'access',
-                oauth: user.password ? false : true
-            }
-            const token = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
-            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
-            return response.status(200).json({ message: 'User logged successfully' })
-        } catch (error) {
-            if (error instanceof HttpException)
-                throw error
-            throw new InternalServerErrorException('Something went wrong, try again later')
+            console.log("[CHECK GOOGLE LOGGED ERROR]:", error)
+            throw new InternalServerErrorException("Something went wrong, try again later")
         }
     }
 
@@ -572,7 +511,7 @@ export class AdminService {
                     enable_2fa: true
                 }
             })
-            this.notifyAnalytics()
+            await this.notifyAnalytics()
             return { message: 'Admin created successfully' }
         } catch(error) {
             console.log('[ADD ADMINS ERROR]', error)
@@ -584,7 +523,7 @@ export class AdminService {
         }
     }
 
-    async updateAdminEmailService(dto: UpdateAdminEmailDto, requestUser: PayloadInterface, access_token: string, response: Response) {
+    async updateAdminEmailService(dto: UpdateAdminEmailDto, requestUser: PayloadInterface) {
         try {
             dto.updatedEmail = dto.updatedEmail.trim()
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
@@ -599,30 +538,11 @@ export class AdminService {
             }
             if (dto.updatedEmail === admin.email)
                 throw new BadRequestException('Can\'t update the same email')
-            const updatedAdmin = await this.prisma.users.update({
+            await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
                 data: { email: dto.updatedEmail }
             })
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: access_token,
-                    expires_at: new Date(requestUser.exp * 1000)
-                }
-            })
-            await this.redis.blacklist(access_token, requestUser.exp)
-            response.clearCookie('access_token')
-            const payload = {
-                user_id : updatedAdmin.user_id,
-                role: updatedAdmin.role,
-                email: updatedAdmin.email,
-                first_name: updatedAdmin.first_name,
-                last_name: updatedAdmin.last_name,
-                purpose: 'access',
-                oauth: updatedAdmin.password ? false : true
-            }
-            const token = await this.jwt.signAsync(payload, { expiresIn: '1d' })
-            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
-            return response.status(200).json({ message: 'Email updated successfully' })
+            return { message: 'Email updated successfully' }
         } catch(error) {
             console.log('[UPDATE ADMIN EMAIL ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
@@ -633,7 +553,7 @@ export class AdminService {
         }
     }
 
-    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: PayloadInterface, access_token: string, response: Response) {
+    async updateAdminPasswordService(dto: updateAdminPasswordDto, requestUser: PayloadInterface) {
         try {
             const admin: users | null = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
             if (!admin)
@@ -649,30 +569,11 @@ export class AdminService {
                     throw new BadRequestException('New password matches the old one')
             }
             const newHashedPassword = await bcrypt.hash(dto.newPassword, 10)
-            const updatedAdmin = await this.prisma.users.update({
+            await this.prisma.users.update({
                 where: { user_id: requestUser.user_id },
                 data: { password: newHashedPassword }
             })
-            await this.prisma.blacklisted_tokens.create({
-                data: {
-                    token: access_token,
-                    expires_at: new Date(requestUser.exp * 1000)
-                }
-            })
-            await this.redis.blacklist(access_token, requestUser.exp)
-            response.clearCookie('access_token')
-            const payload = {
-                user_id : updatedAdmin.user_id,
-                role: updatedAdmin.role,
-                email: updatedAdmin.email,
-                first_name: updatedAdmin.first_name,
-                last_name: updatedAdmin.last_name,
-                purpose: 'access',
-                oauth: updatedAdmin.password ? false : true
-            }
-            const token = await this.jwt.signAsync(payload, { expiresIn: '1d' })
-            response.cookie('access_token', token, { maxAge: 24 * 60 * 60 * 1000 })
-            return response.status(200).json({ message: 'Password changed successfully' })
+            return { message: 'Password changed successfully' }
         } catch(error) {
             console.log('[UPDATE ADMIN password ERROR]', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')

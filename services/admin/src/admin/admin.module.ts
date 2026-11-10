@@ -22,8 +22,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 			errorMessage: 'too many attempts, try again in 1 minute'
 		}),
 		JwtModule.register({
-			privateKey: readFileSync('../keys/private-key.pem', 'utf-8'),
-			publicKey: readFileSync('../keys/public-key.pem', 'utf-8'),
+			publicKey: readFileSync('/usr/keys/public-key.pem', 'utf-8'),
 			signOptions: {algorithm: 'RS256', expiresIn: '1d'}
 		}),
 		ScheduleModule.forRoot()
