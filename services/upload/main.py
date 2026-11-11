@@ -491,7 +491,7 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
-    if user["role"] != "admin" and file.sender_id != user_uuid:
+    if user["role"] not in ("admin", "superadmin") and file.sender_id != user_uuid:
         raise HTTPException(status_code=403, detail="Access denied")
 
     path = file_path(file.file_type, file.id, file.extension)
