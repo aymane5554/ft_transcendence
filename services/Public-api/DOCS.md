@@ -1,6 +1,6 @@
 # PHARMINFO - Public API
 
-*The PHARMINFO Public API provides programmatic read access to PHARMINFO's verified healthcare data over HTTPS. External systems can query the national medicaments catalog, search products by name, and retrieve real-time open and on-duty pharmacies (`pharmacies de garde`) across Morocco.*
+*The PHARMINFO Public API provides read access to PHARMINFO's verified healthcare data over HTTPS. External systems can query the medicaments catalog, search products by name, and retrieve open and on-duty pharmacies (`pharmacies de garde`) across Morocco.*
 
 ---
 

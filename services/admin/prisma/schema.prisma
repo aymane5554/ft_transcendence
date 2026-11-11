@@ -236,7 +236,6 @@ enum guard_type {
 enum messagetype {
   chat
   image
-  audio
   application
   delete_request
 }
