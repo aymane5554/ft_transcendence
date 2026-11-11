@@ -19,7 +19,7 @@ export class AuthController {
 	@Get('/verify-token')
 	@UseGuards(JWTGuard)
 	verifyToken() { return { message: 'token valid' } }
-	
+
 	@Post('/register')
 	registerUser(@Body() dto:registerDto) {
 		return this.authService.registerUsersService(dto)
@@ -79,7 +79,6 @@ export class AuthController {
 	@Get('/verify-onbroading-token')
 	@UseGuards(OnbroadingJWTGuard)
 	vrifyOnbroadingToken(@UserDecorator() request_user: OnboardingPayloadInterface) {
-		console.log(request_user)
 		return { message: 'token valid', request_user }
 	}
 
