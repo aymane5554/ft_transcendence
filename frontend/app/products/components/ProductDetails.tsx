@@ -11,11 +11,9 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
     if (medicament === null)
         return null;
 
-    const tauxRemboursement = medicament.products?.taux_remboursement;
     const baseRemboursement = medicament.products?.base_remboursement;
     const ppmPrice = medicament.products?.ppm_price;
 
-    const hasTauxRemboursement = tauxRemboursement !== undefined && tauxRemboursement !== null;
     const hasBaseRemboursement = baseRemboursement !== undefined && baseRemboursement !== null;
     const hasPpmPrice = ppmPrice !== undefined && ppmPrice !== null;
 
@@ -168,15 +166,7 @@ export default function ProductDetails({medicament, setCurrent} : ProductDetails
                             </div>
                         </div>
                     
-                        {hasTauxRemboursement && (
-                                <div className="flex gap-4">
-                                    <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">percent</span>
-                                    <div className="flex flex-col gap-2">
-                                        <div className={`${poppins.className} font-bold text-mist-500`}>Taux remboursement</div>
-                                        <span>{tauxRemboursement} %</span>
-                                    </div>
-                                </div>
-                        )}
+                        
                         {hasBaseRemboursement && (
                                 <div className="flex gap-4">
                                     <span className=" w-6 h-6 material-symbols-outlined bg-mist-100 rounded-full">payments</span>

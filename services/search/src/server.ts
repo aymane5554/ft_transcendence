@@ -133,7 +133,6 @@ app.get("/products", async (req: Request, res: Response) => {
           ppm_price: true,
           category: true,
           manufacturer: true,
-          taux_remboursement: true,
           amm_number: true,
         },
       },
@@ -152,7 +151,8 @@ app.get("/products", async (req: Request, res: Response) => {
     results,
     totalPages  
   });
-  } catch (error) {
+  } catch (error : any) {
+    console.log(error.message);
     return res.status(500).json({ error: "internal server error" });
   }
 });
@@ -178,7 +178,8 @@ app.get("/search", async (req: Request, res: Response) => {
     });
 
     return res.json(results);
-  } catch (error) {
+  } catch (error : any) {
+    console.log(error.message);
     return res.status(500).json({ error: "internal server error" });
   }
 });

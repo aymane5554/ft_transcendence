@@ -432,7 +432,7 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm, onS
                                             value={pharmacyForm.phone}
                                             onChange={handlePharmacyFormChange}
                                             className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:bg-white"
-                                            placeholder="+212 5xx xxx xxx"
+                                            placeholder="06xxxxxxxx"
                                         />
                                         {pharmacyErrors.phone && <p className="mt-1 text-sm text-rose-600">{pharmacyErrors.phone}</p>}
                                     </div>

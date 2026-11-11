@@ -539,14 +539,13 @@ Below is a detailed breakdown of each team member's contributions, the specific 
   - **Platform UI/UX Design**: Led the overall user interface and user experience design across the **PharmInfo** platform—defining the healthcare color palette, typography, responsive layouts, component styling guidelines, and consistent visual identity across client, pharmacist, and administrator views.
 - **Services & Backend Components**:
   - **Profiles Service (`services/profiles`)**: Implemented the Express 5 TypeScript profile management microservice, including client and pharmacy profile retrieval, Zod-validated profile updates, password change workflows, and avatar synchronization.
-  - **Notifications Service (`services/notifications`)**: Built the Express 5 + **Socket.IO** real-time notification microservice, managing `product_watchers` subscriptions (clients watching out-of-stock medications at specific pharmacies), persisting notification records, and pushing live Socket.IO alerts when the `dashboard` service triggers restock webhooks.
+  - **Notifications Service (`services/notifications`)**: Built the Express 5 + **Socket.IO** real-time notification microservice, managing `product_watchers` subscriptions (clients watching out-of-stock medications at specific pharmacies), persisting notification records, and pushing live Socket.IO alerts when the `dashboard` service triggers restock.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Profiles Frontend (`app/profile/*` & `app/dashboard/profile`)**: Built the user and pharmacy profile settings pages, including avatar upload integration, personal/pharmacy metadata forms, password update modals, 2FA toggle, and GDPR data export/account deletion triggers.
-  - **Notifications Frontend**: Built the real-time notification bell component, unread badge counter, live Socket.IO listener integration, and notification history dropdown/view.
-  - **Contact Us Page (`app/(public)/contact`)**: Designed and implemented the public Contact Us page and inquiry form UI.
+  - **Profiles Frontend (`app/profile/*)**: Built the user and pharmacy profile settings pages, including avatar upload integration, personal/pharmacy metadata forms, password update modals, 2FA toggle, and GDPR data export and account deletion triggers.
+  - **Notifications Frontend**: Built the real-time notification bell component, live Socket.IO listener integration, and notification history dropdown/view.
+  - **Contact Us Page (`app/contact`)**: Designed and implemented the Contact Us page.
 - **Challenges Faced & How They Were Overcome**:
-  - *Cross-Service Restock Event Delivery*: When a pharmacist updates stock in `services/dashboard`, subscribed clients connected to `services/notifications` needed instant alerts without tight coupling between services. This was solved by designing an internal authenticated webhook (`INTERNAL_SECRET_NOTIF`) from `dashboard` to `notifications`, which queries `product_watchers`, writes to the `notifications` table, and emits targeted Socket.IO events to connected user rooms.
-  - *Authenticated Socket.IO Connections Behind Nginx*: Routing persistent Socket.IO connections through the Nginx HTTPS reverse proxy required configuring custom path routing (`/api/notifications/socket.io`), WebSocket `Upgrade` headers, and RS256 JWT cookie parsing during the Socket.IO handshake.
+  - *Cross-Service Restock Event Delivery*: When a pharmacist updates stock in `services/dashboard`, subscribed clients connected to `services/notifications` needed instant alerts without tight coupling between services. This was solved by designing an internal authenticated endpoint (`INTERNAL_SECRET_NOTIF`) from `dashboard` to `notifications`, which queries `product_watchers`, writes to the `notifications` table, and emits targeted Socket.IO events to connected user rooms.
 
 ---
 
