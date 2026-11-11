@@ -243,9 +243,15 @@ def parse_uuid(value: object) -> uuid.UUID:
 async def _authenticate_token(token: str) -> dict:
     async with AsyncSessionLocal() as db:
         try:
+            global redis_client
+            if redis_client is None:
+                raise ValueError("Redis client not initialized")
             is_blacklisted = bool(await redis_client.exists(f"blacklist:{token}"))
         except Exception as error:
             print(f"[REDIS ERROR]: {error}")
+            if redis_client is not None:
+                await redis_client.aclose()
+                redis_client = None
             blacklisted = await db.scalar(
                 select(BlacklistedTokens).where(BlacklistedTokens.token == token)
             )
