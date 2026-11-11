@@ -141,8 +141,8 @@ The backend is split into **10 specialized microservices** running on an isolate
 | **Admin Service** | `services/admin` | NestJS 11 (TypeScript) | Pharmacy verification (`accepted`/`rejected`), medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, Public API client management, and GDPR data export / account deletion requests. |
 | **Dashboard Service** | `services/dashboard` | NestJS 11 (TypeScript) | Pharmacist portal: inventory listing/unlisting, stock quantity management, bulk CSV/Excel import & export (`exceljs`, `fast-csv`), working hours & guard schedule management, and today's working/guard hours calculation. |
 | **Public API Service** | `services/Public-api` | NestJS 11 (TypeScript) | External REST API protected by `token` authentication and `@nestjs/throttler` rate limiting for querying pharmacies, guard duties, and medications. |
-| **Home Service** | `services/home` | Express 5 (TypeScript) | Public landing page endpoints, platform statistics, featured/open pharmacies. |
-| **Search Service** | `services/search` | Express 5 (TypeScript) | search for medications and pharmacies by name, category, city, region, guard type. |
+| **Home Service** | `services/home` | Express 5 (TypeScript) | Public landing page endpoints, platform statistics, creating pharmacy form for pharmacies. |
+| **Search Service** | `services/search` | Express 5 (TypeScript) | search for medications and pharmacies by name, category, city, region, verified and instock. |
 | **Profiles Service** | `services/profiles` | Express 5 (TypeScript) | User and pharmacy profile management, Zod input validation, password updates.  |
 | **Notifications Service** | `services/notifications` | Express 5 (TypeScript) | Product watcher subscriptions and real-time Socket.IO push notifications when watched medications come back in stock. |
 | **Chat Service** | `services/chatapp` | FastAPI (Python 3) | Asynchronous WebSocket chat server (`uvicorn`, `SQLAlchemy 2.0`, `asyncpg`), conversation management, read receipts, and message deletion. |
@@ -363,7 +363,7 @@ erDiagram
 | **Authentication & OAuth 2.0** | Email/password signup & login, Google OAuth 2.0 login, onboarding, RS256 JWT cookies, and token blacklisting on logout. | *Tibarike* |
 | **Two-Factor Authentication (2FA)** | Email OTP verification for `admin`/`superadmin` accounts and optional 2FA toggle for users, backed by Redis TTL keys and Nodemailer. | *Tibarike* |
 | **Interactive Pharmacy & Guard Map** | Mapcn(MapLibre GL) map displaying nearby pharmacies, *pharmacies de garde* (`JOUR`, `NUIT`, `24_HEURES`). | *Ihamani* |
-| **Medication Search Engine** | Search medications by commercial name, DCI/category, reimbursement status, and geographical proximity to pharmacies that have them in stock. | *oessoufi* |
+| **Medication Search Engine** | Search medications by commercial name, category, verified status, and geographical region and city of pharmacies that have them in stock. | *oessoufi* |
 | **Pharmacy Inventory & Bulk Import/Export** | Pharmacist dashboard to list/unlist medications, update stock quantities with debounced inputs, bulk delete, and import/export stock via CSV or Excel. | *Ihamani* |
 | **Working Hours & Guard Scheduling** | Pharmacists can configure morning/evening standard hours and schedule upcoming guard duties, dynamically reflected on the public "Open Pharmacies" page. | *Ihamani* |
 | **Back-in-Stock Watchers & Real-Time Alerts** | Clients can subscribe to out-of-stock medications at a pharmacy; when restocked, the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
@@ -448,7 +448,7 @@ erDiagram
 
 2. **Advanced Search — Filters, Sort & Pagination (1 pt)**:
    - *Justification*: Users must quickly locate specific medications or open pharmacies across thousands of records using multiple criteria.
-   - *Implementation*: Implemented in `services/search`, `services/home`, `services/admin`, and `services/dashboard` supporting full-text search, category/reimbursement filters, region/city filtering, guard-shift filtering (`JOUR`, `NUIT`, `24_HEURES`), GPS distance sorting, and server-side pagination.
+   - *Implementation*: Implemented in `services/search`, `services/home`, `services/admin`, and `services/dashboard` supporting full-text search, category/reimbursement filters, region/city filtering,, and server-side pagination.
 
 3. **OAuth 2.0 (1 pt)**:
    - *Justification*: Allows frictionless, secure sign-in using existing Google accounts without manually managing passwords.
@@ -565,15 +565,14 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 5. `oessoufi`
 - **Services & Backend Components**:
-  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page microservice, providing platform-wide statistics, featured pharmacies, and dynamic calculation of today's working hours and active guard statuses cached in Redis.
-  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category, and reimbursement status), pharmacy search (by name, city, region, and guard duty type), IP-based geolocation fallback (`geoip-lite`), Haversine GPS distance calculation and sorting, and server-side pagination.
+  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page microservice, providing platform-wide statistics, and form to create pharmacy for pharmacy users.
+  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category), pharmacy search (by name, city, region), and server-side pagination.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar, platform statistics section, featured pharmacies carousel, and quick-access navigation.
-  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication and pharmacy search pages, multi-criteria filter panels (category, reimbursable toggle, city/region, guard type, distance radius), paginated results cards, and detailed product/pharmacy view pages showing stock availability and CNOPS/AMO reimbursement reference data.
+  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar, platform statistics section.
+  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication and pharmacy search pages, multi-criteria filter panels (category, reimbursable toggle, city/region, verified and in_stock or out of stock), paginated results cards, and detailed product/pharmacy view pages showing stock availability and CNOPS/AMO reimbursement reference data.
   - **Privacy Policy Page (`app/(public)/privacy`)**: Designed and implemented the platform Privacy Policy page detailing data usage and GDPR rights.
 - **Challenges Faced & How They Were Overcome**:
-  - *Combining Multi-Criteria Filters with Geospatial Proximity*: Filtering medications that are currently in stock at accepted pharmacies while simultaneously filtering by city/region and sorting by GPS distance from the user required complex relational joins across `products`, `listed_products`, and `pharmacies`. This was solved by combining indexed Prisma relational filters with Haversine distance calculations and fallback IP geolocation (`geoip-lite`) when browser GPS permissions are denied.
-  - *High-Traffic Landing Page Performance*: Repeatedly aggregating total pharmacies, products, and active guard schedules on every home page visit created unnecessary database load; introducing a Redis caching layer in `services/home` significantly reduced response latency.
+  - *Combining Multi-Criteria Filters with lot of products with same price*: Filtering medications that are currently in stock at accepted pharmacies while simultaneously filtering by city/region and sorting gave lot of listed products which created inconsistencies on pagination results, this was solved by introducing a tiebreaker on form of sorting by id.
 
 ---
 
