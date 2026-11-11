@@ -48,8 +48,7 @@ ALLOWED_TYPES_MESSAGES = {
     "image/png":   [".png"],
     "image/webp":  [".webp"],
     "image/gif":   [".gif"],
-    "application/pdf": [".pdf"],
-    "audio/mpeg": [".mp3"]
+    "application/pdf": [".pdf"]
 }
 
 ALLOWED_DOCUMENTS = {

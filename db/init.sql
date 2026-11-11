@@ -125,7 +125,7 @@ CREATE TABLE conversations(
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TYPE MessageType AS ENUM ('chat', 'image', 'audio', 'application', 'delete_request');
+CREATE TYPE MessageType AS ENUM ('chat', 'image', 'application', 'delete_request');
 
 CREATE TABLE messages(
     ms_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
