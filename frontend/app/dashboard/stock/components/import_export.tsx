@@ -175,10 +175,11 @@ export default function Exportimportstock({
                 Products that are not available in our database will not be imported.
               </p>
           }
-          <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+          <div className="flex bg-gray-100 rounded-xl p-1 w-fit" >
             <button
               onClick={() => setMode('export')}
-              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              disabled={(mode === 'import' && !!file) || downloadurl !== ''}
+              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed ${
                 mode === 'export' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
               }`}
             >
@@ -186,7 +187,8 @@ export default function Exportimportstock({
             </button>
             <button
               onClick={() => setMode('import')}
-              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              disabled={(mode === 'import' && !!file) || downloadurl !== ''}
+              className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed ${
                 mode === 'import' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
               }`}
             >
@@ -202,7 +204,7 @@ export default function Exportimportstock({
               <button
                 type="button"
                 onClick={() => setDropdownOpen((o) => !o)}
-                disabled={mode === 'import' && !!file}
+                disabled={(mode === 'import' && !!file) || downloadurl !== ''}
                 className={`${inter.className} w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors ${
                   dropdownOpen ? 'ring-2 ring-primary/30 border-primary' : ''
                 }`}
