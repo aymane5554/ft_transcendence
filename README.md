@@ -10,7 +10,7 @@ Finding specific medications or locating an open on-duty pharmacy (*pharmacie de
 
 ### Project Goal
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
-1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS/AMO reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
+1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
 2. **Pharmacists** can onboard their pharmacy (with official Moroccan identifiers: `INPE`, `RC`, `Patente`), manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
 3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
 4. **External Systems** can query verified pharmacy and medication data through a rate-limited, token-authenticated **Public REST API**.
@@ -595,6 +595,8 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 - **ExcelJS usage**: [https://github.com/exceljs/exceljs#reading-csv](https://github.com/exceljs/exceljs#reading-csv)
 
 - **shadcn compenents**: [https://ui.shadcn.com](https://ui.shadcn.com);
+
+- **material symbol icons**: [https://fonts.google.com/icons](https://fonts.google.com/icons);
 
 ### How AI Was Used in This Project
 In accordance with the 42 curriculum guidelines, AI tools were used in the following areas:
