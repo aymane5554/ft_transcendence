@@ -28,8 +28,8 @@ redis_client = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     decode_responses=True,
-    socket_connect_timeout=0.7,
-    socket_timeout=0.7,
+    socket_connect_timeout=1,
+    socket_timeout=1,
     retry_on_timeout=False,
     health_check_interval=30,
 )
