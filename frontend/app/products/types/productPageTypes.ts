@@ -10,7 +10,6 @@ export type Medicament ={
     ppm_price?: string | number;
     is_reimbursable?: boolean;
     pr_id?: string | number;
-    taux_remboursement?: string | number | null;
     amm_number? : string;
   };
   pharmacies: {
