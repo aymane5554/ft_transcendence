@@ -25,7 +25,6 @@ interface ProductsInterface {
     ppm_price: number,
     tableau: string | null,
     is_reimbursable: boolean,
-    code_tarif_reference: string | null,
     base_remboursement: number | null,
     verified: boolean
     category: string | null
@@ -572,10 +571,6 @@ export default function ProductsDashboard() {
                                     <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.amm_number ?? '—'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tarif Reference Code</p>
-                                    <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{productOpen.code_tarif_reference || '—'}</p>
-                                </div>
-                                <div className="sm:col-span-2">
                                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tableau</p>
                                     <p className="text-sm font-semibold text-gray-900 text-wrap break-all">
                                         {productOpen.tableau ? `Tableau ${productOpen.tableau}` : '—'}
