@@ -460,7 +460,7 @@ erDiagram
 5. **Support for Additional Browsers (1 pt)**:
    - *Justification*: Patients and pharmacists access healthcare platforms from diverse environments and browser engines , requiring consistent UI/UX and feature parity across browsers.
    - *Implementation*: Tested and verified across **Google Chrome**, **Mozilla Firefox**, and **Brave**:
-     - **Single-Origin Reverse Proxy (`Nginx` HTTPS)**: Routing all frontend pages, REST APIs (`/api/*`), and WebSockets (`wss://`) through a single origin (`https://localhost:3000`) ensures `access_token` and `refresh_token` cookies are treated as first-party cookies, avoiding third-party cookie blocking in **Firefox Enhanced Tracking Protection (ETP)** and **Brave Shields**.
+     - **Single-Origin Reverse Proxy (`Nginx` HTTPS)**: Routing all frontend pages, REST APIs (`/api/*`), and WebSockets (`wss://`) through a single origin (`https://localhost:3000`) ensures `access_token` cookies are treated as first-party cookies, avoiding third-party cookie blocking in **Firefox Enhanced Tracking Protection (ETP)** and **Brave Shields**.
      - **Cross-Browser Styling & Components**: Built with **Tailwind CSS** (`@tailwindcss/postcss`), standard Flexbox/Grid layouts, and accessible UI primitives (`@base-ui/react`, `react-aria-components`, `react-datepicker`) for consistent rendering across Chrome, Brave, and Mozilla Firefox.
      - **Standardized Web APIs**: Uses standard `WebSocket`, `Socket.IO`, `IndexedDB` (`idb` with graceful network fallback), and `WebGL2` (`maplibre-gl`) APIs.
    - *Documented Browser-Specific Limitations*:
