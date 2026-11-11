@@ -12,6 +12,7 @@ import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { RequestUserInterface } from '../interfaces/interfaces';
 import { public_api_clients_dto } from '../dto/public_api_client.dto'
+import { TokenDecorator } from '../decoratores/token.decorator';
 
 @Controller('admin')
 export class AdminController {
@@ -67,8 +68,8 @@ export class AdminController {
 
     @Delete('/delete-pharmacy')
     @UseGuards(AdminJWTGuard)
-    deletePharmacy(@Query() dto: deleteIdDto) {
-        return this.adminService.deletePharmacyService(dto.id)
+    deletePharmacy(@Query() dto: deleteIdDto, @TokenDecorator() access_token: string) {
+        return this.adminService.deletePharmacyService(dto.id, access_token)
     }
 
     @Get('/products')

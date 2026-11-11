@@ -32,6 +32,17 @@ export class AdminService {
         }
     }
 
+    private async deletePharmacyAvatar(ph_avatar_id: string, access_token: string) {
+        try {
+            await fetch(`${process.env.UPLOAD_URL_TRANS_NETWORK}/file/${ph_avatar_id}`, {
+                method: 'DELETE',
+                headers: { Cookie: `access_token=${access_token}` },
+            })
+        } catch(error) {
+            console.log("[DELETE PHARMACY AVATAR ERROR]:", error)
+        }
+    }
+
     async adminInfoService(requestUser: RequestUserInterface) {
         try {
             let googleLogged = false
@@ -304,16 +315,18 @@ export class AdminService {
         }
     }
 
-    async deletePharmacyService(ph_id: string) {
+    async deletePharmacyService(ph_id: string, access_token: string) {
         try {
-            ph_id = ph_id.trim()
+            const pharmacy = await this.prisma.pharmacies.findUnique({ where: { ph_id } })
+            if (!pharmacy)
+                throw new NotFoundException('Pharmacy not found')
+            if (pharmacy.ph_avatar_id)
+                await this.deletePharmacyAvatar(pharmacy.ph_avatar_id, access_token)
             await this.prisma.pharmacies.delete({ where: { ph_id } })
 			await this.notifyAnalytics()
             return { message: 'Pharmacy deleted successfully' }
         } catch(error) {
             console.log('[DELETE PHARMACY ERROR]:', error)
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
-                throw new NotFoundException('Pharmacy not found')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')
@@ -434,9 +447,11 @@ export class AdminService {
         try{
             if (!dto.verify) {
                 await this.prisma.products.delete({ where: { pr_id: dto.pr_id } })
+                await this.notifyAnalytics()
                 return { message: 'Product rejected' }
             }
             await this.prisma.products.update({ where: { pr_id: dto.pr_id }, data: { verified: true } })
+            await this.notifyAnalytics()
             return { message: 'Product verified' }
         } catch(error) {
             console.log('[GET USERS ERROR]:', error)
