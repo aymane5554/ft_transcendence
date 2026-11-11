@@ -34,8 +34,9 @@ type PharmacyFormErrors = {
 type PharmacyFormProps = {
   setShowPharmacyForm: React.Dispatch<React.SetStateAction<boolean>>;
   showPharmacyForm: boolean;
+    onSubmitted?: () => void;
 };
-export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : PharmacyFormProps)
+export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm, onSubmitted } : PharmacyFormProps)
 {
     const router = useRouter();
 
@@ -284,22 +285,12 @@ export default function PharmacyForm({setShowPharmacyForm, showPharmacyForm } : 
                 }
                 return;
             }
-            toast.success("Pharmacy request created successfully", {
-                position: "top-right",
-                autoClose: 3000,
-                hideProgressBar: true,
-                closeOnClick: true,
-                pauseOnHover: true,
-                style: {
-                    background: "#10b981",
-                    color: "#fff",
-                    fontWeight: 700,
-                },
-            });
+            set_toast("Pharmacy created Successfully", 1);
 
             setShowPharmacyForm(false)
             resetPharmacyForm();
-            router.refresh();
+            onSubmitted?.();
+
         }
         catch  {
             if (uploadedFileId) {
