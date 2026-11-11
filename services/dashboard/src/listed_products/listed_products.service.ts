@@ -540,22 +540,25 @@ export class ListedProductsService {
             console.log("[notif failed]:" + err.message);
         }
 
-        try {
-            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
-                method: 'POST',
-                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
-            })
-        } catch(error) {
-            console.log('[NOTIFY ANALITYCS ERROR]', error)
-        }
-
+        
         await this.prisma.listed_products.delete({
             where: {
                 id: id,
                 ph_id: ph_id
             }
         })
-
+        
+        try {
+            const response = await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+                method: 'POST',
+                headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+            })
+            const data = await response.json()
+            console.log(data.message)
+        } catch(error) {
+            console.log('[NOTIFY ANALITYCS ERROR]', error)
+        }
+        
         return {}
     }
 

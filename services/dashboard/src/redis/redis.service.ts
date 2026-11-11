@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import redis from "ioredis";
-
-
 @Injectable()
 export class RedisService extends redis
 {
