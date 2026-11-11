@@ -101,7 +101,6 @@ export default function AdminsDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                console.log(secondData.infos)
                 setRequestUser(secondData.infos)
                 await fetchAdmins()
                 return true
@@ -506,7 +505,7 @@ export default function AdminsDashboard() {
                             <button
                                 onClick={addAdmin}
                                 disabled={addAdminLoading}
-                                className="flex items-center justify-center gap-2 px-5 py-2 text-sm text-white font-bold bg-(--tertiary) hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-2 px-5 py-2 text-sm text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg transition-colors cursor-pointer"
                             >
                                 Add Admin
                                 {!addAdminLoading ? (

@@ -86,7 +86,6 @@ export default function UsersDashboard() {
                     router.push('/login-admin')
                     return false
                 }
-                console.log(secondData.infos)
                 setRequestUser(secondData.infos)
                 await fetchUsers()
                 return true
@@ -329,7 +328,7 @@ export default function UsersDashboard() {
                             </button>
                             <button
                                 onClick={fetchUsers}
-                                className="flex items-center justify-center gap-1 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-1 px-5 py-2 text-l text-white font-bold bg-green-700 hover:opacity-80 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
                                 {
