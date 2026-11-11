@@ -390,7 +390,7 @@ erDiagram
 | 2 | Real-Time | **WebSockets (real-time)** (Live chat, real-time notifications & live admin events) | 2 | *ayel-arr, Khoukouj* |
 | 3 | Architecture | **Backend as microservices** (10 loosely-coupled microservices) | 2 | *All the team* |
 | 4 | Public API | **Public API** (Secured with API keys, rate-limited, 5+ endpoints) | 2 | *Ihamani* |
-| 5 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *Tibarike* |
+| 5 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *Tibarike, khoukouj* |
 | 6 | Data & Analytics | **Advanced analytics dashboard** (Admin & Pharmacy interactive analytics dashboards) | 2 | *Tibarike, Ihamani* |
 | | | **Subtotal (Majors)** | **12 pts** | |
 
