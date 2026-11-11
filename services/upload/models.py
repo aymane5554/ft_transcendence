@@ -4,7 +4,7 @@ import decimal
 import enum
 import uuid
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKeyConstraint, Index, Integer, Numeric, PrimaryKeyConstraint, String, Text, Time, UniqueConstraint, Uuid, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKeyConstraint, Integer, Numeric, PrimaryKeyConstraint, String, Text, Time, UniqueConstraint, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
@@ -50,8 +50,7 @@ class BlacklistedTokens(Base):
     __tablename__ = 'blacklisted_tokens'
     __table_args__ = (
         PrimaryKeyConstraint('token_id', name='blacklisted_tokens_pkey'),
-        UniqueConstraint('token', name='blacklisted_tokens_token_key'),
-        Index('indexed_blacklisted_tokens', 'token')
+        UniqueConstraint('token', name='blacklisted_tokens_token_key')
     )
 
     token_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
@@ -109,8 +108,6 @@ class Products(Base):
     amm_number: Mapped[Optional[str]] = mapped_column(String)
     tableau: Mapped[Optional[str]] = mapped_column(String(1))
     is_reimbursable: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
-    taux_remboursement: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(5, 2))
-    code_tarif_reference: Mapped[Optional[str]] = mapped_column(String)
     base_remboursement: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(10, 2))
     verified: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text('false'))
     category: Mapped[Optional[str]] = mapped_column(String)
@@ -142,8 +139,8 @@ class TemporaryUsers(Base):
 
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
     first_name: Mapped[str] = mapped_column(String, nullable=False)
-    last_name: Mapped[str] = mapped_column(String, nullable=False)
     email: Mapped[str] = mapped_column(String, nullable=False)
+    last_name: Mapped[Optional[str]] = mapped_column(String)
 
 
 class Users(Base):
@@ -218,7 +215,6 @@ class Pharmacies(Base):
     ph_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
     name: Mapped[str] = mapped_column(String, nullable=False)
     phone: Mapped[str] = mapped_column(String, nullable=False)
-    views: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
     status: Mapped[Status] = mapped_column(Enum(Status, values_callable=lambda cls: [member.value for member in cls], name='status'), nullable=False, server_default=text("'pending'::status"))
     inpe: Mapped[Optional[str]] = mapped_column(String)
     rc: Mapped[Optional[str]] = mapped_column(String)
