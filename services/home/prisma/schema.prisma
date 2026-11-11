@@ -81,7 +81,6 @@ model pharmacies {
   latitude                Decimal?                  @db.Decimal(9, 6)
   region                  String?                   @db.VarChar
   city                    String?                   @db.VarChar
-  views                   Int                       @default(0)
   ph_avatar_id            String?                   @db.Uuid
   status                  status                    @default(pending)
   created_at              DateTime?                 @default(now()) @db.Timestamptz(6)
@@ -103,21 +102,19 @@ model pharmacy_guards {
 }
 
 model products {
-  pr_id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name                 String            @unique @db.VarChar
-  form                 String?           @db.VarChar
-  dosage               String?           @db.VarChar
-  manufacturer         String?           @db.VarChar
-  amm_number           String?           @db.VarChar
-  ppm_price            Decimal           @db.Decimal(10, 2)
-  tableau              String?           @db.VarChar(1)
-  is_reimbursable      Boolean?          @default(false)
-  taux_remboursement   Decimal?          @db.Decimal(5, 2)
-  code_tarif_reference String?           @db.VarChar
-  base_remboursement   Decimal?          @db.Decimal(10, 2)
-  verified             Boolean?          @default(false)
-  category             String?           @db.VarChar
-  listed_products      listed_products[]
+  pr_id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String            @unique @db.VarChar
+  form               String?           @db.VarChar
+  dosage             String?           @db.VarChar
+  manufacturer       String?           @db.VarChar
+  amm_number         String?           @db.VarChar
+  ppm_price          Decimal           @db.Decimal(10, 2)
+  tableau            String?           @db.VarChar(1)
+  is_reimbursable    Boolean?          @default(false)
+  base_remboursement Decimal?          @db.Decimal(10, 2)
+  verified           Boolean?          @default(false)
+  category           String?           @db.VarChar
+  listed_products    listed_products[]
 }
 
 model temporary_users {
