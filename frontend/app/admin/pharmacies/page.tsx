@@ -333,7 +333,7 @@ export default function PharmaciesDashboard() {
                             </button>
                             <button
                                 onClick={fetchPharmacies}
-                                className="px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-1 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
                             >
                                 Apply filters
                                 {
