@@ -10,9 +10,9 @@ Finding specific medications or locating an open on-duty pharmacy (*pharmacie de
 
 ### Project Goal
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
-1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region/geographical proximity, check real-time stock availability and reimbursement rates (CNOPS/AMO reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
+1. **Clients** can search for medications across verified Moroccan pharmacies, filter by city/region/geographical proximity, check real-time stock availability and reimbursement rates (CNOPS/AMO reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
 2. **Pharmacists** can onboard their pharmacy (with official Moroccan identifiers: `INPE`, `RC`, `Patente`), manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
-3. **Administrators & Superadministrators** can verify pending pharmacy registrations, moderate the national medication catalog, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
+3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
 4. **External Systems** can query verified pharmacy and medication data through a rate-limited, token-authenticated **Public REST API**.
 
 ### Key Features Overview
@@ -21,6 +21,7 @@ The goal of **PharmInfo** is to provide a centralized, secure, and real-time web
 - **Real-Time Stock Alerts & Notifications**: Users can watch out-of-stock medications at specific pharmacies and receive instant Socket.IO notifications as soon as the pharmacist restocks them.
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with analytics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
+- **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics, export analytics data, and manage Public API clients. Superadministrators can also create and remove administrator accounts.
 - **GDPR Compliance**: Self-service personal data export and account deletion workflows, plus automated storage quota enforcement.
 - **Public API**: Dedicated external REST API (`/api/public_api`) protected by API tokens (`token` header) and rate limiting.
 
@@ -137,8 +138,8 @@ The backend is split into **10 specialized microservices** running on an isolate
 
 | Service | Directory | Framework / Runtime | Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Auth Service** | `services/auth` | NestJS 11 (TypeScript) | Registration, login, Google OAuth 2.0, 2FA (email OTP), password reset, RS256 JWT issuance, token refresh & blacklisting. |
-| **Admin Service** | `services/admin` | NestJS 11 (TypeScript) | Pharmacy verification (`accepted`/`rejected`), medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, Public API client management, and GDPR data export / account deletion requests. |
+| **Auth Service** | `services/auth` | NestJS 11 (TypeScript) | Registration, login, Google OAuth 2.0, 2FA (email OTP), password reset, RS256 JWT issuance, token blacklisting, caching blacklisted tokens using Redis. |
+| **Admin Service** | `services/admin` | NestJS 11 (TypeScript) | Accept or reject pharmacies, medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, Public API client management, and GDPR data export / account deletion requests. |
 | **Dashboard Service** | `services/dashboard` | NestJS 11 (TypeScript) | Pharmacist portal: inventory listing/unlisting, stock quantity management, bulk CSV/Excel import & export (`exceljs`, `fast-csv`), working hours & guard schedule management, and today's working/guard hours calculation. |
 | **Public API Service** | `services/Public-api` | NestJS 11 (TypeScript) | External REST API protected by `token` authentication and `@nestjs/throttler` rate limiting for querying pharmacies, guard duties, and medications. |
 | **Home Service** | `services/home` | Express 5 (TypeScript) | Public landing page endpoints, platform statistics, creating pharmacy form for pharmacies. |
@@ -361,7 +362,7 @@ erDiagram
 | Feature | Description | Team Member(s) |
 | :--- | :--- | :--- |
 | **Authentication & OAuth 2.0** | Email/password signup & login, Google OAuth 2.0 login, onboarding, RS256 JWT cookies, and token blacklisting on logout. | *Tibarike* |
-| **Two-Factor Authentication (2FA)** | Email OTP verification for `admin`/`superadmin` accounts and optional 2FA toggle for users, backed by Redis TTL keys and Nodemailer. | *Tibarike* |
+| **Two-Factor Authentication (2FA)** | Email OTP verification for `admin`/`superadmin` accounts and optional 2FA toggle for users. | *Tibarike* |
 | **Interactive Pharmacy & Guard Map** | Mapcn(MapLibre GL) map displaying nearby pharmacies, *pharmacies de garde* (`JOUR`, `NUIT`, `24_HEURES`). | *Ihamani* |
 | **Medication Search Engine** | Search medications by commercial name, category, verified status, and geographical region and city of pharmacies that have them in stock. | *oessoufi* |
 | **Pharmacy Inventory & Bulk Import/Export** | Pharmacist dashboard to list/unlist medications, update stock quantities with debounced inputs, bulk delete, and import/export stock via CSV or Excel. | *Ihamani* |
@@ -369,7 +370,7 @@ erDiagram
 | **Back-in-Stock Watchers & Real-Time Alerts** | Clients can subscribe to out-of-stock medications at a pharmacy; when restocked, the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
 | **Real-Time WebSocket Chat** | Live 1-on-1 messaging between patients and pharmacies with online/offline presence indicators, unread counters, read receipts, message deletion, and file/image attachments. | *ayel-arr* |
 | **File Upload & Quota Management** | avatar and chat file uploads validated via `python-magic` MIME checks and enforced against a 30 MB per-user storage quota. | *ayel-arr* |
-| **Admin & Superadmin Governance Portal** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view live regional/national charts, export CSV analytics, and manage Public API tokens. | *Tibarike* |
+| **Admin & Superadmin Governance Portal** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts, export CSV analytics, and manage Public API tokens. | *Tibarike* |
 | **GDPR Data Privacy Suite** | Users can request a full export of their personal data or request permanent account & file deletion directly from their profile settings. | *Ihamani* |
 | **Public REST API** | External rate-limited API (`/api/public_api`) authenticated via `token` headers for third-party healthcare integrations (see [`services/Public-api/DOCS.md`](services/Public-api/DOCS.md)). | *Ihamani* |
 
@@ -391,7 +392,7 @@ erDiagram
 | 3 | Architecture | **Backend as microservices** (10 loosely-coupled microservices) | 2 | *All the team* |
 | 4 | Public API | **Public API** (Secured with API keys, rate-limited, 5+ endpoints) | 2 | *Ihamani* |
 | 5 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *Tibarike* |
-| 6 | Data & Analytics | **Advanced analytics dashboard** (Admin & Pharmacy interactive analytics dashboards) | 2 | *Tibarike, Ihamani* |
+| 6 | Data & Analytics | **Advanced analytics dashboard** (Users and Pharmacies and Products interactive analytics dashboards) | 2 | *Tibarike, Ihamani* |
 | | | **Subtotal (Majors)** | **12 pts** | |
 
 #### Minor Modules (1 point each — 10 points)
@@ -400,7 +401,7 @@ erDiagram
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | Database | **ORM** (`Prisma ORM` & `SQLAlchemy 2.0 Async`) | 1 | *All the team* |
 | 2 | Search & Navigation | **Advanced search**  | 1 | *oessoufi* |
-| 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0 remote authentication) | 1 | *Tibarike* |
+| 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0) | 1 | *Tibarike* |
 | 4 | Security | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
 | 5 | Web / Compatibility | **Support for additional browsers** (Full compatibility across Google Chrome, Mozilla Firefox & Brave) | 1 | *All the team* |
 | 6 | Privacy | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani* |
