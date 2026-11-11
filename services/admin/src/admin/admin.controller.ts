@@ -50,8 +50,8 @@ export class AdminController {
 
     @Patch('update-user-role')
     @UseGuards(AdminJWTGuard)
-    updateUserRole(@Body() dto:UpdateUserRoleDto) {
-        return this.adminService.updateUserRole(dto)
+    updateUserRole(@Body() dto:UpdateUserRoleDto, @TokenDecorator() access_token: string) {
+        return this.adminService.updateUserRole(dto, access_token)
     }
 
     @Get('/pharmacies')
