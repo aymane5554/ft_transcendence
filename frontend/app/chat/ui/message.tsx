@@ -47,7 +47,7 @@ export default function MessageComponent({message, index, messages, conversation
                                 <MessageContent message={message} />
                             </div>
                         ) : (
-                            <div className="max-w-[70%] max-h-[50vh] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
+                            <div className="max-w-[80%] md:max-w-[50%] lg:max-w-[40%] rounded-2xl rounded-tr-sm bg-[#c2e9d4] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                                 {
                                     (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                                         <span className="mb-2 block text-right font-semibold">{user.first_name} {user.last_name}</span>
@@ -106,7 +106,7 @@ export default function MessageComponent({message, index, messages, conversation
                             <MessageContent message={message} />
                         </div>
                     ): (
-                        <div className="max-w-[70%] max-h-[50vh] rounded-2xl rounded-tl-sm bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
+                        <div className="max-w-[80%] md:max-w-[50%] lg:max-w-[40%] rounded-2xl rounded-tl-sm bg-[#eaebed] px-4 py-3 text-sm text-slate-800 shadow-sm break-words">
                         {
                         (index === 0 || messages.get(conversation.id)![index - 1].senderId !== message.senderId || message.date.getTime() - messages.get(conversation.id)![index - 1].date.getTime() > 60000) ? (
                             <span className="mb-2 block font-semibold">{conversation?.name}</span>

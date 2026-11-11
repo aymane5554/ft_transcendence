@@ -14,6 +14,7 @@ export class RedisService extends Redis implements OnModuleInit {
 
     onModuleInit() {
         this.on('ready', this.copyFromDB)
+        this.on('error', (error) => { console.log("[REDIS ERROR]:", error) })
         if (this.status === 'ready')
             this.copyFromDB()
     }

@@ -182,12 +182,14 @@ export class AdminService {
         }
     }
 
-    async updateUserRole(dto: UpdateUserRoleDto) {
+    async updateUserRole(dto: UpdateUserRoleDto, access_token: string) {
         try {
             if (dto.role === 'client') {
                 const pharmacy = await this.prisma.pharmacies.findUnique({ where: { user_id: dto.id } })
                 if (pharmacy) {
                     try {
+                        if (pharmacy.ph_avatar_id)
+                            await this.deletePharmacyAvatar(pharmacy.ph_avatar_id, access_token)
                         await this.prisma.pharmacies.delete({
                             where: { user_id: dto.id }
                         })

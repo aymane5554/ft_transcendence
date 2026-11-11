@@ -66,12 +66,6 @@ export class AuthService {
             const password_check: boolean = await bcrypt.compare(dto.password, user.password)
             if (!password_check)
                 throw new UnauthorizedException('Email or password incorrect')
-            if ((user.role === 'admin' || user.role === 'superadmin') && !user.enable_2fa) {
-                user = await this.prisma.users.update({
-                    where: { user_id: user.user_id },
-                    data: { enable_2fa: true }
-                })
-            }
             if (user.enable_2fa) {
                 const code: number = crypto.randomInt(100000, 999999)
                 const updated_user: users | null = await this.prisma.users.update({
