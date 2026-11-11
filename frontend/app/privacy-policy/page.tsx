@@ -298,27 +298,6 @@ export default function PrivacyPolicyPage() {
           </p>
         </header>
 
-        <nav
-          aria-label="Table of contents"
-          className="mb-10 rounded-xl bg-gray-50 p-5 sm:p-6"
-        >
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            Contents
-          </h2>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {sections.map((section, index) => (
-              <a
-                key={section.title}
-                href={`#section-${index + 1}`}
-                className="text-sm text-blue-700 hover:text-blue-900 hover:underline"
-              >
-                {section.title}
-              </a>
-            ))}
-          </div>
-        </nav>
-
         <div>
           {sections.map((section, index) => (
             <section
