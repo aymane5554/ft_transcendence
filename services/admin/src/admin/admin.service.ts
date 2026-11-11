@@ -356,7 +356,6 @@ export class AdminService {
                         ppm_price: true,
                         tableau: true,
                         is_reimbursable: true,
-                        code_tarif_reference: true,
                         base_remboursement: true,
                         verified: true,
                         category: true
