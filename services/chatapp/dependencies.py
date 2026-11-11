@@ -24,7 +24,16 @@ ALGORITHM = getenv("ALGORITHM")
 REDIS_HOST = getenv("REDIS_HOST", "redis")
 REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
 
-redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+redis_client = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    decode_responses=True,
+    socket_connect_timeout=0.7,
+    socket_timeout=0.7,
+    retry_on_timeout=False,
+    health_check_interval=30,
+)
+
 log = logging.getLogger("chatapp")
 
 

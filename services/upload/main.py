@@ -22,7 +22,15 @@ ALGORITHM = os.getenv("ALGORITHM")
 REDIS_HOST = getenv("REDIS_HOST", "redis")
 REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
 
-redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+redis_client = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    decode_responses=True,
+    socket_connect_timeout=0.7,
+    socket_timeout=0.7,
+    retry_on_timeout=False,
+    health_check_interval=30,
+)
 
 MAX_SIZE = 1 * 1024 * 1024           # 1 MB per file
 STORAGE_MAX_SIZE = 30 * 1024 * 1024   # 30 MB per user
@@ -486,7 +494,7 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
-    await lock_user_storage(db, user_id)
+    await lock_user_storage(db, user_uuid)
     result = await db.execute(select(Files).where(Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
@@ -497,7 +505,7 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     path = file_path(file.file_type, file.id, file.extension)
     size = file.file_size
     await db.delete(file)
-    await adjust_storage(db, user_id, -size)
+    await adjust_storage(db, user_uuid, -size)
     await db.commit()
     try:
         await aiofiles.os.unlink(path)
@@ -506,7 +514,6 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     except OSError:
         unlink_fail(db, path)
     return {"detail": "File deleted successfully"}
-
 
 @app.get("/private-file/{id}")
 async def get_private_file(id: str, user: dict = Depends(login_required),
