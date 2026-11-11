@@ -27,7 +27,7 @@ export function MessageContent({ message }: { message: Message }) {
                     src={imageUrl}
                     alt="Shared"
                     loading="lazy"
-                    className="cursor-pointer max-w-[60%] max-h-full object-contain"
+                    className="cursor-pointer max-w-full max-h-full"
                     onClick={() => setIsImageMaximized(true)}
                     onError={() => setFailedImageUrl(imageUrl)}
                 />
