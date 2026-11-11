@@ -175,7 +175,7 @@ CREATE TABLE users_storage (
     storage_used BIGINT DEFAULT 0
 );
 
-INSERT INTO users (first_name, last_name, role, phone, email, city, region, password)
+INSERT INTO users (first_name, last_name, role, phone, email, city, region, password, enable_2fa)
 VALUES (
     'Pharm',
     'Info',
@@ -184,5 +184,6 @@ VALUES (
     'pharminfo.contact@gmail.com',
     'Agadir',
     'Souss-Massa',
-    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG'
+    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG',
+    true
 );
