@@ -487,10 +487,12 @@ async def delete_file(id: str, user: dict = Depends(login_required),
         raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     await lock_user_storage(db, user_id)
-    result = await db.execute(select(Files).where(Files.sender_id == user_uuid, Files.id == file_id))
+    result = await db.execute(select(Files).where(Files.id == file_id))
     file = result.scalar_one_or_none()
     if not file:
         raise HTTPException(status_code=404, detail="File not found")
+    if user["role"] != "admin" and file.sender_id != user_uuid:
+        raise HTTPException(status_code=403, detail="Access denied")
 
     path = file_path(file.file_type, file.id, file.extension)
     size = file.file_size
