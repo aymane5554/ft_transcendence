@@ -38,7 +38,7 @@ services/admin/.env
 services/auth/.env
 services/search/.env
 services/notifications/.env
-
+env-setup
 
 
 

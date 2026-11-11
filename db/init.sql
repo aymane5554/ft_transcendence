@@ -27,17 +27,6 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-INSERT INTO users (first_name, last_name, role, phone, email, city, region, password)
-VALUES (
-    'Pharm',
-    'Info',
-    'superadmin',
-    '0633333333',
-    'pharminfo.contact@gmail.com',
-    'Souss-Massa',
-    'Agadir',
-    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG'
-);
 
 CREATE TYPE file_type AS ENUM ('profile', 'product', 'message', 'document', 'pharmacy');
 
@@ -76,7 +65,6 @@ CREATE TABLE pharmacies (
     latitude NUMERIC(9,6),
     region VARCHAR,
     city VARCHAR,
-    views INTEGER DEFAULT 0 NOT NULL,
     ph_avatar_id UUID REFERENCES files(id) ON DELETE SET NULL,
     status Status DEFAULT 'pending' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
@@ -113,8 +101,6 @@ CREATE TABLE products (
     ppm_price DECIMAL(10, 2) NOT NULL,
     tableau VARCHAR(1),
     is_reimbursable BOOLEAN DEFAULT FALSE,
-    taux_remboursement DECIMAL(5, 2),
-    code_tarif_reference VARCHAR,
     base_remboursement DECIMAL(10, 2),
     verified BOOLEAN DEFAULT false,
     category VARCHAR
@@ -189,3 +175,14 @@ CREATE TABLE users_storage (
     storage_used BIGINT DEFAULT 0
 );
 
+INSERT INTO users (first_name, last_name, role, phone, email, city, region, password)
+VALUES (
+    'Pharm',
+    'Info',
+    'superadmin',
+    '0633333333',
+    'pharminfo.contact@gmail.com',
+    'Agadir',
+    'Souss-Massa',
+    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG'
+);
