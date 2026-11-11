@@ -28,7 +28,6 @@ class GuardType(str, enum.Enum):
 class Messagetype(str, enum.Enum):
     CHAT = 'chat'
     IMAGE = 'image'
-    AUDIO = 'audio'
     APPLICATION = 'application'
     DELETE_REQUEST = 'delete_request'
 
