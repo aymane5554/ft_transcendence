@@ -102,6 +102,9 @@ async def connection(websocket: WebSocket, user: dict = Depends(login_required_w
                 break
             try:
                 validated_data = Message.model_validate(data)
+                if len(validated_data.content.encode("utf-8")) > 1 * 1024 * 1024:  # 1 MB limit
+                    await websocket.send_json(websocket_response("error", "Message size exceeds limit"))
+                    continue
             except Exception:
                 await websocket.send_json(websocket_response("error", "Invalid message format", "Invalid Message"))
                 continue
