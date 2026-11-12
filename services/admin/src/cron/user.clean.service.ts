@@ -15,7 +15,7 @@ export class UserCleanService {
         } catch(error) {}
     }
 
-    @Cron(CronExpression.EVERY_MINUTE)
+    @Cron(CronExpression.EVERY_HOUR)
     async deleteUsersCron() {
         try {
             const now = new Date()
