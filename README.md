@@ -22,6 +22,7 @@ The goal of **PharmInfo** is to provide a centralized, secure, and real-time web
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with analytics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
 - **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics, export analytics data, and manage Public API clients. Superadministrators can also create and remove administrator accounts.
+- **Search**: users can search for listed products and filter by region and city price and verified status.
 - **GDPR Compliance**: Self-service personal data export and account deletion.
 - **Public API**: Dedicated external REST API (`/api/public_api`) protected by API tokens (`token` header) and rate limiting.
 
