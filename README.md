@@ -36,11 +36,7 @@ Make sure the following tools are installed on your system before running the pr
 - **OpenSSL** (used to generate RS256 JWT keys)
 - **Git**
 
-### 1. Clone the Repository
-```bash
-git clone git@github.com:nerovanity/ft_transcendence.git
-cd ft_transcendence
-```
+### 1. Clone the Repository`
 
 ### 2. Environment Configuration (`.env`)
 Environment variables are isolated per container so each service only receives the variables it requires. Every service directory (along with the root directory and `frontend/`) includes a `.env.example` template.
