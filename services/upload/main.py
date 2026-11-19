@@ -288,7 +288,7 @@ async def login_required(request: Request):
     except ValueError as error:
         raise HTTPException(status_code=401, detail=str(error)) from error
 
-class FileResposeModel(BaseModel):
+class FileResponseModel(BaseModel):
     file_id: str
     sender_id: str
     receiver_id: Optional[str] = None
@@ -297,8 +297,8 @@ class FileResposeModel(BaseModel):
     file_type: str
     media_type: str
 
-def to_response(f: Files) -> FileResposeModel:
-    return FileResposeModel(
+def to_response(f: Files) -> FileResponseModel:
+    return FileResponseModel(
         file_id=str(f.id),
         sender_id=str(f.sender_id),
         receiver_id=str(f.receiver_id) if f.receiver_id else None,
@@ -334,7 +334,7 @@ async def handle_database_error(_: Request, exc: SQLAlchemyError) -> JSONRespons
 
 async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: AsyncSession,
                           file_type: str, kind: str,
-                          receiver_id: Optional[uuid.UUID] = None) -> list[FileResposeModel]:
+                          receiver_id: Optional[uuid.UUID] = None) -> list[FileResponseModel]:
     if not files:
         raise HTTPException(400, detail="No files provided")
     if len(files) > MAX_FILES_PER_REQUEST:
@@ -382,7 +382,7 @@ async def store_new_files(files: list[UploadFile], user_id: uuid.UUID, db: Async
 
 
 async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession,
-                          file_type: str) -> FileResposeModel:
+                          file_type: str) -> FileResponseModel:
     new_id = uuid.uuid4()
     new_path: Optional[Path] = None
     old_paths: list[Path] = []
@@ -438,7 +438,7 @@ async def replace_picture(file: UploadFile, user_id: uuid.UUID, db: AsyncSession
     return to_response(new_row)
 
 
-@app.post("/upload-pharmacy-document", response_model=FileResposeModel)
+@app.post("/upload-pharmacy-document", response_model=FileResponseModel)
 async def upload_pharmacy_document(file: UploadFile, user: dict = Depends(login_required),
                                    db: AsyncSession = Depends(get_db)):
     if user["role"] != "pharmacy":
@@ -447,7 +447,7 @@ async def upload_pharmacy_document(file: UploadFile, user: dict = Depends(login_
     return result[0]
 
 
-@app.post("/upload-pharmacy-picture", response_model=FileResposeModel)
+@app.post("/upload-pharmacy-picture", response_model=FileResponseModel)
 async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_required),
                                   db: AsyncSession = Depends(get_db)):
     if user["role"] != "pharmacy":
@@ -455,13 +455,13 @@ async def upload_pharmacy_picture(file: UploadFile, user: dict = Depends(login_r
     return await replace_picture(file, user["user_id"], db, "pharmacy")
 
 
-@app.post("/upload-profile-picture", response_model=FileResposeModel)
+@app.post("/upload-profile-picture", response_model=FileResponseModel)
 async def upload_profile_picture(file: UploadFile, user: dict = Depends(login_required),
                                  db: AsyncSession = Depends(get_db)):
     return await replace_picture(file, user["user_id"], db, "profile")
 
 
-@app.post("/upload-messages", response_model=list[FileResposeModel])
+@app.post("/upload-messages", response_model=list[FileResponseModel])
 async def upload_messages(files: list[UploadFile], receiver_id: str = Body(),
                           user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)):
     try:
@@ -482,7 +482,7 @@ async def upload_messages(files: list[UploadFile], receiver_id: str = Body(),
                                  kind="message", receiver_id=receiver_uuid)
 
 
-@app.post("/upload-products", response_model=list[FileResposeModel])
+@app.post("/upload-products", response_model=list[FileResponseModel])
 async def upload_products(files: list[UploadFile], user: dict = Depends(login_required),
                           db: AsyncSession = Depends(get_db)):
     if user["role"] != "pharmacy":
