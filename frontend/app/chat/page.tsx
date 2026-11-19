@@ -85,20 +85,28 @@ export default function Home() {
   }, [messages]);
 
   useEffect(() => {
+    if (!convIdFromParams) return;
+    const matchingConversation = conversations.find(conv => conv.id === convIdFromParams);
+    if (matchingConversation) {
+      setConversation(matchingConversation);
+    }
+  }, [conversations]);
+
+  useEffect(() => {
+    if (conversation == null)
+    {
+      if (convRef.current != null)
+      {
+        router.replace(`${pathname}`);
+      }
+      return;
+    }
     convRef.current = conversation;
-    if (conversation == null || convIdFromParams === conversation.id) return;
+    if (convIdFromParams === conversation.id) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('conversation', conversation.id);
     router.replace(`${pathname}?${params.toString()}`);
-  }, [conversation, convIdFromParams, pathname, router, searchParams]);
-
-  useEffect(() => {
-    if (!convIdFromParams) return;
-    const matchingConversation = conversations.find(conv => conv.id === convIdFromParams);
-    if (matchingConversation && conversation?.id !== matchingConversation.id) {
-      setConversation(matchingConversation);
-    }
-  }, [conversations, convIdFromParams, conversation?.id]);
+  }, [conversation]);
 
   useEffect(() => {
       const handleResize = () => {
