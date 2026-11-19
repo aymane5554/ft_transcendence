@@ -9,6 +9,5 @@ export const admin_nls : nls_type[] = [
 	{ name: 'Pharmacies', href: '/admin/pharmacies', icon: FaStaffSnake },
 	{ name: 'Products', href: '/admin/products', icon: FaBriefcaseMedical },
 	{ name: 'Analytics', href: '/admin/analytics', icon: ChartNoAxesCombined },
-	{ name: 'Admins', href: '/admin/admins', icon: MdAdminPanelSettings },
-	{ name: 'Public Api Clients', href: '/admin/Public_api_clients', icon: FaUserGear }
+	{ name: 'Admins', href: '/admin/admins', icon: MdAdminPanelSettings }
 ]

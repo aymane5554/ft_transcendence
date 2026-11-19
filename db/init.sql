@@ -162,28 +162,7 @@ CREATE TABLE notifications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE PublicApi_clients(
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    full_name VARCHAR NOT NULL,
-    token VARCHAR NOT NULL UNIQUE,
-    email VARCHAR NOT NULL UNIQUE,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
 CREATE TABLE users_storage (
     user_id UUID PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
     storage_used BIGINT DEFAULT 0
-);
-
-INSERT INTO users (first_name, last_name, role, phone, email, city, region, password, enable_2fa)
-VALUES (
-    'Pharm',
-    'Info',
-    'superadmin',
-    '0633333333',
-    'pharminfo.contact@gmail.com',
-    'Agadir',
-    'Souss-Massa',
-    '$2a$12$gKCX4AUg4b5Llrm5bsyCreKabrrbWyDfLPeBhaywRJc.yEUbJPfjG',
-    true
 );

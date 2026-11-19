@@ -56,7 +56,6 @@ services:
       timeout: 3s
       retries: 5
 
-
   auth:
     build:
       context: ./services/auth/
@@ -93,21 +92,6 @@ services:
     volumes:
       - ./keys/public-key.pem:/usr/keys/public-key.pem:ro
     restart: always
-
-  public-api:
-    build:
-      context: ./services/Public-api
-      dockerfile: dockerfile
-    image: public-api:ft_trans
-    container_name: Public-api
-    restart: always
-    networks:
-      - trans
-    env_file:
-      - ./services/Public-api/.env
-    depends_on:
-      db:
-        condition: service_healthy
 
   home:
     build:
@@ -257,7 +241,6 @@ services:
       - dashboard
       - home
       - upload
-      - public-api
       - profiles
       - notifications
       - chatapp
