@@ -27,21 +27,16 @@ from dependencies import (
     AsyncSessionLocal,
     connections,
     rollback_db,
+    CORS_URL,
+    UPLOAD_URL,
 )
 from schema import Type, Message, MessageResponse, OneConversationResponse, ConversationRequest, ConveersationResponse, UserResponse
 
-from os import getenv
-from pathlib import Path
-from dotenv import load_dotenv
 import uuid
 import jwt
 import redis.asyncio as redis
 from datetime import datetime, timezone
 import enum
-
-load_dotenv()
-
-UPLOAD_URL = getenv("UPLOAD_URL_TRANS_NETWORK")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -52,7 +47,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
-    getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost")
+    CORS_URL
 ]
 
 app.add_middleware(

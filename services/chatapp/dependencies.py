@@ -11,18 +11,15 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from models import BlacklistedTokens, Users, Messages, Conversations, Pharmacies
 from schema import Type, Message
 
-from os import getenv
-from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv()
-
-UPLOAD_URL = getenv("UPLOAD_URL_TRANS_NETWORK")
-DATABASE_URL = getenv("DATABASE_CHATAPP_URL")
-PUBLIC_KEY = Path(getenv("PUBLIC_KEY")).read_text() if getenv("PUBLIC_KEY") else None
-ALGORITHM = getenv("ALGORITHM")
-REDIS_HOST = getenv("REDIS_HOST", "redis")
-REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
+from config import (
+    ALGORITHM,
+    CORS_URL,
+    DATABASE_URL,
+    PUBLIC_KEY,
+    REDIS_HOST,
+    REDIS_PORT,
+    UPLOAD_URL,
+)
 
 redis_client = redis.Redis(
     host=REDIS_HOST,

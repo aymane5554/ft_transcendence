@@ -5,6 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 import magic, os, aiofiles, aiofiles.os, uuid, jwt, logging, asyncio
 import redis.asyncio as redis
 from pathlib import Path
+from config import (
+    ALGORITHM,
+    CORS_URL,
+    DATABASE_URL,
+    DELETE_SECRET_KEY,
+    PUBLIC_KEY,
+    REDIS_HOST,
+    REDIS_PORT,
+)
 from models import Files, UsersStorage, BlacklistedTokens, Users, Pharmacies, OrphanFiles, Conversations
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -12,15 +21,7 @@ from sqlalchemy import select, update, func, delete
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from pydantic import BaseModel
 from typing import Optional
-from os import getenv
-
 log = logging.getLogger("upload")
-
-DATABASE_URL = os.getenv("UPLOAD_DB_URL")
-PUBLIC_KEY = Path(getenv("PUBLIC_KEY_UPLOAD")).read_text() if getenv("PUBLIC_KEY_UPLOAD") else None
-ALGORITHM = os.getenv("ALGORITHM")
-REDIS_HOST = getenv("REDIS_HOST", "redis")
-REDIS_PORT = int(getenv("REDIS_PORT", "6379"))
 
 redis_client = redis.Redis(
     host=REDIS_HOST,
@@ -222,7 +223,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
-    getenv("NEXT_PUBLIC_AUTH_FRONTEND_URL", "https://localhost"),
+    CORS_URL,
 ]
 
 app.add_middleware(
@@ -575,8 +576,6 @@ async def get_public_file(id: str, db: AsyncSession = Depends(get_db)) -> FileRe
         filename=file.title,
         headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Content-Type": file.media_type},
     )
-
-DELETE_SECRET_KEY=getenv("DELETE_USERS_FILES_KEY")
 
 class DeleteUsersFilesRequest(BaseModel):
     userIds: list[str]

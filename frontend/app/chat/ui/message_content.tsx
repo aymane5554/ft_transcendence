@@ -53,10 +53,45 @@ export function MessageContent({ message }: { message: Message }) {
     }
     else if (message.type === "application")
     {
+        const documentUrl = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`;
+        const documentViewerUrl = `${documentUrl}`;
+        const documentTitle = message.title ?? "Shared document";
+
         return (
-            <a className="text-blue-500 hover:underline" href={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/private-file/${message.content}`} download target="_blank" rel="noopener noreferrer">
-                {message.title ?? "Download File"}
-            </a>
+            <section className="w-full min-w-[min(18rem,100%)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#c2e9d4] text-[#0e6245]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zM9 1.5 12.5 5H10a1 1 0 0 1-1-1zM4 1h4v3a2 2 0 0 0 2 2h3v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1m1 7.5h6v1H5zm0 2h6v1H5z" />
+                        </svg>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-800" title={documentTitle}>
+                            {documentTitle}
+                        </p>
+                        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">PDF document</p>
+                    </div>
+                    <a
+                        href={documentUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Open ${documentTitle} in a new tab`}
+                        className="shrink-0 rounded-lg p-2 text-[#0e6245] transition hover:bg-[#c2e9d4] focus:outline-none focus:ring-2 focus:ring-[#57b37a] focus:ring-offset-1"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path fillRule="evenodd" d="M8.636 3.5a.5.5 0 0 1 .5-.5H14a.5.5 0 0 1 .5.5v4.864a.5.5 0 0 1-1 0V4.707l-5.146 5.147a.5.5 0 0 1-.708-.708L12.793 4H9.136a.5.5 0 0 1-.5-.5" />
+                            <path fillRule="evenodd" d="M3.5 2A1.5 1.5 0 0 0 2 3.5v9A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V9a.5.5 0 0 0-1 0v3.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5H7a.5.5 0 0 0 0-1z" />
+                        </svg>
+                    </a>
+                </header>
+                <div className="bg-slate-100 p-2">
+                    <iframe
+                        className="h-[22rem] w-full rounded-lg border border-slate-200 bg-white shadow-inner sm:h-96"
+                        src={documentViewerUrl}
+                        title={documentTitle}
+                    />
+                </div>
+            </section>
         );
     }
     else

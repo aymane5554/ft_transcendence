@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN apt update && apt install -y libmagic1
 
 
-COPY . .
+COPY main.py config.py models.py ./
 
 EXPOSE 9000
 
