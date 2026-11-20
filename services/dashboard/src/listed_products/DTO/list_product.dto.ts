@@ -58,11 +58,39 @@ export class table_product_query__dto
     sortorder?: 'asc' | 'desc' = 'asc';
 }
 
-// export class table_product_query_param
-// {
-//     @IsUUID('4', { message: 'The provided ID must be a valid UUID version 4' })
-//     id!: string;
-// }
+export class filters_query__dto
+{
+    @IsOptional()
+    @IsString()
+    q?: string;
+
+    @IsOptional()
+    @Transform( ({value}) => {
+        if (value == 'true') return true;
+        if (value == 'false') return false;
+        else return value;
+    })
+    @IsBoolean()
+    instock?: boolean;
+
+    @IsOptional()
+    @Transform( ({value}) => {
+        if (value == 'true') return true;
+        if (value == 'false') return false;
+        else return value;
+    })
+    @IsBoolean()
+    unverfied?: boolean;
+
+    @IsOptional()
+    @IsIn(['name', 'manufacturer', 'category', 'ppm_price', 'updated_at'])
+    sortby?: 'name'| 'manufacturer'| 'category'| 'ppm_price' | 'updated_at';
+
+    @IsOptional()
+    @IsIn(['asc', 'desc'])
+    sortorder?: 'asc' | 'desc' = 'asc';
+}
+
 
 export class UpdateListedProduct_dto
 {
@@ -73,7 +101,8 @@ export class UpdateListedProduct_dto
 
 export class exportdto
 {
-    @IsNotEmpty()
+    @IsIn(['csv', 'xlsx'])
     @IsString()
+    @IsNotEmpty()
     type!: 'csv' | 'xlsx';
 }

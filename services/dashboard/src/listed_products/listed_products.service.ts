@@ -1,21 +1,19 @@
-import { Body, Query, NotFoundException, StreamableFile, BadRequestException, HttpException, InternalServerErrorException } from '@nestjs/common';
+import { Body, Query, NotFoundException, StreamableFile, BadRequestException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
+import { filters_query__dto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { listed_products } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as csv from 'fast-csv';
 import type { Response, Request } from 'express';
 import * as excel from 'exceljs';
 
-
 const check_ext_type = (content_type: string | null): 'csv' | 'xlsx' | null => {
     const t = (content_type ?? '').trim().toLowerCase();
 
     if (
         t.startsWith('application/vnd.openxmlformats-officedocument.spreadsheetml') ||
-        t.startsWith('application/vnd.ms-excel.sheet.macroenabled') ||
-        t.startsWith('application/vnd.ms-excel')
+        t.startsWith('application/vnd.ms-excel.sheet.macroenabled')
     )
         return 'xlsx';
 
@@ -31,160 +29,108 @@ const check_ext_type = (content_type: string | null): 'csv' | 'xlsx' | null => {
     return null;
 };
 
-interface RawProduct {
-  name: string;
-  form: string;
-  dosage: string;
-  category: string;
-  ppm_price: string;
-  verified: string;
-  in_stock: string;
-  quantity: string;
-}
-
 interface Product {
-  name: string;
-  form: string;
-  dosage: string;
-  category: string;
-  price: number;
-  verified: boolean;
-  inStock: boolean;
-  quantity: number;
+    name: string;
+    quantity: number;
 }
 
-const REQUIRED_HEADERS = [
-  'name', 'form', 'dosage', 'category',
-  'ppm_price', 'verified', 'in_stock', 'quantity',
-];
+const REQUIRED_HEADERS = ['name', 'quantity'];
 
-function product_error(p: Product): string | null {
-  if (!p.name)
-    return 'name is empty';
-  if (!Number.isFinite(p.price) || p.price < 0)
-    return 'ppm_price must be a non-negative number';
-  if (!Number.isInteger(p.quantity) || p.quantity < 0)
-    return 'quantity must be a non-negative integer';
-  return null;
+const norm = (h: unknown) => String(h ?? '').trim().toLowerCase();
+const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+
+function to_str(v: any): string {
+    return v == null ? '' : String(v).trim();
 }
 
 function to_number(v: any): number {
-  if (typeof v === 'number')
-        return v;
-  if (typeof v === 'string')
-        return Number(v.replace(/["'\s]/g, ''));
-  return NaN;
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+        const s = v.replace(/["'\s]/g, '');
+        return s === '' ? NaN : Number(s);
+    }
+    return NaN;
 }
 
-function to_bool(v: any): boolean {
-  if (typeof v === 'boolean')
-        return v;
-  return String(v).trim().toLowerCase() === 'true';
+function missing_headers(found: string[]): string[] {
+    return REQUIRED_HEADERS.filter(h => !found.includes(h));
 }
 
-function to_str(v: any): string {
-  return v == null ? '' : String(v).trim();
+function product_error(p: Product): string | null {
+    if (!p.name)
+        return 'name is empty';
+    if (!Number.isInteger(p.quantity) || p.quantity < 0)
+        return 'quantity must be a non-negative integer';
+    return null;
 }
 
-function is_valid_product(p: Product): boolean {
-  return (
-    typeof p.name === 'string' && p.name.trim() !== '' &&
-    Number.isFinite(p.price) && p.price >= 0 &&
-    Number.isInteger(p.quantity) && p.quantity >= 0
-  );
-}
-
-function parse_csv(buff: Buffer) : Promise<Product[]> {
+function parse_csv(buff: Buffer): Promise<Product[]> {
     return new Promise((resolve, reject) => {
-        const Products: Product[] = [];
+        const products: Product[] = [];
+        let rowNo = 0;
 
-        csv.parseString<RawProduct, Product>(buff.toString('utf-8'), {
-            headers: true,
-            trim: true,
-            ignoreEmpty: true
+        csv.parseString<any, Product>(buff.toString('utf-8').replace(/^\uFEFF/, ''), {
+        headers: (hs: string[]) => hs.map(norm),
+        trim: true,
+        ignoreEmpty: true,
         })
-        .on('headers', (headers: string[]) => {
-            const found = headers.map(h => h.trim());
-            const missing = REQUIRED_HEADERS.filter(h => !found.includes(h));
+        .on('headers', (hs: string[]) => {
+            const missing = missing_headers(hs.map(norm));
             if (missing.length)
-                reject(new BadRequestException(`Missing required columns: ${missing.join(', ')}`));
+            reject(new BadRequestException(`Missing required columns: ${missing.join(', ')}`));
         })
-        .transform((row: RawProduct): Product => ({
-            name: row.name,
-            form: row.form,
-            dosage: row.dosage,
-            category: row.category,
-            price: Number(row.ppm_price),
-            verified: row.verified === 'true',
-            inStock: parseInt(row.quantity, 10) > 0,
-            quantity: parseInt(row.quantity, 10),
+        .transform((row: any): Product => ({
+            name: to_str(row.name),
+            quantity: to_number(row.quantity),
         }))
-        .validate(is_valid_product)
-        .on('data-invalid', (_row, rowNumber) =>
-            reject(new BadRequestException(`Invalid data at row ${rowNumber}`)))
         .on('error', reject)
-        .on('data', (p: Product) => Products.push(p))
-        .on('end', () => resolve(Products));
-    })
+        .on('data', (p: Product) => {
+            rowNo++;
+            const err = product_error(p);
+            if (err)
+            return reject(new BadRequestException(`Row ${rowNo + 1}: ${err}`));
+            products.push(p);
+        })
+        .on('end', () => resolve(products));
+    });
 }
 
-function parse_xlsx(buff: ArrayBuffer) : Promise<(Product | undefined)[]>
-{
-    return new Promise(async (resolve, reject) => {
-        try{
-            const workbook = new excel.Workbook();
+async function parse_xlsx(buff: ArrayBuffer): Promise<Product[]> {
+    const workbook = new excel.Workbook();
+    await workbook.xlsx.load(buff);
 
-            await workbook.xlsx.load(buff);
+    const sheet = workbook.worksheets[0];
+    if (!sheet)
+        throw new BadRequestException('Worksheet not found');
 
-            const sheet = workbook.getWorksheet(1);
+    const cols: Record<string, number> = {};
+    sheet.getRow(1).eachCell((cell, colNumber) => {
+        cols[norm(cell.text)] = colNumber;
+    });
 
-            if (!sheet)
-                return reject(new BadRequestException('Worksheet not found'));
+    const missing = missing_headers(Object.keys(cols));
+    if (missing.length)
+        throw new BadRequestException(`Missing required columns: ${missing.join(', ')}`);
 
-            const values = sheet.getSheetValues();
+    const products: Product[] = [];
 
-            if (!values || values.length < 2)
-                return resolve([]);
+    sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
 
-            const found = ((values[1] as any[]) ?? [])
-                .slice(1)
-                .map(h => String(h ?? '').trim());
+        const name = to_str(row.getCell(cols.name).text);
+        const rawQty = to_str(row.getCell(cols.quantity).text);
 
-            const headersOk =
-                found.length >= REQUIRED_HEADERS.length &&
-                REQUIRED_HEADERS.every((h, i) => found[i] === h);
+        if (!name && !rawQty) return;
 
-            if (!headersOk)
-                return reject(new BadRequestException(`Invalid headers. Expected in order: ${REQUIRED_HEADERS.join(', ')}`));
+        const p: Product = { name, quantity: to_number(rawQty) };
+        const err = product_error(p);
+        if (err)
+        throw new BadRequestException(`Row ${rowNumber}: ${err}`);
 
-            const products: (Product | undefined)[] = values.map((row, idx) => {
-                if (idx <= 1) return;
+        products.push(p);
+    });
 
-               return {
-                    name: to_str(row?.[1]),
-                    form: to_str(row?.[2]),
-                    dosage: to_str(row?.[3]),
-                    category: to_str(row?.[4]),
-                    price: to_number(row?.[5]),
-                    verified: to_bool(row?.[6]),
-                    inStock: to_number(row?.[8]) > 0,
-                    quantity: to_number(row?.[8]),
-                }
-            }).filter((p) => p !== undefined);
-
-            for (let i = 0; i < products.length; i++) {
-                const err = product_error(products[i] as Product);
-                if (err)
-                    return reject(new BadRequestException(`Row ${i + 2}: ${err}`));
-            }
-
-            resolve(products);
-
-        } catch (err: any)
-        {
-            reject(err);
-        }
-    })
+    return products;
 }
 
 export interface table_data
@@ -497,29 +443,6 @@ export class ListedProductsService {
 
         if (!lp_check)
             throw new NotFoundException("The Product Is Not Listed");
-
-
-        try{
-
-            const notif = await fetch(`${process.env.INTERNAL_NOTIF_URL}/notifications/internal/broadcast`,
-                {
-                    method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
-                        "Content-Type": "application/json"
-                     },
-                    body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} Is Not Available Anymore In ${lp_check.pharmacies?.name}`})
-        });
-
-            if (!notif.ok)
-            {
-                const json = await notif.json();
-                throw new Error(json?.error?.message ?? json?.message ??  "The Fetch Request for Notif Failed");
-            }
-        }catch (err: any)
-        {
-            console.log("[notif failed]:" + err.message);
-        }
-
         
         await this.prisma.listed_products.delete({
             where: {
@@ -541,11 +464,28 @@ export class ListedProductsService {
         
         return {}
     }
+    
 
-    async exportfile(res: Response, type: string, id: string)
+    async exportfile(res: Response, type: string, id: string, queries: filters_query__dto)
     {
+        const search = queries.q || "";
+        const sortby = queries.sortby ?? 'name';
+        const sortorder = queries.sortorder ?? 'asc'
+        const instock = queries.instock ?? undefined;
+        const unverfied = queries.unverfied ?? true;
+
         const rows = await this.prisma.listed_products.findMany({
-                where: { ph_id: id,},
+                where: { ph_id: id,
+                    products:
+                    {
+                        ...(search && { name:{
+                            contains: search,
+                            mode: "insensitive"
+                        }}),
+                        ...(unverfied === false && { verified: true }),
+                    },
+                    in_stock: instock,
+                },
                 select: {
                     products: {
                         select: {
@@ -560,10 +500,17 @@ export class ListedProductsService {
                     in_stock: true,
                     quantity: true,
                 },
-                orderBy: { products: {
-                    name: 'asc'
+                orderBy: sortby === 'updated_at' ? { [sortby] : sortorder } : { products: {
+                    [sortby]: sortorder
                 }}
         });
+
+        if (!rows.length)
+        {
+            if (search || instock !== undefined || unverfied === false)
+                throw new BadRequestException("No products match your filters");
+            throw new BadRequestException("You Don't Have Any listed Products");
+        }
 
         const formatted_row = rows.map(row => ({
             name: row.products?.name ?? '',
@@ -573,7 +520,7 @@ export class ListedProductsService {
             ppm_price: row.products?.ppm_price ?? '',
             verified: row.products?.verified ?? '',
             in_stock: row.in_stock ?? '',
-            quantity: row.quantity ?? '',
+            quantity: row.quantity ?? 0,
         }));
         
         if (type == 'csv')
@@ -593,7 +540,7 @@ export class ListedProductsService {
 
             const keys = [...new Set(formatted_row.flatMap((row) => Object.keys(row)))];
 
-            sheet.columns = keys.map((key) => ({ header: key, key: key, width: 20 }));;
+            sheet.columns = keys.map((key) => ({ header: key, key: key, width: 20 }));
 
             sheet.addRows(formatted_row);
 
@@ -609,41 +556,59 @@ export class ListedProductsService {
         }
     }
 
-    async insert_data(products: (Product | undefined)[], ph_id: string)
+    async insert_data(products: Product[], ph_id: string)
     {
-        const exist_product = await this.prisma.products.findMany({
-            where: { name: { in: products.map(p => ( p?.name )).filter((name): name is string => !!name) }}
-        })
+        if (!products.length)
+            throw new BadRequestException('No Products Found In The File');
 
-        const insert = exist_product.map(ep => ({
-            pr_id : ep.pr_id,
-            quantity: products.find(p => p?.name === ep.name)?.quantity,
-            inStock: products.find(p => p?.name === ep.name)?.inStock,
-        }));
+        const qty_by_name = new Map<string, number>();
+        for (const p of products)
+            qty_by_name.set(normalize(p.name), p.quantity);
+
+        const all_products = await this.prisma.products.findMany({
+            select: { pr_id: true, name: true }
+        });
+
+        const matched = new Set<string>();
+
+        const insert = all_products.flatMap(ep => {
+            const key = normalize(ep.name);
+            const quantity = qty_by_name.get(key);
+            if (quantity === undefined) return [];
+
+            matched.add(key);
+            return [{ pr_id: ep.pr_id, quantity, inStock: quantity > 0 }];
+        });
 
         await this.prisma.$transaction(
-            insert.map((item) => 
+            insert.map((item) =>
                 this.prisma.listed_products.upsert({
                     where: {
                         ph_id_pr_id: {
-                        ph_id: ph_id,
-                        pr_id: item.pr_id,
-                    }},
+                            ph_id: ph_id,
+                            pr_id: item.pr_id,
+                        }
+                    },
                     create:
                     {
                         ph_id: ph_id,
                         pr_id: item.pr_id,
-                        quantity: item.quantity ?? undefined,
+                        quantity: item.quantity,
                         in_stock: item.inStock
                     },
                     update:
                     {
-                        quantity: item.quantity ?? undefined,
+                        quantity: item.quantity,
                         in_stock: item.inStock
                     }
                 })
             )
-        )
+        );
+
+        return {
+            imported: insert.length,
+            skipped: qty_by_name.size - matched.size,
+        };
     }
 
     async import_data(req: Request, file_id: string, ph_id: string)
@@ -677,18 +642,13 @@ export class ListedProductsService {
             console.error("[upload deletion of file failed]:", err.message)
         }
 
-        if (check_ext_type(type) == 'csv')
-        {
-            const data : Product[] = await parse_csv(Buffer.from(buff));
+        const kind = check_ext_type(type);
+        let result: { imported: number; skipped: number };
 
-            await this.insert_data(data, ph_id);
-        }
-        else if (check_ext_type(type) == 'xlsx')
-        {
-            const data : (Product | undefined)[] = await parse_xlsx(buff);
-
-            await this.insert_data(data, ph_id);
-        }
+        if (kind === 'csv')
+            result = await this.insert_data(await parse_csv(Buffer.from(buff)), ph_id);
+        else if (kind === 'xlsx')
+            result = await this.insert_data(await parse_xlsx(buff), ph_id);
         else
             throw new BadRequestException('Invalid File Type');
 
@@ -702,6 +662,7 @@ export class ListedProductsService {
             console.log('[NOTIFY ANALITYCS ERROR]', error)
         }
 
+        return result;
     }
 
     async delete_all(id: string)

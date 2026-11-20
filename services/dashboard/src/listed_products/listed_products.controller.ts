@@ -1,9 +1,12 @@
 import { Controller, Get, Post, Patch, Body, Param, Query, HttpStatus, HttpCode, Delete, Res, Req } from '@nestjs/common';
 import { ListedProductsService } from './listed_products.service'
-import { exportdto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
+import { exportdto, filters_query__dto, list_product_dto, table_product_query__dto, UpdateListedProduct_dto } from './DTO/list_product.dto'
 import { currentUser } from '../Decorators/jwtPayload.decorator';
 import type { Response, Request } from 'express';
 import { Public } from '../Decorators/Public.decorator';
+import pLimit from 'p-limit';
+
+const import_limit = pLimit(30);
 
 @Controller('listed_products')
 export class ListedProductsController {
@@ -58,15 +61,15 @@ export class ListedProductsController {
 
     @Get('export/:type')
     @HttpCode(HttpStatus.OK)
-    exportcsv(@Res({ passthrough: true }) res: Response, @Param() param: exportdto, @currentUser('ph_id') id: string)
+    exportcsv(@Res({ passthrough: true }) res: Response, @Param() param: exportdto, @currentUser('ph_id') id: string, @Query() queries: filters_query__dto)
     {
-        return this.ListedProductsService.exportfile(res, param.type, id);
+        return this.ListedProductsService.exportfile(res, param.type, id, queries);
     }
 
     @Get('import/:id')
     @HttpCode(HttpStatus.OK)
     import(@Req() req: Request, @Param('id') id: string, @currentUser('ph_id') ph_id: string)
     {
-        return this.ListedProductsService.import_data(req, id, ph_id);
+        return import_limit(() => this.ListedProductsService.import_data(req, id, ph_id));
     }
 }
