@@ -395,7 +395,7 @@ export default function ProfileSetting({
                   </p>
                   <p className="mt-1 text-xs leading-5 text-red-700/80">
                     This action is permanent. Your profile and account data will
-                    be removed after 15 days.
+                    be removed after 14 days.
                   </p>
                   <div className="mt-4 flex gap-2">
                     <button

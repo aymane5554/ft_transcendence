@@ -275,7 +275,7 @@ export default function TermsOfUsePage() {
           <p>If you have questions about these Terms, please contact us:</p>
           <BulletList
             items={[
-              "Email: contact@Pharminfo.com",
+              "Email: pharminfo.contact@gmail.com",
               "Platform: Pharminfo",
             ]}
           />
