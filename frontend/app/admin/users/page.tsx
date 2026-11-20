@@ -1,30 +1,19 @@
 'use client'
 
 import DashTile from "../../../components/DashTitle"
-import  SearchBar from '../SearchBar'
+import SearchBar from '../SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
-import { FaCircleNotch } from "react-icons/fa"
-import { TbTrash } from "react-icons/tb";
-import DatePicker from "react-datepicker"
+import { FaCircleNotch, FaLock } from "react-icons/fa"
+import { TbTrash } from "react-icons/tb"
 import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
-import { UsresPharmaciesPageSkeleton } from "@/components/skeletons";
-import DropDown from "@/components/Dropdown";
+import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
+import DropDown from "@/components/Dropdown"
 import { useRouter } from 'next/navigation'
-import { FaLock } from "react-icons/fa";
-import { FaX } from "react-icons/fa6";
-
-interface UsersInterface {
-    user_id :string,
-    first_name: string,
-    last_name: string,
-    email: string,
-    phone: string,
-    role: 'superadmin' | 'admin' | 'client' | 'pharmacy',
-    delete_at: Date | null,
-    created_at: string
-}
+import FilterUsersModal, { UsersInterface } from "./components/FilterUsersModal"
+import DeleteUserModal from "./components/DeleteUserModal"
+import ChangeRoleModal from "./components/ChangeRoleModal"
 
 export interface AdminInfosInterface {
     user_id : string,
@@ -43,8 +32,6 @@ export default function UsersDashboard() {
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(false)
-    const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
-    const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     const [search, setSearch] = useState<string>('')
     const [debouncedSearch, setDebouncedSearch] = useState<string>('')
@@ -114,28 +101,6 @@ export default function UsersDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function deleteUser(user: UsersInterface) {
-        try {
-            setDeleteLoading(true)
-            const params = new URLSearchParams()
-            params.append('id', user.user_id)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-user?${params.toString()}`, {
-                method: 'DELETE',
-                credentials: 'include'
-            })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            await fetchUsers()
-        } catch {
-            set_toast('Something went wrong', 0)
-        } finally {
-            setDeleteLoading(false)
-        }
-    }
-
     async function cancelDeleteUser(user: UsersInterface) {
         try {
             const params = new URLSearchParams()
@@ -167,31 +132,6 @@ export default function UsersDashboard() {
         return `Deletes in ${days} days`
     }
 
-    async function updateRole(user: UsersInterface) {
-        try {
-            setTableLoading(true)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/update-user-role`, {
-                method: 'PATCH',
-                credentials: 'include',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ id: user.user_id, role: newRole })
-            })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            set_toast(data.message, 1)
-            await fetchUsers()
-            setPendingUser(null)
-            return
-        } catch {
-            set_toast('Something went wrong', 0)
-        } finally {
-            setTableLoading(false)
-        }
-    }
-
     function validateDate(date: string, label: string) {
         const newDate = new Date(date)
         if (Number.isNaN(newDate.getTime())) {
@@ -204,7 +144,6 @@ export default function UsersDashboard() {
     async function fetchUsers() {
         try {
             setTableLoading(true)
-            setFiltersLoading(true)
             const params = new URLSearchParams()
             params.append('page', page.toString())
             params.append('orderby', orderby)
@@ -238,7 +177,6 @@ export default function UsersDashboard() {
         } finally {
             setTableLoading(false)
             setPageLoading(false)
-            setFiltersLoading(false)
         }
     }
 
@@ -247,175 +185,39 @@ export default function UsersDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-w-0 overflow-x-hidden min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            {filterOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => { setFilterOpen(false) }}
-                >
-                    <div
-                        className="bg-white rounded-2xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
-                        onClick={(e) => { e.stopPropagation() }}
-                    >
-                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Users</h2>
-                            <button
-                                onClick={() => setFilterOpen(false)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
-                                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
-                                    <button
-                                        onClick={() => setOrederby('asc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'asc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Ascending
-                                    </button>
-                                    <button
-                                        onClick={() => setOrederby('desc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'desc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Descending
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Role</label>
-                                <DropDown option={['All roles', 'superadmin', 'admin', 'pharmacy', 'client']} selected={role} setSelected={setRole} />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
-                                <DatePicker 
-                                    selected={ startDate ? new Date(startDate) : null }
-                                    onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select start date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined Before</label>
-                                <DatePicker 
-                                    selected={ endDate ? new Date(endDate) : null }
-                                    onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select end date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
-                            </div>
-                        </div>
-                        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
-                            <button 
-                                onClick={() => {
-                                    setRole("All roles")
-                                    setStartDate("")
-                                    setEndDate("")
-                                    setOrederby("desc")
-                                }}
-                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Reset filters
-                            </button>
-                            <button
-                                onClick={fetchUsers}
-                                className="flex items-center justify-center gap-1 px-5 py-2 text-l text-white font-bold bg-green-700 hover:opacity-80 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Apply filters
-                                {
-                                    filtersLoading ?
-                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
-                                    :
-                                        <></>
-                                }
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            {userDelete && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => {setUserDelete(null)}}
-                >
-                    <div
-                        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
-                            <button
-                                onClick={() => setUserDelete(null)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6">
-                            <p className="text-sm text-gray-600">
-                                Are you sure you want to delete this user? This action cannot be undone.
-                            </p>
-                        </div>
-                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                            <button
-                                onClick={() => setUserDelete(null)}
-                                className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={async () => {
-                                    deleteUser(userDelete)
-                                    setUserDelete(null)
-                                }}
-                                disabled={deleteLoading}
-                                className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                {!deleteLoading ? <TbTrash className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            {pendingUser && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-                    onClick={() => {setPendingUser(null)}}
-                >
-                    <div
-                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <h2 className="text-lg font-extrabold">Change role for {pendingUser.first_name + ' ' + pendingUser.last_name} to {newRole}?</h2>
-                        <p className="mt-2 text-sm text-gray-500">Their permissions change as soon as you confirm.</p>
-                        <div className="mt-6 flex justify-end gap-2">
-                            <button
-                                onClick={() => {
-                                    setPendingUser(null)
-                                    setNewRole('')
-                                }}
-                                disabled={tableLoading}
-                                className="rounded-xl border border-gray-300 px-5 py-2 text-sm font-bold cursor-pointer">
-                                Cancel
-                            </button>
-                            <button onClick={() => updateRole(pendingUser)} disabled={tableLoading}
-                                className="rounded-xl bg-(--tertiary) hover:opacity-80 px-5 py-2 text-sm font-bold text-white disabled:opacity-60 cursor-pointer">
-                                {tableLoading ? 'Saving...' : 'Change role'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <FilterUsersModal
+                filterOpen={filterOpen}
+                setFilterOpen={setFilterOpen}
+                orderby={orderby}
+                setOrederby={setOrederby}
+                role={role}
+                setRole={setRole}
+                startDate={startDate}
+                setStartDate={setStartDate}
+                endDate={endDate}
+                setEndDate={setEndDate}
+                page={page}
+                setPage={setPage}
+                search={search}
+                setUsers={setUsers}
+                setTotalPages={setTotalPages}
+                setTableLoading={setTableLoading}
+                setPageLoading={setPageLoading}
+            />
+            <DeleteUserModal
+                userDelete={userDelete}
+                setUserDelete={setUserDelete}
+                fetchUsers={fetchUsers}
+            />
+            <ChangeRoleModal
+                pendingUser={pendingUser}
+                setPendingUser={setPendingUser}
+                newRole={newRole}
+                setNewRole={setNewRole}
+                tableLoading={tableLoading}
+                setTableLoading={setTableLoading}
+                fetchUsers={fetchUsers}
+            />
             <DashTile title="Users" desc="display informations about the users, change their roles or remove them" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">

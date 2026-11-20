@@ -1,6 +1,10 @@
-import { Controller, Req, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException, HttpCode, HttpStatus, Param } from '@nestjs/common'
+import { Controller, Req, Get, Post, Patch, Body, UseGuards, Query, Delete, Headers, ForbiddenException } from '@nestjs/common'
 import type { Request } from 'express'
-import { AdminService } from './admin.service'
+import { AdminUsersService } from './admin.users.service'
+import { AdminPharmaciesService } from './admin.pharmacies.service'
+import { AdminProductsService } from './admin.products.service'
+import { AdminAdminsService } from './admin.admins.service'
+import { AdminAnalyticsService } from '../gateway/admin.analytics.service'
 import { getUsersParamsDto, deleteIdDto, UpdateUserRoleDto } from '../dto/users.dto'
 import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
 import { getProductsParamsDto, verifyRejectProductDto, AddProductDto} from '../dto/products.dto'
@@ -15,7 +19,14 @@ import { TokenDecorator } from '../decoratores/token.decorator';
 
 @Controller('admin')
 export class AdminController {
-    constructor( private adminService: AdminService, private adminGateway: AdminGateway ) {}
+    constructor(
+        private usersService: AdminUsersService,
+        private pharmaciesService: AdminPharmaciesService,
+        private productsService: AdminProductsService,
+        private adminsService: AdminAdminsService,
+        private analyticsService: AdminAnalyticsService,
+        private adminGateway: AdminGateway,
+    ) {}
 
     @Get('/verify-token')
     @UseGuards(AdminJWTGuard)
@@ -26,107 +37,107 @@ export class AdminController {
     @Get('/admin-infos')
     @UseGuards(AdminJWTGuard)
     adminInfos(@UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.adminInfoService(requestUser)
+        return this.adminsService.adminInfoService(requestUser)
     }
 
     @Get('/users')
     @UseGuards(AdminJWTGuard)
     getUsers(@Query() dto: getUsersParamsDto) {
-        return this.adminService.getUsersService(dto)
+        return this.usersService.getUsersService(dto)
     }
 
     @Delete('/delete-user')
     @UseGuards(AdminJWTGuard)
     deleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.deleteUserService(dto.id, requestUser)
+        return this.usersService.deleteUserService(dto.id, requestUser)
     }
 
     @Patch('/cancel-delete-user')
     @UseGuards(AdminJWTGuard)
     cancelDeleteUsers(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.cancelDeleteUserService(dto.id, requestUser)
+        return this.usersService.cancelDeleteUserService(dto.id, requestUser)
     }
 
     @Patch('update-user-role')
     @UseGuards(AdminJWTGuard)
     updateUserRole(@Body() dto:UpdateUserRoleDto, @TokenDecorator() access_token: string) {
-        return this.adminService.updateUserRole(dto, access_token)
+        return this.usersService.updateUserRole(dto, access_token)
     }
 
     @Get('/pharmacies')
     @UseGuards(AdminJWTGuard)
     getPharamacies(@Query() dto: getPharmaciesParamsDto) {
-        return this.adminService.getPharamaciesService(dto)
+        return this.pharmaciesService.getPharamaciesService(dto)
     }
 
     @Patch('/accept-reject-pharmacy')
     @UseGuards(AdminJWTGuard)
     acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
-        return this.adminService.acceptRejectPharmacyService(dto)
+        return this.pharmaciesService.acceptRejectPharmacyService(dto)
     }
 
     @Delete('/delete-pharmacy')
     @UseGuards(AdminJWTGuard)
     deletePharmacy(@Query() dto: deleteIdDto, @TokenDecorator() access_token: string) {
-        return this.adminService.deletePharmacyService(dto.id, access_token)
+        return this.pharmaciesService.deletePharmacyService(dto.id, access_token)
     }
 
     @Get('/products')
     @UseGuards(AdminJWTGuard)
     getProducts(@Query() dto: getProductsParamsDto) {
-        return this.adminService.getProductsService(dto)
+        return this.productsService.getProductsService(dto)
     }
 
     @Post('/add-product')
     @UseGuards(AdminJWTGuard)
     addProducts(@Body() dto: AddProductDto) {
-        return this.adminService.addProductsService(dto)
+        return this.productsService.addProductsService(dto)
     }
 
     @Patch('/verify-reject-product')
     @UseGuards(AdminJWTGuard)
     verifyRejectProduct(@Body() dto: verifyRejectProductDto) {
-        return this.adminService.verifyRejectProductService(dto)
+        return this.productsService.verifyRejectProductService(dto)
     }
 
     @Delete('/delete-product')
     @UseGuards(AdminJWTGuard)
     deleteProduct(@Query() dto: deleteIdDto) {
-        return this.adminService.deleteProductService(dto.id)
+        return this.productsService.deleteProductService(dto.id)
     }
 
     @Get('/admins')
     @UseGuards(AdminJWTGuard)
-    getAdmins(@Query() dto: getAdminsDto) { return this.adminService.getAdminsService(dto) }
+    getAdmins(@Query() dto: getAdminsDto) { return this.adminsService.getAdminsService(dto) }
 
     @Post('/add-admin')
     @UseGuards(SuperadminJWTGuard)
     addAdmin(@Body() dto: addAdminDto) {
-        return this.adminService.addAdminService(dto)
+        return this.adminsService.addAdminService(dto)
     }
 
     @Delete('/delete-admin')
     @UseGuards(SuperadminJWTGuard)
     deleteAdmin(@Query() dto: deleteIdDto, @UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.deleteAdminService(dto.id, requestUser)
+        return this.adminsService.deleteAdminService(dto.id, requestUser)
     }
 
     @Patch('/cancel-delete-admin')
     @UseGuards(SuperadminJWTGuard)
     cancelDeleteAdmin(@Query() dto: deleteIdDto) {
-        return this.adminService.cancelDeleteAdminService(dto.id)
+        return this.adminsService.cancelDeleteAdminService(dto.id)
     }
 
     @Patch('/update-admin-email')
     @UseGuards(AdminJWTGuard)
     updateAdminEmail(@Body() dto: UpdateAdminEmailDto, @UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.updateAdminEmailService(dto, requestUser)
+        return this.adminsService.updateAdminEmailService(dto, requestUser)
     }
 
     @Patch('/update-admin-password')
     @UseGuards(AdminJWTGuard)
     updateAdminPassword(@Body() dto: updateAdminPasswordDto, @UserDecorator() requestUser: RequestUserInterface) {
-        return this.adminService.updateAdminPasswordService(dto, requestUser)
+        return this.adminsService.updateAdminPasswordService(dto, requestUser)
     }
 
     @Post('/analytics')
@@ -141,20 +152,20 @@ export class AdminController {
     @UseGuards(UserJWTGuard)
     deleteuser(@Req() req: Request)
     {
-        return this.adminService.deleteuser(req);
+        return this.usersService.deleteuser(req);
     }
 
     @Get('request_data')
     @UseGuards(UserJWTGuard)
     req_data(@Req() req: Request)
     {
-        return this.adminService.requestData(req);
+        return this.usersService.requestData(req);
     }
 
     @Get('/analytics/export')
     @UseGuards(AdminJWTGuard)
     export_analytics()
     {
-        return this.adminService.exportanaliticstocsv();
+        return this.analyticsService.exportanaliticstocsv();
     }
 }

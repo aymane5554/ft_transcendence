@@ -1,0 +1,223 @@
+import { Injectable, StreamableFile } from '@nestjs/common'
+import { WsException } from '@nestjs/websockets'
+import { PrismaService } from '../prisma/prisma.service'
+import { PeriodStockAnalyticsDto, CitiesAnalyticsDto, DateRangeStockAnalyticsDto } from '../dto/analytics.dto'
+import * as csv from 'fast-csv'
+
+@Injectable()
+export class AdminAnalyticsService {
+
+    constructor(private prisma: PrismaService) {}
+
+    private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end }, in_stock },
+            select: { created_at: true } 
+        })
+        const days: {key: string, label: string, total: number}[] = []
+        for (let day =  new Date(start); day < end; day.setDate(day.getDate() + 1)) {
+            days.push({
+                key: day.toDateString(),
+                label: day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', }).replace(' ', '/'),
+                total: 0
+            })
+        }
+        for (const row of rows) {
+            const day = days.find(d => d.key === row.created_at?.toDateString())
+            if (day)
+                day.total++
+        }
+        return days.map(({label, total}) => ({label, total}))
+    }
+
+    private async getListedProductsYear(start: Date, end: Date, in_stock: boolean) {
+        const rows = await this.prisma.listed_products.findMany({ 
+            where: {created_at: { gte: start, lt: end }, in_stock},
+            select: { created_at: true }
+        })
+
+        const months: { key: string , label: string, total: number}[] = []
+        for(let day = new Date(start.getFullYear(), start.getMonth(), 1); day < end; day.setMonth(day.getMonth() + 1)) {
+            months.push({
+                key: `${day.getFullYear()} - ${day.getMonth()}`,
+                label:  day.toLocaleDateString('en-GB', { month: 'short', }),
+                total: 0
+            })
+        }
+        for (const row of rows) {
+            const month = months.find(m => m.key === `${row.created_at?.getFullYear()} - ${row.created_at?.getMonth()}`)
+            if (month)
+                month.total++
+        }
+        return months.map(({label, total}) => ({label, total}))
+    }
+
+    private async getListedProductsYears(start: Date, end: Date, in_stock: boolean) {
+        const rows = await this.prisma.listed_products.findMany({
+            where: { created_at: { gte: start, lt: end }, in_stock },
+            select: { created_at: true }
+        })
+
+        const years: { key: string, label: string, total: number }[] = []
+        for (let year = start.getFullYear(); year <= new Date(end.getTime() - 1).getFullYear(); year++) {
+            years.push({
+                key: `${year}`,
+                label: `${year}`,
+                total: 0
+            })
+        }
+        for (const row of rows) {
+            const yearEntry = years.find(y => y.key === `${row.created_at?.getFullYear()}`)
+            if (yearEntry)
+                yearEntry.total++
+        }
+        return years.map(({ label, total }) => ({ label, total }))
+    }
+
+    async getDateRangeStockAnalyticsService(dto: DateRangeStockAnalyticsDto) {
+        try {
+            const rawStart = new Date(dto.startDate)
+            const rawEnd = new Date(dto.endDate)
+
+            const start = new Date(rawStart.getFullYear(), rawStart.getMonth(), rawStart.getDate(), 0, 0, 0, 0)
+            const endDay = new Date(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate(), 0, 0, 0, 0)
+
+            if (endDay < start)
+                throw new WsException("The end date can't be before the start date")
+
+            const end = new Date(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate() + 1, 0, 0, 0, 0)
+
+            const oneMonthFromStart = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate())
+            const oneYearFromStart = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate())
+
+            let listedProductsStats: { label: string, total: number }[] = []
+
+            if (endDay <= oneMonthFromStart) {
+                listedProductsStats = await this.getListedProductsWeekMonth(start, end, dto.inStock)
+            } else if (endDay <= oneYearFromStart) {
+                listedProductsStats = await this.getListedProductsYear(start, end, dto.inStock)
+            } else {
+                listedProductsStats = await this.getListedProductsYears(start, end, dto.inStock)
+            }
+
+            return { listedProductsStats }
+        } catch (error) {
+            console.log('[GET DATE RANGE STOCK ANALYTICS ERROR]: ', error)
+            if (error instanceof WsException)
+                throw error
+            throw new WsException('Something went wrong, try again later')
+        }
+    }
+
+    async getPeriodStockAnalyticsService(dto: PeriodStockAnalyticsDto) {
+        try {
+            const now = new Date()
+    
+            let listedProductsStats: { label: string, total: number }[] = []
+            if (dto.period === 'week') {
+                const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+                const weekEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+            }
+            else if (dto.period === 'month') {
+                const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
+                const monthEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
+            }
+            else if (dto.period === 'year') {
+                const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+                const yearEnd = new Date(now.getTime())
+                listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
+            }
+    
+            return { listedProductsStats }
+        } catch (error) {
+            console.log('[GET PERIOD STOCK ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
+        }
+    }
+
+    async getCitiesAnalyticsService(dto: CitiesAnalyticsDto) {
+        try {
+            const tmpCities = await this.prisma.pharmacies.groupBy({
+                by: ["city"],
+                where: { status: 'accepted', region: dto.region },
+                _count: { _all: true }
+            })
+            const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+            return { cities }
+        } catch (error) {
+            console.log('[GET CITIES ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
+        }
+    }
+
+    async getAnalyticsService() {
+        try {
+            const now = new Date()
+            const thisMonth = new Date(now.getFullYear(), now.getMonth())
+    
+            const totalUsers = await this.prisma.users.count()
+            const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
+            const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
+            const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
+    
+            const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
+            const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
+            const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
+            const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
+    
+            const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+            const yearEnd = new Date(now.getTime())
+            const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
+    
+            const tmpRegions = await this.prisma.pharmacies.groupBy({
+                by: ["region"],
+                where: { status: 'accepted' },
+                _count: { _all: true }
+            })
+            const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
+    
+            const tmpCities = await this.prisma.pharmacies.groupBy({
+                by: ["city"],
+                where: { status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' },
+                _count: { _all: true }
+            })
+            const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+    
+            return {
+                totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+                totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+                listedProductsStats,
+                regions, cities
+            }
+        } catch (error) {
+            console.log('[GET ANALYTICS ERROR]: ', error)
+            throw new WsException('Something went wrong, try again later')
+        }
+    }
+
+    async exportanaliticstocsv() {
+        const now = new Date();
+        const thisMonth = new Date(now.getFullYear(), now.getMonth());
+
+        const totalUsers = await this.prisma.users.count();
+        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } });
+        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } });
+        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } });
+        
+        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } });
+        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } });
+        const totalClients = await this.prisma.users.count({ where: { role: 'client' } });
+        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } });
+
+        const obj = {
+            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
+            totalSuperadmins, totalAdmins, totalClients, totalPharmacies
+        };
+
+        const buff = await csv.writeToBuffer([obj], {headers: true});
+
+        return new StreamableFile(buff);
+    }
+}

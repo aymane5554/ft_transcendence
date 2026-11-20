@@ -1,8 +1,8 @@
 import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, OnGatewayConnection, WsException, OnGatewayInit } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
-import { AdminService } from '../admin/admin.service'
+import { AdminAnalyticsService } from './admin.analytics.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
-import { CitiesAnalyticsDto, PeriodStockAnalyticsDto } from '../dto/analytics.dto'
+import { CitiesAnalyticsDto, PeriodStockAnalyticsDto, DateRangeStockAnalyticsDto } from '../dto/analytics.dto'
 import { WebsocketGuard } from '../guards/websocket.guard';
 
 @UsePipes(new ValidationPipe({
@@ -15,7 +15,7 @@ import { WebsocketGuard } from '../guards/websocket.guard';
 }))
 @WebSocketGateway({ cors: {origin: `${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`, credentials: true} })
 export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
-    constructor( private adminService: AdminService, private WsGuard: WebsocketGuard ) {}
+    constructor( private analyticsService: AdminAnalyticsService, private WsGuard: WebsocketGuard ) {}
     @WebSocketServer() server!: Server
 
     afterInit(server: Server) {
@@ -38,23 +38,29 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
     @SubscribeMessage('analytics')
     @UseGuards(WebsocketGuard)
     async getAnalytics() {
-        return await this.adminService.getAnalyticsService()
+        return await this.analyticsService.getAnalyticsService()
     }
 
     @SubscribeMessage('period-stock-analytics')
     @UseGuards(WebsocketGuard) 
     async getPeriodStockAnalytics(@MessageBody() dto: PeriodStockAnalyticsDto) {
-        return await this.adminService.getPeriodStockAnalyticsService(dto)
+        return await this.analyticsService.getPeriodStockAnalyticsService(dto)
+    }
+
+    @SubscribeMessage('date-range-stock-analytics')
+    @UseGuards(WebsocketGuard)
+    async getDateRangeStockAnalytics(@MessageBody() dto: DateRangeStockAnalyticsDto) {
+        return await this.analyticsService.getDateRangeStockAnalyticsService(dto)
     }
 
     @SubscribeMessage('cities-analytics')
     @UseGuards(WebsocketGuard)
     async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto) {
-        return await this.adminService.getCitiesAnalyticsService(dto)
+        return await this.analyticsService.getCitiesAnalyticsService(dto)
     }
 
     async sendAnalytics() {
-        const data = await this.adminService.getAnalyticsService()
+        const data = await this.analyticsService.getAnalyticsService()
         this.server.to('admins').emit('data', data)
         return { message: 'Analytics notified' }
     }

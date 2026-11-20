@@ -6,7 +6,7 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY chat.py config.py dependencies.py models.py schema.py ./
+COPY . .
 
 EXPOSE 9000
 

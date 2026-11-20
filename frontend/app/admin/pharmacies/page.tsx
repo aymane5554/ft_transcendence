@@ -1,46 +1,19 @@
 'use client'
 
 import DashTile from "@/components/DashTitle"
-import  SearchBar from '../SearchBar'
+import SearchBar from '../SearchBar'
 import { useEffect, useState } from 'react'
 import { IoFilterSharp } from "react-icons/io5"
 import { FaCircleNotch } from "react-icons/fa"
-import { TbTrash } from "react-icons/tb";
+import { TbTrash } from "react-icons/tb"
 import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
-import DatePicker from "react-datepicker"
-import { FaX } from "react-icons/fa6";
-import { FaCheck } from "react-icons/fa";
-import { IoSend } from "react-icons/io5";
-import { moroccoRegions } from "@/tools/regions"
 import { UsresPharmaciesPageSkeleton } from "@/components/skeletons"
-import DropDown from "@/components/Dropdown";
 import { useRouter } from 'next/navigation'
-import { MdOutlineAddPhotoAlternate } from "react-icons/md"
-import Image from "next/image";
-
-interface UsersInterface {
-    first_name: string,
-    last_name: string,
-    email: string
-}
-
-interface PharmaciesInterface {
-    ph_id: string,
-    name: string,
-    city: string | null,
-    region: string | null,
-    phone: string,
-    longitude: string | null,
-    latitude: string | null,
-    inpe: string | null,
-    rc: string | null,
-    patente: string | null,
-    status: 'pending' | 'accepted',
-    ph_avatar_id: string | null,
-    created_at: string,
-    users: UsersInterface
-}
+import FilterPharmaciesModal, { PharmaciesInterface } from "./components/FilterPharmaciesModal"
+import PharmacyDetailsModal from "./components/PharmacyDetailsModal"
+import RejectPharmacyModal from "./components/RejectPharmacyModal"
+import DeletePharmacyModal from "./components/DeletePharmacyModal"
 
 export default function PharmaciesDashboard() {
 
@@ -50,10 +23,6 @@ export default function PharmaciesDashboard() {
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
     const [tableLoading, setTableLoading] = useState<boolean>(true)
-    const [acceptLoading, setAcceptLoading] = useState<boolean>(false)
-    const [deleteLoading, setDeleteLoading] = useState<boolean>(false)
-    const [sendMessageLoading, setSendMessageLoading] = useState<boolean>(false)
-    const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     const [pharmacyDelete, setPharmacyDelete] = useState<PharmaciesInterface | null>(null)
     const [filterOpen, setFilterOpen] = useState<boolean>(false)
@@ -70,17 +39,6 @@ export default function PharmaciesDashboard() {
     const [endDate, setEndDate] = useState<string>('')
     const [page, setPage] = useState<number>(1)
     const [totalPages, setTotalPages] = useState<number>(1)
-    const [rejectMessage, setRejectMessage] = useState<string>('')
-    const [cities, setCities] = useState<string[]>([])
-
-    useEffect(() => {
-        if (region !== 'All regions')
-            setCities(['All cities', ...moroccoRegions.get(region)!])
-        else {
-            setCities([])
-            setCity('All cities')
-        }
-    }, [region])
 
     useEffect(() => {
         async function verifyToken() {
@@ -112,78 +70,6 @@ export default function PharmaciesDashboard() {
         else if(flag === 0) setPage(page - 1)
     }
 
-    async function rejectPharmacy(message: string, pharmacy: PharmaciesInterface | null) {
-        try {
-            setSendMessageLoading(true)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/accept-reject-pharmacy`, {
-                method: 'PATCH',
-                headers: { 'content-type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ status: 'rejected', ph_id: pharmacy?.ph_id, email: pharmacy?.users.email, message })
-            })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            set_toast(data.message, 1)
-            await fetchPharmacies()
-            setRejectOpen(false)
-            setPharmacyOpen(null)
-        } catch {
-            set_toast('Something went wrong', 0)
-        } finally {
-            setSendMessageLoading(false)
-            setRejectMessage('')
-        }
-    }
-
-    async function acceptPharmacy(pharmacy: PharmaciesInterface) {
-        try {
-            setAcceptLoading(true)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/accept-reject-pharmacy`, {
-                method: 'PATCH',
-                headers: { 'content-type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ status: 'accepted', ph_id: pharmacy.ph_id, email: pharmacy.users.email })
-            })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            set_toast(data.message, 1)
-            await fetchPharmacies()
-            setPharmacyOpen(null)
-        } catch {
-            set_toast('Something went wrong', 0)
-        } finally {
-            setAcceptLoading(false)
-        }
-    }
-
-    async function deletePharmacy(pharmacy: PharmaciesInterface) {
-        try {
-            setDeleteLoading(true)
-            const params = new URLSearchParams()
-            params.append('id', pharmacy.ph_id)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/delete-pharmacy?${params.toString()}`, {
-                method: 'DELETE',
-                credentials: 'include'
-            })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            await fetchPharmacies()
-        } catch {
-            set_toast('Something went wrong', 0)
-        } finally {
-            setDeleteLoading(false)
-        }
-    }
-
     function validateDate(date: string, label: string) {
         const newDate = new Date(date)
         if (Number.isNaN(newDate.getTime())) {
@@ -196,7 +82,6 @@ export default function PharmaciesDashboard() {
     async function fetchPharmacies() {
         try {
             setTableLoading(true)
-            setFiltersLoading(true)
             const params = new URLSearchParams()
             params.append('page', page.toString())
             params.append('orderby', orderby)
@@ -234,7 +119,6 @@ export default function PharmaciesDashboard() {
         } finally {
             setTableLoading(false)
             setPageLoading(false)
-            setFiltersLoading(false)
         }
     }
 
@@ -243,322 +127,47 @@ export default function PharmaciesDashboard() {
 
     return (
         <div className={`flex flex-col gap-6 w-full min-h-screen pb-8 bg-[#F8F9FA] ${inter.className}`}>
-            {filterOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => {setFilterOpen(false)}}
-                >
-                    <div
-                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-2xl flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-2xl">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Filter Pharmacies</h2>
-                            <button
-                                onClick={() => setFilterOpen(false)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Order</label>
-                                <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
-                                    <button
-                                        onClick={() => setOrederby('asc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'asc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Ascending
-                                    </button>
-                                    <button
-                                        onClick={() => setOrederby('desc')}
-                                        className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                        orderby === 'desc' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                        }`}
-                                    >
-                                        Descending
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Status</label>
-                                <DropDown option={['All status', 'Pending', 'Accepted']} selected={status} setSelected={setStatus} />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Region</label>
-                                <DropDown option={['All regions', ...Array.from(moroccoRegions.keys())]} selected={region} setSelected={setRegion} />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>city</label>
-                                <DropDown option={cities} selected={city} setSelected={setCity} />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Created After</label>
-                                <DatePicker 
-                                    selected={ startDate ? new Date(startDate) : null }
-                                    onChange={ (date: Date | null) => { setStartDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select start date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
-                            </div>
-                            <div>
-                                <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Created Before</label>
-                                <DatePicker 
-                                    selected={ endDate ? new Date(endDate) : null }
-                                    onChange={ (date: Date | null) => { setEndDate(date ? date.toString() : "") } }
-                                    className="w-full border-2 border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-green-800 focus:ring-1 focus:ring-green-600 cursor-pointer"
-                                    wrapperClassName="w-full"
-                                    placeholderText="Select end date..."
-                                    dateFormat="yyyy-MM-dd"
-                                />
-                            </div>
-                        </div>
-                        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
-                            <button 
-                                onClick={() => {
-                                    setStatus("All status")
-                                    setRegion("All regions")
-                                    setStartDate("")
-                                    setEndDate("")
-                                    setOrederby("desc")
-                                }}
-                                className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Reset filters
-                            </button>
-                            <button
-                                onClick={fetchPharmacies}
-                                className="flex items-center justify-center gap-1 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Apply filters
-                                {
-                                    filtersLoading ?
-                                        <FaCircleNotch className="w-5 h-5 animate-spin" />
-                                    :
-                                        <></>
-                                }
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            {pharmacyOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => {
-                        setPharmacyOpen(null)
-                    }}
-                >
-                    <div
-                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-3xl overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>{pharmacyOpen.name}</h2>
-                            <button
-                                onClick={() => setPharmacyOpen(null)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="flex flex-col md:flex-row items-center md:items-start overflow-y-auto">
-                            <div className="p-6 shrink-0">
-                                <div className="relative flex items-center justify-center border-2 border-gray-200 rounded-2xl overflow-hidden w-50 h-50 bg-gray-100">
-                                    {
-                                        pharmacyOpen.ph_avatar_id ?
-                                            <Image
-                                                src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/public-file/${pharmacyOpen.ph_avatar_id}`}
-                                                alt={`${pharmacyOpen.name} profile picture`}
-                                                fill
-                                                sizes="200px"
-                                                unoptimized
-                                                className="object-cover"
-                                            />
-                                        :
-                                            <MdOutlineAddPhotoAlternate className="w-10 h-10 text-gray-400 shrink-0"/>
-                                    }
-                                </div>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center mt-1">Pharmacy Photo</p>
-                            </div>
-
-                            <div className="flex flex-col flex-1">
-                                <div className="p-6 flex items-center gap-6 sm:gap-10">
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Longtitude</p>
-                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {pharmacyOpen.longitude ? pharmacyOpen.longitude : '—'}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Latitude</p>
-                                        <span className="text-2xl font-bold text-gray-900 truncate mr-1">
-                                            {pharmacyOpen.latitude ? pharmacyOpen.latitude : '—'}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className="h-px mx-6 bg-gray-200" />
-                                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-10">
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Owner</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.first_name + ' ' + pharmacyOpen.users.last_name}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Phone</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.phone}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Region</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.region ? pharmacyOpen.region : '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">city</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.city ? pharmacyOpen.city : '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Email</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Inpe</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.inpe ? pharmacyOpen.inpe : '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Rc</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.rc ? pharmacyOpen.rc : '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Patente</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.patente ? pharmacyOpen.patente : '—'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
-                                        <p className="text-sm font-semibold text-gray-900 text-wrap break-all"> {new Date(pharmacyOpen.created_at).toLocaleString()} </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-4">
-                            {
-                                pharmacyOpen.status === 'pending' ?
-                                    <>
-                                        <button
-                                            onClick={() => { setRejectOpen(true) }}
-                                            className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-red-700 font-bold bg-white hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                                        >
-                                            Reject
-                                            <FaX className="w-4 h-4"/> 
-                                        </button>
-                                        <button
-                                            onClick={() => acceptPharmacy(pharmacyOpen)}
-                                            disabled={acceptLoading}
-                                            className="flex items-center gap-2 px-4 py-2 text-white font-bold bg-(--tertiary) hover:opacity-80 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                                        >
-                                            Accept
-                                            {!acceptLoading ? <FaCheck className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                        </button>
-                                    </>
-                                :
-                                    <div className="flex items-center gap-2 px-2 py-2 text-(--tertiary) font-bold">
-                                        <FaCheck className="w-4 h-4"/>
-                                        <p>Accepted</p>
-                                    </div>
-                            }
-                        </div>
-                    </div>
-                </div>
-            )}
-            {rejectOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => { setRejectOpen(false); setRejectMessage('') }}
-                >
-                    <div
-                        className="bg-white rounded-xl shadow-2xl max-h-[90vh] w-full max-w-lg overflow-hidden flex flex-col"  onClick={(e) => {e.stopPropagation()}}>
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Rejection message</h2>
-                            <button
-                                onClick={() => {
-                                    setRejectOpen(false)
-                                    setRejectMessage('')
-                                }}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-4 overflow-y-auto">
-                            <p className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Reject reason (this message will be sent via email)</p>
-                            <textarea
-                                value={rejectMessage}
-                                onChange={(e) => setRejectMessage(e.target.value)}
-                                placeholder="Explain why this pharmacy is being rejected..."
-                                rows={10}
-                                className="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-500 resize-none"
-                            />
-                        </div>
-                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                            <button
-                                disabled={!rejectMessage.trim() ? true : false}
-                                onClick={() => { rejectPharmacy(rejectMessage, pharmacyOpen) }}
-                                className="flex items-center gap-2 px-5 py-2 text-l text-white font-bold bg-green-700 hover:bg-green-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Send
-                                {!sendMessageLoading ? <IoSend className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            {pharmacyDelete && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
-                    onClick={() => setPharmacyDelete(null)}>
-                    <div
-                        className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col"
-                        onClick={(e) => {e.stopPropagation()}}
-                    >
-                        <div className="px-6 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50 ">
-                            <h2 className={`text-lg font-bold text-gray-800 ${poppins.className}`}>Confirm Deletion</h2>
-                            <button
-                                onClick={() => setPharmacyDelete(null)}
-                                className="text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                            >
-                                <FaX className="w-4 h-4" />
-                            </button>
-                        </div>
-                        <div className="p-6">
-                            <p className="text-sm text-gray-600">
-                                Are you sure you want to delete this pharmacy? This action cannot be undone.
-                            </p>
-                        </div>
-                        <div className="px-6 py-2 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-                            <button
-                                onClick={() => setPharmacyDelete(null)}
-                                className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={() => {
-                                    deletePharmacy(pharmacyDelete)
-                                    setPharmacyDelete(null)
-                                }}
-                                disabled={deleteLoading}
-                                className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
-                            >
-                                {!deleteLoading ? <TbTrash className="w-4 h-4"/> : <FaCircleNotch className="animate-spin text-white w-4 h-4" />}
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <FilterPharmaciesModal
+                filterOpen={filterOpen}
+                setFilterOpen={setFilterOpen}
+                orderby={orderby}
+                setOrederby={setOrederby}
+                status={status}
+                setStatus={setStatus}
+                region={region}
+                setRegion={setRegion}
+                city={city}
+                setCity={setCity}
+                startDate={startDate}
+                setStartDate={setStartDate}
+                endDate={endDate}
+                setEndDate={setEndDate}
+                page={page}
+                setPage={setPage}
+                search={search}
+                setPharmacies={setPharmacies}
+                setTotalPages={setTotalPages}
+                setTableLoading={setTableLoading}
+                setPageLoading={setPageLoading}
+            />
+            <PharmacyDetailsModal
+                pharmacyOpen={pharmacyOpen}
+                setPharmacyOpen={setPharmacyOpen}
+                setRejectOpen={setRejectOpen}
+                fetchPharmacies={fetchPharmacies}
+            />
+            <RejectPharmacyModal
+                rejectOpen={rejectOpen}
+                setRejectOpen={setRejectOpen}
+                pharmacyOpen={pharmacyOpen}
+                setPharmacyOpen={setPharmacyOpen}
+                fetchPharmacies={fetchPharmacies}
+            />
+            <DeletePharmacyModal
+                pharmacyDelete={pharmacyDelete}
+                setPharmacyDelete={setPharmacyDelete}
+                fetchPharmacies={fetchPharmacies}
+            />
             <DashTile title="Pharmacies" desc="display informations about the pharmacies, accept, reject, or remove" />
             <div className="flex flex-row items-center justify-center md:justify-start gap-4 mx-6 2xl:mx-16 min-[3840px]:mx-32">
                 <div className="w-full max-w-100 sm:max-w-125">

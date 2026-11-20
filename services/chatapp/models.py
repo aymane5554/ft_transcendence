@@ -114,21 +114,6 @@ class Products(Base):
     listed_products: Mapped[list['ListedProducts']] = relationship('ListedProducts', back_populates='pr')
 
 
-class PublicapiClients(Base):
-    __tablename__ = 'publicapi_clients'
-    __table_args__ = (
-        PrimaryKeyConstraint('id', name='publicapi_clients_pkey'),
-        UniqueConstraint('email', name='publicapi_clients_email_key'),
-        UniqueConstraint('token', name='publicapi_clients_token_key')
-    )
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, server_default=text('gen_random_uuid()'))
-    full_name: Mapped[str] = mapped_column(String, nullable=False)
-    token: Mapped[str] = mapped_column(String, nullable=False)
-    email: Mapped[str] = mapped_column(String, nullable=False)
-    created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
-
-
 class TemporaryUsers(Base):
     __tablename__ = 'temporary_users'
     __table_args__ = (

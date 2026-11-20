@@ -56,24 +56,26 @@ export default function AnalyticsDashboard() {
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
 
+    const [filterOpen, setFilterOpen] = useState<boolean>(false)
+
     const [productsStats, setProductsStats] = useState<GraphStatsInterface[]>([])
-    const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week'>('year')
+    const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week' | ''>('year')
+    const [startDate, setStartDate] = useState<string>('')
+    const [endDate, setEndDate] = useState<string>('')
     const [inStock, setInStock] = useState<boolean>(true)
     const [topRegions, setTopRegions] = useState<GraphStatsInterface[]>([])
     const [cities, setCities] = useState<GraphStatsInterface[]>([])
 
     const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
     
-    async function export_csv()
-    {
-        try{
+    async function export_csv() {
+        try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
 
-            if (!res.ok)
-           {
+            if (!res.ok) {
                set_toast("Failed to Export Data", 0);
                 return ;
-           }
+            }
            
            const file = await res.blob();
            const url = window.URL.createObjectURL(file);
@@ -85,8 +87,7 @@ export default function AnalyticsDashboard() {
            
            link.remove();
            window.URL.revokeObjectURL(url);
-        }catch (err: any)
-        {
+        } catch (err: any) {
             set_toast("Failed to Export Data", 0);
         }
     }
@@ -125,7 +126,7 @@ export default function AnalyticsDashboard() {
         setPeriodLabel('year')
         setRegion('Tanger-Tetouan-Al Hoceima')
     }
-    
+
     function getStats() {
         socket.emit('analytics',
             (data: FullStatsInterface) => {
@@ -137,7 +138,7 @@ export default function AnalyticsDashboard() {
             }
         )
     }
-    
+
     useEffect(() => {
         async function connectionInit() {
             try {
