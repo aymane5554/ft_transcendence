@@ -26,7 +26,7 @@ export default function ContactPage() {
 
         <div className="mx-auto mt-10 grid max-w-xl gap-4 sm:grid-cols-2">
           <a
-            href="mailto:example@gmail.com"
+            href="mailto:pharminfo.contact@gmail.com"
             className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 font-semibold text-(--tertiary) shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             <FiMail aria-hidden="true" size={20} />
