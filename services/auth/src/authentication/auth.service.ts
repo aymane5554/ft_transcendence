@@ -1,4 +1,4 @@
-import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException, ForbiddenException } from '@nestjs/common'
+import { BadRequestException, UnauthorizedException, InternalServerErrorException, Injectable, HttpException, ConflictException, ForbiddenException, OnModuleInit } from '@nestjs/common'
 import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
@@ -10,10 +10,40 @@ import * as bcrypt from 'bcrypt'
 import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
 import { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface, TwoFactorPayloadInterface } from '../interfaces/interfaces';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
-export class AuthService {
-    constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService ) {}
+export class AuthService implements OnModuleInit {
+    constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private config: ConfigService ) {}
+
+    async onModuleInit() {
+        const email = this.config.get<string>('SUPERADMIN_EMAIL')
+        const first_name = this.config.get<string>('SUPERADMIN_FIRST_NAME')
+        const last_name = this.config.get<string>('SUPERADMIN_LAST_NAME')
+        const phone_number = this.config.get<string>('SUPERADMIN_PHONE_NUMBER')
+        const region = this.config.get<string>('SUPERADMIN_REGION')
+        const city = this.config.get<string>('SUPERADMIN_CITY')
+        const password = this.config.get<string>('SUPERADMIN_PASSWORD')
+        if (!email || !first_name || !last_name || !phone_number || !region || !city || !password) {
+            console.log('[CREDENTIALS NOT FOUND]')
+            return
+        }
+        const exists = await this.prisma.users.findUnique({ where: { email } });
+        if (exists)
+            return;
+        await this.prisma.users.create({
+            data: {
+                email,
+                password: await bcrypt.hash(password, 10),
+                first_name,
+                last_name,
+                phone: phone_number,
+                region,
+                city,
+                role: 'superadmin'
+            },
+        });
+    }
 
     private async notifyAnalytics() {
         try {
