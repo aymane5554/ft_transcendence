@@ -226,28 +226,8 @@ export class ListedProductsService {
             }
         });
 
-        try{
-            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast/new_listed_product",
-                {
-                    method: 'post',
-                    headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
-                        "Content-Type": "application/json"
-                     },
-                    body: JSON.stringify({ city: ph.city, message: `${ph.name} Has Listed New Medicament: ${product.name} [${insert.quantity} Is Available]`})
-        });
-
-            if (!notif.ok)
-            {
-                const json = await notif.json();
-                throw new Error(json?.error?.message ?? json?.message ??  `fetch returned ${notif.status}`);
-            }
-        }catch (err: any)
-        {
-            console.log("[notif failed]:" + err.message);
-        }
-
         try {
-            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+            await fetch(`${process.env.INTERNAL_ADMIN_URL}/admin/analytics`, {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
@@ -473,7 +453,7 @@ export class ListedProductsService {
         if (old_status !== status)
         {
             try{
-                const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+                const notif = await fetch(`${process.env.INTERNAL_NOTIF_URL}/notifications/internal/broadcast`,
                     {
                         method: 'post',
                         headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
@@ -521,7 +501,7 @@ export class ListedProductsService {
 
         try{
 
-            const notif = await fetch("http://notifications:4040/notifications/internal/broadcast",
+            const notif = await fetch(`${process.env.INTERNAL_NOTIF_URL}/notifications/internal/broadcast`,
                 {
                     method: 'post',
                     headers: { "x-internal-secret": process.env.INTERNAL_SECRET_NOTIF ?? "",
@@ -549,7 +529,7 @@ export class ListedProductsService {
         })
         
         try {
-            const response = await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+            const response = await fetch(`${process.env.INTERNAL_ADMIN_URL}/admin/analytics`, {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
@@ -670,7 +650,7 @@ export class ListedProductsService {
     {
         const access_token = req.cookies['access_token'];
 
-        const get_file = await fetch(`http://upload:9000/private-file/${file_id}`, {
+        const get_file = await fetch(`${process.env.INTERNAL_UPLOAD_URL}/private-file/${file_id}`, {
             headers: { Cookie: `access_token=${access_token}` }
         });
 
@@ -685,7 +665,7 @@ export class ListedProductsService {
 
         try
         {
-            const delete_file = await fetch(`http://upload:9000/file/${file_id}`, {
+            const delete_file = await fetch(`${process.env.INTERNAL_UPLOAD_URL}/file/${file_id}`, {
                 headers: { Cookie: `access_token=${access_token}`},
                 method: 'DELETE'
             })
@@ -714,7 +694,7 @@ export class ListedProductsService {
 
 
         try {
-            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+            await fetch(`${process.env.INTERNAL_ADMIN_URL}/admin/analytics`, {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
@@ -731,7 +711,7 @@ export class ListedProductsService {
         });
 
         try {
-            await fetch(`${process.env.ADMIN_CONTAINER_URL}/admin/analytics`, {
+            await fetch(`${process.env.INTERNAL_ADMIN_URL}/admin/analytics`, {
                 method: 'POST',
                 headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
             })
