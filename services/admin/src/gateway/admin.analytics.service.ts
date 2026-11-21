@@ -1,7 +1,7 @@
-import { Injectable, StreamableFile } from '@nestjs/common'
+import { BadRequestException, Injectable, StreamableFile } from '@nestjs/common'
 import { WsException } from '@nestjs/websockets'
 import { PrismaService } from '../prisma/prisma.service'
-import { PeriodStockAnalyticsDto, CitiesAnalyticsDto, DateRangeStockAnalyticsDto } from '../dto/analytics.dto'
+import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from '../dto/analytics.dto'
 import * as csv from 'fast-csv'
 
 @Injectable()
@@ -9,9 +9,9 @@ export class AdminAnalyticsService {
 
     constructor(private prisma: PrismaService) {}
 
-    private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean) {
+    private async getListedProductsWeekMonth(start: Date, end: Date, in_stock: boolean, verified: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
-            where: {created_at: { gte: start, lt: end }, in_stock },
+            where: { created_at: { gte: start, lt: end }, in_stock, products: { verified } },
             select: { created_at: true } 
         })
         const days: {key: string, label: string, total: number}[] = []
@@ -30,9 +30,9 @@ export class AdminAnalyticsService {
         return days.map(({label, total}) => ({label, total}))
     }
 
-    private async getListedProductsYear(start: Date, end: Date, in_stock: boolean) {
+    private async getListedProductsYear(start: Date, end: Date, in_stock: boolean, verified: boolean) {
         const rows = await this.prisma.listed_products.findMany({ 
-            where: {created_at: { gte: start, lt: end }, in_stock},
+            where: { created_at: { gte: start, lt: end }, in_stock, products: { verified } },
             select: { created_at: true }
         })
 
@@ -52,9 +52,9 @@ export class AdminAnalyticsService {
         return months.map(({label, total}) => ({label, total}))
     }
 
-    private async getListedProductsYears(start: Date, end: Date, in_stock: boolean) {
+    private async getListedProductsYears(start: Date, end: Date, in_stock: boolean, verified: boolean) {
         const rows = await this.prisma.listed_products.findMany({
-            where: { created_at: { gte: start, lt: end }, in_stock },
+            where: { created_at: { gte: start, lt: end }, in_stock, products: { verified } },
             select: { created_at: true }
         })
 
@@ -76,30 +76,40 @@ export class AdminAnalyticsService {
 
     async getDateRangeStockAnalyticsService(dto: DateRangeStockAnalyticsDto) {
         try {
-            const rawStart = new Date(dto.startDate)
-            const rawEnd = new Date(dto.endDate)
-
+            if (!dto.startDate && !dto.endDate) {
+                const now = new Date()
+                const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
+                const yearEnd = new Date(now.getTime())
+                const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock, dto.verified)
+                return { listedProductsStats }
+            }
+            const rawEnd = dto.endDate ? new Date(dto.endDate) : new Date()
+            let rawStart: Date
+            if (dto.startDate) {
+                rawStart = new Date(dto.startDate)
+            } else {
+                const earliest = await this.prisma.listed_products.findFirst({
+                    where: { in_stock: dto.inStock, products: { verified: dto.verified } },
+                    orderBy: { created_at: 'asc' },
+                    select: { created_at: true }
+                })
+                rawStart = earliest?.created_at ? new Date(earliest.created_at) : rawEnd
+            }
             const start = new Date(rawStart.getFullYear(), rawStart.getMonth(), rawStart.getDate(), 0, 0, 0, 0)
             const endDay = new Date(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate(), 0, 0, 0, 0)
-
             if (endDay < start)
                 throw new WsException("The end date can't be before the start date")
-
             const end = new Date(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate() + 1, 0, 0, 0, 0)
-
             const oneMonthFromStart = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate())
             const oneYearFromStart = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate())
-
             let listedProductsStats: { label: string, total: number }[] = []
-
             if (endDay <= oneMonthFromStart) {
-                listedProductsStats = await this.getListedProductsWeekMonth(start, end, dto.inStock)
+                listedProductsStats = await this.getListedProductsWeekMonth(start, end, dto.inStock, dto.verified)
             } else if (endDay <= oneYearFromStart) {
-                listedProductsStats = await this.getListedProductsYear(start, end, dto.inStock)
+                listedProductsStats = await this.getListedProductsYear(start, end, dto.inStock, dto.verified)
             } else {
-                listedProductsStats = await this.getListedProductsYears(start, end, dto.inStock)
+                listedProductsStats = await this.getListedProductsYears(start, end, dto.inStock, dto.verified)
             }
-
             return { listedProductsStats }
         } catch (error) {
             console.log('[GET DATE RANGE STOCK ANALYTICS ERROR]: ', error)
@@ -109,45 +119,84 @@ export class AdminAnalyticsService {
         }
     }
 
-    async getPeriodStockAnalyticsService(dto: PeriodStockAnalyticsDto) {
+    async getUsersAnalyticsService(dto: UsersAnalyticsDto) {
         try {
-            const now = new Date()
-    
-            let listedProductsStats: { label: string, total: number }[] = []
-            if (dto.period === 'week') {
-                const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
-                const weekEnd = new Date(now.getTime())
-                listedProductsStats = await this.getListedProductsWeekMonth(weekStart, weekEnd, dto.inStock)
+            const start = dto.startDate ? new Date(dto.startDate) : undefined
+            const end = dto.endDate ? new Date(dto.endDate) : undefined
+            end?.setHours(23, 59, 59, 999)
+            if (start && end && end < start)
+                throw new WsException("The end date can't be before the start date")
+            const grouped = await this.prisma.users.groupBy({
+                by: ['role'],
+                where: {
+                    role: { in: ['superadmin', 'admin', 'client', 'pharmacy'] },
+                    delete_at: dto.active ? null : { not: null },
+                    created_at: { gte: start, lte: end }
+                },
+                _count: { _all: true },
+            })
+            const countOf = (role: string) => grouped.find((g) => g.role === role)?._count._all ?? 0
+            return {
+                superadmins: countOf('superadmin'),
+                admins: countOf('admin'),
+                clients: countOf('client'),
+                pharmacies: countOf('pharmacy')
             }
-            else if (dto.period === 'month') {
-                const monthStart = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1)
-                const monthEnd = new Date(now.getTime())
-                listedProductsStats = await this.getListedProductsWeekMonth(monthStart, monthEnd, dto.inStock)
-            }
-            else if (dto.period === 'year') {
-                const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-                const yearEnd = new Date(now.getTime())
-                listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, dto.inStock)
-            }
-    
-            return { listedProductsStats }
         } catch (error) {
-            console.log('[GET PERIOD STOCK ANALYTICS ERROR]: ', error)
+            console.log('[GET USERS ANALYTICS ERROR]: ', error)
+            if (error instanceof WsException)
+                throw error
+            throw new WsException('Something went wrong, try again later')
+        }
+    }
+
+    async getRegionsAnalyticsService(dto: RegionAnalyticsDto) {
+        try {
+            const start = dto.startDate ? new Date(dto.startDate) : undefined
+            const end = dto.endDate ? new Date(dto.endDate) : undefined
+            end?.setHours(23, 59, 59, 999)
+            if (start && end && end < start)
+                throw new WsException("The end date can't be before the start date")
+            const tmpRegions = await this.prisma.pharmacies.groupBy({
+                by: ["region"],
+                where: {
+                    status: dto.status,
+                    created_at: { gte: start, lte: end }
+                },
+                _count: { _all: true }
+            })
+            const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
+            return { regions }
+        } catch (error) {
+            console.log('[GET REGIONS ANALYTICS ERROR]: ', error)
+            if (error instanceof WsException)
+                throw error
             throw new WsException('Something went wrong, try again later')
         }
     }
 
     async getCitiesAnalyticsService(dto: CitiesAnalyticsDto) {
         try {
+            const start = dto.startDate ? new Date(dto.startDate) : undefined
+            const end = dto.endDate ? new Date(dto.endDate) : undefined
+            end?.setHours(23, 59, 59, 999)
+            if (start && end && end < start)
+                throw new WsException("The end date can't be before the start date")
             const tmpCities = await this.prisma.pharmacies.groupBy({
                 by: ["city"],
-                where: { status: 'accepted', region: dto.region },
+                where: {
+                    status: dto.status,
+                    region: dto.region,
+                    created_at: { gte: start, lte: end }
+                },
                 _count: { _all: true }
             })
             const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
             return { cities }
         } catch (error) {
             console.log('[GET CITIES ANALYTICS ERROR]: ', error)
+            if (error instanceof WsException)
+                throw error
             throw new WsException('Something went wrong, try again later')
         }
     }
@@ -169,7 +218,7 @@ export class AdminAnalyticsService {
     
             const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
             const yearEnd = new Date(now.getTime())
-            const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true)
+            const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true, true)
     
             const tmpRegions = await this.prisma.pharmacies.groupBy({
                 by: ["region"],
