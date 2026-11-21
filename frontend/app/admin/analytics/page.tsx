@@ -17,7 +17,6 @@ import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
-import { fa } from "zod/v4/locales"
 
 interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
@@ -39,6 +38,17 @@ interface FullStatsInterface {
 
 interface CityStats {
     cities: GraphStatsInterface[]
+}
+
+interface RegionsStats {
+    regions: GraphStatsInterface[]
+}
+
+interface UsersStats {
+    superAdmins: number,
+    admins: number,
+    pharmacies: number,
+    clients: number
 }
 
 interface ListedProductsStats {
@@ -67,10 +77,11 @@ export default function AnalyticsDashboard() {
     const [productsVerified, setProductsVerified] = useState<boolean>(true)
     const [productsInStock, setProductsInStock] = useState<boolean>(true)
     
-    const [userRolesFilterOpen, setUserRolesFilterOpen] = useState<boolean>(false)
-    const [userRolesStartDate, setUserRolesStartDate] = useState<string>('')
-    const [userRolesEndDate, setUserRolesEndDate] = useState<string>('')
-    const [userRolesActive, setUserRolesActive] = useState<boolean>(true)
+    const [usersStats, setUsersStats] = useState<UsersStats>()
+    const [usersRolesFilterOpen, setUsersRolesFilterOpen] = useState<boolean>(false)
+    const [usersRolesStartDate, setUsersRolesStartDate] = useState<string>('')
+    const [usersRolesEndDate, setUsersRolesEndDate] = useState<string>('')
+    const [usersRolesActive, setUsersRolesActive] = useState<boolean>(true)
     
     const [regionsStats, setRegionsStats] = useState<GraphStatsInterface[]>([])
     const [regionsFilterOpen, setRegionsFilterOpen] = useState<boolean>(false)
@@ -84,7 +95,7 @@ export default function AnalyticsDashboard() {
     const [citiesStartDate, setCitiesStartDate] = useState<string>('')
     const [citiesEndDate, setCitiesEndDate] = useState<string>('')
     const [citiesRegion, setCitiesRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
-    
+
     async function export_csv() {
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
@@ -118,16 +129,50 @@ export default function AnalyticsDashboard() {
         router.push('/login-admin')
     }
 
-    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week' | '', getPeriodStockStatsInStock: boolean) {
-        socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
+    function getPeriodStockStats(
+        getPeriodStockStartDate: string,
+        getPeriodStockEndDate: string,
+        getPeriodStockVerified: boolean,
+        getPeriodStockInStock: boolean
+    ) {
+        socket.emit('period-stock-analytics', { inStock: getPeriodStockInStock, verified: getPeriodStockVerified, startDate: getPeriodStockStartDate, endDate: getPeriodStockEndDate },
             (data: ListedProductsStats) => {
                 setProductsStats(data.listedProductsStats)
             }
         )
     }
 
-    function getCitiesStats(getCitiesStatsRegion: string) {
-        socket.emit('cities-analytics', { region: getCitiesStatsRegion },
+    function getUsersStats (
+        usersStatsStartDate: string,
+        usersStatsEndDate: string,
+        usersStatsActive: boolean
+    ) {
+        socket.emit('users-analytics', { active: usersStatsActive, startDate: usersStatsStartDate, endDate: usersStatsEndDate },
+            (data: UsersStats) => {
+
+            }
+        )
+    }
+
+    function getRegionsStats (
+        getRegionsStatus: 'accepted' | 'pending',
+        getRegionsStartDate: string,
+        getRegionsEndDate: string
+    ) {
+        socket.emit('regions-analytics', { status: getRegionsStatus, startDate: getRegionsStartDate, endDate: getRegionsEndDate },
+            (data: RegionsStats) => {
+
+            }
+        )
+    }
+
+    function getCitiesStats(
+        getCitiesRegion: string,
+        getCitiesStatus: 'accepted' | 'pending',
+        getCitiesStartDate: string,
+        getCitiesEndDate: string
+    ) {
+        socket.emit('cities-analytics', { region: getCitiesRegion, status: getCitiesStatus, startDate: getCitiesStartDate, endDate: getCitiesEndDate },
             (data: CityStats) => {
                 
             }
@@ -136,17 +181,17 @@ export default function AnalyticsDashboard() {
 
     function onStats(data: FullStatsInterface) {
         setStats(data)
-        
+
         setProductsFilterOpen(false)
         setProductsStartDate('')
         setProductsEndDate('')
         setProductsVerified(true)
         setProductsInStock(true)
 
-        setUserRolesFilterOpen(false)
-        setUserRolesStartDate('')
-        setUserRolesEndDate('')
-        setUserRolesActive(true)
+        setUsersRolesFilterOpen(false)
+        setUsersRolesStartDate('')
+        setUsersRolesEndDate('')
+        setUsersRolesActive(true)
 
         setRegionsFilterOpen(false)
         setRegionsStatus('accepted')

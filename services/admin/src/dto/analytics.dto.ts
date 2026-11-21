@@ -18,6 +18,9 @@ export class DateRangeStockAnalyticsDto {
     endDate!: string
 
     @IsBoolean({ message: 'InStock must be a boolean' })
+    verified!: boolean
+
+    @IsBoolean({ message: 'InStock must be a boolean' })
     inStock!: boolean
 }
 

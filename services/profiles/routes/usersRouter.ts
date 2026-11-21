@@ -5,7 +5,7 @@ import getUser from "../controllers/getUser";
 import updateUser from "../controllers/updateUser";
 import AuthMiddleware from "../middleware/AuthMiddleware";
 import enable2fa from "../controllers/enable2fa";
-import updatePassword from "../controllers/upatePassword";
+import updatePassword from "../controllers/updatePassword";
 import checkForGoogle from "../controllers/googleSignedIn";
 import isUserLoggedin from "../controllers/isUsrLoggedin";
 
