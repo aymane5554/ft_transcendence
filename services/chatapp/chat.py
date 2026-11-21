@@ -1,11 +1,11 @@
-from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect, BackgroundTasks
+from fastapi import FastAPI, WebSocket, Depends, Request, HTTPException, WebSocketException, WebSocketDisconnect, BackgroundTasks, Query
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.concurrency import asynccontextmanager
 import asyncio
 import aiohttp
 from models import BlacklistedTokens, Messages, Users, Conversations, Pharmacies
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from dependencies import (
@@ -239,7 +239,7 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
         last_message_timestamp = last_message_timestamp.replace("Z", "+00:00")
         statement = select(Messages).where(Messages.created_at >= datetime.fromisoformat(last_message_timestamp)).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).order_by(Messages.created_at.asc())
     else:
-        statement = select(Messages).where(or_(Messages.sender_id == user_uuid, Messages.receiver_id == user_uuid)).where(Messages.is_read == False).order_by(Messages.created_at.asc())
+        statement = select(Messages).where(and_(Messages.receiver_id == user_uuid, Messages.is_read == False)).order_by(Messages.created_at.asc())
     result = await db.scalars(statement)
     pending_messages = result.all()
     ret = []
