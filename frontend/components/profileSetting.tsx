@@ -245,32 +245,30 @@ export default function ProfileSetting({
         </div>
 
         <div className="space-y-2 px-6 py-6">
-          {!hasOauth && (
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-(--borders) bg-white p-4">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="text-(--primary)" size={20} />
-                <div>
-                  <p className="text-sm font-medium text-(--text-primary)">
-                    Two-factor authentication
-                  </p>
-                  <p className="mt-1 text-xs text-(--text-caption)">
-                    Add an extra layer of security to your account.
-                  </p>
-                </div>
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-(--borders) bg-white p-4">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="text-(--primary)" size={20} />
+              <div>
+                <p className="text-sm font-medium text-(--text-primary)">
+                  Two-factor authentication
+                </p>
+                <p className="mt-1 text-xs text-(--text-caption)">
+                  Add an extra layer of security to your account.
+                </p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                disabled={userRole === "admin" || userRole === "superadmin"}
-                onClick={() => handleTwoFa()}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"} ${userRole === "admin" || userRole === "superadmin" ? "cursor-not-allowed" : ""}`}
-              >
-                <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${isTwoFactorEnabled ? "left-6" : "left-1"}`}
-                />
-              </button>
             </div>
-          )}
+            <button
+              type="button"
+              role="switch"
+              disabled={userRole === "admin" || userRole === "superadmin"}
+              onClick={() => handleTwoFa()}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${isTwoFactorEnabled ? "bg-(--primary)" : "bg-slate-300"} ${userRole === "admin" || userRole === "superadmin" ? "cursor-not-allowed" : ""}`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${isTwoFactorEnabled ? "left-6" : "left-1"}`}
+              />
+            </button>
+          </div>
 
           <SettingAction
             icon={<Pencil size={18} />}
@@ -308,6 +306,7 @@ export default function ProfileSetting({
                   className="w-full rounded-xl border border-(--borders) bg-(--background) px-4 py-3 text-sm outline-none focus:border-(--primary) focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-(--text-caption) disabled:placeholder:text-(--text-caption)"
                   placeholder="Enter the Current password"
                   autoComplete="current-password"
+                  disabled={hasOauth}
                 />
               </label>
               <label className="block space-y-2">
@@ -357,13 +356,11 @@ export default function ProfileSetting({
               </button>
             </form>
           ) : (
-            !hasOauth && (
-              <SettingAction
-                icon={<KeyRound size={18} />}
-                label="Change password"
-                onClick={() => setIsPasswordFormOpen(true)}
-              />
-            )
+            <SettingAction
+              icon={<KeyRound size={18} />}
+              label="Change password"
+              onClick={() => setIsPasswordFormOpen(true)}
+            />
           )}
           <SettingAction
             icon={<Download size={18} />}
