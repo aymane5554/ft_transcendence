@@ -17,6 +17,7 @@ import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
+import { fa } from "zod/v4/locales"
 
 interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
@@ -56,17 +57,33 @@ export default function AnalyticsDashboard() {
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
 
-    const [filterOpen, setFilterOpen] = useState<boolean>(false)
-
-    const [productsStats, setProductsStats] = useState<GraphStatsInterface[]>([])
     const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week' | ''>('year')
-    const [startDate, setStartDate] = useState<string>('')
-    const [endDate, setEndDate] = useState<string>('')
-    const [inStock, setInStock] = useState<boolean>(true)
-    const [topRegions, setTopRegions] = useState<GraphStatsInterface[]>([])
-    const [cities, setCities] = useState<GraphStatsInterface[]>([])
-
-    const [region, setRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
+    
+    
+    const [productsStats, setProductsStats] = useState<GraphStatsInterface[]>([])
+    const [productsFilterOpen, setProductsFilterOpen] = useState<boolean>(false)
+    const [productsStartDate, setProductsStartDate] = useState<string>('')
+    const [productsEndDate, setProductsEndDate] = useState<string>('')
+    const [productsVerified, setProductsVerified] = useState<boolean>(true)
+    const [productsInStock, setProductsInStock] = useState<boolean>(true)
+    
+    const [userRolesFilterOpen, setUserRolesFilterOpen] = useState<boolean>(false)
+    const [userRolesStartDate, setUserRolesStartDate] = useState<string>('')
+    const [userRolesEndDate, setUserRolesEndDate] = useState<string>('')
+    const [userRolesActive, setUserRolesActive] = useState<boolean>(true)
+    
+    const [regionsStats, setRegionsStats] = useState<GraphStatsInterface[]>([])
+    const [regionsFilterOpen, setRegionsFilterOpen] = useState<boolean>(false)
+    const [regionsStatus, setRegionsStatus] = useState<'accepted' | 'pending'>('accepted')
+    const [regionsStartDate, setRegionsStartDate] = useState<string>('')
+    const [regionsEndDate, setRegionsEndDate] = useState<string>('')
+    
+    const [citiesStats, setcitiesStats] = useState<GraphStatsInterface[]>([])
+    const [citiesFilterOpen, setCitiesFilterOpen] = useState<boolean>(false)
+    const [citiesStatus, setCitiesStatus] = useState<'accepted' | 'pending'>('accepted')
+    const [citiesStartDate, setCitiesStartDate] = useState<string>('')
+    const [citiesEndDate, setCitiesEndDate] = useState<string>('')
+    const [citiesRegion, setCitiesRegion] = useState<string>('Tanger-Tetouan-Al Hoceima')
     
     async function export_csv() {
         try {
@@ -101,7 +118,7 @@ export default function AnalyticsDashboard() {
         router.push('/login-admin')
     }
 
-    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week', getPeriodStockStatsInStock: boolean) {
+    function getPeriodStockStats(getPeriodStockStatsPeriod: 'year' | 'month' | 'week' | '', getPeriodStockStatsInStock: boolean) {
         socket.emit('period-stock-analytics', { period: getPeriodStockStatsPeriod, inStock: getPeriodStockStatsInStock },
             (data: ListedProductsStats) => {
                 setProductsStats(data.listedProductsStats)
@@ -112,28 +129,40 @@ export default function AnalyticsDashboard() {
     function getCitiesStats(getCitiesStatsRegion: string) {
         socket.emit('cities-analytics', { region: getCitiesStatsRegion },
             (data: CityStats) => {
-                setCities(data.cities)
+                
             }
         )
     }
 
     function onStats(data: FullStatsInterface) {
         setStats(data)
-        setProductsStats(data.listedProductsStats)
-        setTopRegions(data.regions)
-        setCities(data.cities)
-        setInStock(true)
-        setPeriodLabel('year')
-        setRegion('Tanger-Tetouan-Al Hoceima')
+        
+        setProductsFilterOpen(false)
+        setProductsStartDate('')
+        setProductsEndDate('')
+        setProductsVerified(true)
+        setProductsInStock(true)
+
+        setUserRolesFilterOpen(false)
+        setUserRolesStartDate('')
+        setUserRolesEndDate('')
+        setUserRolesActive(true)
+
+        setRegionsFilterOpen(false)
+        setRegionsStatus('accepted')
+        setRegionsStartDate('')
+        setRegionsEndDate('')
+        
+        setCitiesFilterOpen(false)
+        setCitiesStatus('accepted')
+        setCitiesStartDate('')
+        setCitiesEndDate('')
+        setCitiesRegion('Tanger-Tetouan-Al Hoceima')
     }
 
     function getStats() {
         socket.emit('analytics',
             (data: FullStatsInterface) => {
-                setStats(data)
-                setProductsStats(data.listedProductsStats)
-                setTopRegions(data.regions)
-                setCities(data.cities)
                 setPageLoading(false)
             }
         )
@@ -169,10 +198,6 @@ export default function AnalyticsDashboard() {
             socket.disconnect()
         }
     }, [])
-
-    useEffect(() => {
-        getCitiesStats(region)
-    }, [region])
 
     if (pageLoading)
         return <AnalyticsSkeleton />
@@ -243,77 +268,6 @@ export default function AnalyticsDashboard() {
                                     <FaChartSimple className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                     <p className={`text-xl lg:text-xl ${poppins.className}`}>Listed products added</p>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                        <button
-                                            type="button"
-                                            disabled={inStock}
-                                            onClick={() => {
-                                                setInStock(true)
-                                                getPeriodStockStats(periodLabel, true,)
-                                            }}
-                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            In stock
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={!inStock}
-                                            onClick={() => {
-                                                setInStock(false)
-                                                getPeriodStockStats(periodLabel, false)
-                                            }}
-                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                !inStock ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            Out of stock
-                                        </button>
-                                    </div>
-                                    <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'week'}
-                                            onClick={() => {
-                                                setPeriodLabel('week')
-                                                getPeriodStockStats('week', inStock)
-                                            }}
-                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'week' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            Week
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'month'}
-                                            onClick={() => {
-                                                setPeriodLabel('month')
-                                                getPeriodStockStats('month', inStock)
-                                            }}
-                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'month' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            Month
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={periodLabel === 'year'}
-                                            onClick={() => {
-                                                setPeriodLabel('year')
-                                                getPeriodStockStats('year', inStock)
-                                            }}
-                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                                periodLabel === 'year' ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
-                                            }`}
-                                        >
-                                            Year
-                                        </button>
-                                    </div>
-                                </div>
                             </div>
                             <div className="mt-auto w-full">
                                 <SimpleBarChart periodStats={productsStats} />
@@ -372,7 +326,7 @@ export default function AnalyticsDashboard() {
                                 <p className={`text-xl lg:text-xl ${poppins.className}`}>Regions with the most pharmacies</p>
                             </div>
                             <div className="mt-auto w-full">
-                                <HorizontalBar periodStats={topRegions} />
+                                <HorizontalBar periodStats={regionsStats} />
                             </div>
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
@@ -381,17 +335,9 @@ export default function AnalyticsDashboard() {
                                     <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                     <p className={`text-xl lg:text-xl ${poppins.className}`}>Number of pharmacies by city</p>
                                 </div>
-                                <div className="w-70 shrink-0">
-                                    <DropDown
-                                        option={Array.from(moroccoRegions.keys())}
-                                        selected={region}
-                                        setSelected={setRegion}
-                                        className="w-full flex items-center justify-between border border-gray-300 rounded-xl px-4 py-1.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-(--tertiary)/30 focus:border-(--tertiary) disabled:bg-gray-50 disabled:text-gray-400 cursor-pointer disabled:cursor-not-allowed transition-colors"
-                                    />
-                                </div>
                             </div>
                             <div className="mt-auto w-full">
-                                <HorizontalBar periodStats={cities} />
+                                <HorizontalBar periodStats={citiesStats} />
                             </div>
                         </div>
                     </div>

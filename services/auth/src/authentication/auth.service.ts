@@ -40,7 +40,8 @@ export class AuthService implements OnModuleInit {
                 phone: phone_number,
                 region,
                 city,
-                role: 'superadmin'
+                role: 'superadmin',
+                enable_2fa: true
             },
         });
     }
@@ -320,6 +321,7 @@ export class AuthService implements OnModuleInit {
                 return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=You%20can't%20login`)
             else if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
+
             const payload = {
                 user_id : user.user_id,
                 purpose: 'access',

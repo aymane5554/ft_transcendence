@@ -8,6 +8,7 @@ import { MailService } from '../mail/mail.service';
 import { RedisService } from '../redis/redis.service'
 import { GoogleStrategy } from '../strategy/google.strategy'
 import { ThrottlerModule } from '@nestjs/throttler';
+import { ConfigService } from '@nestjs/config';
 
 @Module({
 	imports: [
@@ -22,6 +23,6 @@ import { ThrottlerModule } from '@nestjs/throttler';
 		})
 	],
 	controllers: [AuthController],
-	providers: [AuthService, PrismaService, MailService, GoogleStrategy, RedisService]
+	providers: [AuthService, PrismaService, MailService, GoogleStrategy, RedisService, ConfigService]
 })
 export class AuthModule {}
