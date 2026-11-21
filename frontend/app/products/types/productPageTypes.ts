@@ -15,6 +15,8 @@ export type Medicament ={
   pharmacies: {
     name?: string;
     city?: string;
+    latitude?: number;
+    longitude?: number;
     phone?: string,
     region?: string,
     ph_id: string | number,

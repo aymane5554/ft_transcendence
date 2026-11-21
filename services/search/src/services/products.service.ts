@@ -48,7 +48,7 @@ export async function listProducts(p: ListParams) {
         products: { select: { pr_id: true, name: true, form: true, dosage: true,
           is_reimbursable: true, base_remboursement: true, verified: true,
           ppm_price: true, category: true, manufacturer: true, amm_number: true } },
-        pharmacies: { select: { ph_id: true, name: true, phone: true, city: true, region: true } },
+        pharmacies: { select: { ph_id: true, name: true, phone: true, city: true, region: true, latitude: true, longitude: true} },
       },
     }),
   ]);
