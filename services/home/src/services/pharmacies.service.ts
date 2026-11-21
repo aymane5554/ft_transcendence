@@ -17,7 +17,7 @@ export async function createPharmacyForUser(
   userId: string,
   input: PharmacyInput,
 ): Promise<Result<Pharmacy>> {
-  const existing = await prisma.pharmacies.findUnique({ where: { user_id: userId } });
+  const existing = await prisma.pharmacies.findUnique({ where: {user_id: userId } });
   if (existing) return { ok: false, code: "ALREADY_EXISTS" };
 
   if (input.avatarId) {
