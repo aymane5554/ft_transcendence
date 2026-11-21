@@ -258,7 +258,7 @@ async def get_pending_messages(user: dict = Depends(login_required), db: AsyncSe
     return ret
 
 @app.get("/previous_messages/{conv_id}")
-async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID | None = None, limit: int = 10, user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
+async def get_previous_messages(conv_id: uuid.UUID, last_message_id: uuid.UUID | None = None, limit: int = Query(default=10, ge=1, le=100), user: dict = Depends(login_required), db: AsyncSession = Depends(get_db)) -> list[MessageResponse]:
     conv_uuid = parse_uuid(conv_id)
     user_id = str(parse_uuid(user["user_id"]))
     conversation = await db.get(Conversations, conv_uuid)
