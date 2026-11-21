@@ -8,6 +8,7 @@ import { pdfgeneration } from './gdpr_info_gen'
 import { RequestUserInterface, UsersFiltersInterface } from '../interfaces/interfaces'
 import { AnalyticsNotifierService } from './analytics.notifier.service'
 import { PharmacyAvatarService } from './pharmacy.avatar.service'
+import { RedisService } from '../redis/redis.service'
 
 @Injectable()
 export class AdminUsersService {
@@ -18,6 +19,7 @@ export class AdminUsersService {
         private readonly pdfgen: pdfgeneration,
         private analyticsNotifier: AnalyticsNotifierService,
         private avatars: PharmacyAvatarService,
+        private redis: RedisService
     ) {}
 
     async getUsersService(dto: getUsersParamsDto) {
@@ -140,30 +142,44 @@ export class AdminUsersService {
 
     async updateUserRole(dto: UpdateUserRoleDto, access_token: string) {
         try {
-            if (dto.role === 'client') {
-                const pharmacy = await this.prisma.pharmacies.findUnique({ where: { user_id: dto.id } })
-                if (pharmacy) {
-                    try {
-                        if (pharmacy.ph_avatar_id)
-                            await this.avatars.deletePharmacyAvatar(pharmacy.ph_avatar_id, access_token)
-                        await this.prisma.pharmacies.delete({
-                            where: { user_id: dto.id }
-                        })
-                    } catch(error) {
-                        console.log('[DELETE PHARMACY ERROR]', error)
-                        throw new InternalServerErrorException('Something went wrong while deleting the pharmacy, try again later')
-                    }
+            const now = new Date();
+            const avatarId = await this.prisma.$transaction(async (tx) => {
+                await tx.users.update({
+                    where: {
+                        user_id: dto.id,
+                        role: { in: ['client', 'pharmacy'] },
+                    },
+                    data: { role: dto.role, change_role: now },
+                });
+
+                if (dto.role !== 'client') return null;
+
+                const pharmacy = await tx.pharmacies.findUnique({
+                    where: { user_id: dto.id },
+                });
+                if (!pharmacy) return null;
+
+                await tx.pharmacies.delete({ where: { user_id: dto.id } });
+                return pharmacy.ph_avatar_id ?? null;
+            });
+
+            if (avatarId) {
+                try {
+                    await this.avatars.deletePharmacyAvatar(avatarId, access_token);
+                } catch (err: any) {
+                    console.log('[DELETE PHARMACY AVATAR ERROR]', avatarId, err.message);
                 }
             }
-            await this.prisma.users.update({
-                where: {
-                    user_id: dto.id,
-                    role: { in: ['client', 'pharmacy'] }
-                },
-                data: { role: dto.role }
-            })
-			await this.analyticsNotifier.notify()
-            return { message: 'Role updated successfully' }
+
+            try {
+                await this.redis.set(`change_role:${dto.id}`, now.toISOString(), 'EX', 60 * 60 * 24);
+            } catch (err: any) {
+                console.log('[changed role date update in redis]: ', err.message);
+            }
+
+            await this.analyticsNotifier.notify();
+
+            return { message: 'Role updated successfully' };
         } catch(error) {
             console.log('[UPDATE USER ROLE ERROR]:', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')

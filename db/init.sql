@@ -23,6 +23,7 @@ CREATE TABLE users (
     password VARCHAR,
     reset_token VARCHAR UNIQUE,
     reset_token_expire_time TIMESTAMPTZ,
+    change_role TIMESTAMPTZ,
     avatar_id UUID,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
