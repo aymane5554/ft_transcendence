@@ -45,9 +45,10 @@ function getStatus(quantity: number) {
     return { label: 'In Stock', dot: 'bg-(--tertiary)', color: "text-(--tertiary)" };
 }
 
+
 export default function Listing_products() {
     const [products, setProducts] = useState<ListedProduct[]>([]);
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState<string>('');
     const [apmodal, setApmodal] = useState(false);
     const [iemodal, setIemodal] = useState(false);
     const [filtermodal, setFiltermodal] = useState(false);
@@ -174,7 +175,7 @@ export default function Listing_products() {
             <Template>
                 <Filtermodal filtermodal={filtermodal} setFiltermodal={setFiltermodal} filterparam={filterparam} setFilterparam={setFilterparam}/>
                 <List_Product_Modal  apmodal={apmodal} setApmodal={setApmodal} list={products}/>
-                <Exportimportstock iemodal={iemodal} setIemodal={setIemodal}/>
+                <Exportimportstock iemodal={iemodal} setIemodal={setIemodal} filters={filterparam} search={search}/>
                 <DashTile title="Manage Products" desc="Add, edit, or track the status of your current listings." />
                 <ConfirmationModal confirmmodal={confirmmodal} setConfirmmodal={setConfirmmodal} func={removeProduct} id={deleteid} setId={setDeleteid} message="Please confirm the deletion of the selected product"/>
                 <ConfirmationModal confirmmodal={confirmclear} setConfirmmodal={setConfirmclear} func={clearListedProducts} id={'-1'} setId={setDeleteid} message="Please confirm the deletion of all listed products"/>

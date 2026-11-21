@@ -10,6 +10,8 @@ import {
   HiCheck,
 } from 'react-icons/hi2';
 import { PiWarningCircleBold } from "react-icons/pi";
+import ImportExample from './ImportExample';
+import { filters } from '../page';
 
 const fileTypeOptions = [
   { value: 'xlsx', label: 'Excel (.xlsx)' },
@@ -19,9 +21,13 @@ const fileTypeOptions = [
 export default function Exportimportstock({
   iemodal,
   setIemodal,
+  filters,
+  search
 }: {
   iemodal: boolean;
   setIemodal: (v: boolean) => void;
+  filters: filters
+  search: string
 }) {
   const [mode, setMode] = useState<string>('export');
   const [fileType, setFileType] = useState<string>('xlsx');
@@ -59,7 +65,7 @@ export default function Exportimportstock({
   function handleFileSelect(selected: File | null) {
     if (!selected) return;
     const ext = selected.name.split('.').pop()?.toLowerCase();
-    if (ext !== 'xlsx' && ext !== 'csv' && ext !== 'xls') {
+    if (ext !== 'xlsx' && ext !== 'csv') {
       set_toast('Please upload a .csv or .xlsx file', 0);
       return;
     }
@@ -77,8 +83,17 @@ export default function Exportimportstock({
     try {
       if (mode === 'export') {
         set_toast(`Exporting stock as .${fileType}`, 1);
+        
+        const params = new URLSearchParams();
+        const q = search.trim();
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/export/${fileType}`, { credentials: 'include' });
+        if (q.length > 1) params.set('q', q);
+        if (filters.sortby) params.set('sortby', filters.sortby === 'Price' ? 'ppm_price' : (filters.sortby === 'Update Time' ? 'updated_at' : filters.sortby.toLowerCase()));
+        if (filters.sortorder) params.set('sortorder', (filters.sortorder == 'Ascending') ? 'asc' : 'desc');
+        if (!filters.unverfied) params.set('unverfied', 'false');
+        if (filters.instock !== undefined) params.set('instock', filters.instock ? 'true' : 'false');
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/export/${fileType}?${params.toString()}`, { credentials: 'include' });
 
         if (!res.ok)
         {
@@ -114,17 +129,16 @@ export default function Exportimportstock({
 
         const importreq = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/import/${json.file_id}`, { credentials: 'include' })
 
+        const res = await importreq.json();
         if (!importreq.ok)
         {
-          const res = await importreq.json();
-          set_toast(res.error.message || 'Couldn\'t Import Your File', 0);
+          set_toast(res.message || res.error?.message || 'Couldn\'t Import Your File', 0);
           return;
         }
 
-        set_toast(`${file?.name} has been imported`, 1);
+        set_toast(`${res.imported} imported, ${res.skipped} not found`, 1);
         resetAndClose();
       }
-      // resetAndClose();
     } catch (err) {
       set_toast('Something went wrong, please try again', 0);
     } finally {
@@ -168,7 +182,7 @@ export default function Exportimportstock({
           </button>
         </div>
 
-        <div className="flex flex-col gap-6 px-6 2xl:px-8 py-6 overflow-visible">
+        <div className={`flex flex-col gap-6 px-6 2xl:px-8 py-6 ${mode == 'import' ? "overflow-auto" : "overflow-visible"}`}>
           {mode === 'import' && 
               <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex gap-2 items-center">
                 <PiWarningCircleBold />
@@ -252,6 +266,7 @@ export default function Exportimportstock({
                 Format is auto-detected from the uploaded file.
               </p>
             )}
+            {mode === 'import' && !file && <ImportExample fileType={fileType} />}
           </div>
 
           {mode === 'import' && (
@@ -267,7 +282,7 @@ export default function Exportimportstock({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".csv,.xlsx,.xls"
+                  accept=".csv,.xlsx"
                   className="hidden"
                   onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)}
                 />
@@ -283,7 +298,7 @@ export default function Exportimportstock({
                   <>
                     <HiOutlineCloudArrowUp className="text-gray-400" size={28} />
                     <p className={`${poppins.className} text-sm font-semibold text-gray-600`}>
-                      Click to upload or drag and drop
+                      Click to upload
                     </p>
                     <p className={`${inter.className} text-xs text-gray-400`}>.csv or .xlsx files</p>
                   </>
