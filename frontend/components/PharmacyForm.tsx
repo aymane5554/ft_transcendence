@@ -214,7 +214,6 @@ export default function PharmacyForm({ setShowPharmacyForm, showPharmacyForm, on
                     "Content-Type": "application/json",
                 },
                 credentials: "include",
-                // validated is already trimmed: name, phone, city, region, link
                 body: JSON.stringify({
                     ...validated,
                     avatar_id: uploadedFileId,

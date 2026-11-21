@@ -41,6 +41,33 @@ export async function authMiddleware(req: RequestAuth, _res: Response, next: Nex
       return next();
     }
     req.user = payload;
+
+    const userId = req.user?.user_id ?? null;
+    const userRole = req.user?.role ?? null;
+
+    const user = await prisma.users.findUnique({
+        where: { user_id: userId },
+        select: { role: true }
+    });
+
+    if (user.role !== userRole) 
+    {
+        const access_token = req.cookies?.access_token;
+        const payload = req.user;
+
+        if (access_token && payload?.exp) {
+            await prisma.blacklisted_tokens.create({
+                data: {
+                    token: access_token,
+                    expires_at: new Date(payload.exp * 1000)
+                }
+            });
+
+            await redis.set(`blacklist:${access_token}`, 1, 'EXAT', payload.exp);
+        }
+
+        req.user = null
+    }
     return next();
   } catch {
     req.user = null;
