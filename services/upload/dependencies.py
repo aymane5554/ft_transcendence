@@ -4,7 +4,7 @@ import os
 import uuid
 from pathlib import Path
 from typing import Optional
-
+from datetime import datetime, timezone
 import aiofiles
 import aiofiles.os
 import jwt
@@ -180,51 +180,77 @@ def parse_uuid(value: object) -> uuid.UUID:
     except (AttributeError, TypeError, ValueError) as error:
         raise ValueError("Invalid UUID") from error
 
-
-
-async def blacklist_token(token: str, expiration: int) -> None:
+async def blacklist_token(token: str, ttl: int, expiration: int) -> None:
+    global redis_client
     try:
         if redis_client is None:
             raise ValueError("Redis client not initialized")
-        await redis_client.set(f"blacklist:{token}", "1", ex=expiration)
+        await redis_client.set(f"blacklist:{token}", "1", ex=ttl)
     except Exception as error:
         print(f"[REDIS ERROR]: {error}")
         if redis_client is not None:
             await redis_client.aclose()
         redis_client = None
     finally:
+        expires_at = datetime.fromtimestamp(expiration, tz=timezone.utc)
         async with AsyncSessionLocal() as db:
-            db.add(BlacklistedTokens(token=token))
+            db.add(BlacklistedTokens(token=token, expires_at=expires_at))
             await db.commit()
 
-async def _authenticate_token(token: str) -> dict:
-    async with AsyncSessionLocal() as db:
-        try:
-            if redis_client is None:
-                raise ValueError("Redis client not initialized")
-            is_blacklisted = bool(await redis_client.exists(f"blacklist:{token}"))
-        except Exception as error:
-            print(f"[REDIS ERROR]: {error}")
-            blacklisted = await db.scalar(select(BlacklistedTokens).where(BlacklistedTokens.token == token))
-            is_blacklisted = blacklisted is not None
-        if is_blacklisted:
+async def _authenticate_redis(token: str) -> dict:
+    try:
+        if redis_client is None:
+            raise ValueError("Redis client not initialized")
+        payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        purpose = payload.get("purpose")
+        expiration = int(payload.get("exp"))
+        if not user_id or not role or purpose != "access":
+            raise ValueError("Invalid token payload")
+        user_uuid = parse_uuid(user_id)
+        if await redis_client.exists(f"blacklist:{token}"):
             raise ValueError("Token has been revoked")
+        role_change_at = await redis_client.get(f"role_change:{user_uuid}")
+        if role_change_at:
+            role_change_at = datetime.fromisoformat(role_change_at.replace("Z", "+00:00"))
+            role_change_at = int(role_change_at.timestamp())
+            if role_change_at > expiration:
+                ttl = expiration - int(datetime.now(timezone.utc).timestamp())
+                await blacklist_token(token, ttl, expiration)
+                raise ValueError("Invalid token role")
+        return {"user_id": str(user_uuid), "role": role, "_token": token}
+    except jwt.ExpiredSignatureError:
+        raise ValueError("Token has expired") from None
+    except jwt.InvalidTokenError:
+        raise ValueError("Invalid token") from None
+
+async def _authenticate(token: str) -> dict:
+    async with AsyncSessionLocal() as db:
         try:
             payload = jwt.decode(token, PUBLIC_KEY, algorithms=[ALGORITHM])
             user_id = payload.get("user_id")
             role = payload.get("role")
             purpose = payload.get("purpose")
-            expiration = payload.get("exp")
+            expiration = int(payload.get("exp"))
             if not user_id or not role or purpose != "access":
                 raise ValueError("Invalid token payload")
+            blacklisted = await db.scalar(
+                select(BlacklistedTokens).where(
+                    BlacklistedTokens.token == token,
+                    BlacklistedTokens.expires_at > datetime.now(timezone.utc),
+                )
+            )
+            if blacklisted:
+                raise ValueError("Token has been revoked")
             user_uuid = parse_uuid(user_id)
             database_user = await db.get(Users, user_uuid)
             if not database_user:
                 raise ValueError("Token is no longer valid")
             database_role = getattr(database_user.role, "value", database_user.role)
             if str(database_role) != role:
-                expiration_time = expiration - int(jwt.timegm(jwt.datetime.datetime.utcnow().utctimetuple()))
-                await blacklist_token(token, expiration_time)
+                ttl = expiration - int(datetime.now(timezone.utc).timestamp())
+                await blacklist_token(token, ttl, expiration)
                 raise ValueError("Invalid token role")
             return {"user_id": str(user_uuid), "role": role, "_token": token}
         except jwt.ExpiredSignatureError:
@@ -232,6 +258,16 @@ async def _authenticate_token(token: str) -> dict:
         except jwt.InvalidTokenError:
             raise ValueError("Invalid token") from None
 
+async def _authenticate_token(token: str) -> dict:
+    try:
+        return await _authenticate_redis(token)
+    except Exception as redis_error:
+        print(f"[REDIS ERROR]: {redis_error}")
+        try:
+            return await _authenticate(token)
+        except Exception as db_error:
+            print(f"[DB ERROR]: {db_error}")
+            raise ValueError("Authentication failed") from db_error
 
 async def login_required(request: Request):
     token = request.cookies.get("access_token")
