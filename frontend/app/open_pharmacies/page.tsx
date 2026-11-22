@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from "react";
-import { PillBottle } from "lucide-react";
 import { Map, MapControls,
             MapMarker,
             MarkerContent,
@@ -20,7 +19,7 @@ export interface UserLocation {
     longitude: number;
 }
 
-export interface pharmacies
+export interface Pharmacy
 {
     pharmacy_standard_hours: todayschedulepayload[];
     ph_id: string;
@@ -37,9 +36,11 @@ export interface pharmacies
     }[];
 }
 
+export type pharmacies = Pharmacy;
+
 interface data
 {
-    data: pharmacies[];
+    data: Pharmacy[];
 }
 
 
@@ -53,6 +54,30 @@ interface NominatimAddress {
 
 interface NominatimResponse {
     address?: NominatimAddress;
+}
+
+const DEFAULT_CITY = 'Agadir';
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function readCache(key: string): string | null {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const { value, expires } = JSON.parse(raw);
+        if (Date.now() > expires) {
+            localStorage.removeItem(key);
+            return null;
+        }
+        return value;
+    } catch {
+        return null;
+    }
+}
+
+function writeCache(key: string, value: string) {
+    try {
+        localStorage.setItem(key, JSON.stringify({ value, expires: Date.now() + CACHE_TTL_MS }));
+    } catch {}
 }
 
 function PharmacyCardSkeleton() {
@@ -71,15 +96,16 @@ function PharmacyCardSkeleton() {
     );
 }
 
-export default function open_pharmacies()
+export default function OpenPharmacies()
 {
-    const [scity, setScity] = useState<string>('Agadir');
+    const [scity, setScity] = useState<string>(DEFAULT_CITY);
     const [ll, setLl] = useState<{ latitude: number; longitude: number }>({
         latitude: 30.381083,
         longitude: -9.485167,
     });
-    const [fetching, setFetching] = useState<boolean>(false)
-    const [pharmacies, setPharmacies] = useState<pharmacies[] | null>(null);
+    const [loaded, setLoaded] = useState<boolean>(false)
+    const [error, setError] = useState<boolean>(false);
+    const [pharmacies, setPharmacies] = useState<Pharmacy[] | null>(null);
     const [selected, setSelected] = useState<string | null>(null);
 
     function getPosition(): Promise<GeolocationPosition> {
@@ -88,27 +114,35 @@ export default function open_pharmacies()
                 reject(new Error("Geolocation is not available"));
                 return;
             }
-        
+
             navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true,
-            timeout: 8000,
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 5 * 60 * 1000,
             });
         });
     }
 
-        const fetch_data = async (city: string) => {
+    const fetch_data = async (city: string) => {
 
         if (!city)
+        {
             set_toast('please enable location to use this functionality', 0);
+            setLoaded(true);
+            return;
+        }
+
+        setError(false);
         try{
 
-            const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/open_pharmacies_now/${city}`,
+            const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies_standard_hours/open_pharmacies_now/${encodeURIComponent(city)}`,
                 {credentials: 'include'}
             );
 
             if (!res.ok)
             {
                 set_toast('somthing went wrong', 0);
+                setError(true);
                 return;
             }
 
@@ -118,42 +152,52 @@ export default function open_pharmacies()
         }catch(err: any)
         {
             set_toast('somthing went Wrong', 0);
+            setError(true);
         }
         finally{
-            setFetching(true);
+            setLoaded(true);
         }
     }
-    
+
     async function getCity() {
         try{
             const { coords } = await getPosition();
             const { latitude, longitude } = coords;
-            setLl({latitude, longitude});
-            
-            const res = await fetch(
-                `https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&addressdetails=1&accept-language=en&lat=${latitude}&lon=${longitude}`
-            );
-            
-            if (!res.ok) {
-                throw new Error(`geolocation failed: ${res.status}`);
-            }
-            
-            const data: NominatimResponse = await res.json();
-            const address = data.address ?? {};
-            
-            const city =
-                address.city ??
-                address.town ??
-                address.village ??
-                address.municipality ??
-                address.county ??
-                'Agadir';
-    
-            setScity(city)
-            
-            fetch_data(city);
 
-            return { city, latitude, longitude };
+            const key = `city:${latitude.toFixed(2)}:${longitude.toFixed(2)}`;
+            let city = readCache(key);
+
+            if (!city) {
+                const res = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&addressdetails=1&accept-language=en&lat=${latitude}&lon=${longitude}`
+                );
+
+                if (!res.ok) {
+                    throw new Error(`geolocation failed: ${res.status}`);
+                }
+
+                const data: NominatimResponse = await res.json();
+                const address = data.address ?? {};
+
+                city =
+                    address.city ??
+                    address.town ??
+                    address.village ??
+                    address.municipality ??
+                    address.county ??
+                    null;
+
+                if (city) writeCache(key, city);
+            }
+
+            if (city) setLl({ latitude, longitude });
+
+            const finalCity = city ?? DEFAULT_CITY;
+            setScity(finalCity)
+
+            fetch_data(finalCity);
+
+            return { city: finalCity, latitude, longitude };
         }catch (err: any)
         {
             set_toast('Location is off or Somthing Went Wrong, Please enable Your location. Using Default City...', 0)
@@ -165,12 +209,18 @@ export default function open_pharmacies()
         getCity()
     }, []);
 
+
+    useEffect(() => {
+        const id = setInterval(() => fetch_data(scity), 5 * 60 * 1000);
+        return () => clearInterval(id);
+    }, [scity]);
+
     return (
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
             <aside className="min-h-0 flex-1 md:flex-none h-full w-full md:w-100 shrink-0 overflow-y-auto border-t md:border-t-0 md:border-r bg-white p-4 md:p-6 max-h-full">
                 <h1 className="text-xl md:text-2xl font-bold">Open pharmacies</h1>
-                
-                {!fetching ? (
+
+                {!loaded ? (
                     <div className="mt-2 h-4 w-36 rounded-md bg-gray-200 animate-pulse" />
                 ) : (
                     <p className="mt-1 text-sm text-gray-500">
@@ -179,10 +229,20 @@ export default function open_pharmacies()
                 )}
 
                 <div className="flex flex-col gap-2 mt-4">
-                    {!fetching ? (
+                    {!loaded ? (
                         Array.from({ length: 4 }).map((_, idx) => (
                             <PharmacyCardSkeleton key={idx} />
                         ))
+                    ) : error ? (
+                        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center">
+                            <h2 className="text-lg font-semibold text-gray-900">
+                                Something went wrong
+                            </h2>
+                            <p className="max-w-xs text-sm text-gray-500">
+                                We couldn't load the open pharmacies.
+                                <button onClick={() => fetch_data(scity)} className="underline ml-1 cursor-pointer">Retry</button>
+                            </p>
+                        </div>
                     ) : pharmacies && pharmacies.length > 0 ? (
                         pharmacies.map((pharmacy) => (
                             <PharmacyCard key={pharmacy.ph_id} pharmacy={pharmacy} onHover={(ishover) => {setSelected( ishover ? pharmacy.ph_id : null)}}
@@ -203,7 +263,7 @@ export default function open_pharmacies()
                 </div>
             </aside>
 
-            {!fetching ? (
+            {!loaded ? (
                 <div className="order-first md:order-last h-[45%] md:h-full w-full md:w-auto md:flex-1 relative bg-gray-100 animate-pulse flex items-center justify-center">
                     <div className="absolute right-4 top-4 flex flex-col gap-2">
                         <div className="size-8 rounded-md bg-white/80 shadow-xs" />
@@ -225,21 +285,23 @@ export default function open_pharmacies()
                     suppressHydrationWarning
                     className="order-first md:order-last h-[45%] md:h-full w-full md:w-auto md:flex-1 overflow-hidden rounded-none border-0 p-0"
                 >
-                <Map center={[ll?.longitude ?? 0, ll?.latitude ?? 0]} zoom={12} 
+                <Map center={[ll?.longitude ?? 0, ll?.latitude ?? 0]} zoom={12}
                     maxBounds={[[ll?.longitude - 0.20, ll?.latitude - 0.20], [ll?.longitude + 0.20, ll?.latitude + 0.20]]} theme="light">
                         <MapControls />
-                        <MapMarker key={1} longitude={ll.longitude} latitude={ll.latitude}>
+                        <MapMarker longitude={ll.longitude} latitude={ll.latitude}>
                             <MarkerContent>
                                 <div className="cursor-pointer text-blue-600 drop-shadow-md transition-transform hover:scale-110">
                                     <LuMapPinHouse className="size-8 fill-blue-500 stroke-white stroke-2" />
                                 </div>
                             </MarkerContent>
                         </MapMarker>
-                        {pharmacies?.map((pharmacy) => (
+                        {pharmacies
+                            ?.filter((p) => p.latitude != null && p.longitude != null)
+                            .map((pharmacy) => (
                             <MapMarker
                                 key={pharmacy.ph_id}
-                                longitude={pharmacy?.longitude ?? 0}
-                                latitude={pharmacy?.latitude ?? 0}
+                                longitude={pharmacy.longitude!}
+                                latitude={pharmacy.latitude!}
                             >
                                 <MarkerContent>
                                     <div className={`cursor-pointer text-(--primary) drop-shadow-md transition-transform hover:scale-160 ${selected == pharmacy.ph_id ? "scale-160" : ""}`}
