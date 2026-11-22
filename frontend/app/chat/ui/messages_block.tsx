@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import { MessageContent } from "./message_content";
 import { Message } from "./conversation";
@@ -33,7 +33,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const scrollHeightRef = useRef<number>(0);
     const isScrollRef = useRef<boolean>(false);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (isScrollRef.current){
             isScrollRef.current = false;
             messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight - scrollHeightRef.current});
