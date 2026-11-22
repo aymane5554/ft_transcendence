@@ -38,9 +38,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             isScrollRef.current = false;
             messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight - scrollHeightRef.current});
         }
-        else{
-            messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight });
-        }
     }, [messages]);
 
     useEffect(() => {
