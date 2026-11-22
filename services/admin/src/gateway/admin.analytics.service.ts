@@ -224,40 +224,24 @@ export class AdminAnalyticsService {
         try {
             const now = new Date()
             const thisMonth = new Date(now.getFullYear(), now.getMonth())
-    
-            const totalUsers = await this.prisma.users.count()
-            const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } })
-            const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } })
-            const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } })
-    
-            const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } })
-            const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } })
-            const totalClients = await this.prisma.users.count({ where: { role: 'client' } })
-            const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } })
-    
-            const yearStart = new Date(now.getFullYear() - 1, now.getMonth() + 1)
-            const yearEnd = new Date(now.getTime())
-            const listedProductsStats = await this.getListedProductsYear(yearStart, yearEnd, true, true)
-    
-            const tmpRegions = await this.prisma.pharmacies.groupBy({
-                by: ["region"],
-                where: { status: 'accepted' },
-                _count: { _all: true }
-            })
-            const regions = tmpRegions.map( r => ({ label: r.region, total: r._count._all }) ).sort((a, b) => b.total - a.total).slice(0, 5)
-    
-            const tmpCities = await this.prisma.pharmacies.groupBy({
-                by: ["city"],
-                where: { status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' },
-                _count: { _all: true }
-            })
-            const cities = tmpCities.map( c => ({ label: c.city, total: c._count._all }) )
+
+            const generalStats = {
+                totalUsers: await this.prisma.users.count(),
+                usersThisMonth: await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } }),
+                totalAcceptedPharmacies: await this.prisma.pharmacies.count({ where: { status: 'accepted' } }),
+                totalPendingPharmacies: await this.prisma.pharmacies.count({ where: { status: 'pending' } }),
+            }
+            const usersRolesStats = await this.getUsersAnalyticsService({ active: true })
+            const { listedProductsStats } = await this.getDateRangeStockAnalyticsService({ inStock: true, verified: true })
+            const { regions } = await this.getRegionsAnalyticsService({ status: 'accepted' })
+            const { cities } = await this.getCitiesAnalyticsService({ status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' })
     
             return {
-                totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
-                totalSuperadmins, totalAdmins, totalClients, totalPharmacies,
+                generalStats,
+                usersRolesStats,
                 listedProductsStats,
-                regions, cities
+                regions,
+                cities
             }
         } catch (error) {
             console.log('[GET ANALYTICS ERROR]: ', error)

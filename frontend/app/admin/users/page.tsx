@@ -62,22 +62,23 @@ export default function UsersDashboard() {
                 const firstResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/verify-token`, { credentials: 'include' })
                 const firstData = await firstResponse.json()
                 if (!firstResponse.ok) {
-                    set_toast(firstData.message ?? "Something went wrong", 0)
+                    set_toast(firstData.message ?? "Something went wrong1", 0)
                     router.push('/login-admin')
                     return false
                 }
                 const secondResponse = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/admin-infos`, { credentials: 'include' })
                 const secondData = await secondResponse.json()
                 if (!secondResponse.ok) {
-                    set_toast(secondData.message ?? "Something went wrong", 0)
+                    set_toast(secondData.message ?? "Something went wrong2", 0)
                     router.push('/login-admin')
                     return false
                 }
                 setRequestUser(secondData.infos)
                 await fetchUsers()
                 return true
-            } catch {
-                set_toast('Something went wrong', 0)
+            } catch (error) {
+                console.error('Error verifying token:', error)
+                set_toast('Something went wrong3', 0)
                 router.push('/login-admin')
             }
         }
@@ -111,13 +112,13 @@ export default function UsersDashboard() {
             })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
+                set_toast(data.message ?? "Something went wrong4", 0)
                 return
             }
             set_toast(data.message, 1)
             await fetchUsers()
         } catch {
-            set_toast('Something went wrong', 0)
+            set_toast('Something went wrong5', 0)
         }
     }
 
@@ -170,7 +171,7 @@ export default function UsersDashboard() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
             if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
+                set_toast(data.message ?? "Something went wrong6", 0)
                 return
             }
             setUsers(data.users)
@@ -178,7 +179,7 @@ export default function UsersDashboard() {
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
         } catch {
-            set_toast('Something went wrong', 0)
+            set_toast('Something went wrong7', 0)
         } finally {
             setTableLoading(false)
             setPageLoading(false)

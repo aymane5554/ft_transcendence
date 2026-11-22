@@ -4,56 +4,36 @@ import DashTile from "@/components/DashTitle"
 import { useEffect, useState } from 'react'
 import { poppins, inter } from "@/tools/fonts"
 import { set_toast } from "@/utils/toast"
-import { HiOutlineClock } from "react-icons/hi2";
-import { FaCheck } from "react-icons/fa";
-import { FiUser } from "react-icons/fi";
-import { MdOutlineCalendarMonth } from "react-icons/md";
+import { HiOutlineClock } from "react-icons/hi2"
+import { FaCheck } from "react-icons/fa"
+import { FiUser } from "react-icons/fi"
+import { MdOutlineCalendarMonth } from "react-icons/md"
+import { IoFilterSharp } from "react-icons/io5"
 import { socket } from "@/tools/socket"
-import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/components/charts";
-import { GrAnalytics } from "react-icons/gr";
-import { PiRankingBold } from "react-icons/pi";
-import DropDown from "@/components/Dropdown"
-import { moroccoRegions } from "@/tools/regions"
+import { SimpleBarChart, AnalyticsPie, HorizontalBar } from "@/components/charts"
+import { GrAnalytics } from "react-icons/gr"
+import { PiRankingBold } from "react-icons/pi"
 import { useRouter } from 'next/navigation'
-import { FaChartSimple } from "react-icons/fa6";
-import AnalyticsSkeleton from "@/components/skeletons";
-import UsersFilterGraphModal from "./components/UsersFilterGraphModal"
+import { FaChartSimple } from "react-icons/fa6"
+import AnalyticsSkeleton from "@/components/skeletons"
+import UsersFilterGraphModal, { UsersStats } from "./components/UsersFilterGraphModal"
+import ProductsFilterGraphModal, { GraphStatsInterface } from "./components/ProductsFilterGraphModal"
+import RegionsFilterGraphModal from "./components/RegionsFilterGraphModal"
+import CitiesFilterGraphModal from "./components/CitiesFilterGraphModal"
 
-interface GraphStatsInterface {
-    listedProductsStats: { label: string, total: number }
-}
-
-interface FullStatsInterface {
+interface GeneralStatsInterface {
     totalUsers: number,
     usersThisMonth: number,
     totalAcceptedPharmacies: number,
-    totalPendingPharmacies: number,
-    totalSuperadmins: number,
-    totalAdmins: number,
-    totalClients: number,
-    totalPharmacies: number,
+    totalPendingPharmacies: number
+}
+
+interface FullStatsInterface {
+    generalStats: GeneralStatsInterface,
+    usersRolesStats: UsersStats,
     listedProductsStats: GraphStatsInterface[],
     regions: GraphStatsInterface[],
     cities: GraphStatsInterface[]
-}
-
-interface CityStats {
-    cities: GraphStatsInterface[]
-}
-
-interface RegionsStats {
-    regions: GraphStatsInterface[]
-}
-
-interface UsersStats {
-    superAdmins: number,
-    admins: number,
-    pharmacies: number,
-    clients: number
-}
-
-interface ListedProductsStats {
-    listedProductsStats: GraphStatsInterface[]
 }
 
 interface ExceptionInterface {
@@ -67,22 +47,19 @@ export default function AnalyticsDashboard() {
     const [stats, setStats] = useState<FullStatsInterface | null>(null)
 
     const [pageLoading, setPageLoading] = useState<boolean>(true)
-
-    const [periodLabel, setPeriodLabel] = useState<'year' | 'month' | 'week' | ''>('year')
-    
     
     const [productsStats, setProductsStats] = useState<GraphStatsInterface[]>([])
     const [productsFilterOpen, setProductsFilterOpen] = useState<boolean>(false)
     const [productsStartDate, setProductsStartDate] = useState<string>('')
     const [productsEndDate, setProductsEndDate] = useState<string>('')
-    const [productsVerified, setProductsVerified] = useState<string>('yes')
-    const [productsInStock, setProductsInStock] = useState<string>('yes')
+    const [productsVerified, setProductsVerified] = useState<boolean>(true)
+    const [productsInStock, setProductsInStock] = useState<boolean>(true)
     
     const [usersStats, setUsersStats] = useState<UsersStats | null>(null)
     const [usersRolesFilterOpen, setUsersRolesFilterOpen] = useState<boolean>(false)
     const [usersRolesStartDate, setUsersRolesStartDate] = useState<string>('')
     const [usersRolesEndDate, setUsersRolesEndDate] = useState<string>('')
-    const [usersRolesActive, setUsersRolesActive] = useState<string>('yes')
+    const [usersRolesActive, setUsersRolesActive] = useState<boolean>(true)
     
     const [regionsStats, setRegionsStats] = useState<GraphStatsInterface[]>([])
     const [regionsFilterOpen, setRegionsFilterOpen] = useState<boolean>(false)
@@ -90,7 +67,7 @@ export default function AnalyticsDashboard() {
     const [regionsStartDate, setRegionsStartDate] = useState<string>('')
     const [regionsEndDate, setRegionsEndDate] = useState<string>('')
     
-    const [citiesStats, setcitiesStats] = useState<GraphStatsInterface[]>([])
+    const [citiesStats, setCitiesStats] = useState<GraphStatsInterface[]>([])
     const [citiesFilterOpen, setCitiesFilterOpen] = useState<boolean>(false)
     const [citiesStatus, setCitiesStatus] = useState<'accepted' | 'pending'>('accepted')
     const [citiesStartDate, setCitiesStartDate] = useState<string>('')
@@ -102,21 +79,21 @@ export default function AnalyticsDashboard() {
             const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
 
             if (!res.ok) {
-               set_toast("Failed to Export Data", 0);
+                set_toast("Failed to Export Data", 0);
                 return ;
             }
            
-           const file = await res.blob();
-           const url = window.URL.createObjectURL(file);
+            const file = await res.blob();
+            const url = window.URL.createObjectURL(file);
            
-           const link = document.createElement('a');
-           link.href = url;
-           link.download = 'analytics.csv';
-           link.click();
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'analytics.csv';
+            link.click();
            
-           link.remove();
-           window.URL.revokeObjectURL(url);
-        } catch (err: any) {
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch {
             set_toast("Failed to Export Data", 0);
         }
     }
@@ -130,83 +107,26 @@ export default function AnalyticsDashboard() {
         router.push('/login-admin')
     }
 
-    function getPeriodStockStats(
-        getPeriodStockStartDate: string,
-        getPeriodStockEndDate: string,
-        getPeriodStockVerified: string,
-        getPeriodStockInStock: string
-    ) {
-        socket.emit('period-stock-analytics', {
-            inStock: getPeriodStockInStock === 'yes' ? true : false,
-            verified: getPeriodStockVerified  === 'yes' ? true : false,
-            startDate: getPeriodStockStartDate,
-            endDate: getPeriodStockEndDate
-        },  (data: ListedProductsStats) => {
-                setProductsStats(data.listedProductsStats)
-            }
-        )
-    }
-
-    function getUsersStats (
-        usersStatsStartDate: string,
-        usersStatsEndDate: string,
-        usersStatsActive: string
-    ) {
-        socket.emit('users-analytics', {
-            active: usersStatsActive === 'yes' ? true : false,
-            startDate: usersStatsStartDate,
-            endDate: usersStatsEndDate
-        },  (data: UsersStats) => {
-
-            }
-        )
-    }
-
-    function getRegionsStats (
-        getRegionsStatus: 'accepted' | 'pending',
-        getRegionsStartDate: string,
-        getRegionsEndDate: string
-    ) {
-        socket.emit('regions-analytics', { status: getRegionsStatus, startDate: getRegionsStartDate, endDate: getRegionsEndDate },
-            (data: RegionsStats) => {
-
-            }
-        )
-    }
-
-    function getCitiesStats(
-        getCitiesRegion: string,
-        getCitiesStatus: 'accepted' | 'pending',
-        getCitiesStartDate: string,
-        getCitiesEndDate: string
-    ) {
-        socket.emit('cities-analytics', { region: getCitiesRegion, status: getCitiesStatus, startDate: getCitiesStartDate, endDate: getCitiesEndDate },
-            (data: CityStats) => {
-                
-            }
-        )
-    }
-
     function onStats(data: FullStatsInterface) {
         setStats(data)
 
-        setProductsFilterOpen(false)
+        setProductsStats(data.listedProductsStats)
         setProductsStartDate('')
         setProductsEndDate('')
-        setProductsVerified('yes')
-        setProductsInStock('yes')
+        setProductsVerified(true)
+        setProductsInStock(true)
 
-        setUsersRolesFilterOpen(false)
+        setUsersStats(data.usersRolesStats)
         setUsersRolesStartDate('')
         setUsersRolesEndDate('')
-        setUsersRolesActive('yes')
+        setUsersRolesActive(true)
 
-        setRegionsFilterOpen(false)
+        setRegionsStats(data.regions)
         setRegionsStatus('accepted')
         setRegionsStartDate('')
         setRegionsEndDate('')
         
-        setCitiesFilterOpen(false)
+        setCitiesStats(data.cities)
         setCitiesStatus('accepted')
         setCitiesStartDate('')
         setCitiesEndDate('')
@@ -216,6 +136,7 @@ export default function AnalyticsDashboard() {
     function getStats() {
         socket.emit('analytics',
             (data: FullStatsInterface) => {
+                onStats(data)
                 setPageLoading(false)
             }
         )
@@ -257,6 +178,19 @@ export default function AnalyticsDashboard() {
 
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
+            <ProductsFilterGraphModal
+                productsFilterOpen={productsFilterOpen}
+                setProductsFilterOpen={setProductsFilterOpen}
+                setProductsStats={setProductsStats}
+                productsStartDate={productsStartDate}
+                setProductsStartDate={setProductsStartDate}
+                productsEndDate={productsEndDate}
+                setProductsEndDate={setProductsEndDate}
+                productsVerified={productsVerified}
+                setProductsVerified={setProductsVerified}
+                productsInStock={productsInStock}
+                setProductsInStock={setProductsInStock}
+            />
             <UsersFilterGraphModal
                 usersRolesFilterOpen={usersRolesFilterOpen}
                 setUsersRolesFilterOpen={setUsersRolesFilterOpen}
@@ -267,6 +201,30 @@ export default function AnalyticsDashboard() {
                 setUsersRolesEndDate={setUsersRolesEndDate}
                 usersRolesActive={usersRolesActive}
                 setUsersRolesActive={setUsersRolesActive}
+            />
+            <RegionsFilterGraphModal
+                regionsFilterOpen={regionsFilterOpen}
+                setRegionsFilterOpen={setRegionsFilterOpen}
+                setRegionsStats={setRegionsStats}
+                regionsStatus={regionsStatus}
+                setRegionsStatus={setRegionsStatus}
+                regionsStartDate={regionsStartDate}
+                setRegionsStartDate={setRegionsStartDate}
+                regionsEndDate={regionsEndDate}
+                setRegionsEndDate={setRegionsEndDate}
+            />
+            <CitiesFilterGraphModal
+                citiesFilterOpen={citiesFilterOpen}
+                setCitiesFilterOpen={setCitiesFilterOpen}
+                setCitiesStats={setCitiesStats}
+                citiesStatus={citiesStatus}
+                setCitiesStatus={setCitiesStatus}
+                citiesRegion={citiesRegion}
+                setCitiesRegion={setCitiesRegion}
+                citiesStartDate={citiesStartDate}
+                setCitiesStartDate={setCitiesStartDate}
+                citiesEndDate={citiesEndDate}
+                setCitiesEndDate={setCitiesEndDate}
             />
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
             <div className="flex items-center justify-end mx-5 my-5">
@@ -281,7 +239,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
-                            { stats ? stats.totalUsers.toString() : '—' }
+                            { stats ? stats.generalStats.totalUsers.toString() : '—' }
                         </p>
                         <p className="pt-3">Users</p>
                     </div>
@@ -293,7 +251,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
-                            { stats ? stats.totalAcceptedPharmacies.toString() : '—' }
+                            { stats ? stats.generalStats.totalAcceptedPharmacies.toString() : '—' }
                         </p>
                         <p className="pt-3">Pharmacies</p>
                     </div>
@@ -305,7 +263,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
-                            { stats ? stats.totalPendingPharmacies.toString() : '—' }
+                            { stats ? stats.generalStats.totalPendingPharmacies.toString() : '—' }
                         </p>
                         <p className="pt-3">Pharmacies</p>
                     </div>
@@ -317,7 +275,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="flex items-center mt-auto pt-5 gap-1">
                         <p className="font-extrabold text-4xl break-all">
-                            { stats ? stats.usersThisMonth.toString() : '—' }
+                            { stats ? stats.generalStats.usersThisMonth.toString() : '—' }
                         </p>
                         <p className="pt-3">Users</p>
                     </div>
@@ -327,26 +285,40 @@ export default function AnalyticsDashboard() {
                 <>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 mx-5">
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 lg:col-span-2 bg-white">
-                            <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-5">
+                            <div className="flex items-center justify-between gap-3 w-full mb-5">
                                 <div className="flex items-center gap-2">
                                     <FaChartSimple className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                     <p className={`text-xl lg:text-xl ${poppins.className}`}>Listed products added</p>
                                 </div>
+                                <button
+                                    onClick={() => setProductsFilterOpen(true)}
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                >
+                                    <IoFilterSharp size={18} />
+                                </button>
                             </div>
                             <div className="mt-auto w-full">
                                 <SimpleBarChart periodStats={productsStats} />
                             </div>
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
-                            <div className="flex items-center gap-2 self-start mb-5">
-                                <GrAnalytics className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                <p className={`text-xl lg:text-xl ${poppins.className}`}>User roles</p>
+                            <div className="flex items-center justify-between gap-2 w-full mb-5">
+                                <div className="flex items-center gap-2">
+                                    <GrAnalytics className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                    <p className={`text-xl lg:text-xl ${poppins.className}`}>User roles</p>
+                                </div>
+                                <button
+                                    onClick={() => setUsersRolesFilterOpen(true)}
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                >
+                                    <IoFilterSharp size={18} />
+                                </button>
                             </div>
                             {
                                 usersStats && (
                                     <>
                                         <AnalyticsPie
-                                            superadmins={usersStats.superAdmins}
+                                            superadmins={usersStats.superadmins}
                                             admins={usersStats.admins}
                                             pharmacies={usersStats.pharmacies}
                                             clients={usersStats.clients}
@@ -385,7 +357,7 @@ export default function AnalyticsDashboard() {
                                                     <p>Superadmins</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-xl font-bold">{usersStats.superAdmins}</p>
+                                                    <p className="text-xl font-bold">{usersStats.superadmins}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -396,20 +368,34 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5 mx-5">
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
-                            <div className="flex items-center gap-2 self-start mb-5 w-full">
-                                <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
-                                <p className={`text-xl lg:text-xl ${poppins.className}`}>Regions with the most pharmacies</p>
+                            <div className="flex items-center justify-between gap-2 mb-5 w-full">
+                                <div className="flex items-center gap-2">
+                                    <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
+                                    <p className={`text-xl lg:text-xl ${poppins.className}`}>Regions with the most pharmacies</p>
+                                </div>
+                                <button
+                                    onClick={() => setRegionsFilterOpen(true)}
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                >
+                                    <IoFilterSharp size={18} />
+                                </button>
                             </div>
                             <div className="mt-auto w-full">
                                 <HorizontalBar periodStats={regionsStats} />
                             </div>
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
-                            <div className="flex flex-wrap items-center gap-2 justify-between w-full mb-5">
+                            <div className="flex items-center justify-between gap-2 w-full mb-5">
                                 <div className="flex items-center gap-2">
                                     <PiRankingBold className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                     <p className={`text-xl lg:text-xl ${poppins.className}`}>Number of pharmacies by city</p>
                                 </div>
+                                <button
+                                    onClick={() => setCitiesFilterOpen(true)}
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                >
+                                    <IoFilterSharp size={18} />
+                                </button>
                             </div>
                             <div className="mt-auto w-full">
                                 <HorizontalBar periodStats={citiesStats} />

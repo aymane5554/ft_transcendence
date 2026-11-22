@@ -6,25 +6,13 @@ import { FaX } from 'react-icons/fa6'
 import DatePicker from 'react-datepicker'
 import { poppins } from '@/tools/fonts'
 import { set_toast } from '@/utils/toast'
-import DropDown from '@/components/Dropdown'
 import { socket } from '@/tools/socket'
 
-interface UsersStats {
-    superAdmins: number,
+export interface UsersStats {
+    superadmins: number,
     admins: number,
     pharmacies: number,
     clients: number
-}
-
-export interface UsersInterface {
-    user_id: string,
-    first_name: string,
-    last_name: string,
-    email: string,
-    phone: string,
-    role: 'superadmin' | 'admin' | 'client' | 'pharmacy',
-    delete_at: Date | null,
-    created_at: string
 }
 
 interface FilterUsersModalProps {
@@ -35,8 +23,8 @@ interface FilterUsersModalProps {
     setUsersRolesStartDate: Dispatch<SetStateAction<string>>,
     usersRolesEndDate: string,
     setUsersRolesEndDate: Dispatch<SetStateAction<string>>,
-    usersRolesActive: string,
-    setUsersRolesActive: Dispatch<SetStateAction<string>>
+    usersRolesActive: boolean,
+    setUsersRolesActive: Dispatch<SetStateAction<boolean>>
 }
 
 export default function UsersFilterGraphModal({
@@ -52,24 +40,37 @@ export default function UsersFilterGraphModal({
 }: FilterUsersModalProps) {
     const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
-    function getUsersStats (
+    function validateDate(date: string, label: string) {
+        const newDate = new Date(date)
+        if (Number.isNaN(newDate.getTime())) {
+            set_toast(`${label} is not a valid date`, 0)
+            return false
+        }
+        return true
+    }
+
+    function getUsersStats(
         usersStatsStartDate: string,
         usersStatsEndDate: string,
-        usersStatsActive: string
+        usersStatsActive: boolean
     ) {
         try {
+            if (usersStatsStartDate && !validateDate(usersStatsStartDate, 'Start date'))
+                return
+            if (usersStatsEndDate && !validateDate(usersStatsEndDate, 'End date'))
+                return
             setFiltersLoading(true)
             socket.emit('users-analytics', {
-                active: usersStatsActive === 'yes' ? true : false,
-                startDate: usersStatsStartDate,
-                endDate: usersStatsEndDate
-            },  (data: UsersStats) => {
-                    setUsersStats(data)
-                }
-            )
-        } catch(error) {
+                active: usersStatsActive,
+                ...(usersStatsStartDate ? { startDate: new Date(usersStatsStartDate).toISOString() } : {}),
+                ...(usersStatsEndDate ? { endDate: new Date(usersStatsEndDate).toISOString() } : {})
+            }, (data: UsersStats) => {
+                setUsersStats(data)
+                setFiltersLoading(false)
+                setUsersRolesFilterOpen(false)
+            })
+        } catch {
             set_toast('Something went wrong', 0)
-        } finally {
             setFiltersLoading(false)
         }
     }
@@ -96,9 +97,26 @@ export default function UsersFilterGraphModal({
                     </button>
                 </div>
                 <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 overflow-y-auto md:overflow-visible">
-                    <div>
+                    <div className="sm:col-span-2">
                         <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Active</label>
-                        <DropDown option={['yes', 'no']} selected={usersRolesActive} setSelected={setUsersRolesActive} />
+                        <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+                            <button
+                                onClick={() => setUsersRolesActive(true)}
+                                className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                    usersRolesActive ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                Yes
+                            </button>
+                            <button
+                                onClick={() => setUsersRolesActive(false)}
+                                className={`${poppins.className} px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                    !usersRolesActive ? 'bg-white shadow-sm text-(--tertiary)' : 'text-gray-500'
+                                }`}
+                            >
+                                No
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label className={`block text-sm font-semibold text-gray-700 mb-2 ${poppins.className}`}>Joined After</label>
@@ -128,7 +146,7 @@ export default function UsersFilterGraphModal({
                         onClick={() => {
                             setUsersRolesStartDate("")
                             setUsersRolesEndDate("")
-                            setUsersRolesActive("yes")
+                            setUsersRolesActive(true)
                         }}
                         className="px-5 py-2 font-bold text-l bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg transition-colors cursor-pointer"
                     >

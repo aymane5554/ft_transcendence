@@ -83,8 +83,6 @@ export default function FilterPharmaciesModal({
     }, [region, setCity])
 
     async function applyFilters() {
-        // new filters can shrink the results, so go back to page 1.
-        // changing page triggers the page effect in page.tsx, which refetches
         if (page !== 1) {
             setPage(1)
             setFilterOpen(false)
