@@ -17,7 +17,15 @@ const STATUS = {
 export async function postPharmacy(req: RequestAuth, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.user_id;
-    if (!userId) return res.status(401).json({ message: "missing user information" });
+    if (!userId) {
+      const [status, message] = STATUS.UNATHORIZED;
+      return res.status(status).json({ message });
+    }
+
+    if (req.user?.role !== 'pharmacy') {
+      const [status, message] = STATUS.FORBIDDEN;
+      return res.status(status).json({ message });
+    }
 
     const { data, errors } = validatePharmacyInput(req.body);
     if (!data) {
