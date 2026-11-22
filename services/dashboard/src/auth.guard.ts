@@ -25,7 +25,7 @@ export class authGuard implements CanActivate
             console.log("[failed to add to blacklist to prisma]:"+ err.message);
         }
         try {
-            await this.redis.set(`blacklist:${token}`, 1, 'EXAT', payload.exp)
+            await this.redis.set(`blacklist:${token}`, 1, 'EX', 60 * 60 * 24)
         } catch (err: any)
         {
             console.log("[failed to add to blacklist to redis]:"+ err.message);
@@ -67,7 +67,12 @@ export class authGuard implements CanActivate
                     where: { user_id: payload.user_id },
                     select: { change_role: true }
                 });
-                changedat_date = user?.change_role ?? null;
+                if (!user)
+                {
+                    void this.addToBlacklist(token, payload);
+                    throw new UnauthorizedException('Token revoked');
+                }
+                changedat_date = user.change_role;
             }
 
             if (checkblacklist)
