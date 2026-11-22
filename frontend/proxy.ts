@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 export const config = {
     matcher: [
-        '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins', '/admin/Public_api_clients',
+        '/login-admin', '/admin', '/admin/users', '/admin/pharmacies', '/admin/products', '/admin/analytics', '/admin/admins',
         '/login', '/register', '/forgot-password', '/onbroading', '/reset-password',
         '/chat',
         '/dashboard', '/dashboard/stock', '/dashboard/schedule', '/dashboard/guard',
@@ -16,8 +16,7 @@ const adminPages = [
     '/admin/pharmacies',
     '/admin/products',
     '/admin/analytics',
-    '/admin/admins',
-    '/admin/Public_api_clients'
+    '/admin/admins'
 ];
 
 const authPages = [

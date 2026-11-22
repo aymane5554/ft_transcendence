@@ -127,7 +127,7 @@ export class pdfgeneration implements OnModuleInit, OnModuleDestroy
                                 <tr><th>Day</th><th>Morning open</th><th>Morning close</th><th>Evening open</th><th>Evening close</th></tr>
                                 ${opening_hours.map(e => (
                                     `<tr><td>${dayNames[e.day_of_week]}</td><td>${toMilitaryTime(e.morning_open)}</td><td>${toMilitaryTime(e.morning_close)}</td><td>${toMilitaryTime(e.evening_open)}</td><td>${toMilitaryTime(e.evening_close)}</td></tr>`
-                            ))}
+                            )).join('')}
                             </table>
                         </div>
                         
@@ -141,7 +141,7 @@ export class pdfgeneration implements OnModuleInit, OnModuleDestroy
                                     month: 'numeric',
                                     year: 'numeric',
                                 })}</td><td>${g.type}</td></tr>`
-                            ))}
+                            )).join('')}
                         </table>`;
                 }
             }
@@ -179,7 +179,7 @@ export class pdfgeneration implements OnModuleInit, OnModuleDestroy
                     <tr><th>Product</th><th>Pharmacy</th></tr>
                     ${watched_products.map(wp => (
                         `<tr><td>${wp.listed_products.products?.name}</td><td>${wp.listed_products.pharmacies?.name}</td></tr>`
-                    ))}
+                    )).join('')}
                 </table>
                 
                 <h2>4. Notifications</h2>
@@ -194,7 +194,7 @@ export class pdfgeneration implements OnModuleInit, OnModuleDestroy
                             month: 'numeric',
                             year: 'numeric',
                     })}</td><td>${n.message}</td><td>${n.is_read}</td></tr>`
-                    ))}
+                    )).join('')}
                 </table>
                 
                 <h2>Your rights</h2>
