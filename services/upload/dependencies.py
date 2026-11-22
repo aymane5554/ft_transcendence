@@ -205,10 +205,12 @@ async def _authenticate_redis(token: str) -> dict:
         user_id = payload.get("user_id")
         role = payload.get("role")
         purpose = payload.get("purpose")
-        expiration = int(payload.get("exp"))
-        iat = int(payload.get("iat", 0))
-        if not user_id or not role or purpose != "access":
+        expiration = payload.get("exp")
+        iat = payload.get("iat")
+        if not user_id or not role or purpose != "access" or not expiration or not iat:
             raise ValueError("Invalid token payload")
+        expiration = int(expiration)
+        iat = int(iat)
         user_uuid = parse_uuid(user_id)
         if await redis_client.exists(f"blacklist:{token}"):
             raise ValueError("Token has been revoked")
@@ -233,10 +235,12 @@ async def _authenticate(token: str) -> dict:
             user_id = payload.get("user_id")
             role = payload.get("role")
             purpose = payload.get("purpose")
-            expiration = int(payload.get("exp"))
-            iat = int(payload.get("iat", 0))
-            if not user_id or not role or purpose != "access":
+            expiration = payload.get("exp")
+            iat = payload.get("iat")
+            if not user_id or not role or purpose != "access" or not expiration or not iat:
                 raise ValueError("Invalid token payload")
+            expiration = int(expiration)
+            iat = int(iat)
             blacklisted = await db.scalar(
                 select(BlacklistedTokens).where(
                     BlacklistedTokens.token == token,
