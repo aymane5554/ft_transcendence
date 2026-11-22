@@ -24,7 +24,7 @@ export default async function PharmacyMiddleware(
       where: { user_id: id },
     });
     if (!Pharmacy) {
-      res.status(401).json({ message: "you dont have a pharmacy yet" });
+      res.status(401).json({ message: "you are unauthorized" });
       return;
     }
     if (Pharmacy.status == "pending") {
