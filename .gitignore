@@ -11,8 +11,6 @@ services/admin/node_modules
 services/admin/dist
 services/dashboard/node_modules
 services/dashboard/dist
-services/Public-api/node_modules
-services/Public-api/dist
 services/notifications/node_modules
 keys/
 services/home/node_modules
@@ -29,7 +27,6 @@ seed/
 
 services/home/.env
 services/dashboard/.env
-services/Public-api/.env
 frontend/.env
 services/chatapp/.env
 services/upload/.env
