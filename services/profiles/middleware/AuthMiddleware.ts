@@ -23,9 +23,7 @@ async function blacklist_token(token: string, exp: number) {
       where: {
         token,
       },
-      update: {
-        expires_at: new Date(exp * 1000),
-      },
+      update: {},
       create: {
         token,
         expires_at: new Date(exp * 1000),
