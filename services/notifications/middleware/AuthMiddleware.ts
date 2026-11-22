@@ -19,9 +19,15 @@ interface payloadtype extends jwt.JwtPayload {
 
 async function blacklist_token(token: string, exp: number) {
   try {
-    await prisma.blacklisted_tokens.create({
-      data: {
-        token: token,
+    await prisma.blacklisted_tokens.upsert({
+      where: {
+        token,
+      },
+      update: {
+        expires_at: new Date(exp * 1000),
+      },
+      create: {
+        token,
         expires_at: new Date(exp * 1000),
       },
     });
