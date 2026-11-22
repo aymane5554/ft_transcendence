@@ -101,6 +101,7 @@ async def _authenticate_redis(token: str) -> dict:
         role = payload.get("role")
         purpose = payload.get("purpose")
         expiration = int(payload.get("exp"))
+        iat = int(payload.get("iat", 0))
         if not user_id or not role or purpose != "access":
             raise ValueError("Invalid token payload")
         user_uuid = parse_uuid(user_id)
@@ -110,7 +111,7 @@ async def _authenticate_redis(token: str) -> dict:
         if role_change_at:
             role_change_at = datetime.fromisoformat(role_change_at.replace("Z", "+00:00"))
             role_change_at = int(role_change_at.timestamp())
-            if role_change_at > expiration:
+            if role_change_at > iat:
                 ttl = expiration - int(datetime.now(timezone.utc).timestamp())
                 await blacklist_token(token, ttl, expiration)
                 raise ValueError("Invalid token role")
@@ -128,6 +129,7 @@ async def _authenticate(token: str) -> dict:
             role = payload.get("role")
             purpose = payload.get("purpose")
             expiration = int(payload.get("exp"))
+            iat = int(payload.get("iat", 0))
             if not user_id or not role or purpose != "access":
                 raise ValueError("Invalid token payload")
             blacklisted = await db.scalar(
