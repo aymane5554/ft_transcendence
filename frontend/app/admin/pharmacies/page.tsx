@@ -93,6 +93,12 @@ export default function PharmaciesDashboard() {
                 params.append('region', region)
             if (city !== 'All cities')
                 params.append('city', city)
+            if (startDate && endDate) {
+                if (new Date(startDate) > new Date(endDate)) {
+                    set_toast('Start date cannot be after end date', 0)
+                    return
+                }
+            }
             if (startDate) {
                 if (!validateDate(startDate, "Start date"))
                     return
@@ -113,7 +119,6 @@ export default function PharmaciesDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-            setFilterOpen(false)
         } catch {
             set_toast('Something went wrong', 0)
         } finally {
@@ -144,11 +149,7 @@ export default function PharmaciesDashboard() {
                 setEndDate={setEndDate}
                 page={page}
                 setPage={setPage}
-                search={search}
-                setPharmacies={setPharmacies}
-                setTotalPages={setTotalPages}
-                setTableLoading={setTableLoading}
-                setPageLoading={setPageLoading}
+                fetchPharmacies={fetchPharmacies}
             />
             <PharmacyDetailsModal
                 pharmacyOpen={pharmacyOpen}

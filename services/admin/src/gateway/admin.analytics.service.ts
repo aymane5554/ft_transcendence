@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, StreamableFile } from '@nestjs/common'
+import { Injectable, StreamableFile } from '@nestjs/common'
 import { WsException } from '@nestjs/websockets'
 import { PrismaService } from '../prisma/prisma.service'
 import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from '../dto/analytics.dto'
@@ -95,6 +95,7 @@ export class AdminAnalyticsService {
                 })
                 rawStart = earliest?.created_at ? new Date(earliest.created_at) : rawEnd
             }
+            // test the end date only case
             const start = new Date(rawStart.getFullYear(), rawStart.getMonth(), rawStart.getDate(), 0, 0, 0, 0)
             const endDay = new Date(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate(), 0, 0, 0, 0)
             if (endDay < start)
@@ -126,21 +127,39 @@ export class AdminAnalyticsService {
             end?.setHours(23, 59, 59, 999)
             if (start && end && end < start)
                 throw new WsException("The end date can't be before the start date")
-            const grouped = await this.prisma.users.groupBy({
-                by: ['role'],
+            const totalSuperadmins = await this.prisma.users.count({
                 where: {
-                    role: { in: ['superadmin', 'admin', 'client', 'pharmacy'] },
+                    role: 'superadmin',
                     delete_at: dto.active ? null : { not: null },
                     created_at: { gte: start, lte: end }
-                },
-                _count: { _all: true },
+                }
             })
-            const countOf = (role: string) => grouped.find((g) => g.role === role)?._count._all ?? 0
+            const totalAdmins = await this.prisma.users.count({
+                where: {
+                    role: 'admin',
+                    delete_at: dto.active ? null : { not: null },
+                    created_at: { gte: start, lte: end }
+                }
+            })
+            const totalClients = await this.prisma.users.count({
+                where: {
+                    role: 'client',
+                    delete_at: dto.active ? null : { not: null },
+                    created_at: { gte: start, lte: end }
+                }
+            })
+            const totalPharmacies = await this.prisma.users.count({
+                where: {
+                    role: 'pharmacy',
+                    delete_at: dto.active ? null : { not: null },
+                    created_at: { gte: start, lte: end }
+                }
+            })
             return {
-                superadmins: countOf('superadmin'),
-                admins: countOf('admin'),
-                clients: countOf('client'),
-                pharmacies: countOf('pharmacy')
+                superadmins: totalSuperadmins,
+                admins: totalAdmins,
+                clients: totalClients,
+                pharmacies: totalPharmacies
             }
         } catch (error) {
             console.log('[GET USERS ANALYTICS ERROR]: ', error)

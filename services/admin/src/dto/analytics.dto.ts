@@ -10,9 +10,11 @@ export class DateRangeStockAnalyticsDto {
     endDate?: string
 
     @IsBoolean({ message: 'Verified must be a boolean' })
+    @IsNotEmpty({ message: "Verified is required" })
     verified!: boolean
 
     @IsBoolean({ message: 'InStock must be a boolean' })
+    @IsNotEmpty({ message: "InStock is required" })
     inStock!: boolean
 }
 
@@ -26,6 +28,7 @@ export class UsersAnalyticsDto {
     endDate?: string
 
     @IsBoolean({ message: 'Active must be a boolean' })
+    @IsNotEmpty({ message: "Active is required" })
     active!: boolean
 }
 

@@ -17,33 +17,37 @@ export class AuthService implements OnModuleInit {
     constructor ( private prisma:PrismaService, private jwt: JwtService, private mailer: MailService, private redis: RedisService , private config: ConfigService ) {}
 
     async onModuleInit() {
-        const email = this.config.get<string>('SUPERADMIN_EMAIL')
-        const first_name = this.config.get<string>('SUPERADMIN_FIRST_NAME')
-        const last_name = this.config.get<string>('SUPERADMIN_LAST_NAME')
-        const phone_number = this.config.get<string>('SUPERADMIN_PHONE_NUMBER')
-        const region = this.config.get<string>('SUPERADMIN_REGION')
-        const city = this.config.get<string>('SUPERADMIN_CITY')
-        const password = this.config.get<string>('SUPERADMIN_PASSWORD')
-        if (!email || !first_name || !last_name || !phone_number || !region || !city || !password) {
-            console.log('[CREDENTIALS NOT FOUND]')
-            return
+        try {
+            const email = this.config.get<string>('SUPERADMIN_EMAIL')
+            const first_name = this.config.get<string>('SUPERADMIN_FIRST_NAME')
+            const last_name = this.config.get<string>('SUPERADMIN_LAST_NAME')
+            const phone_number = this.config.get<string>('SUPERADMIN_PHONE_NUMBER')
+            const region = this.config.get<string>('SUPERADMIN_REGION')
+            const city = this.config.get<string>('SUPERADMIN_CITY')
+            const password = this.config.get<string>('SUPERADMIN_PASSWORD')
+            if (!email || !first_name || !last_name || !phone_number || !region || !city || !password) {
+                console.log('[CREDENTIALS NOT FOUND]')
+                return
+            }
+            const exists = await this.prisma.users.findUnique({ where: { email } });
+            if (exists)
+                return;
+            await this.prisma.users.create({
+                data: {
+                    email,
+                    password: await bcrypt.hash(password, 10),
+                    first_name,
+                    last_name,
+                    phone: phone_number,
+                    region,
+                    city,
+                    role: 'superadmin',
+                    enable_2fa: true
+                },
+            });
+        } catch(error) {
+            console.log("[CREATING SUPERADMIN ERROR]:", error)
         }
-        const exists = await this.prisma.users.findUnique({ where: { email } });
-        if (exists)
-            return;
-        await this.prisma.users.create({
-            data: {
-                email,
-                password: await bcrypt.hash(password, 10),
-                first_name,
-                last_name,
-                phone: phone_number,
-                region,
-                city,
-                role: 'superadmin',
-                enable_2fa: true
-            },
-        });
     }
 
     private async notifyAnalytics() {
@@ -104,7 +108,7 @@ export class AuthService implements OnModuleInit {
                     data: { code_2fa: code.toString() }
                 })
                 if (!updated_user || !updated_user.code_2fa)
-                    throw ''
+                    throw Error
                 await this.mailer.send2faCodeEmail(updated_user.email, updated_user.code_2fa)
                 const payload = {
                     user_id: user.user_id,
@@ -157,7 +161,7 @@ export class AuthService implements OnModuleInit {
                 data: { code_2fa: code.toString() }
             })
             if (!updatedUser || !updatedUser.code_2fa)
-                throw ''
+                throw Error
             await this.mailer.send2faCodeEmail(updatedUser.email, updatedUser.code_2fa)
             const payload = {
                 user_id: user.user_id,
@@ -321,7 +325,26 @@ export class AuthService implements OnModuleInit {
                 return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=You%20can't%20login`)
             else if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
-
+            if (user.enable_2fa) {
+                const code: number = crypto.randomInt(100000, 999999)
+                const updated_user: users | null = await this.prisma.users.update({
+                    where: { user_id: user.user_id },
+                    data: { code_2fa: code.toString() }
+                })
+                if (!updated_user || !updated_user.code_2fa)
+                    throw Error
+                await this.mailer.send2faCodeEmail(updated_user.email, updated_user.code_2fa)
+                const payload = {
+                    user_id: user.user_id,
+                    purpose: '2fa'
+                }
+                const token: string = await this.jwt.signAsync(payload, { expiresIn: '5m' })
+                response.cookie('token_2fa', token, {
+                    maxAge: 5 * 60 * 1000,
+                    httpOnly: true
+                })
+                return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/login/2fa`)
+            }
             const payload = {
                 user_id : user.user_id,
                 purpose: 'access',
@@ -332,8 +355,6 @@ export class AuthService implements OnModuleInit {
                 maxAge: 24 * 60 * 60 * 1000,
                 httpOnly: true
             })
-            if (user.role === 'admin' || user.role === 'superadmin')
-                return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/admin/users`)
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
             console.log('[REGISTER GOOGLE USER ERROR]: ', error)

@@ -17,6 +17,7 @@ import { moroccoRegions } from "@/tools/regions"
 import { useRouter } from 'next/navigation'
 import { FaChartSimple } from "react-icons/fa6";
 import AnalyticsSkeleton from "@/components/skeletons";
+import UsersFilterGraphModal from "./components/UsersFilterGraphModal"
 
 interface GraphStatsInterface {
     listedProductsStats: { label: string, total: number }
@@ -74,14 +75,14 @@ export default function AnalyticsDashboard() {
     const [productsFilterOpen, setProductsFilterOpen] = useState<boolean>(false)
     const [productsStartDate, setProductsStartDate] = useState<string>('')
     const [productsEndDate, setProductsEndDate] = useState<string>('')
-    const [productsVerified, setProductsVerified] = useState<boolean>(true)
-    const [productsInStock, setProductsInStock] = useState<boolean>(true)
+    const [productsVerified, setProductsVerified] = useState<string>('yes')
+    const [productsInStock, setProductsInStock] = useState<string>('yes')
     
-    const [usersStats, setUsersStats] = useState<UsersStats>()
+    const [usersStats, setUsersStats] = useState<UsersStats | null>(null)
     const [usersRolesFilterOpen, setUsersRolesFilterOpen] = useState<boolean>(false)
     const [usersRolesStartDate, setUsersRolesStartDate] = useState<string>('')
     const [usersRolesEndDate, setUsersRolesEndDate] = useState<string>('')
-    const [usersRolesActive, setUsersRolesActive] = useState<boolean>(true)
+    const [usersRolesActive, setUsersRolesActive] = useState<string>('yes')
     
     const [regionsStats, setRegionsStats] = useState<GraphStatsInterface[]>([])
     const [regionsFilterOpen, setRegionsFilterOpen] = useState<boolean>(false)
@@ -132,11 +133,15 @@ export default function AnalyticsDashboard() {
     function getPeriodStockStats(
         getPeriodStockStartDate: string,
         getPeriodStockEndDate: string,
-        getPeriodStockVerified: boolean,
-        getPeriodStockInStock: boolean
+        getPeriodStockVerified: string,
+        getPeriodStockInStock: string
     ) {
-        socket.emit('period-stock-analytics', { inStock: getPeriodStockInStock, verified: getPeriodStockVerified, startDate: getPeriodStockStartDate, endDate: getPeriodStockEndDate },
-            (data: ListedProductsStats) => {
+        socket.emit('period-stock-analytics', {
+            inStock: getPeriodStockInStock === 'yes' ? true : false,
+            verified: getPeriodStockVerified  === 'yes' ? true : false,
+            startDate: getPeriodStockStartDate,
+            endDate: getPeriodStockEndDate
+        },  (data: ListedProductsStats) => {
                 setProductsStats(data.listedProductsStats)
             }
         )
@@ -145,10 +150,13 @@ export default function AnalyticsDashboard() {
     function getUsersStats (
         usersStatsStartDate: string,
         usersStatsEndDate: string,
-        usersStatsActive: boolean
+        usersStatsActive: string
     ) {
-        socket.emit('users-analytics', { active: usersStatsActive, startDate: usersStatsStartDate, endDate: usersStatsEndDate },
-            (data: UsersStats) => {
+        socket.emit('users-analytics', {
+            active: usersStatsActive === 'yes' ? true : false,
+            startDate: usersStatsStartDate,
+            endDate: usersStatsEndDate
+        },  (data: UsersStats) => {
 
             }
         )
@@ -185,13 +193,13 @@ export default function AnalyticsDashboard() {
         setProductsFilterOpen(false)
         setProductsStartDate('')
         setProductsEndDate('')
-        setProductsVerified(true)
-        setProductsInStock(true)
+        setProductsVerified('yes')
+        setProductsInStock('yes')
 
         setUsersRolesFilterOpen(false)
         setUsersRolesStartDate('')
         setUsersRolesEndDate('')
-        setUsersRolesActive(true)
+        setUsersRolesActive('yes')
 
         setRegionsFilterOpen(false)
         setRegionsStatus('accepted')
@@ -249,6 +257,17 @@ export default function AnalyticsDashboard() {
 
     return (
         <div className={`w-full min-h-screen bg-[#F8F9FA] pb-8 ${inter.className}`}>
+            <UsersFilterGraphModal
+                usersRolesFilterOpen={usersRolesFilterOpen}
+                setUsersRolesFilterOpen={setUsersRolesFilterOpen}
+                setUsersStats={setUsersStats}
+                usersRolesStartDate={usersRolesStartDate}
+                setUsersRolesStartDate={setUsersRolesStartDate}
+                usersRolesEndDate={usersRolesEndDate}
+                setUsersRolesEndDate={setUsersRolesEndDate}
+                usersRolesActive={usersRolesActive}
+                setUsersRolesActive={setUsersRolesActive}
+            />
             <DashTile title="Analytics" desc="Track users, pharmacies, and products in real time" />
             <div className="flex items-center justify-end mx-5 my-5">
                 <button className="bg-white border border-gray-500 hover:opacity-80 px-5 py-1.5 rounded-xl text-sm text-gray-500 cursor-pointer "
@@ -323,45 +342,56 @@ export default function AnalyticsDashboard() {
                                 <GrAnalytics className="w-9 h-7 shrink-0 text-gray-600 rounded-4xl p-0.5" />
                                 <p className={`text-xl lg:text-xl ${poppins.className}`}>User roles</p>
                             </div>
-                            <AnalyticsPie superadmins={stats.totalSuperadmins} admins={stats.totalAdmins} pharmacies={stats.totalPharmacies} clients={stats.totalClients} />
-                            <div className="self-start w-full">
-                                <div className="flex items-center justify-between w-full">
-                                    <div className="flex items-center gap-2">
-                                        <div className="bg-[#bfc1c7] w-3 h-3 rounded-4xl"></div>
-                                        <p>Clients</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xl font-bold">{stats.totalClients}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between w-full">
-                                    <div className="flex items-center gap-2">
-                                        <div className="bg-[#059669] w-3 h-3 rounded-4xl"></div>
-                                        <p>Pharmacies</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xl font-bold">{stats.totalPharmacies}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between w-full">
-                                    <div className="flex items-center gap-2">
-                                        <div className="bg-[#81f5b9] w-3 h-3 rounded-4xl"></div>
-                                        <p>Admins</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xl font-bold">{stats.totalAdmins}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between w-full">
-                                    <div className="flex items-center gap-2">
-                                        <div className="bg-[#064E3B] w-3 h-3 rounded-4xl"></div>
-                                        <p>Superadmins</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xl font-bold">{stats.totalSuperadmins}</p>
-                                    </div>
-                                </div>
-                            </div>
+                            {
+                                usersStats && (
+                                    <>
+                                        <AnalyticsPie
+                                            superadmins={usersStats.superAdmins}
+                                            admins={usersStats.admins}
+                                            pharmacies={usersStats.pharmacies}
+                                            clients={usersStats.clients}
+                                        />
+                                        <div className="self-start w-full">
+                                            <div className="flex items-center justify-between w-full">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="bg-[#bfc1c7] w-3 h-3 rounded-4xl"></div>
+                                                    <p>Clients</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xl font-bold">{usersStats.clients}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between w-full">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="bg-[#059669] w-3 h-3 rounded-4xl"></div>
+                                                    <p>Pharmacies</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xl font-bold">{usersStats.pharmacies}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between w-full">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="bg-[#81f5b9] w-3 h-3 rounded-4xl"></div>
+                                                    <p>Admins</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xl font-bold">{usersStats.admins}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between w-full">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="bg-[#064E3B] w-3 h-3 rounded-4xl"></div>
+                                                    <p>Superadmins</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xl font-bold">{usersStats.superAdmins}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+                                )
+                            }
                         </div>
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5 mx-5">

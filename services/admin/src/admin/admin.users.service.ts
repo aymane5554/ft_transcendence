@@ -144,32 +144,38 @@ export class AdminUsersService {
         try {
             const now = new Date();
             const avatarId = await this.prisma.$transaction(async (tx) => {
+                const user = await tx.users.findUnique({ where: { user_id: dto.id } })
+                if (!user)
+                    throw new NotFoundException("User not found")
+
                 await tx.users.update({
                     where: {
-                        user_id: dto.id,
+                        user_id: user.user_id,
                         role: { in: ['client', 'pharmacy'] },
                     },
                     data: { role: dto.role, change_role: now },
                 });
 
-                if (dto.role !== 'client') return null;
+				if (user.role === 'pharmacy')
+					await tx.conversations.deleteMany({ where: { ph_id: user.user_id } })
+				else if (user.role === 'client')
+					await tx.conversations.deleteMany({ where: { user_id: user.user_id } })
+
+                if (dto.role !== 'client')
+                    return null
 
                 const pharmacy = await tx.pharmacies.findUnique({
-                    where: { user_id: dto.id },
+                    where: { user_id: user.user_id },
                 });
-                if (!pharmacy) return null;
+                if (!pharmacy)
+                    return null;
 
-                await tx.pharmacies.delete({ where: { user_id: dto.id } });
+                await tx.pharmacies.delete({ where: { user_id: user.user_id } });
                 return pharmacy.ph_avatar_id ?? null;
             });
 
-            if (avatarId) {
-                try {
-                    await this.avatars.deletePharmacyAvatar(avatarId, access_token);
-                } catch (err: any) {
-                    console.log('[DELETE PHARMACY AVATAR ERROR]', avatarId, err.message);
-                }
-            }
+            if (avatarId)
+                await this.avatars.deletePharmacyAvatar(avatarId, access_token);
 
             try {
                 await this.redis.set(`change_role:${dto.id}`, now.toISOString(), 'EX', 60 * 60 * 24);
@@ -178,12 +184,12 @@ export class AdminUsersService {
             }
 
             await this.analyticsNotifier.notify();
-
-            return { message: 'Role updated successfully' };
+            
+			return { message: 'Role updated successfully' };
         } catch(error) {
             console.log('[UPDATE USER ROLE ERROR]:', error)
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
-                throw new NotFoundException('User not found or role cant be changed')
+                throw new NotFoundException('role cant be changed')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')

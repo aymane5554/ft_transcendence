@@ -151,6 +151,12 @@ export default function UsersDashboard() {
                 params.append('role', role)
             if (search?.trim())
                 params.append('search', search.trim())
+            if (startDate && endDate) {
+                if (new Date(startDate) > new Date(endDate)) {
+                    set_toast('Start date cannot be after end date', 0)
+                    return
+                }
+            }
             if (startDate) {
                 if (!validateDate(startDate, "Start date"))
                     return
@@ -163,7 +169,7 @@ export default function UsersDashboard() {
             }
             const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
             const data = await response.json()
-            if (!response.ok){
+            if (!response.ok) {
                 set_toast(data.message ?? "Something went wrong", 0)
                 return
             }
@@ -171,7 +177,6 @@ export default function UsersDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
-            setFilterOpen(false)
         } catch {
             set_toast('Something went wrong', 0)
         } finally {
@@ -198,11 +203,7 @@ export default function UsersDashboard() {
                 setEndDate={setEndDate}
                 page={page}
                 setPage={setPage}
-                search={search}
-                setUsers={setUsers}
-                setTotalPages={setTotalPages}
-                setTableLoading={setTableLoading}
-                setPageLoading={setPageLoading}
+                fetchUsers={fetchUsers}
             />
             <DeleteUserModal
                 userDelete={userDelete}

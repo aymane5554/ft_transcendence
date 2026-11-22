@@ -5,7 +5,6 @@ import { FaCircleNotch } from 'react-icons/fa'
 import { FaX } from 'react-icons/fa6'
 import DatePicker from 'react-datepicker'
 import { poppins } from '@/tools/fonts'
-import { set_toast } from '@/utils/toast'
 import DropDown from '@/components/Dropdown'
 
 export interface UsersInterface {
@@ -32,11 +31,7 @@ interface FilterUsersModalProps {
     setEndDate: Dispatch<SetStateAction<string>>,
     page: number,
     setPage: Dispatch<SetStateAction<number>>,
-    search: string,
-    setUsers: Dispatch<SetStateAction<UsersInterface[]>>,
-    setTotalPages: Dispatch<SetStateAction<number>>,
-    setTableLoading: Dispatch<SetStateAction<boolean>>,
-    setPageLoading: Dispatch<SetStateAction<boolean>>
+    fetchUsers: () => Promise<void>
 }
 
 export default function FilterUsersModal({
@@ -52,66 +47,21 @@ export default function FilterUsersModal({
     setEndDate,
     page,
     setPage,
-    search,
-    setUsers,
-    setTotalPages,
-    setTableLoading,
-    setPageLoading
+    fetchUsers
 }: FilterUsersModalProps) {
     const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
-    function validateDate(date: string, label: string) {
-        const newDate = new Date(date)
-        if (Number.isNaN(newDate.getTime())) {
-            set_toast(`${label} is not a valid date`, 0)
-            return false
-        }
-        return true
-    }
-
     async function applyFilters() {
-        try {
-            setTableLoading(true)
-            setFiltersLoading(true)
-            const params = new URLSearchParams()
-            params.append('page', page.toString())
-            params.append('orderby', orderby)
-            if (role !== 'All roles')
-                params.append('role', role)
-            if (search?.trim())
-                params.append('search', search.trim())
-            if (startDate && endDate) {
-                if (startDate > endDate) {
-                    set_toast('Start date cannot be after end date', 0)
-                    return
-                }
-            }
-            if (startDate) {
-                if (!validateDate(startDate, "Start date"))
-                    return
-                params.append('startDate', new Date(startDate).toISOString())
-            }
-            if (endDate) {
-                if (!validateDate(endDate, "End date"))
-                    return
-                params.append('endDate', new Date(endDate).toISOString())
-            }
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/users?${params.toString()}`, { credentials: 'include' })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            setUsers(data.users)
-            setTotalPages(data.metadata.totalPages)
-            if (data.metadata.totalPages && page > data.metadata.totalPages)
-                setPage(data.metadata.totalPages)
+        if (page !== 1) {
+            setPage(1)
             setFilterOpen(false)
-        } catch {
-            set_toast('Something went wrong', 0)
+            return
+        }
+        try {
+            setFiltersLoading(true)
+            await fetchUsers()
+            setFilterOpen(false)
         } finally {
-            setTableLoading(false)
-            setPageLoading(false)
             setFiltersLoading(false)
         }
     }

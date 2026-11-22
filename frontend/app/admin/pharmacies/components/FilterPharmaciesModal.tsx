@@ -5,7 +5,6 @@ import { FaCircleNotch } from 'react-icons/fa'
 import { FaX } from 'react-icons/fa6'
 import DatePicker from 'react-datepicker'
 import { poppins } from '@/tools/fonts'
-import { set_toast } from '@/utils/toast'
 import { moroccoRegions } from '@/tools/regions'
 import DropDown from '@/components/Dropdown'
 
@@ -49,11 +48,7 @@ interface FilterPharmaciesModalProps {
     setEndDate: Dispatch<SetStateAction<string>>,
     page: number,
     setPage: Dispatch<SetStateAction<number>>,
-    search: string,
-    setPharmacies: Dispatch<SetStateAction<PharmaciesInterface[]>>,
-    setTotalPages: Dispatch<SetStateAction<number>>,
-    setTableLoading: Dispatch<SetStateAction<boolean>>,
-    setPageLoading: Dispatch<SetStateAction<boolean>>
+    fetchPharmacies: () => Promise<void>
 }
 
 export default function FilterPharmaciesModal({
@@ -73,11 +68,7 @@ export default function FilterPharmaciesModal({
     setEndDate,
     page,
     setPage,
-    search,
-    setPharmacies,
-    setTotalPages,
-    setTableLoading,
-    setPageLoading
+    fetchPharmacies
 }: FilterPharmaciesModalProps) {
     const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
     const [cities, setCities] = useState<string[]>([])
@@ -91,62 +82,19 @@ export default function FilterPharmaciesModal({
         }
     }, [region, setCity])
 
-    function validateDate(date: string, label: string) {
-        const newDate = new Date(date)
-        if (Number.isNaN(newDate.getTime())) {
-            set_toast(`${label} is not a valid date`, 0)
-            return false
-        }
-        return true
-    }
-
     async function applyFilters() {
-        try {
-            setTableLoading(true)
-            setFiltersLoading(true)
-            const params = new URLSearchParams()
-            params.append('page', page.toString())
-            params.append('orderby', orderby)
-            if (search?.trim())
-                params.append('search', search.trim())
-            if (status !== 'All status')
-                params.append('status', status.toLowerCase())
-            if (region !== 'All regions')
-                params.append('region', region)
-            if (city !== 'All cities')
-                params.append('city', city)
-            if (startDate && endDate) {
-                if (startDate > endDate) {
-                    set_toast('Start date cannot be after end date', 0)
-                    return
-                }
-            }
-            if (startDate) {
-                if (!validateDate(startDate, "Start date"))
-                    return
-                params.append('startDate', new Date(startDate).toISOString())
-            }
-            if (endDate) {
-                if (!validateDate(endDate, "End date"))
-                    return
-                params.append('endDate', new Date(endDate).toISOString())
-            }
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/pharmacies?${params.toString()}`, { credentials: 'include' })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            setPharmacies(data.pharmacies)
-            setTotalPages(data.metadata.totalPages)
-            if (data.metadata.totalPages && page > data.metadata.totalPages)
-                setPage(data.metadata.totalPages)
+        // new filters can shrink the results, so go back to page 1.
+        // changing page triggers the page effect in page.tsx, which refetches
+        if (page !== 1) {
+            setPage(1)
             setFilterOpen(false)
-        } catch {
-            set_toast('Something went wrong', 0)
+            return
+        }
+        try {
+            setFiltersLoading(true)
+            await fetchPharmacies()
+            setFilterOpen(false)
         } finally {
-            setTableLoading(false)
-            setPageLoading(false)
             setFiltersLoading(false)
         }
     }
