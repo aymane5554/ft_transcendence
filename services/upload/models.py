@@ -151,6 +151,7 @@ class Users(Base):
     password: Mapped[Optional[str]] = mapped_column(String)
     reset_token: Mapped[Optional[str]] = mapped_column(String)
     reset_token_expire_time: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+    change_role: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
     avatar_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('now()'))
 
