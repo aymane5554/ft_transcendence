@@ -71,7 +71,7 @@ export default async function AuthMiddleware(
     try {
       key_exists = (await redisClient.exists(`blacklist:${token}`)) === 1;
       const changed_at = await redisClient.get(
-        `change_role:${tokenPayload.user_ids}`,
+        `change_role:${tokenPayload.user_id}`,
       );
       if (changed_at !== null) changed_at_date = new Date(changed_at);
     } catch {

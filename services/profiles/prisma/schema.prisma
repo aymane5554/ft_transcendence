@@ -128,6 +128,7 @@ model users {
   password                             String?            @db.VarChar
   reset_token                          String?            @unique @db.VarChar
   reset_token_expire_time              DateTime?          @db.Timestamptz(6)
+  change_role                          DateTime?          @db.Timestamptz(6)
   avatar_id                            String?            @db.Uuid
   created_at                           DateTime?          @default(now()) @db.Timestamptz(6)
   pharmacy_conversations               conversations[]    @relation("pharmacy_conversations")
