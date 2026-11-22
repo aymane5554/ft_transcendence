@@ -30,13 +30,32 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const loadingRef = useRef<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const loadingFirstTimeRef = useRef<Map<string, boolean>>(new Map());
-    const scrollHeightRef = useRef<number>(0);
     const isScrollRef = useRef<boolean>(false);
+    const paginationAnchorRef = useRef<{ messageId: string; offsetTop: number } | null>(null);
+    const [paginationMarker, setPaginationMarker] = useState<string | null>(null);
+
+    const markPaginationBoundary = (previousFirstMessageId: string | undefined) => {
+        setPaginationMarker(previousFirstMessageId ?? null);
+    };
 
     useLayoutEffect(() => {
         if (isScrollRef.current){
             isScrollRef.current = false;
-            messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight - scrollHeightRef.current});
+            const messageList = messageListRef.current;
+            const anchor = paginationAnchorRef.current;
+
+            if (!messageList || !anchor) {
+                paginationAnchorRef.current = null;
+                return;
+            }
+
+            const anchorElement = messageList.querySelector(`[data-message-id="${anchor.messageId}"]`) as HTMLDivElement | null;
+            if (anchorElement) {
+                const currentOffsetTop = anchorElement.offsetTop;
+                messageList.scrollTop += currentOffsetTop - anchor.offsetTop;
+            }
+
+            paginationAnchorRef.current = null;
         }
     }, [messages]);
 
@@ -58,6 +77,14 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 if (currentMessages.length > 0) {
                     lastMessageId = currentMessages[0].id;
                     lastMessageTimestamp = currentMessages[0].timestamp;
+
+                    const anchorElement = messageList.querySelector(`[data-message-id="${currentMessages[0].id}"]`) as HTMLDivElement | null;
+                    if (anchorElement) {
+                        paginationAnchorRef.current = {
+                            messageId: currentMessages[0].id,
+                            offsetTop: anchorElement.offsetTop,
+                        };
+                    }
                 }
                 cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp, limit, dbRef.current as IDBPDatabase<ChatDB>);
                 limit -= cachedMessages.length;
@@ -71,6 +98,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         messagessRef.current = updatedMessages;
                         return updatedMessages;
                     });
+                    markPaginationBoundary(cachedMessages[0]?.id);
+                    isScrollRef.current = true;
                     loadingRef.current = false;
                     setIsLoading(false);
                     return ;
@@ -90,6 +119,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                         return ret;
                     });
+                    const addedMessagesCount = oldMessages.length + cachedMessages.length;
                     setMessages(prevMessages => {
                         const updatedMessages = new Map(prevMessages);
                         const currentMessages = updatedMessages.get(conversation.id) || [];
@@ -97,7 +127,11 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         messagessRef.current = updatedMessages;
                         return updatedMessages;
                     });
-                    scrollHeightRef.current = messageListRef.current?.scrollHeight ?? 0;
+                    if (addedMessagesCount > 0) {
+                        markPaginationBoundary(currentMessages[0]?.id);
+                    } else {
+                        setPaginationMarker(null);
+                    }
                     isScrollRef.current = true;
                     loadingRef.current = false;
                     setIsLoading(false);
@@ -185,8 +219,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     messagessRef.current = updatedMessages;
                     return updatedMessages;
                 });
-                scrollHeightRef.current = messageListRef!.current!.scrollHeight || 0;
-                isScrollRef.current = true;
             })
             .catch(error => {
                 set_toast("Failed to fetch previous messages", 0);
@@ -204,8 +236,16 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             (isLoading) ? (<div className="flex justify-center items-center h-fit"><LoaderCircle className="animate-spin" size={24} /></div>) : (<></>)
         }
         {messages.get(conversation.id)?.map((message, index) => {
+            const isPaginationMarker = paginationMarker === message.id;
             return (
-                <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation} dbRef={dbRef} setMessages={setMessages} socketRef={socketRef} user={user} />
+                <div key={`${message.id || 'unknown'}-${index}-wrapper`} data-message-id={message.id}>
+                    {isPaginationMarker && (
+                        <div className="my-3 flex items-center gap-3" aria-label="Previously loaded messages">
+                            <div className="h-px flex-1 bg-slate-300" />
+                        </div>
+                    )}
+                    <MessageComponent key={`${message.id || 'unknown'}-${index}`} message={message} index={index} messages={messages} conversation={conversation} dbRef={dbRef} setMessages={setMessages} socketRef={socketRef} user={user} />
+                </div>
             );
         })}
         {uploads.length > 0 && (
