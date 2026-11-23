@@ -50,18 +50,19 @@ export default function Listing_products() {
 
             const res = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/pharmacies-guard` , { credentials: "include"});
 
-            const json = await res.json();
+            const json = await res.json().catch(() => null);
 
             if (!res.ok)
             {
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return; 
             }
 
             setShifts(json);
         }catch (err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     }
 
@@ -102,8 +103,9 @@ export default function Listing_products() {
 
             if (!res.ok)
             {
-                const json = await res.json();
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const json = await res.json().catch(() => null);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return ;
             }
 
@@ -113,7 +115,7 @@ export default function Listing_products() {
         }
         catch (err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     }
      
@@ -126,8 +128,9 @@ export default function Listing_products() {
 
             if (!res.ok)
             {
-                const json = await res.json();
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const json = await res.json().catch(() => null);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return ;
             }
 
@@ -135,7 +138,7 @@ export default function Listing_products() {
         }
         catch (err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     }
     return (

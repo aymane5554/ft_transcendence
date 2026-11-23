@@ -121,8 +121,9 @@ export default function Listing_products() {
 
                 if (!response.ok)
             {
-                const json = await response.json();
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const json = await response.json().catch(() => null);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 fetchTbale();
                 return ;
             }
@@ -132,7 +133,7 @@ export default function Listing_products() {
             setUpdate(prev => !prev);
         }catch(err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     };
 
@@ -141,14 +142,15 @@ export default function Listing_products() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products`, {method: 'DELETE', credentials: 'include'});
             if (!response.ok)
             {
-                const json = await response.json();
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const json = await response.json().catch(() => null);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return ;
             }
             setUpdate(prev => !prev);
         }catch (err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     }
 
@@ -157,8 +159,9 @@ export default function Listing_products() {
             const response = await fetch(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/listed_products/${id}`, {method: 'DELETE', credentials: 'include'});
             if (!response.ok)
             {
-                const json = await response.json();
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const json = await response.json().catch(() => null);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return ;
             }
             setUpdate(prev => !prev);
@@ -166,7 +169,7 @@ export default function Listing_products() {
                 setPage(prev => prev - 1 ? prev - 1: prev);
         }catch (err: any)
         {
-            set_toast("Somthing Went Wrong", 0);
+            set_toast("Something Went Wrong", 0);
         }
     };
 

@@ -68,16 +68,17 @@ export default function Home() {
                 credentials: 'include'
             });
             
-            const json = await response.json();
+            const json = await response.json().catch(() => null);
 
             if (!response.ok) {
-                set_toast(json.message ?? 'Somthing Went Wrong', 0);
+                const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+                set_toast((Array.isArray(raw) ? raw[0] : raw) ?? 'Something Went Wrong', 0);
                 return;
             }
 
             setData(json);
         } catch (err: any) {
-            set_toast('Somthing Went Wrong', 0);
+            set_toast('Something Went Wrong', 0);
         } finally {
             setLoading(false);
         }

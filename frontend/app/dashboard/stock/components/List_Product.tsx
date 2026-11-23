@@ -61,8 +61,12 @@ export default function AddStockModal({
           `${process.env.NEXT_PUBLIC_DASHBOARD_API}/product/search?q=${encodeURIComponent(query)}`,
           { credentials: 'include' }
         );
+        if (!res.ok) {
+          setResults([]);
+          return;
+        }
         const data = await res.json();
-        setResults(data);
+        setResults(Array.isArray(data) ? data : []);
       } catch {
         setResults([]);
       } finally {
@@ -117,11 +121,13 @@ export default function AddStockModal({
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
 
       if (!res.ok)
       {
-          set_toast(json.message, 0);
+          const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+          const msg = Array.isArray(raw) ? raw[0] : raw;
+          set_toast(msg ?? 'Failed to list product. Try again.', 0);
           return ;
       }
       resetAndClose();
@@ -322,10 +328,12 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok)
       {
-        set_toast(json.message ?? 'Failed to add product.Please try again.', 0);
+        const raw = json?.error?.message ?? json?.message ?? (typeof json?.error === 'string' ? json.error : null);
+        const msg = Array.isArray(raw) ? raw[0] : raw;
+        set_toast(msg ?? 'Failed to add product. Please try again.', 0);
         return ;
       } 
 
@@ -333,7 +341,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
       
       onCreated(created);
     } catch {
-      set_toast('Failed to add product.Please try again.', 0);
+      set_toast('Failed to add product. Please try again.', 0);
     } finally {
       setSubmitting(false);
     }
@@ -377,10 +385,10 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
               onBlur={(e) => {
                   const value = e.target.value.trim();
                   if (!value) return;
-                  if (!value.match(/^[0-9]+ [a-zA-Z%]+$/))
+                  if (!value.match(/^[0-9]+ [a-zA-Z]+$/))
                   {
                     update('dosage', '')
-                    set_toast('Invalid dosege format', 0);
+                    set_toast('Invalid dosage format', 0);
                   }
               }}
               className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
@@ -438,7 +446,7 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
             <input
               type="text" 
               maxLength={13} 
-              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/, ''); update('amm_number', e.target.value)}}
+              onChange={(e) => {e.target.value = e.target.value.replace(/[^0-9]/g, ''); update('amm_number', e.target.value)}}
               value={form.amm_number}
               className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
               placeholder='6118000040279'
@@ -455,10 +463,10 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
 
                 if (!value) return;
 
-                if (!value.match(/[ABC]{1}$/))
+                if (!value.match(/^[ABC]$/))
                 {
                   update('tableau', '');
-                  set_toast('Invaid Tableau value (A, B, C)', 0);
+                  set_toast('Invalid Tableau value (A, B, C)', 0);
                 }
               }}
               className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
@@ -501,13 +509,14 @@ function NewProductForm({initialName, onCreated, onBack, }: { initialName: strin
 
         <div className="flex justify-end gap-3 px-6 2xl:px-8 py-4 border-t border-gray-200 bg-gray-50/50">
           <button
+            type="button"
             onClick={onBack}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer`}
           >
             Cancel
           </button>
           <button
-            type='button'
+            type="button"
             onClick={handleSubmit}
             disabled={submitting}
             className={`${poppins.className} px-5 py-2.5 rounded-xl text-sm font-semibold bg-(--tertiary) text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}

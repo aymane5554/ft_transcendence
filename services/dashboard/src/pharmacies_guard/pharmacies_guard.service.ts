@@ -39,7 +39,7 @@ export class PharmaciesGuardService
         const today = new Date();
         today.setUTCHours(0, 0, 0, 0);
 
-        if (guard_date < today)
+        if (Number.isNaN(guard_date.getTime()) || guard_date < today)
             throw new BadRequestException("Please provide a valid day");
 
         const check = await this.prisma.pharmacy_guards.findMany({
