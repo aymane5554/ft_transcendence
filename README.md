@@ -46,10 +46,6 @@ Environment variables are isolated per container so each service only receives t
 
 #### Step 1: Copy all `.env.example` files to `.env`
 
-```bash
-for f in $(find . -name ".env.example" -not -path "*/node_modules/*"); do cp -n "$f" "${f%.example}"; done
-```
-
 #### Step 2: Configure Secrets & Credentials
 Update the placeholder values (e.g., `your_*`) across the generated `.env` files according to the breakdown below:
 
@@ -152,7 +148,7 @@ The backend is split into **9 specialized services** running on an isolated Dock
 
 ### 3. Database & Caching
 - **Primary Database**: **PostgreSQL 15** (`db_trans`)
-  - *Why PostgreSQL?* Because it is highly relational (users, pharmacies, medications, pharmacy-specific stock listings, guard schedules, watchers, conversations, and messages). PostgreSQL provides strict referential integrity (`ON DELETE CASCADE`), native `UUID` generation (`gen_random_uuid()`), `NUMERIC` precision for medication prices and GPS coordinates, and composite unique constraints.
+  - *Why PostgreSQL?* Because it is highly relational (users, pharmacies, medications, pharmacy-specific stock listings, guard schedules, watchers, conversations, and messages). PostgreSQL provides strict referential integrity (`ON DELETE CASCADE`), native `UUID` generation (`gen_random_uuid()`), `NUMERIC` precision for medication prices, and composite unique constraints.
 - **In-Memory Data Store**: **Redis 8.8** (`redis`)
   - *Why Redis?* Used for caching blacklisted JWT tokens and role-change invalidation timestamps (`change_role:<user_id>`) to reduce database load.
 
@@ -173,9 +169,9 @@ The PostgreSQL schema is initialized automatically from [`db/init.sql`](db/init.
 erDiagram
     users ||--o| pharmacies : "owns (user_id)"
     users ||--o| users_storage : "tracks quota"
-    users ||--o{ files : "sends / receives"
-    files ||--o| users : "avatar_id"
-    files ||--o| pharmacies : "ph_avatar_id"
+    users |o--o{ files : "sends / receives"
+    files |o--o| users : "avatar_id"
+    files |o--o| pharmacies : "ph_avatar_id"
     pharmacies ||--o{ pharmacy_standard_hours : "has weekly hours"
     pharmacies ||--o{ pharmacy_guards : "has guard shifts"
     pharmacies ||--o{ listed_products : "stocks (ph_id)"
@@ -183,7 +179,7 @@ erDiagram
     listed_products ||--o{ product_watchers : "watched by"
     users ||--o{ product_watchers : "watches"
     users ||--o{ notifications : "receives"
-    listed_products ||--o{ notifications : "triggers"
+    listed_products |o--o{ notifications : "triggers"
     users ||--o{ conversations : "participates (client / pharmacy)"
     conversations ||--o{ messages : "contains"
     users ||--o{ messages : "sends / receives"
@@ -213,7 +209,7 @@ erDiagram
         UUID ph_id PK
         VARCHAR name
         VARCHAR phone
-        UUID user_id FK, UK
+        UUID user_id FK,UK
         NUMERIC_9_6 longitude
         NUMERIC_9_6 latitude
         VARCHAR region
@@ -240,8 +236,8 @@ erDiagram
 
     listed_products {
         UUID id PK
-        UUID ph_id FK
-        UUID pr_id FK
+        UUID ph_id FK "UNIQUE(ph_id, pr_id)"
+        UUID pr_id FK "UNIQUE(ph_id, pr_id)"
         BOOLEAN in_stock
         INT quantity
         TIMESTAMPTZ updated_at
@@ -250,8 +246,8 @@ erDiagram
 
     pharmacy_standard_hours {
         UUID id PK
-        UUID ph_id FK
-        INT day_of_week "0..4"
+        UUID ph_id FK "UNIQUE(ph_id, day_of_week)"
+        INT day_of_week "0..4 (Mon..Fri), UNIQUE(ph_id, day_of_week)"
         TIME morning_open
         TIME morning_close
         TIME evening_open
@@ -260,15 +256,15 @@ erDiagram
 
     pharmacy_guards {
         UUID id PK
-        UUID ph_id FK
-        DATE guard_date
+        UUID ph_id FK "UNIQUE(ph_id, guard_date)"
+        DATE guard_date "UNIQUE(ph_id, guard_date)"
         guard_type type "JOUR | NUIT | 24_HEURES"
     }
 
     product_watchers {
         UUID id PK
-        UUID user_id FK
-        UUID lpr_id FK
+        UUID user_id FK "UNIQUE(user_id, lpr_id)"
+        UUID lpr_id FK "UNIQUE(user_id, lpr_id)"
     }
 
     notifications {
@@ -319,7 +315,7 @@ erDiagram
     }
 
     users_storage {
-        UUID user_id PK, FK
+        UUID user_id PK,FK
         BIGINT storage_used
     }
 
@@ -337,20 +333,22 @@ erDiagram
     }
 ```
 
-### Tables Summary
+### Tables Summary (15 Tables)
 1. **`users`**: Stores all platform accounts (`client`, `pharmacy`, `admin`, `superadmin`), credentials, 2FA flag/code, password reset tokens, deletion schedule, role-change timestamp, and location.
 2. **`temporary_users`**: Holds pre-onboarding user records during Google OAuth registration flows.
 3. **`pharmacies`**: Stores pharmacy metadata, GPS coordinates (`latitude`, `longitude`), location, avatar reference, and moderation `status` (`pending`, `accepted`).
-4. **`pharmacy_standard_hours`**: Weekly opening/closing hours (morning and evening shifts, Monday–Friday) per pharmacy.
+4. **`pharmacy_standard_hours`**: Weekly opening/closing hours (morning and evening shifts, Monday–Friday, `day_of_week` 0–4) per pharmacy.
 5. **`pharmacy_guards`**: Scheduled on-duty guard shifts (`JOUR`, `NUIT`, `24_HEURES`) per pharmacy and date.
 6. **`products`**: National medication catalog including pharmaceutical form, dosage, AMM number, PPV price, reimbursement status/base, and schedule (`tableau`).
 7. **`listed_products`**: Join table linking a pharmacy (`ph_id`) to a medication (`pr_id`) with current `quantity`, `in_stock` status, and timestamps.
 8. **`product_watchers`**: Subscriptions of clients watching specific `listed_products` for restock alerts.
 9. **`notifications`**: User notifications triggered when watched medications change stock status.
-10. **`conversations` & `messages`**: Real-time chat conversations and messages (`chat`, `image`, `application` PDFs, and `delete_request`) between clients and pharmacies.
-11. **`files` & `users_storage`**: Metadata for uploaded files and per-user storage quota tracking (capped at 30 MB per user by the upload service).
-12. **`blacklisted_tokens`**: Revoked JWT tokens stored until their natural expiration timestamp.
-13. **`orphan_files`**: Paths of files whose deletion from disk failed, kept so the upload service can retry cleanup.
+10. **`conversations`**: 1-on-1 chat threads between a client (`user_id`) and a pharmacy user (`ph_id`).
+11. **`messages`**: Real-time chat messages (`chat`, `image`, `application` PDFs, and `delete_request`) belonging to a conversation.
+12. **`files`**: Metadata for uploaded profile avatars, pharmacy images, chat attachments, and import documents.
+13. **`users_storage`**: Per-user storage quota usage (`storage_used`, capped at 30 MB by the upload service).
+14. **`blacklisted_tokens`**: Revoked JWT tokens stored until their natural expiration timestamp.
+15. **`orphan_files`**: Paths of files whose deletion from disk failed, kept so the upload service can retry cleanup.
 
 ---
 
@@ -367,7 +365,7 @@ erDiagram
 | **Back-in-Stock Watchers & Real-Time Alerts** | Clients can subscribe to out-of-stock medications at a pharmacy; when restocked, the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
 | **Real-Time WebSocket Chat** | Live 1-on-1 messaging between patients and pharmacies with online/offline presence indicators, unread counters, read receipts, message deletion, and file/image attachments. | *ayel-arr* |
 | **File Upload & Quota Management** | avatar and chat file uploads validated MIME checks and enforced against a 30 MB per-user storage quota. | *ayel-arr* |
-| **Admin & Superadmin Governance Portal** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts and export CSV analytics that follows the selected chart filters. | *Tibarike* |
+| **Admin & Superadmin** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts and export CSV analytics that follows the selected chart filters. | *Tibarike, Ihamani* |
 | **GDPR Data Privacy Suite** | Users can request a full export of their personal data or request permanent account & file deletion directly from their profile settings. | *Ihamani* |
 
 ---
@@ -396,7 +394,7 @@ erDiagram
 
 | # | Category | Module Name | Points | Team Member(s) |
 | :-: | :--- | :--- | :---: | :--- |
-| 1 | Database | **ORM** (`Prisma ORM` & `SQLAlchemy 2.0 Async`) | 1 | *All the team* |
+| 1 | Database | **ORM** (`Prisma ORM` & `SQLAlchemy`) | 1 | *All the team* |
 | 2 | Search & Navigation | **Advanced search** (filters, sorting & pagination) | 1 | *oessoufi* |
 | 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0) | 1 | *Tibarike* |
 | 4 | Security | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
@@ -468,7 +466,7 @@ erDiagram
      - **Color Palette**: Custom healthcare theme variables (`--primary: #059669`, `--secondary: #81f5b9`, `--tertiary: #064E3B`, `--background: #f8fafc`, `--foreground: #0f172a`, `--text-primary`, `--text-secondary`, `--text-accent`, `--text-caption`, and `--borders: #bfc1c7`).
      - **Typography**: Dual-font hierarchy configured in `app/fonts.tsx` and `app/layout.tsx` combining **Poppins** (`400`, `600`, `700`) for headings, modals, and navigation with **Inter** (`--font-sans`) for body copy, tables, and form controls.
      - **Icons**: Standardized iconography across the platform using **Material Symbols**, **Lucide Icons** (`lucide-react`), and **React Icons** (`react-icons`).
-     - **15+ Reusable Components**: Includes `DashTile` (`components/DashTitle.tsx`), `Template` (`components/Template.tsx`), `DropDown` (`components/Dropdown.tsx`), `ConfirmationModal` (`components/Deleteconfirmemodal.tsx`), `SideBar` (`components/SideBar.tsx`), `NavLink` (`components/nav_comps/nav_link.tsx`), `MobileBottomNav` (`components/nav_comps/mobile_bottom_nav.tsx`), `MobileTopBar` (`components/nav_comps/mobile_top_bar.tsx`), `SideLogo` (`components/nav_comps/Logo.tsx`), `Nav` (`components/Nav.tsx`), `SearchBar` (`components/Searchbar.tsx`), `Notif` (`components/Notif.tsx`), `ProfileMenu` (`components/profileMenu.tsx`), `Avatar` uploader (`components/avatar.tsx`), `SimpleBarChart` / `HorizontalBar` / `AnalyticsPie` (`components/charts.tsx`), loading skeletons (`components/skeletons.tsx`), `Toaster` / `Toast` (`components/ui/toast.tsx`), `Button` (`components/ui/button.tsx`), and `Footer` (`components/Footer.tsx`).
+     - **15+ Reusable Components**: Includes `DashTile` (`components/DashTitle.tsx`), `Template` (`components/Template.tsx`), `DropDown` (`components/Dropdown.tsx`), `ConfirmationModal` (`components/Deleteconfirmemodal.tsx`), `SideBar` (`components/SideBar.tsx`), `NavLink` (`components/nav_comps/nav_link.tsx`), `MobileBottomNav` (`components/nav_comps/mobile_bottom_nav.tsx`), `MobileTopBar` (`components/nav_comps/mobile_top_bar.tsx`), `SideLogo` (`components/nav_comps/Logo.tsx`), `Nav` (`components/Nav.tsx`), `SearchBar` (`components/Searchbar.tsx`), `Notif` (`components/Notif.tsx`), `ProfileMenu` (`components/profileMenu.tsx`), `Avatar` uploader (`components/avatar.tsx`), loading skeletons (`components/skeletons.tsx`), and `Footer` (`components/Footer.tsx`).
 
 #### Bonus Modules
 
@@ -493,9 +491,9 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 1. `ihamani`
 - **Infrastructure, Database**:
-  - **Docker & Containers (`docker-compose.yaml`, `Makefile`, `Dockerfiles`)**: Designed the multi-container distributed architecture across the isolated `trans` bridge network, healthcheck dependencies, per-service `.env` isolation, persistent volumes, and automated RSA keypair generation (`tools/keys.sh`).
-  - **Nginx TLS Reverse Proxy (`tools/nginx/nginx.conf`, `tools/nginx/dockerfile`)**: Configured the single-origin HTTPS entrypoint (`https://localhost:3000`, `TLSv1.2`/`TLSv1.3`, HTTP/2), automated self-signed certificate generation, path-based routing (`/api/*`) to all 9 backend services, and WebSocket `Upgrade` proxying for Socket.IO and FastAPI WebSockets.
-  - **Database Schema (`db/init.sql`)**: Designed and authored the complete PostgreSQL 15 relational schema (15 tables, custom `ENUM` types, foreign key cascade rules, composite unique constraints) as well as the synchronized Prisma schemas across services.
+  - **Docker & Containers (`docker-compose.yaml`, `Makefile`, `Dockerfiles`)**: Designed the multi-container distributed architecture across the isolated `trans` bridge network, per-service `.env` isolation, persistent volumes, and automated RSA keypair generation (`tools/keys.sh`).
+  - **Nginx TLS Reverse Proxy (`tools/nginx/nginx.conf`, `tools/nginx/dockerfile`)**: Configured the single-origin HTTPS entrypoint (`https://localhost:3000`, `TLSv1.2`/`TLSv1.3`)
+  - **Database Schema (`db/init.sql`)**: Designed and authored the complete PostgreSQL 15 relational schema (15 tables, custom `ENUM` types, foreign key cascade rules, composite unique constraints).
 - **Services & Backend Components**:
   - **Dashboard Service (`services/dashboard`)**: Designed and implemented the NestJS pharmacist backend, including overview stats, inventory management (`listed_products` CRUD, stock quantity updates), bulk CSV & Excel stock import/export (`fast-csv`, `exceljs`), standard weekday working hours configuration (`pharmacy_standard_hours`), and guard duty shift scheduling (`pharmacy_guards`).
   - **GDPR Endpoints (`services/admin`)**: Implemented the GDPR personal data PDF export and scheduled account deletion endpoints, with email confirmation.
