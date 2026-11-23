@@ -30,6 +30,10 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
     const loadingRef = useRef<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const loadingFirstTimeRef = useRef<Map<string, boolean>>(new Map());
+    const initialHistoryReadyRef = useRef<Set<string>>(new Set());
+    const previousConversationIdRef = useRef(conversation.id);
+    const initialScrollDoneRef = useRef(false);
+    const [initialHistoryVersion, setInitialHistoryVersion] = useState(0);
     const isScrollRef = useRef<boolean>(false);
     const paginationAnchorRef = useRef<{ messageId: string; offsetTop: number } | null>(null);
     const [paginationMarker, setPaginationMarker] = useState<string | null>(null);
@@ -58,6 +62,37 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             paginationAnchorRef.current = null;
         }
     }, [messages]);
+
+    useLayoutEffect(() => {
+        const messageList = messageListRef.current;
+        if (previousConversationIdRef.current !== conversation.id) {
+            previousConversationIdRef.current = conversation.id;
+            initialScrollDoneRef.current = false;
+        }
+        if (!messageList || !initialHistoryReadyRef.current.has(conversation.id) ||
+            initialScrollDoneRef.current) {
+            return;
+        }
+
+        const conversationMessages = messages.get(conversation.id) || [];
+        const firstPendingMessage = conversationMessages.find(
+            message => message.isPending
+        );
+        if (firstPendingMessage) {
+            const pendingElement = messageList.querySelector(
+                `[data-message-id="${firstPendingMessage.id}"]`
+            ) as HTMLDivElement | null;
+            if (pendingElement) {
+                messageList.scrollTop += pendingElement.getBoundingClientRect().top -
+                    messageList.getBoundingClientRect().top;
+            } else {
+                messageList.scrollTop = messageList.scrollHeight;
+            }
+        } else {
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+        initialScrollDoneRef.current = true;
+    }, [conversation.id, initialHistoryVersion, messages]);
 
     useEffect(() => {
         const messageList = messageListRef.current;
@@ -148,10 +183,15 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
 
     useEffect(() => {
         const is_scroll = (messageListRef.current && messageListRef.current.scrollHeight > messageListRef.current.clientHeight)
-        if (loadingFirstTimeRef.current.get(conversation.id) || is_scroll || conversation === null) {
+        if (loadingFirstTimeRef.current.get(conversation.id) || conversation === null) {
             return;
         }
         loadingFirstTimeRef.current.set(conversation.id, true);
+        if (is_scroll) {
+            initialHistoryReadyRef.current.add(conversation.id);
+            setInitialHistoryVersion(version => version + 1);
+            return;
+        }
         let limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 2.5) || 20 // 2.5 is min height of a message and 6rem in padding-y + 1rem in font-size
         limit -= messagessRef.current.get(conversation.id)?.length || 0;
         let cachedMessages: Message[] = [];
@@ -176,6 +216,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         .then(() =>{
             if (limit == 0)
             {
+                initialHistoryReadyRef.current.add(conversation.id);
+                setInitialHistoryVersion(version => version + 1);
                 setMessages(prevMessages => {
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
@@ -212,6 +254,8 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                     return ret;
                 });
+                initialHistoryReadyRef.current.add(conversation.id);
+                setInitialHistoryVersion(version => version + 1);
                 setMessages(prevMessages => {
                     const updatedMessages = new Map(prevMessages);
                     const currentMessages = updatedMessages.get(conversation.id) || [];
@@ -221,26 +265,31 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 });
             })
             .catch(error => {
+                initialHistoryReadyRef.current.add(conversation.id);
+                setInitialHistoryVersion(version => version + 1);
                 set_toast("Failed to fetch previous messages", 0);
             });
         });
     }, [conversation]);
 
-    useEffect(() => {
-        messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight});
-    }, [messageListRef.current]);
+    const conversationMessages = messages.get(conversation.id) || [];
+    const pendingBoundaryId = conversationMessages.find(message => message.isPending)?.id;
 
     return(
         <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto bg-[#f8f9fb] p-4">
         {
             (isLoading) ? (<div className="flex justify-center items-center h-fit"><LoaderCircle className="animate-spin" size={24} /></div>) : (<></>)
         }
-        {messages.get(conversation.id)?.map((message, index) => {
+        {conversationMessages.map((message, index) => {
             const isPaginationMarker = paginationMarker === message.id;
+            const isPendingMarker = pendingBoundaryId === message.id;
             return (
                 <div key={`${message.id || 'unknown'}-${index}-wrapper`} data-message-id={message.id}>
-                    {isPaginationMarker && (
-                        <div className="my-3 flex items-center gap-3" aria-label="Previously loaded messages">
+                    {(isPaginationMarker || isPendingMarker) && (
+                        <div
+                            className="my-3 flex items-center gap-3"
+                            aria-label={isPendingMarker ? "Pending messages start here" : "Previously loaded messages"}
+                        >
                             <div className="h-px flex-1 bg-slate-300" />
                         </div>
                     )}

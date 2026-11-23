@@ -9,7 +9,7 @@ import { set_toast } from "@/utils/toast";
 import type { ChatUser } from "../page";
 import { Link } from "react-aria-components";
 export class Message {
-  constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false, public title: string | null = null) {}
+  constructor(public id: string, public type: string, public conv_id: string, public content: string, public senderId: string, public receiverId: string, public timestamp: string, public error: boolean = false, public date: Date, public is_read: boolean = false, public title: string | null = null, public isPending: boolean = false) {}
 }
 
 export class Uploads {
