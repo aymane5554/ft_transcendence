@@ -42,7 +42,6 @@ class Role(str, enum.Enum):
 class Status(str, enum.Enum):
     PENDING = 'pending'
     ACCEPTED = 'accepted'
-    REJECTED = 'rejected'
 
 
 class BlacklistedTokens(Base):
@@ -192,8 +191,6 @@ class Pharmacies(Base):
         ForeignKeyConstraint(['ph_avatar_id'], ['files.id'], ondelete='SET NULL', name='pharmacies_ph_avatar_id_fkey'),
         ForeignKeyConstraint(['user_id'], ['users.user_id'], ondelete='CASCADE', name='pharmacies_user_id_fkey'),
         PrimaryKeyConstraint('ph_id', name='pharmacies_pkey'),
-        UniqueConstraint('inpe', name='pharmacies_inpe_key'),
-        UniqueConstraint('rc', name='pharmacies_rc_key'),
         UniqueConstraint('user_id', name='pharmacies_user_id_key')
     )
 
@@ -201,9 +198,6 @@ class Pharmacies(Base):
     name: Mapped[str] = mapped_column(String, nullable=False)
     phone: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[Status] = mapped_column(Enum(Status, values_callable=lambda cls: [member.value for member in cls], name='status'), nullable=False, server_default=text("'pending'::status"))
-    inpe: Mapped[Optional[str]] = mapped_column(String)
-    rc: Mapped[Optional[str]] = mapped_column(String)
-    patente: Mapped[Optional[str]] = mapped_column(String)
     user_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
     longitude: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(9, 6))
     latitude: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(9, 6))

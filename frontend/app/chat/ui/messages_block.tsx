@@ -103,6 +103,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 loadingRef.current = true;
                 setIsLoading(true);
 
+                try {
                 let cachedMessages: Message[] = [];
                 let limit = 20;
 
@@ -124,7 +125,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                 cachedMessages = await getConvPrevMessages(conversation.id, lastMessageTimestamp, limit, dbRef.current as IDBPDatabase<ChatDB>);
                 limit -= cachedMessages.length;
 
-                if (limit == 0)
+                if (limit <= 0)
                 {
                     setMessages(prevMessages => {
                         const updatedMessages = new Map(prevMessages);
@@ -135,8 +136,6 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                     });
                     markPaginationBoundary(cachedMessages[0]?.id);
                     isScrollRef.current = true;
-                    loadingRef.current = false;
-                    setIsLoading(false);
                     return ;
                 }
                 if (cachedMessages.length > 0)
@@ -168,10 +167,12 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         setPaginationMarker(null);
                     }
                     isScrollRef.current = true;
-                    loadingRef.current = false;
-                    setIsLoading(false);
                 } else {
                     set_toast("Failed to fetch previous messages", 0);
+                }
+                } catch {
+                    set_toast("Failed to fetch previous messages", 0);
+                } finally {
                     loadingRef.current = false;
                     setIsLoading(false);
                 }
@@ -194,6 +195,11 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         }
         let limit = Math.round((messageListRef!.current!.clientHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize))) / 2.5) || 20 // 2.5 is min height of a message and 6rem in padding-y + 1rem in font-size
         limit -= messagessRef.current.get(conversation.id)?.length || 0;
+        if (limit <= 0) {
+            initialHistoryReadyRef.current.add(conversation.id);
+            setInitialHistoryVersion(version => version + 1);
+            return;
+        }
         let cachedMessages: Message[] = [];
 
         async function fetchCachedMessages() {
@@ -214,7 +220,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
         }
         fetchCachedMessages()
         .then(() =>{
-            if (limit == 0)
+            if (limit <= 0)
             {
                 initialHistoryReadyRef.current.add(conversation.id);
                 setInitialHistoryVersion(version => version + 1);

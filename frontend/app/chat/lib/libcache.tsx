@@ -10,8 +10,8 @@ export interface ChatDB extends DBSchema {
     key: string;              // matches Message.id
     value: Message;
     indexes: {
-      byTimestamp: number;
-      byConversation: [string, number]; // [conv_id, timestamp]
+      byTimestamp: string;
+      byConversation: [string, string]; // [conv_id, timestamp]
     };
   };
 }
@@ -63,8 +63,8 @@ export const getConvPrevMessages = async (conv_id: string, last_message_timestam
   if (!db) return [];
   try {
     const range = IDBKeyRange.bound(
-      [conv_id, -Infinity],
-      [conv_id, Infinity]
+      [conv_id, ""],
+      [conv_id, "\uffff"]
     );
 
     const messages = await db.getAllFromIndex('messages', 'byConversation', range);
@@ -104,8 +104,8 @@ export const getAllMessages = async (db: IDBPDatabase<ChatDB>) => {
 
 export const getMessagesByConversation = async (conv_id: string, db: IDBPDatabase<ChatDB>) => {
   const range = IDBKeyRange.bound(
-    [conv_id, -Infinity],
-    [conv_id, Infinity]
+    [conv_id, ""],
+    [conv_id, "\uffff"]
   );
   return await db.getAllFromIndex('messages', 'byConversation', range);
 };
