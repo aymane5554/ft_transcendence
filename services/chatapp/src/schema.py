@@ -46,7 +46,6 @@ class MessageResponse(BaseModel):
 class Type(str, enum.Enum):
     text = "chat"
     image = "image"
-    audio = "audio"
     application = "application"
     read = "read"
     delete_message = "delete_message"

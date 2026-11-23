@@ -150,7 +150,7 @@ export default function Home() {
           set_toast("Received an invalid chat response", 0);
           return;
         }
-      if (data.type === 'chat' || data.type === 'image' || data.type === 'audio' || data.type === 'application') {
+      if (data.type === 'chat' || data.type === 'image' || data.type === 'application') {
         let is_new = true;
         if (messagessRef.current.has(data.conv_id)) {
           is_new = false;
