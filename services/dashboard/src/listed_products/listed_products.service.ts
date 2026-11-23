@@ -424,26 +424,7 @@ export class ListedProductsService {
     }
 
     async unlistProduct(id: string, ph_id: string) : Promise<{}>
-    {
-        const lp_check = await this.prisma.listed_products.findUnique({
-            where: { id: id, ph_id: ph_id },
-            select: {
-                products: {
-                    select: {
-                        name: true
-                    }
-                },
-                pharmacies: {
-                    select: {
-                        name: true
-                    }
-                }
-            }
-        });
-
-        if (!lp_check)
-            throw new NotFoundException("The Product Is Not Listed");
-        
+    {   
         await this.prisma.listed_products.delete({
             where: {
                 id: id,
