@@ -109,7 +109,7 @@ async def _authenticate_redis(token: str) -> dict:
         user_uuid = parse_uuid(user_id)
         if await redis_client.exists(f"blacklist:{token}"):
             raise ValueError("Token has been revoked")
-        role_change_at = await redis_client.get(f"role_change:{user_uuid}")
+        role_change_at = await redis_client.get(f"change_role:{user_uuid}")
         if role_change_at:
             role_change_at = datetime.fromisoformat(role_change_at.replace("Z", "+00:00"))
             role_change_at = int(role_change_at.timestamp())
@@ -148,6 +148,14 @@ async def _authenticate(token: str) -> dict:
             database_user = await db.get(Users, user_uuid)
             if not database_user:
                 raise ValueError("Token is no longer valid")
+            change_role_at = database_user.change_role
+            if change_role_at is not None:
+                if change_role_at.tzinfo is None:
+                    change_role_at = change_role_at.replace(tzinfo=timezone.utc)
+                if int(change_role_at.timestamp()) > iat:
+                    ttl = expiration - int(datetime.now(timezone.utc).timestamp())
+                    await blacklist_token(token, ttl, expiration)
+                    raise ValueError("Invalid token role")
             database_role = getattr(database_user.role, "value", database_user.role)
             if str(database_role) != role:
                 ttl = expiration - int(datetime.now(timezone.utc).timestamp())

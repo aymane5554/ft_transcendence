@@ -178,7 +178,7 @@ export class AdminUsersService {
                 await this.avatars.deletePharmacyAvatar(avatarId, access_token);
 
             try {
-                await this.redis.set(`change_role:${dto.id}`, now.toISOString(), 'EX', 60 * 60 * 24);
+                await this.redis.set(`change_role:${dto.id.toLowerCase()}`, now.toISOString(), 'EX', 60 * 60 * 24);
             } catch (err: any) {
                 console.log('[changed role date update in redis]: ', err.message);
             }
