@@ -16,6 +16,7 @@ import { UserJWTGuard } from '../guards/user.jwt.guard'
 import { UserDecorator } from '../decoratores/user.decorator';
 import type { RequestUserInterface } from '../interfaces/interfaces';
 import { TokenDecorator } from '../decoratores/token.decorator';
+import { ExportAnalyticsDto } from '../dto/analytics.dto'
 
 @Controller('admin')
 export class AdminController {
@@ -164,8 +165,8 @@ export class AdminController {
 
     @Get('/analytics/export')
     @UseGuards(AdminJWTGuard)
-    export_analytics()
+    export_analytics(@Query() dto: ExportAnalyticsDto)
     {
-        return this.analyticsService.exportanaliticstocsv();
+        return this.analyticsService.exportanaliticstocsv(dto);
     }
 }

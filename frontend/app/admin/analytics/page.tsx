@@ -76,10 +76,23 @@ export default function AnalyticsDashboard() {
 
     async function export_csv() {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export`, { credentials: 'include'});
+            const filters: Record<string, string> = {
+                productsStartDate, productsEndDate, productsVerified: String(productsVerified), productsInStock: String(productsInStock),
+                usersRolesStartDate, usersRolesEndDate, usersRolesActive: String(usersRolesActive),
+                regionsStartDate, regionsEndDate, regionsStatus,
+                citiesStartDate, citiesEndDate, citiesStatus, citiesRegion
+            }
+            const params = new URLSearchParams()
+            for (const [key, value] of Object.entries(filters)) {
+                if (value)
+                    params.set(key, value)
+            }
+            const res = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/analytics/export?${params}`, { credentials: 'include'});
 
             if (!res.ok) {
-                set_toast("Failed to Export Data", 0);
+                const json = await res.json().catch(() => null)
+                const message = Array.isArray(json?.message) ? json.message[0] : json?.message
+                set_toast(message ?? "Failed to Export Data", 0);
                 return ;
             }
            
