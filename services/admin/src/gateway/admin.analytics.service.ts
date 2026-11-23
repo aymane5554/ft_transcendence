@@ -3,6 +3,7 @@ import { WsException } from '@nestjs/websockets'
 import { PrismaService } from '../prisma/prisma.service'
 import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, ExportAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from '../dto/analytics.dto'
 import * as csv from 'fast-csv'
+import { AnalyticsFiltersInterface } from '../interfaces/interfaces'
 
 
 @Injectable()
@@ -221,7 +222,12 @@ export class AdminAnalyticsService {
         }
     }
 
-    async getAnalyticsService() {
+    async getAnalyticsService({
+        usersFilter = { active: true },
+        productsFilter = { inStock: true, verified: true },
+        regionsFilter = { status: 'accepted' },
+        citiesFilter = { status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' }
+    }: AnalyticsFiltersInterface = {}) {
         try {
             const now = new Date()
             const thisMonth = new Date(now.getFullYear(), now.getMonth())
@@ -232,11 +238,11 @@ export class AdminAnalyticsService {
                 totalAcceptedPharmacies: await this.prisma.pharmacies.count({ where: { status: 'accepted' } }),
                 totalPendingPharmacies: await this.prisma.pharmacies.count({ where: { status: 'pending' } }),
             }
-            const usersRolesStats = await this.getUsersAnalyticsService({ active: true })
-            const { listedProductsStats } = await this.getDateRangeStockAnalyticsService({ inStock: true, verified: true })
-            const { regions } = await this.getRegionsAnalyticsService({ status: 'accepted' })
-            const { cities } = await this.getCitiesAnalyticsService({ status: 'accepted', region: 'Tanger-Tetouan-Al Hoceima' })
-    
+            const usersRolesStats = await this.getUsersAnalyticsService(usersFilter)
+            const { listedProductsStats } = await this.getDateRangeStockAnalyticsService(productsFilter)
+            const { regions } = await this.getRegionsAnalyticsService(regionsFilter)
+            const { cities } = await this.getCitiesAnalyticsService(citiesFilter)
+
             return {
                 generalStats,
                 usersRolesStats,

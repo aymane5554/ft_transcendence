@@ -1,4 +1,5 @@
 import { role } from "@prisma/client"
+import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from "../dto/analytics.dto"
 
 export interface PayloadInterface {
     user_id : string,
@@ -78,4 +79,11 @@ export interface ProductsFiltersInterface {
 
 export interface AdminsFiltersInterface {
     role?: 'admin' | 'superadmin' | { in: Array<'admin' | 'superadmin'> }
+}
+
+export interface AnalyticsFiltersInterface {
+    usersFilter?: UsersAnalyticsDto,
+    productsFilter?: DateRangeStockAnalyticsDto,
+    regionsFilter?: RegionAnalyticsDto,
+    citiesFilter?: CitiesAnalyticsDto
 }

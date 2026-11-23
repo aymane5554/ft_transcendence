@@ -125,28 +125,10 @@ export default function AnalyticsDashboard() {
 
     function onStats(data: FullStatsInterface) {
         setStats(data)
-
         setProductsStats(data.listedProductsStats)
-        setProductsStartDate('')
-        setProductsEndDate('')
-        setProductsVerified(true)
-        setProductsInStock(true)
-
         setUsersStats(data.usersRolesStats)
-        setUsersRolesStartDate('')
-        setUsersRolesEndDate('')
-        setUsersRolesActive(true)
-
         setRegionsStats(data.regions)
-        setRegionsStatus('accepted')
-        setRegionsStartDate('')
-        setRegionsEndDate('')
-        
         setCitiesStats(data.cities)
-        setCitiesStatus('accepted')
-        setCitiesStartDate('')
-        setCitiesEndDate('')
-        setCitiesRegion('Tanger-Tetouan-Al Hoceima')
     }
 
     function getStats() {

@@ -1,4 +1,4 @@
-import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, OnGatewayConnection, WsException, OnGatewayInit } from '@nestjs/websockets'
+import { WebSocketGateway, WebSocketServer, SubscribeMessage, MessageBody, ConnectedSocket, OnGatewayConnection, WsException, OnGatewayInit } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
 import { AdminAnalyticsService } from './admin.analytics.service'
 import { UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
@@ -38,38 +38,49 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
     }
 
     async sendAnalytics() {
-        const data = await this.analyticsService.getAnalyticsService()
-        this.server.to('admins').emit('data', data)
+        const sockets = await this.server.in('admins').fetchSockets()
+        for (const socket of sockets) {
+            const data = await this.analyticsService.getAnalyticsService(socket.data)
+            socket.emit('data', data)
+        }
         return { message: 'Analytics notified' }
     }
 
     @SubscribeMessage('analytics')
     @UseGuards(WebsocketGuard)
-    async getAnalytics() {
-        return await this.analyticsService.getAnalyticsService()
+    async getAnalytics(@ConnectedSocket() client: Socket) {
+        return await this.analyticsService.getAnalyticsService(client.data)
     }
 
     @SubscribeMessage('period-stock-analytics')
     @UseGuards(WebsocketGuard)
-    async getPeriodStockAnalytics(@MessageBody() dto: DateRangeStockAnalyticsDto) {
-        return await this.analyticsService.getDateRangeStockAnalyticsService(dto)
+    async getPeriodStockAnalytics(@MessageBody() dto: DateRangeStockAnalyticsDto, @ConnectedSocket() client: Socket) {
+        const result = await this.analyticsService.getDateRangeStockAnalyticsService(dto)
+        client.data.productsFilter = dto
+        return result
     }
 
     @SubscribeMessage('users-analytics')
     @UseGuards(WebsocketGuard)
-    async getUsersAnalytics(@MessageBody() dto: UsersAnalyticsDto) {
-        return await this.analyticsService.getUsersAnalyticsService(dto)
+    async getUsersAnalytics(@MessageBody() dto: UsersAnalyticsDto, @ConnectedSocket() client: Socket) {
+        const result = await this.analyticsService.getUsersAnalyticsService(dto)
+        client.data.usersFilter = dto
+        return result
     }
 
     @SubscribeMessage('regions-analytics')
     @UseGuards(WebsocketGuard)
-    async getRegionsAnalytics(@MessageBody() dto: RegionAnalyticsDto) {
-        return await this.analyticsService.getRegionsAnalyticsService(dto)
+    async getRegionsAnalytics(@MessageBody() dto: RegionAnalyticsDto, @ConnectedSocket() client: Socket) {
+        const result = await this.analyticsService.getRegionsAnalyticsService(dto)
+        client.data.regionsFilter = dto
+        return result
     }
 
     @SubscribeMessage('cities-analytics')
     @UseGuards(WebsocketGuard)
-    async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto) {
-        return await this.analyticsService.getCitiesAnalyticsService(dto)
+    async getCitiesAnalytics(@MessageBody() dto: CitiesAnalyticsDto, @ConnectedSocket() client: Socket) {
+        const result = await this.analyticsService.getCitiesAnalyticsService(dto)
+        client.data.citiesFilter = dto
+        return result
     }
 }
