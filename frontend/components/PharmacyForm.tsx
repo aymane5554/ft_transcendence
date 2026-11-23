@@ -27,6 +27,7 @@ const pharmacySchema = z.object({
         .string()
         .trim()
         .min(1, "Pharmacy name is required")
+        .max(50, "Pharmacy name is too long")
         .regex(/^\p{L}+(?:[ -]\p{L}+)*$/u, "Invalid name"),
     phone: z
         .string()
@@ -39,6 +40,7 @@ const pharmacySchema = z.object({
         .string()
         .trim()
         .min(1, "Google map link is required")
+        .max(2048, "Google Maps link is too long")
         .refine(isGoogleMapsLink, "Please enter a valid Google Maps link"),
 });
 
