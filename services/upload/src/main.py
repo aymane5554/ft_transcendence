@@ -130,7 +130,7 @@ async def delete_file(id: str, user: dict = Depends(login_required),
     path = file_path(file.file_type, file.id, file.extension)
     size = file.file_size
     await db.delete(file)
-    await adjust_storage(db, user_uuid, -size)
+    await adjust_storage(db, file.sender_id, -size)
     await db.commit()
     try:
         await aiofiles.os.unlink(path)

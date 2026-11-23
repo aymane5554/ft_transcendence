@@ -198,7 +198,7 @@ export default function Home() {
             });
           })
         }
-        if (convRef.current && convRef.current.id === data.conv_id) {
+        if (convRef.current && convRef.current.id === data.conv_id && data.sender_id !== user.user_id) {
           socketRef.current?.send(JSON.stringify({
             type: 'read',
             content: '',
@@ -209,6 +209,7 @@ export default function Home() {
           newMessage.is_read = true;
           newMessage.title = data.title ?? null;
           addMessage(newMessage, dbRef.current);
+          set_toast("new message received", 1);
         }
         updateConversationOrder(conversations, setConversations, newMessage);
       } else if (data.type === 'delete_ack') {
