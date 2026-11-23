@@ -381,6 +381,11 @@ export class AuthService implements OnModuleInit {
             if (!temporary_user.last_name)
                 dto.last_name = dto.last_name!.trim()
             dto.phone_number = dto.phone_number.trim()
+            const cities = moroccoRegions.get(dto.region)
+            if (!cities)
+                throw new BadRequestException('Invalid region')
+            if (!cities.includes(dto.city))
+                throw new BadRequestException('Invalid city')
             const user = await this.prisma.users.create({
                 data: {
                     first_name: temporary_user.first_name,

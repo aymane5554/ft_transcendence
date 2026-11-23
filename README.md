@@ -198,7 +198,7 @@ erDiagram
         VARCHAR city
         VARCHAR region
         UUID avatar_id FK
-        user_role role "client | pharmacy | admin | superadmin"
+        Role role "client | pharmacy | admin | superadmin"
         BOOLEAN enable_2fa
         VARCHAR password
         TIMESTAMPTZ created_at
@@ -214,7 +214,7 @@ erDiagram
         NUMERIC latitude
         VARCHAR region
         VARCHAR city
-        pharmacy_status status "accepted | pending"
+        Status status "accepted | pending"
         TIMESTAMPTZ created_at
     }
 

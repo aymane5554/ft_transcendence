@@ -79,7 +79,7 @@ export default function ProductsDashboard() {
                 params.append('verify', verify)
             if (isReimbursable !== 'None')
                 params.append('isReimbursable', isReimbursable)
-            if (ppmStartPrice > ppmEndPrice) {
+            if (ppmStartPrice && ppmEndPrice && Number(ppmStartPrice) > Number(ppmEndPrice)) {
                 set_toast("Ppm end price can\'t be less ppm start price", 0)
                 return
             }

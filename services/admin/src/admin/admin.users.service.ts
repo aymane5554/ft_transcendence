@@ -57,6 +57,7 @@ export class AdminUsersService {
             }
             else if (dto.endDate) {
                 const endDate = new Date(dto.endDate)
+                endDate.setHours(23, 59, 59, 999)
                 whereFilters.created_at = { lte: endDate }
             }
             const [totalUsers, users] = await this.prisma.$transaction([
@@ -121,6 +122,8 @@ export class AdminUsersService {
             if (!user)
                 throw new NotFoundException('User not found')
             if (user.role === 'admin' && requestUser.role !== 'superadmin')
+                throw new ForbiddenException('This action is forbidden')
+            if ((user.role === 'admin' || user.role === 'superadmin') && requestUser.role !== 'superadmin')
                 throw new ForbiddenException('This action is forbidden')
             await this.prisma.users.update({
                 where: { user_id },
