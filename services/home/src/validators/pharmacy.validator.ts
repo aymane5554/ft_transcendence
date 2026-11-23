@@ -20,11 +20,11 @@ const text = (required: string) => z.string({ message: required }).trim().min(1,
 
 export const pharmacySchema = z
   .object({
-    name: text("Pharmacy name is required").regex(/^\p{L}+(?:[ -]\p{L}+)*$/u, "Invalid name"),
+    name: text("Pharmacy name is required").max(100, "Pharmacy name is too long").regex(/^\p{L}+(?:[ -]\p{L}+)*$/u, "Invalid name"),
     phone: text("Phone number is required").regex(/^\d{10}$/, "invalid phone number"),
     city: text("City is required"),
     region: text("Region is required"),
-    link: text("Google map link is required").refine(isGoogleMapsLink, "Please enter a valid Google Maps link"),
+    link: text("Google map link is required").max(2048, "Google Maps link is too long").refine(isGoogleMapsLink, "Please enter a valid Google Maps link"),
     avatar_id: z.string().optional().catch(undefined),
   })
   .refine(({city, region}) => moroccoRegions.get(region)?.includes(city), {
