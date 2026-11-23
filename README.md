@@ -20,7 +20,7 @@ The goal of **PharmInfo** is to provide a centralized, secure, and real-time web
 - **Real-Time Stock Alerts & Notifications**: Users can watch out-of-stock medications at specific pharmacies and receive instant Socket.IO notifications as soon as the pharmacist restocks them.
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with stock overview metrics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
-- **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics with per-chart date ranges and filters, and export analytics data to CSV. Superadministrators can also create and remove administrator accounts.
+- **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, schedule or cancel account deletions, monitor real-time platform analytics with per-chart date ranges and filters, and export analytics data to CSV. Superadministrators can also create and remove administrator accounts.
 - **Search**: Users can search for listed products, filter by region, city, in-stock, and verified status, and sort by price.
 - **GDPR Compliance**: Self-service personal data export and account deletion.
 
@@ -137,7 +137,7 @@ The backend is split into **9 specialized services** running on an isolated Dock
 | Service | Directory | Framework / Runtime | Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Auth Service** | `services/auth` | NestJS (TypeScript) | Registration, login, Google OAuth 2.0, 2FA (email OTP), password reset, startup superadmin seeding, RS256 JWT issuance, and blacklisting with Redis caching. |
-| **Admin Service** | `services/admin` | NestJS (TypeScript) | Pharmacy verification (`accepted`/`pending`, deleting rejected requests), medication catalog CRUD & startup CNOPS CSV seeding, admin/user management, platform analytics, Socket.IO real-time updates, and GDPR data export / account deletion requests. |
+| **Admin Service** | `services/admin` | NestJS (TypeScript) | Pharmacy verification (`accepted`/`pending`, deleting rejected requests), medication catalog management (add, verify, reject, delete) & startup CNOPS CSV seeding, admin/user management, platform analytics, Socket.IO real-time updates, and GDPR data export / account deletion requests. |
 | **Dashboard Service** | `services/dashboard` | NestJS (TypeScript) | Pharmacist portal: overview summary, inventory listing/unlisting, stock quantity management, bulk CSV/Excel import & export (`exceljs`, `fast-csv`), working hours & guard schedule management, and today's working/guard hours. |
 | **Home Service** | `services/home` | Express (TypeScript) | Public landing page stats and pharmacy submission form for pharmacy users. |
 | **Search Service** | `services/search` | Express (TypeScript) | Search for listed medications by name or category with city, region, verified, and in-stock filters, price sorting, and pagination. |
@@ -446,7 +446,7 @@ erDiagram
 
 4. **Two-Factor Authentication — 2FA (1 pt)**:
    - *Justification*: Protects sensitive administrative and user accounts with a second verification factor upon login.
-   - *Implementation*: Implemented in `services/auth` using time-limited 6-digit OTP codes delivered via SMTP (`nodemailer`), mandatory for `admin`/`superadmin` accounts and configurable for standard users.
+   - *Implementation*: Implemented in `services/auth` using 6-digit OTP codes and a 5-minute 2FA session JWT (token_2fa) delivered via SMTP (`nodemailer`), mandatory for `admin`/`superadmin` accounts and configurable for standard users.
 
 5. **GDPR Compliance (1 pt)**:
    - *Justification*: Ensures users retain full ownership and control over their personal data in compliance with privacy regulations.
@@ -510,13 +510,13 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 ### 2. `tibarike`
 - **Services & Backend Components**:
   - **Auth Service (`services/auth`)**: Architected and implemented the NestJS authentication service, including user & pharmacy registration, Google OAuth onboarding (`temporary_users`), login, startup superadmin initialization, RS256 asymmetric JWT signing (`access_token`, `onboarding_token`, and `token_2fa` in `HttpOnly` cookies), logout blacklisting (`blacklisted_tokens`) in database and Redis caching, **Google OAuth 2.0** (`passport-google-oauth20`), **Two-Factor Authentication (2FA)** via 6-digit email OTP, and password recovery flows via SMTP (`nodemailer`).
-  - **Admin Service (`services/admin`)**: Built the NestJS administrative service, including pharmacy registration verification (with email notifications), national medication catalog CRUD & verification, user/admin role management (`admin` vs. `superadmin` guards), platform-wide analytics, CSV analytics export, and real-time **Socket.IO** admin event broadcasting.
+  - **Admin Service (`services/admin`)**: Built the NestJS administrative service, including pharmacy registration verification (with email notifications), national medication catalog CRUD & verification, user/admin role management (`admin` vs. `superadmin` guards), platform-wide analytics, and real-time **Socket.IO** admin event broadcasting.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Auth Frontend (`app/(auth)/*`, `app/login-admin/*`)**: Built the login, client/pharmacy signup, Google OAuth onboarding, a reusable custom component for 2FA OTP code entry, forgot/reset password pages, and the Next.js route-protection proxy middleware (`frontend/proxy.ts`).
+  - **Auth Frontend (`app/(auth)/*`, `app/login-admin/*`)**: Built the login, client/pharmacy signup, Google OAuth onboarding, 2FA OTP verification pages (/login/2fa and /login-admin/2fa), forgot/reset password pages, and the Next.js route-protection proxy middleware (`frontend/proxy.ts`).
   - **Admin Portal Frontend (`app/admin/*`)**: Built the administrative dashboard UI, including live KPI cards, regional and stock distribution charts (`recharts`), pharmacy moderation queues, medication catalog management modals, and user/admin management tables.
 - **Challenges Faced & How They Were Overcome**:
   - *Stateless Authentication with Token Revocation*: Sharing authentication state across 9 polyglot services (NestJS, Express, and Python FastAPI) without querying the `auth` container on every request was solved by using **RS256 asymmetric RSA keys**—`auth` signs JWTs with `private-key.pem` while all other services independently verify signatures using `public-key.pem`, paired with Redis/DB `blacklisted_tokens` and `change_role` checks for revoked sessions.
-  - *Google OAuth & Pharmacy Onboarding*: Because Google OAuth only provides basic profile fields, a `temporary_users` staging table and onboarding token flow were introduced to seamlessly bridge OAuth sign-in with role-specific registration.
+  - *Google OAuth User Onboarding*: Because Google OAuth only provides basic profile fields, a `temporary_users` staging table and onboarding token flow were introduced to seamlessly bridge OAuth sign-in with role-specific registration.
 
 ---
 
