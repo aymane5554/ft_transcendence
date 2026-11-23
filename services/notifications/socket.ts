@@ -1,18 +1,9 @@
 import { Server } from "socket.io";
-import jwt from "jsonwebtoken";
 import { parseCookie } from "cookie";
 import { Server as httpServer } from "http";
-import fs from "fs";
-import prisma from "./prisma";
-import { redisClient } from "./redis";
+import { validate_token } from "./middleware/ValidateToken";
 
 let io: Server | null = null;
-
-interface payloadtype extends jwt.JwtPayload {
-  user_id: string;
-  purpose: string;
-  role: string;
-}
 
 export function initSocket(s: httpServer) {
   io = new Server(s, {
@@ -27,34 +18,18 @@ export function initSocket(s: httpServer) {
     if (!token) {
       return next(new Error("Unauthorized"));
     }
-
     try {
-      const redis_check = await redisClient.exists(`blacklist:${token}`);
-      if (redis_check) return next(new Error("Invalid token"));
-    } catch {
-      const db_check = await prisma.blacklisted_tokens.findUnique({
-        where: { token },
-      });
-      if (db_check) return next(new Error("Invalid token"));
-    }
-
-    try {
-      const pubkey_path = process.env.PUBLIC_KEY_EXPRESS;
-      if (!pubkey_path) return next(new Error("public key not found"));
-      const pubkey = fs.readFileSync(pubkey_path, "utf-8");
-      const payload = jwt.verify(token, pubkey, {
-        algorithms: ["RS256"],
-      }) as payloadtype;
-
-      if (!payload.user_id || payload.purpose !== "access" || !payload.exp) {
-        return next(new Error("Invalid token"));
+      const result = await validate_token(token);
+      if (!result.ok) {
+        console.error("Socket auth rejected:", result.status, result.message);
+        return next(new Error("Unauthorized"));
       }
-
-      socket.data.user_id = payload.user_id;
-      socket.data.expiresAt = payload.exp;
+      socket.data.user_id = result.payload.user_id;
+      socket.data.role = result.payload.role;
+      socket.data.expiresAt = result.payload.exp;
       next();
-    } catch (error) {
-      console.error("Socket authentication failed:", error);
+    } catch (err) {
+      console.error("Socket authentication failed:", err);
       next(new Error("Unauthorized"));
     }
   });
