@@ -99,14 +99,10 @@ export default function PopUp({
 
     if (!values.city.trim()) {
       nextErrors.city = "city is required.";
-    } else if (!namePattern.test(values.city.trim())) {
-      nextErrors.city = "city must contain letters only.";
     }
 
     if (!values.region.trim()) {
       nextErrors.region = "region is required.";
-    } else if (!namePattern.test(values.region.trim())) {
-      nextErrors.region = "region must contain letters only.";
     }
 
     if (!values.phone.trim()) {
