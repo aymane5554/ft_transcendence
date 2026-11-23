@@ -30,9 +30,9 @@ export class AuthService implements OnModuleInit {
                 console.log('[CREDENTIALS NOT FOUND]')
                 return
             }
-            const exists = await this.prisma.users.findUnique({ where: { email } });
+            const exists = await this.prisma.users.findUnique({ where: { email } })
             if (exists)
-                return;
+                return
             await this.prisma.users.create({
                 data: {
                     email,
@@ -45,7 +45,7 @@ export class AuthService implements OnModuleInit {
                     role: 'superadmin',
                     enable_2fa: true
                 },
-            });
+            })
         } catch(error) {
             console.log("[CREATING SUPERADMIN ERROR]:", error)
         }

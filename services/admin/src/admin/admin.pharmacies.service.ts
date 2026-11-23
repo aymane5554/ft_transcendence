@@ -91,10 +91,15 @@ export class AdminPharmaciesService {
         }
     }
 
-    async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto) {
+    async acceptRejectPharmacyService(dto: acceptRejectPharmacyDto, access_token: string) {
         try {
             dto.message = dto.message?.trim()
+            const pharmacy = await this.prisma.pharmacies.findUnique({ where: { ph_id: dto.ph_id } })
+            if (!pharmacy)
+                throw new NotFoundException('Pharmacy not found')
             if (dto.status === 'rejected') {
+                if (pharmacy.ph_avatar_id)
+                    await this.avatars.deletePharmacyAvatar(pharmacy.ph_avatar_id, access_token)
                 await this.prisma.pharmacies.delete({ where: { ph_id: dto.ph_id } })
                 await this.mailer.sendRejectEmail(dto.email, dto.message)
 				await this.analyticsNotifier.notify()
@@ -106,8 +111,6 @@ export class AdminPharmaciesService {
             return { message: 'Pharmacy accepted' }
         } catch(error) {
             console.log('[REJECT ACCEPT PHARMACY ERROR]:', error)
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
-                throw new NotFoundException('pharmacy not found')
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')

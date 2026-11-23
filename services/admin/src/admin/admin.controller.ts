@@ -73,8 +73,8 @@ export class AdminController {
 
     @Patch('/accept-reject-pharmacy')
     @UseGuards(AdminJWTGuard)
-    acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto) {
-        return this.pharmaciesService.acceptRejectPharmacyService(dto)
+    acceptRejectPharmacy(@Body() dto: acceptRejectPharmacyDto, @TokenDecorator() access_token: string) {
+        return this.pharmaciesService.acceptRejectPharmacyService(dto, access_token)
     }
 
     @Delete('/delete-pharmacy')
