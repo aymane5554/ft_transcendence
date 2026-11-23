@@ -76,11 +76,14 @@ export default function AnalyticsDashboard() {
 
     async function export_csv() {
         try {
+            const toIso = (d: string) => d ? new Date(d).toISOString() : ''
             const filters: Record<string, string> = {
-                productsStartDate, productsEndDate, productsVerified: String(productsVerified), productsInStock: String(productsInStock),
-                usersRolesStartDate, usersRolesEndDate, usersRolesActive: String(usersRolesActive),
-                regionsStartDate, regionsEndDate, regionsStatus,
-                citiesStartDate, citiesEndDate, citiesStatus, citiesRegion
+                productsStartDate: toIso(productsStartDate), productsEndDate: toIso(productsEndDate),
+                productsVerified: String(productsVerified), productsInStock: String(productsInStock),
+                usersRolesStartDate: toIso(usersRolesStartDate), usersRolesEndDate: toIso(usersRolesEndDate),
+                usersRolesActive: String(usersRolesActive),
+                regionsStartDate: toIso(regionsStartDate), regionsEndDate: toIso(regionsEndDate), regionsStatus,
+                citiesStartDate: toIso(citiesStartDate), citiesEndDate: toIso(citiesEndDate), citiesStatus, citiesRegion
             }
             const params = new URLSearchParams()
             for (const [key, value] of Object.entries(filters)) {
