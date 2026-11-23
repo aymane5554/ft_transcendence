@@ -2,6 +2,7 @@ import { type Request, type Response } from "express";
 import { type AuthRequest } from "../middleware/AuthMiddleware";
 import { z, ZodError } from "zod";
 import prisma from "../prisma";
+import { moroccoRegions } from "../regions";
 
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const phonePattern = /^\d{10}$/;
@@ -38,7 +39,10 @@ export default async function updateUser(req: AuthRequest, res: Response) {
     ) {
       return res.status(400).json({ message: "invalid data" });
     }
-
+    const cites = moroccoRegions.get(result.region);
+    if (!cites) return res.status(400).json({ message: "invalid data" });
+    if (!cites.includes(result.city))
+      return res.status(400).json({ message: "invalid data" });
     const { first_name, last_name, phone, city, region } = result;
 
     const updated = await prisma.users.update({
