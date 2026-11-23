@@ -71,9 +71,6 @@ model messages {
 
 model pharmacies {
   ph_id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  inpe                    String?                   @unique @db.VarChar
-  rc                      String?                   @unique @db.VarChar
-  patente                 String?                   @db.VarChar
   name                    String                    @db.VarChar
   phone                   String                    @db.VarChar
   user_id                 String?                   @unique @db.Uuid
@@ -220,7 +217,6 @@ enum role {
 enum status {
   pending
   accepted
-  rejected
 }
 
 enum file_type {

@@ -2,6 +2,7 @@ import { type Response } from "express";
 import { type EnhancedRequest } from "../middleware/PharmacyMiddleware";
 import prisma from "../prisma";
 import z, { ZodError } from "zod";
+import { moroccoRegions } from "../regions";
 
 const namePattern = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const phonePattern = /^\d{10}$/;
@@ -37,6 +38,10 @@ export default async function updatePharmacy(
     ) {
       return res.status(400).json({ message: "invalid body data" });
     }
+    const cities = moroccoRegions.get(result.region);
+    if (!cities) return res.status(400).json({ message: "invalid body data" });
+    if (!cities.includes(result.city))
+      return res.status(400).json({ message: "invalid body data" });
     const { name, phone, city, region, latitude, longitude } = result;
     const updated = await prisma.pharmacies.update({
       where: { ph_id: p_id },

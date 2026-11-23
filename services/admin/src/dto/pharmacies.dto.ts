@@ -18,7 +18,7 @@ export class getPharmaciesParamsDto {
     @IsOptional()
     region?: string
 
-    @IsEnum(status, { message: 'Status must be pending, accepted, or rejected' })
+    @IsEnum(status, { message: 'Status must be pending, accepted' })
     @IsOptional()
     status?: status
 
@@ -35,9 +35,9 @@ export class getPharmaciesParamsDto {
 }
 
 export class acceptRejectPharmacyDto {
-    @IsEnum(status, { message: 'Status must be accepted, rejected, or pending' })
+    @IsIn(['accepted', 'rejected'], { message: 'Status must be accepted, rejected' })
     @IsNotEmpty({ message: 'Status must not be empty' })
-    status!: status
+    status!: 'accepted' | 'rejected'
 
     @IsUUID('4', { message: 'Ph_id must be a valid UUID' })
     @IsNotEmpty({ message: 'Ph_id must not be empty' })

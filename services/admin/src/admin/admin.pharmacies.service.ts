@@ -56,6 +56,7 @@ export class AdminPharmaciesService {
             }
             else if (dto.endDate) {
                 const endDate = new Date(dto.endDate)
+                endDate.setHours(23, 59, 59, 999)
                 whereFilters.created_at = { lte: endDate }
             }
             const [totalPharmacies, pharmacies] = await this.prisma.$transaction([
@@ -71,9 +72,6 @@ export class AdminPharmaciesService {
                         latitude: true,
                         status: true,
                         created_at: true,
-                        inpe: true,
-                        rc: true,
-                        patente: true,
                         ph_avatar_id: true,
                         users: { select: { first_name: true, last_name: true, email: true } }
                     },

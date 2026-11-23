@@ -79,6 +79,10 @@ export default function ProductsDashboard() {
                 params.append('verify', verify)
             if (isReimbursable !== 'None')
                 params.append('isReimbursable', isReimbursable)
+            if (ppmStartPrice && ppmEndPrice && Number(ppmStartPrice) > Number(ppmEndPrice)) {
+                set_toast("Ppm end price can\'t be less ppm start price", 0)
+                return
+            }
             if (ppmStartPrice)
                 params.append('ppmStartPrice', ppmStartPrice)
             if (ppmEndPrice)
@@ -120,11 +124,7 @@ export default function ProductsDashboard() {
                 setPpmEndPrice={setPpmEndPrice}
                 page={page}
                 setPage={setPage}
-                search={search}
-                setProducts={setProducts}
-                setTotalPages={setTotalPages}
-                setTableLoading={setTableLoading}
-                setPageLoading={setPageLoading}
+                fetchProducts={fetchProducts}
             />
             <AddProductModal
                 addProductOpen={addProductOpen}

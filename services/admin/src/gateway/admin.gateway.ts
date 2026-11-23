@@ -30,6 +30,8 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection {
     }
 
     handleConnection(client: Socket) {
+        if (!client.data.exp)
+            throw new WsException("Can't establish the connection")
         client.join('admins')
         const timer = setTimeout(() => client.disconnect(true), client.data.exp * 1000 - Date.now())
         client.on('disconnect', () => clearTimeout(timer))

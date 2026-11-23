@@ -61,11 +61,17 @@ export default function ProductsFilterGraphModal({
         getPeriodStockInStock: boolean
     ) {
         try {
+            setFiltersLoading(true)
+            if (getPeriodStockStartDate && getPeriodStockEndDate) {
+                if (new Date(getPeriodStockStartDate) > new Date(getPeriodStockEndDate)) {
+                    set_toast("The end date can't be before the start date", 0)
+                    return
+                }
+            }
             if (getPeriodStockStartDate && !validateDate(getPeriodStockStartDate, 'Start date'))
                 return
             if (getPeriodStockEndDate && !validateDate(getPeriodStockEndDate, 'End date'))
                 return
-            setFiltersLoading(true)
             socket.emit('period-stock-analytics', {
                 inStock: getPeriodStockInStock,
                 verified: getPeriodStockVerified,
@@ -73,11 +79,11 @@ export default function ProductsFilterGraphModal({
                 ...(getPeriodStockEndDate ? { endDate: new Date(getPeriodStockEndDate).toISOString() } : {})
             }, (data: ListedProductsStats) => {
                 setProductsStats(data.listedProductsStats)
-                setFiltersLoading(false)
                 setProductsFilterOpen(false)
             })
         } catch {
             set_toast('Something went wrong', 0)
+        } finally {
             setFiltersLoading(false)
         }
     }

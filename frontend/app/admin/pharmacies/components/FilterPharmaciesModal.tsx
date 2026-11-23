@@ -22,9 +22,6 @@ export interface PharmaciesInterface {
     phone: string,
     longitude: string | null,
     latitude: string | null,
-    inpe: string | null,
-    rc: string | null,
-    patente: string | null,
     status: 'pending' | 'accepted',
     ph_avatar_id: string | null,
     created_at: string,
@@ -85,13 +82,11 @@ export default function FilterPharmaciesModal({
     async function applyFilters() {
         if (page !== 1) {
             setPage(1)
-            setFilterOpen(false)
             return
         }
         try {
             setFiltersLoading(true)
             await fetchPharmacies()
-            setFilterOpen(false)
         } finally {
             setFiltersLoading(false)
         }

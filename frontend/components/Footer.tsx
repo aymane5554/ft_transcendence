@@ -11,7 +11,7 @@ const authPaths = [
   "login",
   "register",
   "forgot-password",
-  "onbroading",
+  "onboarding",
   "reset-password",
   "dashboard",
   "login-admin",

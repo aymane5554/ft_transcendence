@@ -4,7 +4,6 @@ import { Dispatch, SetStateAction, useState } from 'react'
 import { FaCircleNotch } from 'react-icons/fa'
 import { FaX } from 'react-icons/fa6'
 import { poppins } from '@/tools/fonts'
-import { set_toast } from '@/utils/toast'
 import DropDown from '@/components/Dropdown'
 
 export interface ProductsInterface {
@@ -35,11 +34,7 @@ interface FilterProductsModalProps {
     setPpmEndPrice: Dispatch<SetStateAction<string>>,
     page: number,
     setPage: Dispatch<SetStateAction<number>>,
-    search: string,
-    setProducts: Dispatch<SetStateAction<ProductsInterface[]>>,
-    setTotalPages: Dispatch<SetStateAction<number>>,
-    setTableLoading: Dispatch<SetStateAction<boolean>>,
-    setPageLoading: Dispatch<SetStateAction<boolean>>
+    fetchProducts: () => Promise<void>
 }
 
 export default function FilterProductsModal({
@@ -55,46 +50,19 @@ export default function FilterProductsModal({
     setPpmEndPrice,
     page,
     setPage,
-    search,
-    setProducts,
-    setTotalPages,
-    setTableLoading,
-    setPageLoading
+    fetchProducts
 }: FilterProductsModalProps) {
     const [filtersLoading, setFiltersLoading] = useState<boolean>(false)
 
     async function applyFilters() {
+        if (page !== 1) {
+            setPage(1)
+            return
+        }
         try {
-            setTableLoading(true)
             setFiltersLoading(true)
-            const params = new URLSearchParams()
-            params.append('page', page.toString())
-            if (search?.trim())
-                params.append('search', search.trim())
-            if (verify !== 'None')
-                params.append('verify', verify)
-            if (isReimbursable !== 'None')
-                params.append('isReimbursable', isReimbursable)
-            if (ppmStartPrice)
-                params.append('ppmStartPrice', ppmStartPrice)
-            if (ppmEndPrice)
-                params.append('ppmEndPrice', ppmEndPrice)
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/products?${params.toString()}`, { credentials: 'include' })
-            const data = await response.json()
-            if (!response.ok) {
-                set_toast(data.message ?? "Something went wrong", 0)
-                return
-            }
-            setProducts(data.products)
-            setTotalPages(data.metadata.totalPages)
-            if (data.metadata.totalPages && page > data.metadata.totalPages)
-                setPage(data.metadata.totalPages)
-            setFilterOpen(false)
-        } catch {
-            set_toast('Something went wrong', 0)
+            await fetchProducts()
         } finally {
-            setTableLoading(false)
-            setPageLoading(false)
             setFiltersLoading(false)
         }
     }

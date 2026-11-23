@@ -18,6 +18,7 @@ import { WebsocketGuard } from '../guards/websocket.guard';
 import { TokenCleanService } from '../cron/token.clean.service';
 import { ScheduleModule } from '@nestjs/schedule'
 import { AdminAnalyticsService } from '../gateway/admin.analytics.service';
+import { ProductsSeedService } from '../prisma/products.seed.service';
 
 @Module({
 	imports: [
@@ -33,6 +34,7 @@ import { AdminAnalyticsService } from '../gateway/admin.analytics.service';
 	PharmacyAvatarService,
 	AdminAnalyticsService,
 	PrismaService,
+	ProductsSeedService,
 	MailService,
 	UserCleanService,
 	TokenCleanService,

@@ -33,7 +33,7 @@ export class JWT2faGuard implements CanActivate {
 				throw new UnauthorizedException('Invalid or expired session')
 			return true
 		} catch (error) {
-			console.log('[ONBROADING GUARD ERROR]: ', error)
+			console.log('[ONBOARDING GUARD ERROR]: ', error)
 			if (error instanceof HttpException)
 				throw error
 			throw new InternalServerErrorException('Something went wrong, try again later')

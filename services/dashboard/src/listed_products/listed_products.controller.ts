@@ -4,10 +4,6 @@ import { exportdto, filters_query__dto, list_product_dto, table_product_query__d
 import { currentUser } from '../Decorators/jwtPayload.decorator';
 import type { Response, Request } from 'express';
 import { Public } from '../Decorators/Public.decorator';
-import pLimit from 'p-limit';
-
-const import_limit = pLimit(30);
-
 @Controller('listed_products')
 export class ListedProductsController {
     constructor(private ListedProductsService: ListedProductsService) { }
@@ -70,6 +66,6 @@ export class ListedProductsController {
     @HttpCode(HttpStatus.OK)
     import(@Req() req: Request, @Param('id') id: string, @currentUser('ph_id') ph_id: string)
     {
-        return import_limit(() => this.ListedProductsService.import_data(req, id, ph_id));
+        return this.ListedProductsService.import_data(req, id, ph_id);
     }
 }

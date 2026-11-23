@@ -18,6 +18,8 @@ export class AdminAdminsService {
         try {
             let googleLogged = false
             const admin = await this.prisma.users.findUnique({ where: { user_id: requestUser.user_id } })
+            if (!admin)
+                throw new NotFoundException('Admin not found')
             if (admin && !admin.password)
                 googleLogged = true
             const infos: AdminInfosInterface = {
@@ -31,6 +33,8 @@ export class AdminAdminsService {
             return { infos }
         } catch(error) {
             console.log("[ADMIN INFO ERROR]:", error)
+            if (error instanceof HttpException)
+                throw error
             throw new InternalServerErrorException("Something went wrong, try again later")
         }
     }

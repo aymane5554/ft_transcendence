@@ -60,11 +60,17 @@ export default function CitiesFilterGraphModal({
         getCitiesEndDate: string
     ) {
         try {
+            setFiltersLoading(true)
+            if (getCitiesStartDate && getCitiesEndDate) {
+                if (new Date(getCitiesStartDate) > new Date(getCitiesEndDate)) {
+                    set_toast("The end date can't be before the start date", 0)
+                    return
+                }
+            }
             if (getCitiesStartDate && !validateDate(getCitiesStartDate, 'Start date'))
                 return
             if (getCitiesEndDate && !validateDate(getCitiesEndDate, 'End date'))
                 return
-            setFiltersLoading(true)
             socket.emit('cities-analytics', {
                 region: getCitiesRegion,
                 status: getCitiesStatus,
@@ -72,11 +78,11 @@ export default function CitiesFilterGraphModal({
                 ...(getCitiesEndDate ? { endDate: new Date(getCitiesEndDate).toISOString() } : {})
             }, (data: CityStats) => {
                 setCitiesStats(data.cities)
-                setFiltersLoading(false)
                 setCitiesFilterOpen(false)
             })
         } catch {
             set_toast('Something went wrong', 0)
+        } finally {
             setFiltersLoading(false)
         }
     }

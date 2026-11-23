@@ -27,16 +27,35 @@ export default function AdminLogin() {
         verify_token()
     }, [])
 
+    function validate() {
+        if (!email.trim()) {
+            set_toast("Email is empty", 0)
+            return false
+        }
+        const email_regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/
+        if (!email_regex.test(email.trim())) {
+            set_toast("Invalid email", 0)
+            return false
+        }
+        if (!password.trim()) {
+            set_toast("Password is required", 0)
+            return false
+        }
+        return true
+    }
+
     async function loginHandler() {
         try {
             if (loading)
                 return
             setloading(true)
+            if (!validate())
+                return
             const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/login-admin`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({email, password})
+                body: JSON.stringify({email: email.trim(), password})
             })
             const data = await response.json()
             if (!response.ok) {

@@ -4,16 +4,15 @@
 
 ## Description
 
-**PharmInfo** is a full-stack, microservices-based healthcare and pharmacy discovery platform designed to connect patients with pharmacies across Morocco .
+**PharmInfo**  is a full-stack healthcare and pharmacy discovery platform built around a distributed backend architecture. Its backend consists of 10 dedicated services, each responsible for a specific application functionality, sharing a centralized database to manage application data designed to connect patients with pharmacies across Morocco .
 
 Finding specific medications or locating an open on-duty pharmacy (*pharmacie de garde*)—especially late at night or during weekends and holidays—can be challenging for patients. At the same time, pharmacists need modern digital tools to manage their medication stock, publish their working hours and guard schedules, and respond to patient inquiries efficiently.
 
 ### Project Goal
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
 1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
-2. **Pharmacists** can onboard their pharmacy (with official Moroccan identifiers: `INPE`, `RC`, `Patente`), manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
-3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
-4. **External Systems** can query verified pharmacy and medication data through a rate-limited, token-authenticated **Public REST API**.
+2. **Pharmacists** can onboard their pharmacy, manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
+3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics.
 
 ### Key Features Overview
 - **Geolocation & Interactive Map**: Discover nearby pharmacies and *pharmacies de garde* using interactive MapLibre GL maps.
@@ -21,10 +20,9 @@ The goal of **PharmInfo** is to provide a centralized, secure, and real-time web
 - **Real-Time Stock Alerts & Notifications**: Users can watch out-of-stock medications at specific pharmacies and receive instant Socket.IO notifications as soon as the pharmacist restocks them.
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with analytics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
-- **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics, export analytics data, and manage Public API clients. Superadministrators can also create and remove administrator accounts.
-- **Search**: users can search for listed products and filter by region and city price and verified status.
+- **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics with per-chart date ranges and filters, and export analytics data to CSV. Superadministrators can also create and remove administrator accounts.
+- **Search**: users can search for listed products and filter by region and city price and verified status and sort by price.
 - **GDPR Compliance**: Self-service personal data export and account deletion.
-- **Public API**: Dedicated external REST API (`/api/public_api`) protected by API tokens (`token` header) and rate limiting.
 
 ---
 
@@ -37,13 +35,20 @@ Make sure the following tools are installed on your system before running the pr
 - **OpenSSL** (used to generate RS256 JWT keys)
 - **Git**
 
-### 1. Clone the Repository`
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url> ft_transcendence && cd ft_transcendence
+```
 
 ### 2. Environment Configuration (`.env`)
 Environment variables are isolated per container so each service only receives the variables it requires. Every service directory (along with the root directory and `frontend/`) includes a `.env.example` template.
 
 #### Step 1: Copy all `.env.example` files to `.env`
 
+```bash
+for f in $(find . -name ".env.example" -not -path "*/node_modules/*"); do cp -n "$f" "${f%.example}"; done
+```
 
 #### Step 2: Configure Secrets & Credentials
 Update the placeholder values (`<...>`) across the generated `.env` files according to the breakdown below:
@@ -51,23 +56,23 @@ Update the placeholder values (`<...>`) across the generated `.env` files accord
 | `.env` File Path | Target Container | Required Variables |
 | :--- | :--- | :--- |
 | `./.env` | `db_trans` (PostgreSQL) | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
-| `./frontend/.env` | `frontend` (Next.js) | `NEXT_PUBLIC_AUTH_FRONTEND_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `NEXT_PUBLIC_AUTH_BACKEND_URL`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `NEXT_PUBLIC_DASHBOARD_API`, `NEXT_PUBLIC_DASHBOARD_BACKEND_URL`, `NEXT_PUBLIC_PROFILES_URL`, `NEXT_PUBLIC_NOTIF_URL`, `NEXT_PUBLIC_HOME_BACKEND`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_CHAT_BACKEND`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_UPLOAD_URL`, `NEXT_PUBLIC_SEARCH_API`, `API_URL`, `ADMIN_CONTAINER_URL`, `PUBLIC_KEY` |
-| `./services/auth/.env` | `auth` | `NEXT_PUBLIC_AUTH_BACKEND_PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `PRIVATE_KEY`, `PUBLIC_KEY`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY` |
-| `./services/admin/.env` | `admin` | `NEXT_PUBLIC_ADMIN_BACKEND_PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `PUBLIC_KEY`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY` |
-| `./services/dashboard/.env` | `dashboard` | `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `PUBLIC_KEY`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `INTERNAL_SECRET_NOTIF` |
-| `./services/Public-api/.env` | `Public-api` | `Public_api_PORT`, `DATABASE_URL` |
-| `./services/home/.env` | `home` | `DATABASE_URL`, `REDIS_URL`, `NEXT_PUBLIC_AUTH_FRONTEND_URL` |
-| `./services/profiles/.env` | `profiles` | `PORT_PROFILES`, `DATABASE_URL`, `PUBLIC_KEY_LOCAL`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `DELETE_USERS_FILES_KEY`, `UPLOAD_URL_TRANS_NETWORK` |
-| `./services/notifications/.env` | `notifications` | `PORT_NOTIF`, `DATABASE_URL`, `PUBLIC_KEY_LOCAL`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `INTERNAL_SECRET_NOTIF` |
-| `./services/chatapp/.env` | `chatapp` | `DATABASE_CHATAPP_URL`, `PUBLIC_KEY`, `ALGORITHM` |
-| `./services/search/.env` | `search` | `DATABASE_URL` |
-| `./services/upload/.env` | `upload` | `PORT`, `UPLOAD_DB_URL`, `PUBLIC_KEY_UPLOAD`, `ALGORITHM`, `DELETE_USERS_FILES_KEY` |
+| `./frontend/.env` | `frontend` (Next.js) | `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `NEXT_PUBLIC_AUTH_BACKEND_URL`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `NEXT_PUBLIC_DASHBOARD_API`, `NEXT_PUBLIC_DASHBOARD_BACKEND_URL`, `NEXT_PUBLIC_PROFILES_URL`, `NEXT_PUBLIC_NOTIF_URL`, `NEXT_PUBLIC_HOME_BACKEND`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_CHAT_BACKEND`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_UPLOAD_URL`, `NEXT_PUBLIC_SEARCH_API`, `API_URL`, `AUTH_INTERNAL_URL`, `ADMIN_INTERNAL_URL`, `DASHBOARD_INTERNAL_API`, `HOME_INTERNAL_URL`, `SEARCH_INTERNAL_URL`, `PROFILES_INTERNAL_URL`, `CHAT_INTERNAL_URL` |
+| `./services/auth/.env` | `auth` | `NEXT_PUBLIC_AUTH_BACKEND_PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `ADMIN_CONTAINER_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY`, `SUPERADMIN_EMAIL`, `SUPERADMIN_FIRST_NAME`, `SUPERADMIN_LAST_NAME`, `SUPERADMIN_PHONE_NUMBER`, `SUPERADMIN_REGION`, `SUPERADMIN_CITY`, `SUPERADMIN_PASSWORD` |
+| `./services/admin/.env` | `admin` | `NEXT_PUBLIC_ADMIN_BACKEND_PORT`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY`, `DELETE_USERS_FILES_KEY`, `UPLOAD_URL_TRANS_NETWORK` |
+| `./services/dashboard/.env` | `dashboard` | `PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `INTERNAL_SECRET_NOTIF`, `INTERNAL_ADMIN_URL`, `INTERNAL_UPLOAD_URL`, `INTERNAL_NOTIF_URL`, `SEND_ANALYTICS_KEY` |
+| `./services/home/.env` | `home` | `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `ADMIN_CONTAINER_URL`, `SEND_ANALYTICS_KEY` |
+| `./services/profiles/.env` | `profiles` | `PORT_PROFILES`, `DATABASE_URL`, `REDIS_URL`, `PUBLIC_KEY_EXPRESS`, `NEXT_PUBLIC_AUTH_FRONTEND_URL` |
+| `./services/notifications/.env` | `notifications` | `PORT_NOTIF`, `DATABASE_URL`, `REDIS_URL`, `PUBLIC_KEY_EXPRESS`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `INTERNAL_SECRET_NOTIF` |
+| `./services/chatapp/.env` | `chatapp` | `DATABASE_CHATAPP_URL`, `PUBLIC_KEY`, `ALGORITHM`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `UPLOAD_URL_TRANS_NETWORK` |
+| `./services/search/.env` | `search` | `DATABASE_URL`, `NEXT_PUBLIC_AUTH_FRONTEND_URL` |
+| `./services/upload/.env` | `upload` | `UPLOAD_DB_URL`, `PUBLIC_KEY_UPLOAD`, `ALGORITHM`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `DELETE_USERS_FILES_KEY` |
 
 > **Important:** Make sure shared secrets match across communicating services:
 > - `<your_db_password>` in `./.env` must match the password inside `DATABASE_URL`, `DATABASE_CHATAPP_URL`, and `UPLOAD_DB_URL` across all backend `.env` files.
-> - `SEND_ANALYTICS_KEY` must match between `services/auth/.env` and `services/admin/.env`.
+> - `SEND_ANALYTICS_KEY` must match between `services/admin/.env` and the services that push live analytics to it (`auth`, `dashboard`, `home`).
 > - `INTERNAL_SECRET_NOTIF` must match between `services/dashboard/.env` and `services/notifications/.env`.
-> - `DELETE_USERS_FILES_KEY` must match between `services/profiles/.env` and `services/upload/.env`.
+> - `DELETE_USERS_FILES_KEY` must match between `services/admin/.env` and `services/upload/.env`.
+> - The first `superadmin` account is created by the `auth` service at startup from the `SUPERADMIN_*` variables (no credentials are stored in `db/init.sql`).
 
 ### 3. Build and Start the Project
 Use the root `Makefile` to generate the RS256 keypair (`./keys/private-key.pem` and `./keys/public-key.pem`) and build/start all Docker containers:
@@ -131,15 +136,14 @@ The project was developed collaboratively by a team of five, with responsibiliti
 - **Real-Time Communication**: **Socket.IO Client** (`socket.io-client`) for real-time notifications and admin metrics, plus native browser **WebSockets** for live chat.
 
 ### 2. Backend Microservices (`services/`)
-The backend is split into **10 specialized microservices** running on an isolated Docker bridge network (`trans`) behind an **Nginx TLS Reverse Proxy**:
+The backend is split into **9 specialized microservices** running on an isolated Docker bridge network (`trans`) behind an **Nginx TLS Reverse Proxy**:
 
 | Service | Directory | Framework / Runtime | Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Auth Service** | `services/auth` | NestJS (TypeScript) | Registration, login, Google OAuth 2.0, 2FA (email OTP), password reset, RS256 JWT issuance and blacklisting with Redis caching. |
-| **Admin Service** | `services/admin` | NestJS (TypeScript) | Pharmacy verification (`accepted`/`pending`/`rejected`), medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, Public API client management, and GDPR data export / account deletion requests. |
+| **Admin Service** | `services/admin` | NestJS (TypeScript) | Pharmacy verification (`accepted`/`pending`/`rejected`), medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, and GDPR data export / account deletion requests. |
 | **Dashboard Service** | `services/dashboard` | NestJS (TypeScript) | Pharmacist portal: inventory listing/unlisting, stock quantity management, bulk CSV/Excel import & export (`exceljs`, `fast-csv`), working hours & guard schedule management, and today's working/guard hours. |
-| **Public API Service** | `services/Public-api` | NestJS (TypeScript) | External REST API protected by `token` authentication and `@nestjs/throttler` rate limiting for querying Open Pharmacies Now, and Products. |
-| **Home Service** | `services/home` | Express (TypeScript) | Public landing page endpoints, platform statistics, creating pharmacy form for pharmacies. |
+| **Home Service** | `services/home` | Express (TypeScript) | Public landing page endpoints, creating pharmacy form for pharmacies. |
 | **Search Service** | `services/search` | Express (TypeScript) | search for medications and pharmacies by name, category, city, region, verified and instock. |
 | **Profiles Service** | `services/profiles` | Express (TypeScript) | User and pharmacy profile management, Zod input validation, password updates.  |
 | **Notifications Service** | `services/notifications` | Express (TypeScript) | Product watcher subscriptions and real-time Socket.IO push notifications when watched medications come back in stock. |
@@ -153,7 +157,7 @@ The backend is split into **10 specialized microservices** running on an isolate
   - *Why Redis?* Used For Blacklisted Tokens to Reduce Load On DataBase.
 
 ### 4. Justification for Major Technical Choices
-- **Microservices + Polyglot Backend (NestJS, Express, FastAPI)**: Separating concerns into focused services isolates domains and allows each service to use the best tool for its workload—NestJS for complex domain modules with dependency injection and DTO validation (`auth`, `admin`, `dashboard`, `Public-api`), lightweight Express services for high-throughput read/profile endpoints (`home`, `search`, `profiles`, `notifications`), and Python FastAPI for asynchronous WebSocket streaming (`chatapp`) and binary file inspection (`upload`).
+- **Microservices + Polyglot Backend (NestJS, Express, FastAPI)**: Separating concerns into focused services isolates domains and allows each service to use the best tool for its workload—NestJS for complex domain modules with dependency injection and DTO validation (`auth`, `admin`, `dashboard`), lightweight Express services for high-throughput read/profile endpoints (`home`, `search`, `profiles`, `notifications`), and Python FastAPI for asynchronous WebSocket streaming (`chatapp`) and binary file inspection (`upload`).
 - **Asymmetric JWT (RS256)**: The `auth` service signs JWTs using a private RSA key, while all other Node.js and Python microservices verify tokens independently using the read-only mounted `public-key.pem` without needing synchronous round-trips to the auth container on every request.
 - **Nginx Reverse Proxy & TLS Termination**: All external traffic enters through a single HTTPS entrypoint (`tools/nginx/nginx.conf`), eliminating cross-origin cookie issues in production and centralizing SSL/TLS encryption (`TLSv1.2`/`TLSv1.3`) and WebSocket upgrade headers.
 
@@ -193,7 +197,7 @@ erDiagram
         VARCHAR city
         VARCHAR region
         UUID avatar_id FK
-        user_role role "client | pharmacy | admin | superadmin"
+        Role role "client | pharmacy | admin | superadmin"
         BOOLEAN enable_2fa
         VARCHAR password
         TIMESTAMPTZ created_at
@@ -201,9 +205,6 @@ erDiagram
 
     pharmacies {
         UUID ph_id PK
-        VARCHAR_9 inpe UK
-        VARCHAR rc UK
-        VARCHAR patente UK
         VARCHAR name
         VARCHAR phone
         UUID ph_avatar_id FK
@@ -212,7 +213,7 @@ erDiagram
         NUMERIC latitude
         VARCHAR region
         VARCHAR city
-        pharmacy_status status "accepted | pending | rejected"
+        Status status "accepted | pending"
         TIMESTAMPTZ created_at
     }
 
@@ -308,16 +309,7 @@ erDiagram
     users_storage {
         UUID user_id PK, FK
         BIGINT storage_used
-        BIGINT max_limit "Default 100 MB"
         TIMESTAMPTZ updated_at
-    }
-
-    PublicApi_clients {
-        UUID id PK
-        VARCHAR full_name
-        VARCHAR token UK
-        VARCHAR email UK
-        TIMESTAMPTZ created_at
     }
 
     temporary_users {
@@ -338,7 +330,7 @@ erDiagram
 ### Tables Summary
 1. **`users`**: Stores all platform accounts (`client`, `pharmacy`, `admin`, `superadmin`), credentials, 2FA flag, and location.
 2. **`temporary_users`**: Holds pre-onboarding user records during multi-step registration/OAuth flows.
-3. **`pharmacies`**: Stores official pharmacy metadata (`inpe`, `rc`, `patente`), GPS coordinates (`latitude`, `longitude`), profile views, and moderation `status` (`accepted`, `pending`, `rejected`).
+3. **`pharmacies`**: Stores pharmacy metadata, GPS coordinates (`latitude`, `longitude`), profile views, and moderation `status` (`accepted`, `pending`).
 4. **`pharmacy_standard_hours`**: Weekly opening/closing hours (morning and evening shifts) per pharmacy.
 5. **`pharmacy_guards`**: Scheduled on-duty guard shifts (`JOUR`, `NUIT`, `24_HEURES`) per pharmacy and date.
 6. **`products`**: National medication catalog including pharmaceutical form, dosage, AMM number, PPV price, reimbursement rate, and schedule (`tableau` A/B/C).
@@ -346,9 +338,9 @@ erDiagram
 8. **`product_watchers`**: Subscriptions of clients watching specific `listed_products` for restock alerts.
 9. **`notifications`**: user notifications triggered when watched medications become available.
 10. **`conversations` & `messages`**: Real-time chat and messages (text, images, files, voice notes, deletion requests) between clients and pharmacies.
-11. **`files` & `users_storage`**: Metadata for uploaded files and per-user storage quota tracking (`max_limit = 104,857,600` bytes).
-12. **`PublicApi_clients`**: Registered external API consumers and their unique authentication tokens.
-13. **`blacklisted_tokens`**: Revoked JWT tokens stored until their natural expiration timestamp.
+11. **`files` & `users_storage`**: Metadata for uploaded files and per-user storage quota tracking (capped at 30 MB per user by the upload service).
+12. **`blacklisted_tokens`**: Revoked JWT tokens stored until their natural expiration timestamp.
+13. **`orphan_files`**: Paths of files whose deletion from disk failed, kept so the upload service can retry the cleanup.
 
 ---
 
@@ -365,86 +357,80 @@ erDiagram
 | **Back-in-Stock Watchers & Real-Time Alerts** | Clients can subscribe to out-of-stock medications at a pharmacy; when restocked, the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
 | **Real-Time WebSocket Chat** | Live 1-on-1 messaging between patients and pharmacies with online/offline presence indicators, unread counters, read receipts, message deletion, and file/image attachments. | *ayel-arr* |
 | **File Upload & Quota Management** | avatar and chat file uploads validated MIME checks and enforced against a 30 MB per-user storage quota. | *ayel-arr* |
-| **Admin & Superadmin Governance Portal** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts, export CSV analytics, and manage Public API tokens. | *Tibarike* |
+| **Admin & Superadmin Governance Portal** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts and export CSV analytics that follows the selected chart filters. | *Tibarike* |
 | **GDPR Data Privacy Suite** | Users can request a full export of their personal data or request permanent account & file deletion directly from their profile settings. | *Ihamani* |
-| **Public REST API** | External rate-limited API (`/api/public_api`) authenticated via `token` headers for third-party healthcare integrations (see [`services/Public-api/DOCS.md`](services/Public-api/DOCS.md)). | *Ihamani* |
 
 ---
 
 ## Modules
 
 ### Point Calculation Summary
-- **Major Modules**: $6 \times 2\text{ pts} = 12\text{ pts}$
-- **Minor Modules**: $10 \times 1\text{ pt} = 10\text{ pts}$
-- **TOTAL**: **22 points** (**Major**: $12\text{ pts}$ | **Bonus**: $10\text{ pts}$)
+- **Mandatory Modules (14 points)**:
+  - **Major Modules**: $3 \times 2\text{ pts} = 6\text{ pts}$
+  - **Minor Modules**: $8 \times 1\text{ pt} = 8\text{ pts}$
+- **Bonus Modules (3 points)**:
+  - **Major Modules**: $1 \times 2\text{ pts} = 2\text{ pts}$
+  - **Minor Modules**: $1 \times 1\text{ pt} = 1\text{ pt}$
+- **TOTAL**: **17 points** (**Mandatory**: $14\text{ pts}$ | **Bonus**: $3\text{ pts}$)
 
-#### Major Modules (2 points each — 12 points)
+#### Mandatory — Major Modules (2 points each — 6 points)
 
 | # | Category | Module Name | Points | Team Member(s) |
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | Web | **Framework for frontend + backend** (`Next.js` + `NestJS` / `FastAPI` / `Express`) | 2 | *All the team* |
 | 2 | Real-Time | **WebSockets (real-time)** (Live chat, real-time notifications & live admin events) | 2 | *ayel-arr, Khoukouj* |
-| 3 | Architecture | **Backend as microservices** (10 loosely-coupled microservices) | 2 | *All the team* |
-| 4 | Public API | **Public API** (Secured with API keys, rate-limited, 5+ endpoints) | 2 | *Ihamani* |
-| 5 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *All the team* |
-| 6 | Data & Analytics | **Advanced analytics dashboard** (Users and Pharmacies and Products interactive analytics dashboards) | 2 | *Tibarike, Ihamani* |
-| | | **Subtotal (Majors)** | **12 pts** | |
+| 3 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *All the team* |
+| | | **Subtotal (Mandatory Majors)** | **6 pts** | |
 
-#### Minor Modules (1 point each — 10 points)
+#### Mandatory — Minor Modules (1 point each — 8 points)
 
 | # | Category | Module Name | Points | Team Member(s) |
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | Database | **ORM** (`Prisma ORM` & `SQLAlchemy 2.0 Async`) | 1 | *All the team* |
-| 2 | Search & Navigation | **Advanced search**  | 1 | *oessoufi* |
+| 2 | Search & Navigation | **Advanced search** (filters, sorting & pagination) | 1 | *oessoufi* |
 | 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0) | 1 | *Tibarike* |
 | 4 | Security | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
-| 5 | Web / Compatibility | **Support for additional browsers** (Full compatibility across Google Chrome, Mozilla Firefox & Brave) | 1 | *All the team* |
-| 6 | Privacy | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani* |
-| 7 | Real-Time / Alerts | **Notification system** (Stock-alert subscribers & real-time back-in-stock push notifications) | 1 | *Khoukouj* |
-| 8 | Data Management | **Data export/import** (Bulk CSV & Excel stock import/export and analytics CSV export) | 1 | *Ihamani* |
-| 9 | File System | **File upload** (Secure file/avatar upload with MIME verification & storage quota tracking) | 1 | *ayel-arr* |
-| 10 | Web / UI | **Custom-made design system** (Reusable components, custom color palette, typography & icons) | 1 | *All the team* |
-| | | **Subtotal (Minors)** | **10 pts** | |
+| 5 | Privacy | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani* |
+| 6 | Data Management | **Data export/import** (Bulk CSV & Excel stock import/export and analytics CSV export) | 1 | *Ihamani* |
+| 7 | File System | **File upload** (Secure file/avatar upload with MIME verification & storage quota tracking) | 1 | *ayel-arr* |
+| 8 | Web / UI | **Custom-made design system** (Reusable components, custom color palette, typography & icons) | 1 | *All the team* |
+| | | **Subtotal (Mandatory Minors)** | **8 pts** | |
+
+#### Bonus Modules (3 points)
+
+| # | Type | Category | Module Name | Points | Team Member(s) |
+| :-: | :-: | :--- | :--- | :---: | :--- |
+| 1 | Major | Data & Analytics | **Advanced analytics dashboard** (interactive charts, real-time updates, per-chart date ranges & filters, CSV export that follows the selected filters) | 2 | *Tibarike, Ihamani* |
+| 2 | Minor | Web / Compatibility | **Support for additional browsers** (Mozilla Firefox & Brave, besides Google Chrome) | 1 | *All the team* |
+| | | | **Subtotal (Bonus)** | **3 pts** | |
 
 ---
 
 ### Module Justifications & Implementation Details
 
-#### Major Modules
+#### Mandatory — Major Modules
 
 1. **Framework for Frontend + Backend (2 pts)**:
    - *Justification*: Using modern, strongly-typed frameworks accelerates development, enforces structured architecture, and provides built-in security and validation primitives.
-   - *Implementation*: The frontend is built with **Next.js** (App Router), **React**, and **Tailwind CSS** (`frontend/`). The backend uses **NestJS** (`auth`, `admin`, `dashboard`, `Public-api`), **Express** with TypeScript (`home`, `search`, `profiles`, `notifications`), and **FastAPI** with Python (`chatapp`, `upload`).
+   - *Implementation*: The frontend is built with **Next.js** (App Router), **React**, and **Tailwind CSS** (`frontend/`). The backend uses **NestJS** (`auth`, `admin`, `dashboard`), **Express** with TypeScript (`home`, `search`, `profiles`, `notifications`), and **FastAPI** with Python (`chatapp`, `upload`).
 
 2. **WebSockets — Real-Time Communication (2 pts)**:
    - *Justification*: Instant communication between patients and pharmacists, as well as live stock-alert notifications and real-time admin dashboard updates, require persistent bi-directional connections.
    - *Implementation*: Implemented via native **FastAPI WebSockets** (`/api/chatapp/ws`) in `services/chatapp` for real-time messaging, read receipts, online presence, and message deletions, alongside **Socket.IO** servers in `services/notifications` (`/api/notifications/socket.io`) and `services/admin` (`/api/admin/socket.io`).
 
-3. **Backend as Microservices (2 pts)**:
-   - *Justification*: Decoupling the backend into 10 single-responsibility services isolates failures, allows independent scaling, and lets each service use the best runtime (Node.js/TypeScript or Python) for its domain.
-   - *Implementation*: Orchestrated via `docker-compose.yaml` on the internal `trans` bridge network behind an **Nginx TLS Reverse Proxy** (`tools/nginx/nginx.conf`), sharing RS256 public key verification (`keys/public-key.pem`) and Redis caching.
-
-4. **Public API — Secured, Rate-Limited, 5+ Endpoints (2 pts)**:
-   - *Justification*: Enables external healthcare platforms and third-party developers to query products, and open pharmacies now.
-   - *Implementation*: Built in `services/Public-api` (exposed over HTTPS at `https://localhost:3000/api/public_api`) using NestJS and `@nestjs/throttler` for rate limiting (8 requests / 30s per IP). Requests are authenticated via the `token` header against tokens stored in `PublicApi_clients` (managed by superadmins) and expose 6 endpoints covering paginated products (`/products`), product name search (`/products/search`), product lookup by ID (`/products/:id`), and real-time open/on-duty pharmacies (`/open-pharmacies`, `/open-pharmacies/city/:city`, `/open-pharmacies/region/:region`).
-
-5. **Advanced Permissions System (2 pts)**:
+3. **Advanced Permissions System (2 pts)**:
    - *Justification*: The platform serves four distinct actors (`client`, `pharmacy`, `admin`, `superadmin`) with strict boundaries on data access and administrative actions.
-   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`/`rejected`), and superadmin-only privileges for managing admins and Public API clients.
+   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`), and superadmin-only privileges for managing admins.
 
-6. **Advanced Analytics Dashboard (2 pts)**:
-   - *Justification*: Pharmacists and platform administrators need actionable insights into medication stock distribution, regional pharmacy coverage and platform growth.
-   - *Implementation*: Implemented across `services/admin` and `services/dashboard` rendered in the frontend using **Recharts** (regional breakdowns, stock vs. out-of-stock ratios, verified product stats, and live Socket.IO counter updates).
-
-#### Minor Modules
+#### Mandatory — Minor Modules
 
 1. **ORM (1 pt)**:
-   - *Justification*: Prevents SQL injection, provides type-safe database queries, and simplifies relational joins across 14 PostgreSQL tables.
-   - *Implementation*: **Prisma ORM** is used across all TypeScript/Node.js microservices (`auth`, `admin`, `dashboard`, `Public-api`, `home`, `search`, `profiles`, `notifications`), and **SQLAlchemy** is used in the Python FastAPI microservices (`chatapp`, `upload`).
+   - *Justification*: Prevents SQL injection, provides type-safe database queries, and simplifies relational joins across 15 PostgreSQL tables.
+   - *Implementation*: **Prisma ORM** is used across all TypeScript/Node.js services (`auth`, `admin`, `dashboard`, `home`, `search`, `profiles`, `notifications`), and **SQLAlchemy** is used in the Python FastAPI services (`chatapp`, `upload`).
 
 2. **Advanced Search — Filters, Sort & Pagination (1 pt)**:
-   - *Justification*: Users must quickly locate specific medications or open pharmacies across thousands of records using multiple criteria.
-   - *Implementation*: Implemented in `services/search`, `services/admin`, and `services/dashboard` supporting full-text search, category/reimbursement filters, region/city filtering, and server-side pagination.
+   - *Justification*: Users must quickly locate specific medications across thousands of records using multiple criteria.
+   - *Implementation*: Implemented in `services/search` (and in the pharmacist stock page of `services/dashboard`): search by product name or category, filters (in stock, verified, region, city), price sorting (ascending / descending) and server-side pagination with URL-synced state.
 
 3. **OAuth 2.0 (1 pt)**:
    - *Justification*: Allows frictionless, secure sign-in using existing Google accounts without manually managing passwords.
@@ -454,38 +440,40 @@ erDiagram
    - *Justification*: Protects sensitive administrative and user accounts with a second verification factor upon login.
    - *Implementation*: Implemented in `services/auth` using time-limited 6-digit OTP codes delivered via SMTP (`nodemailer`), mandatory for `admin`/`superadmin` accounts and configurable for standard users.
 
-5. **Support for Additional Browsers (1 pt)**:
-   - *Justification*: Patients and pharmacists access healthcare platforms from diverse environments and browser engines , requiring consistent UI/UX and feature parity across browsers.
+5. **GDPR Compliance (1 pt)**:
+   - *Justification*: Ensures users retain full ownership and control over their personal data in compliance with privacy regulations.
+   - *Implementation*: Implemented in `services/admin`, allowing users to download a complete PDF document of their personal/profile data or permanently delete their account and associated files 14 days after the request.
+
+6. **Data Export / Import (1 pt)**:
+   - *Justification*: Pharmacists managing hundreds of medications need bulk spreadsheet import/export capabilities, and admins need downloadable analytics reports.
+   - *Implementation*: Built in `services/dashboard` using `exceljs` and `fast-csv` to support bulk CSV/XLSX stock import and export, as well as CSV analytics export in the admin portal.
+
+7. **File Upload (1 pt)**:
+   - *Justification*: Supports user/pharmacy avatars and rich media/document sharing in patient-pharmacist chat while preventing abuse or disk exhaustion.
+   - *Implementation*: Built in `services/upload` with FastAPI, validating binary magic bytes, storing files asynchronously, and enforcing a 30 MB per-user quota tracked in `users_storage`.
+
+8. **Custom-Made Design System (1 pt)**:
+   - *Justification*: Maintaining visual consistency, accessibility, and responsive behavior across client, pharmacist, and administrator portals requires a unified design language and reusable UI building blocks.
+   - *Implementation*: Built in `frontend/` using **Tailwind CSS** with custom CSS theme tokens in `app/globals.css`:
+     - **Color Palette**: Custom healthcare theme variables (`--primary: #059669`, `--secondary: #81f5b9`, `--tertiary: #064E3B`, `--background: #f8fafc`, `--foreground: #0f172a`, `--text-primary`, `--text-secondary`, `--text-accent`, `--text-caption`, and `--borders: #bfc1c7`).
+     - **Typography**: Dual-font hierarchy configured in `app/fonts.tsx` and `app/layout.tsx` combining **Poppins** (`400`, `600`, `700`) for headings, modals, and navigation with **Inter** (`--font-sans`) for body copy, tables, and form controls.
+     - **Icons**: Standardized iconography across the platform using **Material Symbols**, **Lucide Icons** (`lucide-react`), and **React Icons** (`react-icons`).
+     - **15+ Reusable Components**: Includes `DashTile` (`components/DashTitle.tsx`), `Template` (`components/Template.tsx`), `DropDown` (`components/Dropdown.tsx`), `ConfirmationModal` (`components/Deleteconfirmemodal.tsx`), `SideBar` (`components/SideBar.tsx`), `NavLink` (`components/nav_comps/nav_link.tsx`), `MobileBottomNav` (`components/nav_comps/mobile_bottom_nav.tsx`), `MobileTopBar` (`components/nav_comps/mobile_top_bar.tsx`), `SideLogo` (`components/nav_comps/Logo.tsx`), `Nav` (`components/Nav.tsx`), `SearchBar` (`components/Searchbar.tsx`), `Notif` (`components/Notif.tsx`), `ProfileMenu` (`components/profileMenu.tsx`), `Avatar` uploader (`components/avatar.tsx`), `SimpleBarChart` / `HorizontalBar` / `AnalyticsPie` (`components/charts.tsx`), loading skeletons (`components/skeletons.tsx`), `Toaster` / `Toast` (`components/ui/toast.tsx`), `Button` (`components/ui/button.tsx`), and `Footer` (`components/Footer.tsx`).
+
+#### Bonus Modules
+
+1. **Advanced Analytics Dashboard (Major — 2 pts)**:
+   - *Justification*: Pharmacists and platform administrators need actionable insights into medication stock distribution, regional pharmacy coverage and platform growth.
+   - *Implementation*: Implemented in `services/admin` and rendered in the frontend (`app/admin/analytics`) using **Recharts**: four charts (listed products over time, users by role, pharmacies by region, pharmacies by city), each with its own filter window (date range plus status / stock / verified / region filters), live updates over Socket.IO, and a CSV export that applies the same per-chart filters.
+
+2. **Support for Additional Browsers (Minor — 1 pt)**:
+   - *Justification*: Patients and pharmacists access healthcare platforms from diverse environments and browser engines, requiring consistent UI/UX and feature parity across browsers.
    - *Implementation*: Tested and verified across **Google Chrome**, **Mozilla Firefox**, and **Brave**:
      - **Single-Origin Reverse Proxy (`Nginx` HTTPS)**: Routing all frontend pages, REST APIs (`/api/*`), and WebSockets (`wss://`) through a single origin (`https://localhost:3000`) ensures `access_token` cookies are treated as first-party cookies, avoiding third-party cookie blocking in **Firefox Enhanced Tracking Protection (ETP)** and **Brave Shields**.
      - **Cross-Browser Styling & Components**: Built with **Tailwind CSS** (`@tailwindcss/postcss`), standard Flexbox/Grid layouts, and accessible UI primitives (`@base-ui/react`, `react-aria-components`, `react-datepicker`) for consistent rendering across Chrome, Brave, and Mozilla Firefox.
      - **Standardized Web APIs**: Uses standard `WebSocket`, `Socket.IO`, `IndexedDB` (`idb` with graceful network fallback), and `WebGL2` (`maplibre-gl`) APIs.
    - *Documented Browser-Specific Limitations*:
      - **Geolocation on Mozilla Firefox (Linux)**: `navigator.geolocation` in Firefox on Linux relies on the OS service; if disabled on the host machine or blocked by the user, the application gracefully falls back to default/manual region and city selection.
-
-6. **GDPR Compliance (1 pt)**:
-   - *Justification*: Ensures users retain full ownership and control over their personal data in compliance with privacy regulations.
-   - *Implementation*: Implemented in `services/admin`, allowing users to download a complete PDF document of their personal/profile data or permanently delete their account and associated files after 15 days from the request.
-
-7. **Notification System — Stock-Alert Subscribers (1 pt)**:
-   - *Justification*: Patients looking for out-of-stock medications need automated alerts the moment a pharmacy restocks the item.
-   - *Implementation*: Clients subscribe to specific pharmacy products (`product_watchers`). When a pharmacist updates stock or lists a product in `services/dashboard`, an internal api triggers `services/notifications` to persist a notification and emit a live Socket.IO event to all subscribers.
-
-8. **Data Export / Import (1 pt)**:
-   - *Justification*: Pharmacists managing hundreds of medications need bulk spreadsheet import/export capabilities, and admins need downloadable analytics reports.
-   - *Implementation*: Built in `services/dashboard` using `exceljs` and `fast-csv` to support bulk CSV/XLSX stock import and export, as well as CSV analytics export in the admin portal.
-
-9. **File Upload (1 pt)**:
-   - *Justification*: Supports user/pharmacy avatars and rich media/document sharing in patient-pharmacist chat while preventing abuse or disk exhaustion.
-   - *Implementation*: Built in `services/upload` with FastAPI, validating binary magic bytes, storing files asynchronously, and enforcing a 30 MB per-user quota tracked in `users_storage`.
-
-10. **Custom-Made Design System (1 pt)**:
-    - *Justification*: Maintaining visual consistency, accessibility, and responsive behavior across client, pharmacist, and administrator portals requires a unified design language and reusable UI building blocks.
-    - *Implementation*: Built in `frontend/` using **Tailwind CSS ** with custom CSS theme tokens in `app/globals.css`:
-      - **Color Palette**: Custom healthcare theme variables (`--primary: #059669`, `--secondary: #81f5b9`, `--tertiary: #064E3B`, `--background: #f8fafc`, `--foreground: #0f172a`, `--text-primary`, `--text-secondary`, `--text-accent`, `--text-caption`, and `--borders: #bfc1c7`).
-      - **Typography**: Dual-font hierarchy configured in `app/fonts.tsx` and `app/layout.tsx` combining **Poppins** (`400`, `600`, `700`) for headings, modals, and navigation with **Inter** (`--font-sans`) for body copy, tables, and form controls.
-      - **Icons**: Standardized iconography across the platform using **Material Symbols**, **Lucide Icons** (`lucide-react`), and **React Icons** (`react-icons`).
-      - **15+ Reusable Components**: Includes `DashTile` (`components/DashTitle.tsx`), `Template` (`components/Template.tsx`), `DropDown` (`components/Dropdown.tsx`), `ConfirmationModal` (`components/Deleteconfirmemodal.tsx`), `SideBar` (`components/SideBar.tsx`), `NavLink` (`components/nav_comps/nav_link.tsx`), `MobileBottomNav` (`components/nav_comps/mobile_bottom_nav.tsx`), `MobileTopBar` (`components/nav_comps/mobile_top_bar.tsx`), `SideLogo` (`components/nav_comps/Logo.tsx`), `Nav` (`components/Nav.tsx`), `SearchBar` (`components/Searchbar.tsx`), `Notif` (`components/Notif.tsx`), `ProfileMenu` (`components/profileMenu.tsx`), `Avatar` uploader (`components/avatar.tsx`), `SimpleBarChart` / `HorizontalBar` / `AnalyticsPie` (`components/charts.tsx`), loading skeletons (`components/skeletons.tsx`), `Toaster` / `Toast` (`components/ui/toast.tsx`), `Button` (`components/ui/button.tsx`), and `Footer` (`components/Footer.tsx`).
 
 ---
 
@@ -496,33 +484,30 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 ### 1. `ihamani`
 - **Infrastructure, Database**:
   - **Docker & Container (`docker-compose.yaml`, `Makefile`, `Dockerfiles`)**: Designed the multi-container microservice architecture across the isolated `trans` bridge network, healthcheck dependencies, per-service `.env` isolation, persistent volumes, and automated RSA keypair generation (`tools/keys.sh`).
-  - **Nginx TLS Reverse Proxy (`tools/nginx/nginx.conf`, `tools/nginx/Dockerfile`)**: Configured the single-origin HTTPS entrypoint (`https://localhost:3000`, `TLSv1.2`/`TLSv1.3`, HTTP/2), automated self-signed certificate generation, path-based routing (`/api/*`) to all 10 backend microservices, and WebSocket `Upgrade` proxying for Socket.IO and FastAPI WebSockets.
-  - **Database Schema (`db/init.sql`)**: Designed and authored the complete PostgreSQL 15 relational schema (13 tables, custom `ENUM` types, foreign key cascade rules, composite unique constraints) as well as the synchronized Prisma schemas across services.
+  - **Nginx TLS Reverse Proxy (`tools/nginx/nginx.conf`, `tools/nginx/Dockerfile`)**: Configured the single-origin HTTPS entrypoint (`https://localhost:3000`, `TLSv1.2`/`TLSv1.3`, HTTP/2), automated self-signed certificate generation, path-based routing (`/api/*`) to all 9 backend microservices, and WebSocket `Upgrade` proxying for Socket.IO and FastAPI WebSockets.
+  - **Database Schema (`db/init.sql`)**: Designed and authored the complete PostgreSQL 15 relational schema (15 tables, custom `ENUM` types, foreign key cascade rules, composite unique constraints) as well as the synchronized Prisma schemas across services.
 - **Services & Backend Components**:
   - **Dashboard Service (`services/dashboard`)**: Designed and implemented the NestJS pharmacist backend, including inventory management (`listed_products` CRUD, stock quantity updates), bulk CSV & Excel stock import/export (`fast-csv`, `exceljs`), standard weekday working hours configuration (`pharmacy_standard_hours`), guard duty shift scheduling (`pharmacy_guards`).
-  - **Public API Service (`services/Public-api`)**: Built the external NestJS REST API (`/api/public_api`), including custom `token` header authentication (`apiGuard`), per-IP rate limiting (`@nestjs/throttler`), paginated/searchable medicament endpoints, and real-time open pharmacy endpoints (`/open-pharmacies`, `/city/:city`, `/region/:region`), along with the Public API documentation (`DOCS.md`).
-  - **Public API Client Management Endpoints (`services/admin`)**: Implemented the backend endpoints for generating, emailing, listing, and revoking 48-character hex API tokens for external Public API consumers (`PublicApi_clients`).
   - **GDPR Endpoints (`services/profiles`)**: Implemented the GDPR personal data export and account deletion endpoints, with email confirmation.
   - **Open Pharmacies Now Endpoints**: Implemented a page with interactive map showing open pharmacies now with `Casablanca/africa` timezone
 - **Frontend Pages & Components (`frontend/`)**:
   - **Pharmacy Dashboard Frontend (`/dashboard/*`)**: Built the pharmacist portal UI, including medication stock management table with debounced quantity updates, bulk CSV/XLSX import/export modals,search with filter for listed products, working hours editor, and guard duty calendar.
   - **Open Pharmacies Now Page (`/open-pharmacies`)**: Built the interactive open pharmacies discovery page featuring the **MapLibre GL (`mapcn`)** interactive map.
-  - **Admin Public API Clients UI (`app/admin/Public_api_clients`)**: Built the superadmin interface for issuing and revoking Public API client tokens and sending issued token in email.
 - **Challenges Faced & How They Were Overcome**:
-  - *Single-Origin HTTPS & WebSocket Routing Across 10 Microservices*: Routing Next.js SSR, REST APIs, Socket.IO, and native FastAPI WebSockets without CORS or third-party cookie issues across Chrome, Firefox, and Brave was solved by placing all containers behind an Nginx TLS reverse proxy on port `3000` with dedicated `/api/<service>/` location blocks and `Upgrade`/`Connection` headers.
+  - *Single-Origin HTTPS & WebSocket Routing Across 9 Microservices*: Routing Next.js SSR, REST APIs, Socket.IO, and native FastAPI WebSockets without CORS or third-party cookie issues across Chrome, Firefox, and Brave was solved by placing all containers behind an Nginx TLS reverse proxy on port `3000` with dedicated `/api/<service>/` location blocks and `Upgrade`/`Connection` headers.
   - *Timezone-Accurate Open Pharmacy Queries*: Determining whether a pharmacy is open right now required combining two different schedules (weekday morning/evening `TIME` ranges and date-specific `JOUR`/`NUIT`/`24_HEURES` guard shifts) across container UTC clocks and Moroccan local time (`Africa/Casablanca`). This was solved by normalizing current timestamps to `Africa/Casablanca` military time and constructing composite Prisma `OR` queries that evaluate both standard hours and active guard shifts in a single database query.
 
 ---
 
 ### 2. `tibarike`
 - **Services & Backend Components**:
-  - **Auth Service (`services/auth`)**: Architected and implemented the NestJS authentication microservice, including multi-step user & pharmacy registration (`temporary_users`), login, RS256 asymmetric JWT signing (`access_token`, `onbroading_token` and `tokan_2fa` in `HttpOnly` cookies), logout blacklisting (`blacklisted_tokens`) in Database and Redis for caching, **Google OAuth 2.0** (`passport-google-oauth20`), **Two-Factor Authentication (2FA)** via 6-digit sent and password recovery flows via SMTP (`nodemailer`).
+  - **Auth Service (`services/auth`)**: Architected and implemented the NestJS authentication microservice, including multi-step user & pharmacy registration (`temporary_users`), login, RS256 asymmetric JWT signing (`access_token`, `onboarding_token` and `tokan_2fa` in `HttpOnly` cookies), logout blacklisting (`blacklisted_tokens`) in Database and Redis for caching, **Google OAuth 2.0** (`passport-google-oauth20`), **Two-Factor Authentication (2FA)** via 6-digit sent and password recovery flows via SMTP (`nodemailer`).
   - **Admin Service (`services/admin`)**: Built the NestJS administrative microservice, including pharmacy registration verification (with email notifications), national medication catalog CRUD & verification, user/admin role management (`admin` vs. `superadmin` guards), platform-wide analytics, CSV analytics export, and real-time **Socket.IO** admin event broadcasting.
 - **Frontend Pages & Components (`frontend/`)**:
   - **Auth Frontend (`app/(auth)/*`)**: Built the login, multi-step client/pharmacy signup, Google OAuth callback handling, a reusable custom component for 2FA OTP code entry, forgot/reset password pages, and the Next.js route-protection proxy middleware (`frontend/proxy.ts`).
   - **Admin Portal Frontend (`app/admin/*`)**: Built the administrative dashboard UI, including live KPI cards, regional and stock distribution charts (`recharts`), pharmacy moderation queues, medication catalog management modals, and user/admin management tables.
 - **Challenges Faced & How They Were Overcome**:
-  - *Stateless Microservice Authentication with Token Revocation*: Sharing authentication state across 10 polyglot microservices (NestJS, Express, and Python FastAPI) without querying the `auth` container on every request was solved by using **RS256 asymmetric RSA keys**—`auth` signs JWTs with `private-key.pem` while all other services independently verify signatures using `public-key.pem`, paired with a `blacklisted_tokens` check for revoked sessions.
+  - *Stateless Microservice Authentication with Token Revocation*: Sharing authentication state across 9 polyglot microservices (NestJS, Express, and Python FastAPI) without querying the `auth` container on every request was solved by using **RS256 asymmetric RSA keys**—`auth` signs JWTs with `private-key.pem` while all other services independently verify signatures using `public-key.pem`, paired with a `blacklisted_tokens` check for revoked sessions.
   - *Multi-Step OAuth & Pharmacy Onboarding*: Because Google OAuth only provides basic profile fields, a `temporary_users` staging table and onboarding token flow were introduced to seamlessly bridge OAuth sign-in with role-specific registration.
 
 ---
@@ -545,7 +530,7 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 ### 4. `ayel-arr`
 - **Services & Backend Components**:
   - **Chat Service (`services/chatapp`)**: Designed and implemented the asynchronous Python **FastAPI** WebSocket microservice (`SQLAlchemy 2.0 Async`, `asyncpg`), handling 1-on-1 client-to-pharmacy conversations, real-time WebSocket message routing (`/ws`), online/offline presence tracking, unread message counters, read receipts, message deletion requests, and attachment message types (`chat`, `image`, `file`).
-  - **Upload Service (`services/upload`)**: Built the Python **FastAPI** file & media microservice, implementing asynchronous file streaming (`aiofiles`), binary MIME magic-byte inspection (`python-magic`), avatar and chat attachment storage, internal user-file cleanup hooks (`DELETE_USERS_FILES_KEY`), and strict per-user storage quota tracking (`100 MB` limit in `users_storage`).
+  - **Upload Service (`services/upload`)**: Built the Python **FastAPI** file & media microservice, implementing asynchronous file streaming (`aiofiles`), binary MIME magic-byte inspection (`python-magic`), avatar and chat attachment storage, internal user-file cleanup hooks (`DELETE_USERS_FILES_KEY`), and strict per-user storage quota tracking (`30 MB` limit tracked in `users_storage`).
 - **Frontend Pages & Components (`frontend/`)**:
   - **Chat Frontend (`app/chat/*` & `app/dashboard/chat/*`)**: Built the real-time chat interface for both patients and pharmacists, including conversation sidebars, live WebSocket connection management with automatic reconnection, client-side `IndexedDB` message caching (`idb`), read receipt indicators, file/image attachment previews, and storage quota usage indicators.
   - **Terms of Use Page (`app/(public)/terms`)**: Created and styled the platform Terms of Use page.
@@ -557,11 +542,11 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 5. `oessoufi`
 - **Services & Backend Components**:
-  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page microservice, providing platform-wide statistics, and form to create pharmacy for pharmacy users.
-  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category), pharmacy search (by name, city, region), and server-side pagination.
+  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page service, providing listed products and verfied pharmacies count, and form to create pharmacy for pharmacy users.
+  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category) filters by verified and in stock status filters by city and region and price sorting, with server-side pagination.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar, platform statistics section.
-  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication and pharmacy search pages, multi-criteria filter panels (category, reimbursable toggle, city/region, verified and in_stock or out of stock), paginated results cards, and detailed product/pharmacy view pages showing stock availability and CNOPS/AMO reimbursement reference data.
+  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar.
+  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication  search pages, multi-criteria filter panels ( city/region, verified and in_stock or out of stock), paginated results cards.
   - **Privacy Policy Page (`app/(public)/privacy`)**: Designed and implemented the platform Privacy Policy page detailing data usage and GDPR rights.
 - **Challenges Faced & How They Were Overcome**:
   - *Combining Multi-Criteria Filters with lot of products with same price*: Filtering medications that are currently in stock at accepted pharmacies while simultaneously filtering by city/region and sorting gave lot of listed products which created inconsistencies on pagination results, this was solved by introducing a tiebreaker on form of sorting by id.

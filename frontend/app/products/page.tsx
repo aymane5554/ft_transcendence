@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Results from "./components/Results";
 import { inter } from "../fonts";
 import { Medicament } from "./types/productPageTypes";
+import { set_toast } from "@/utils/toast";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
@@ -30,9 +31,11 @@ export default async function Products({ searchParams } : ProductPageProps) {
 
     const search = getFirst(params.q);
     const rawPage = getFirst(params.page);
-    const page = Number(rawPage) || 1;
+    const parsedPage = Number(rawPage);
+    const isValidPage = Number.isInteger(parsedPage) && parsedPage > 0;
+    const page = isValidPage ? parsedPage : 1;
 
-    if (params.page !== undefined && (Number(rawPage) !== page || page < 1))
+    if (rawPage !== undefined && rawPage !== "" && !isValidPage)
     {
         const redirectParams = new URLSearchParams(params as any);
         redirectParams.set("page", "1");
@@ -70,8 +73,13 @@ export default async function Products({ searchParams } : ProductPageProps) {
         if (response.ok) {
             data = (await response.json());
         }
+        else
+        {
+            set_toast("Something went wrong", 0)
+        }
     } catch {
         data = { results: [], totalPages: 0};
+        set_toast("Something went wrong", 0)
     }
 
     const displayMedicaments = data.results;

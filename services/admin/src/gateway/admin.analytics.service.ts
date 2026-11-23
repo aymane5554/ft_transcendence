@@ -1,8 +1,9 @@
-import { Injectable, StreamableFile } from '@nestjs/common'
+import { BadRequestException, Injectable, InternalServerErrorException, StreamableFile } from '@nestjs/common'
 import { WsException } from '@nestjs/websockets'
 import { PrismaService } from '../prisma/prisma.service'
-import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from '../dto/analytics.dto'
+import { CitiesAnalyticsDto, DateRangeStockAnalyticsDto, ExportAnalyticsDto, RegionAnalyticsDto, UsersAnalyticsDto } from '../dto/analytics.dto'
 import * as csv from 'fast-csv'
+
 
 @Injectable()
 export class AdminAnalyticsService {
@@ -104,9 +105,9 @@ export class AdminAnalyticsService {
             const oneMonthFromStart = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate())
             const oneYearFromStart = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate())
             let listedProductsStats: { label: string, total: number }[] = []
-            if (endDay <= oneMonthFromStart) {
+            if (endDay < oneMonthFromStart) {
                 listedProductsStats = await this.getListedProductsWeekMonth(start, end, dto.inStock, dto.verified)
-            } else if (endDay <= oneYearFromStart) {
+            } else if (endDay < oneYearFromStart) {
                 listedProductsStats = await this.getListedProductsYear(start, end, dto.inStock, dto.verified)
             } else {
                 listedProductsStats = await this.getListedProductsYears(start, end, dto.inStock, dto.verified)
@@ -249,27 +250,49 @@ export class AdminAnalyticsService {
         }
     }
 
-    async exportanaliticstocsv() {
-        const now = new Date();
-        const thisMonth = new Date(now.getFullYear(), now.getMonth());
+    async exportanaliticstocsv(dto: ExportAnalyticsDto) {
+        const flag = (v?: string) => v !== 'false'
+        const region = dto.citiesRegion ?? 'Tanger-Tetouan-Al Hoceima'
 
-        const totalUsers = await this.prisma.users.count();
-        const usersThisMonth = await this.prisma.users.count({ where: { created_at: { gte: thisMonth } } });
-        const totalAcceptedPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'accepted' } });
-        const totalPendingPharmacies =  await this.prisma.pharmacies.count({ where: { status: 'pending' } });
-        
-        const totalSuperadmins = await this.prisma.users.count({ where: { role: 'superadmin' } });
-        const totalAdmins = await this.prisma.users.count({ where: { role: 'admin' } });
-        const totalClients = await this.prisma.users.count({ where: { role: 'client' } });
-        const totalPharmacies = await this.prisma.users.count({ where: { role: 'pharmacy' } });
+        try {
+            const { generalStats } = await this.getAnalyticsService()
+            const users = await this.getUsersAnalyticsService({
+                startDate: dto.usersRolesStartDate, endDate: dto.usersRolesEndDate, active: flag(dto.usersRolesActive)
+            })
+            const { listedProductsStats } = await this.getDateRangeStockAnalyticsService({
+                startDate: dto.productsStartDate, endDate: dto.productsEndDate,
+                inStock: flag(dto.productsInStock), verified: flag(dto.productsVerified)
+            })
+            const { regions } = await this.getRegionsAnalyticsService({
+                startDate: dto.regionsStartDate, endDate: dto.regionsEndDate, status: dto.regionsStatus ?? 'accepted'
+            })
+            const { cities } = await this.getCitiesAnalyticsService({
+                startDate: dto.citiesStartDate, endDate: dto.citiesEndDate, status: dto.citiesStatus ?? 'accepted', region
+            })
 
-        const obj = {
-            totalUsers, usersThisMonth, totalAcceptedPharmacies, totalPendingPharmacies,
-            totalSuperadmins, totalAdmins, totalClients, totalPharmacies
-        };
+            const toRows = (section: string, data: Record<string, number>) =>
+                Object.entries(data).map(([label, total]) => ({ section, label, total }))
 
-        const buff = await csv.writeToBuffer([obj], {headers: true});
+            const rows = [
+                ...toRows('general', generalStats),
+                ...toRows('users', users),
+                ...listedProductsStats.map(r => ({ section: 'listed_products', ...r })),
+                ...regions.map(r => ({ section: 'regions', ...r })),
+                ...cities.map(r => ({ section: `cities (${region})`, ...r })),
+            ]
 
-        return new StreamableFile(buff);
+            return new StreamableFile(await csv.writeToBuffer(rows, { headers: true }), {
+                type: 'text/csv',
+                disposition: 'attachment; filename="analytics.csv"'
+            })
+        } catch (error) {
+            if (error instanceof WsException) {
+                const message = String(error.getError())
+                if (message === 'Something went wrong, try again later')
+                    throw new InternalServerErrorException(message)
+                throw new BadRequestException(message)
+            }
+            throw error
+        }
     }
 }

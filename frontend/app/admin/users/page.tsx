@@ -178,6 +178,7 @@ export default function UsersDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
+            setFilterOpen(false)
         } catch {
             set_toast('Something went wrong7', 0)
         } finally {

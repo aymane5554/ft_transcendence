@@ -99,7 +99,7 @@ export default function PharmacyForm({ setShowPharmacyForm, showPharmacyForm, on
         if (!fileId) return;
 
         try {
-            const uploadUrl = process.env.NEXT_PUBLIC_UPLOAD_URL ?? "http://localhost:9000";
+            const uploadUrl = process.env.NEXT_PUBLIC_UPLOAD_URL;
             await fetch(`${uploadUrl}/file/${fileId}`, {
                 method: "DELETE",
                 credentials: "include",
@@ -159,7 +159,7 @@ export default function PharmacyForm({ setShowPharmacyForm, showPharmacyForm, on
 
         try {
             const uploadRes = await fetch(
-                `${process.env.NEXT_PUBLIC_UPLOAD_URL ?? "http://localhost:9000"}/upload-pharmacy-picture`,
+                `${process.env.NEXT_PUBLIC_UPLOAD_URL}/upload-pharmacy-picture`,
                 {
                     method: "POST",
                     credentials: "include",

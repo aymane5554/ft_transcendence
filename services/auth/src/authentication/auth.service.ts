@@ -11,6 +11,7 @@ import * as crypto from 'crypto'
 import { RedisService } from '../redis/redis.service'
 import { GooglePayloadInterface, OnboardingPayloadInterface, PayloadInterface, TwoFactorPayloadInterface } from '../interfaces/interfaces';
 import { ConfigService } from '@nestjs/config';
+import { moroccoRegions } from '../tools/regions'
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -67,6 +68,11 @@ export class AuthService implements OnModuleInit {
             dto.last_name = dto.last_name.trim()
             dto.email = dto.email.trim()
             dto.phone_number = dto.phone_number.trim()
+            const cities = moroccoRegions.get(dto.region)
+            if (!cities)
+                throw new BadRequestException('Invalid region')
+            if (!cities.includes(dto.city))
+                throw new BadRequestException('Invalid city')
             const hashed_password: string = await bcrypt.hash(dto.password, 10)
             const user: users = await this.prisma.users.create({ data: {
                 first_name: dto.first_name,
@@ -82,8 +88,10 @@ export class AuthService implements OnModuleInit {
             return { user_id: user.user_id , message: 'User created successfully' }
         } catch(error) {
             console.log('[REGISTER USER ERROR]: ', error)
+            if (error instanceof HttpException)
+                throw error
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002')
-                    throw new ConflictException('Email already in use')
+                throw new ConflictException('Email already in use')
             throw new InternalServerErrorException('Something went wrong, try again later')
         }
     }
@@ -94,13 +102,13 @@ export class AuthService implements OnModuleInit {
             let user: users | null = await this.prisma.users.findUnique({ where: {email: dto.email} })
             if (!user || !user.password)
                 throw new UnauthorizedException('Email or password incorrect')
+            const password_check: boolean = await bcrypt.compare(dto.password, user.password)
+            if (!password_check)
+                throw new UnauthorizedException('Email or password incorrect')
             if (user.delete_at && user.deleted_by_admin)
                 throw new UnauthorizedException('Email or password incorrect')
             else if (user.delete_at && !user.deleted_by_admin)
                 await this.prisma.users.update({ where: { user_id: user.user_id }, data: { delete_at: null } })
-            const password_check: boolean = await bcrypt.compare(dto.password, user.password)
-            if (!password_check)
-                throw new UnauthorizedException('Email or password incorrect')
             if (user.enable_2fa) {
                 const code: number = crypto.randomInt(100000, 999999)
                 const updated_user: users | null = await this.prisma.users.update({
@@ -289,34 +297,34 @@ export class AuthService implements OnModuleInit {
                             last_name: google_user.last_name ? google_user.last_name : null
                         }
                     })
-                    const onbroading_payload = {
+                    const onboarding_payload = {
                         temporary_user_id : temporary_user.user_id,
-                        purpose: 'onbroading',
+                        purpose: 'onboarding',
                         has_last_name: google_user.last_name ? true : false
                     }
-                    const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
-                    response.cookie('onbroading_token', onbroading_token, {
+                    const onboarding_token: string = await this.jwt.signAsync(onboarding_payload, { expiresIn: '10m' })
+                    response.cookie('onboarding_token', onboarding_token, {
                         maxAge: 10 * 60 * 1000,
                         httpOnly: true
                     })
-                    return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
+                    return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onboarding`)
                 } catch (error) {
                     console.log('[TEMPORARY USERS ERROR]: ', error)
                     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code == 'P2002') {
                         const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { email: google_user.email } })
                         if (!temporary_user)
                             throw new InternalServerErrorException('Something went wrong, try again later')
-                        const onbroading_payload = {
+                        const onboarding_payload = {
                             temporary_user_id : temporary_user.user_id,
-                            purpose: 'onbroading',
+                            purpose: 'onboarding',
                             has_last_name: google_user.last_name ? true : false
                         }
-                        const onbroading_token: string = await this.jwt.signAsync(onbroading_payload, { expiresIn: '10m' })
-                        response.cookie('onbroading_token', onbroading_token, {
+                        const onboarding_token: string = await this.jwt.signAsync(onboarding_payload, { expiresIn: '10m' })
+                        response.cookie('onboarding_token', onboarding_token, {
                             maxAge: 10 * 60 * 1000,
                             httpOnly: true
                         })
-                        return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onbroading`)
+                        return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onboarding`)
                     }
                     throw new InternalServerErrorException('Something went wrong, try again later')
                 }
@@ -362,7 +370,7 @@ export class AuthService implements OnModuleInit {
         }
     }
 
-    async updateGoogleUserService(dto: updateGoogleUserDto, request_user: OnboardingPayloadInterface, onbroading_token: string, response: Response) {
+    async updateGoogleUserService(dto: updateGoogleUserDto, request_user: OnboardingPayloadInterface, onboarding_token: string, response: Response) {
         try {
             dto.phone_number = dto.phone_number.trim()
             const temporary_user: temporary_users | null = await this.prisma.temporary_users.findUnique({ where: { user_id: request_user.temporary_user_id } })
@@ -373,6 +381,11 @@ export class AuthService implements OnModuleInit {
             if (!temporary_user.last_name)
                 dto.last_name = dto.last_name!.trim()
             dto.phone_number = dto.phone_number.trim()
+            const cities = moroccoRegions.get(dto.region)
+            if (!cities)
+                throw new BadRequestException('Invalid region')
+            if (!cities.includes(dto.city))
+                throw new BadRequestException('Invalid city')
             const user = await this.prisma.users.create({
                 data: {
                     first_name: temporary_user.first_name,
@@ -388,12 +401,12 @@ export class AuthService implements OnModuleInit {
             await this.prisma.temporary_users.delete({ where: { user_id: temporary_user.user_id } })
             await this.prisma.blacklisted_tokens.create({
                 data: {
-                    token: onbroading_token,
+                    token: onboarding_token,
                     expires_at: new Date(request_user.exp * 1000)
                 }
             })
-            await this.redis.blacklist(onbroading_token, request_user.exp)
-            response.clearCookie('onbroading_token')
+            await this.redis.blacklist(onboarding_token, request_user.exp)
+            response.clearCookie('onboarding_token')
             const new_payload = {
                 user_id : user.user_id,
                 purpose: 'access',

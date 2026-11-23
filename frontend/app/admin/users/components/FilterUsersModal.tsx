@@ -54,13 +54,11 @@ export default function FilterUsersModal({
     async function applyFilters() {
         if (page !== 1) {
             setPage(1)
-            setFilterOpen(false)
             return
         }
         try {
             setFiltersLoading(true)
             await fetchUsers()
-            setFilterOpen(false)
         } finally {
             setFiltersLoading(false)
         }
