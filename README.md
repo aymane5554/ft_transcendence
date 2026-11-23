@@ -12,8 +12,7 @@ Finding specific medications or locating an open on-duty pharmacy (*pharmacie de
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
 1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
 2. **Pharmacists** can onboard their pharmacy, manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
-3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
-4. **External Systems** can query verified pharmacy and medication data through a rate-limited, token-authenticated **Public REST API**.
+3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics.
 
 ### Key Features Overview
 - **Geolocation & Interactive Map**: Discover nearby pharmacies and *pharmacies de garde* using interactive MapLibre GL maps.
@@ -421,7 +420,7 @@ erDiagram
 
 3. **Advanced Permissions System (2 pts)**:
    - *Justification*: The platform serves four distinct actors (`client`, `pharmacy`, `admin`, `superadmin`) with strict boundaries on data access and administrative actions.
-   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`/`rejected`), and superadmin-only privileges for managing admins.
+   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`), and superadmin-only privileges for managing admins.
 
 #### Mandatory — Minor Modules
 
