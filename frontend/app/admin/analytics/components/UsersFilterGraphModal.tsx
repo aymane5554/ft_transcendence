@@ -55,22 +55,28 @@ export default function UsersFilterGraphModal({
         usersStatsActive: boolean
     ) {
         try {
+            setFiltersLoading(true)
+            if (usersStatsStartDate && usersStatsEndDate) {
+                if (new Date(usersStatsStartDate) > new Date(usersStatsEndDate)) {
+                    set_toast("The end date can't be before the start date", 0)
+                    return
+                }
+            }
             if (usersStatsStartDate && !validateDate(usersStatsStartDate, 'Start date'))
                 return
             if (usersStatsEndDate && !validateDate(usersStatsEndDate, 'End date'))
                 return
-            setFiltersLoading(true)
             socket.emit('users-analytics', {
                 active: usersStatsActive,
                 ...(usersStatsStartDate ? { startDate: new Date(usersStatsStartDate).toISOString() } : {}),
                 ...(usersStatsEndDate ? { endDate: new Date(usersStatsEndDate).toISOString() } : {})
             }, (data: UsersStats) => {
                 setUsersStats(data)
-                setFiltersLoading(false)
                 setUsersRolesFilterOpen(false)
             })
         } catch {
             set_toast('Something went wrong', 0)
+        } finally {
             setFiltersLoading(false)
         }
     }

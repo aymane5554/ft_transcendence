@@ -11,8 +11,9 @@ Finding specific medications or locating an open on-duty pharmacy (*pharmacie de
 ### Project Goal
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
 1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
-2. **Pharmacists** can onboard their pharmacy (with official Moroccan identifiers: `INPE`, `RC`, `Patente`), manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
-3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and export analytics data.
+2. **Pharmacists** can onboard their pharmacy, manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
+3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, monitor platform-wide analytics, and issue/revoke tokens for external consumers of the Public API.
+4. **External Systems** can query verified pharmacy and medication data through a rate-limited, token-authenticated **Public REST API**.
 
 ### Key Features Overview
 - **Geolocation & Interactive Map**: Discover nearby pharmacies and *pharmacies de garde* using interactive MapLibre GL maps.
@@ -205,9 +206,6 @@ erDiagram
 
     pharmacies {
         UUID ph_id PK
-        VARCHAR_9 inpe UK
-        VARCHAR rc UK
-        VARCHAR patente UK
         VARCHAR name
         VARCHAR phone
         UUID ph_avatar_id FK
@@ -216,7 +214,7 @@ erDiagram
         NUMERIC latitude
         VARCHAR region
         VARCHAR city
-        pharmacy_status status "accepted | pending | rejected"
+        pharmacy_status status "accepted | pending"
         TIMESTAMPTZ created_at
     }
 
@@ -333,7 +331,7 @@ erDiagram
 ### Tables Summary
 1. **`users`**: Stores all platform accounts (`client`, `pharmacy`, `admin`, `superadmin`), credentials, 2FA flag, and location.
 2. **`temporary_users`**: Holds pre-onboarding user records during multi-step registration/OAuth flows.
-3. **`pharmacies`**: Stores official pharmacy metadata (`inpe`, `rc`, `patente`), GPS coordinates (`latitude`, `longitude`), profile views, and moderation `status` (`accepted`, `pending`, `rejected`).
+3. **`pharmacies`**: Stores pharmacy metadata, GPS coordinates (`latitude`, `longitude`), profile views, and moderation `status` (`accepted`, `pending`).
 4. **`pharmacy_standard_hours`**: Weekly opening/closing hours (morning and evening shifts) per pharmacy.
 5. **`pharmacy_guards`**: Scheduled on-duty guard shifts (`JOUR`, `NUIT`, `24_HEURES`) per pharmacy and date.
 6. **`products`**: National medication catalog including pharmaceutical form, dosage, AMM number, PPV price, reimbursement rate, and schedule (`tableau` A/B/C).
@@ -423,7 +421,11 @@ erDiagram
 
 3. **Advanced Permissions System (2 pts)**:
    - *Justification*: The platform serves four distinct actors (`client`, `pharmacy`, `admin`, `superadmin`) with strict boundaries on data access and administrative actions.
+<<<<<<< HEAD
    - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`/`rejected`), and superadmin-only privileges for managing admins.
+=======
+   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`), and superadmin-only privileges for managing admins and Public API clients.
+>>>>>>> 6a1b175 (removed rejected status from pharmacies table, fixed the onboarding typos, parsed regions and cities in register in auth service, made filter windows dont exit in error case)
 
 #### Mandatory — Minor Modules
 
@@ -504,7 +506,7 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 2. `tibarike`
 - **Services & Backend Components**:
-  - **Auth Service (`services/auth`)**: Architected and implemented the NestJS authentication microservice, including multi-step user & pharmacy registration (`temporary_users`), login, RS256 asymmetric JWT signing (`access_token`, `onbroading_token` and `tokan_2fa` in `HttpOnly` cookies), logout blacklisting (`blacklisted_tokens`) in Database and Redis for caching, **Google OAuth 2.0** (`passport-google-oauth20`), **Two-Factor Authentication (2FA)** via 6-digit sent and password recovery flows via SMTP (`nodemailer`).
+  - **Auth Service (`services/auth`)**: Architected and implemented the NestJS authentication microservice, including multi-step user & pharmacy registration (`temporary_users`), login, RS256 asymmetric JWT signing (`access_token`, `onboarding_token` and `tokan_2fa` in `HttpOnly` cookies), logout blacklisting (`blacklisted_tokens`) in Database and Redis for caching, **Google OAuth 2.0** (`passport-google-oauth20`), **Two-Factor Authentication (2FA)** via 6-digit sent and password recovery flows via SMTP (`nodemailer`).
   - **Admin Service (`services/admin`)**: Built the NestJS administrative microservice, including pharmacy registration verification (with email notifications), national medication catalog CRUD & verification, user/admin role management (`admin` vs. `superadmin` guards), platform-wide analytics, CSV analytics export, and real-time **Socket.IO** admin event broadcasting.
 - **Frontend Pages & Components (`frontend/`)**:
   - **Auth Frontend (`app/(auth)/*`)**: Built the login, multi-step client/pharmacy signup, Google OAuth callback handling, a reusable custom component for 2FA OTP code entry, forgot/reset password pages, and the Next.js route-protection proxy middleware (`frontend/proxy.ts`).

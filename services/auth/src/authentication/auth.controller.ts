@@ -3,7 +3,7 @@ import type { Response } from 'express'
 import { loginDto, registerDto, forgotPasswordDto, resetPasswordDto, updateGoogleUserDto, code2faDto } from '../dto/auth.dto'
 import { AuthService } from './auth.service'
 import { JWTGuard } from '../guards/jwt.guard'
-import { OnbroadingJWTGuard } from '../guards/onbroading-jwt.guard'
+import { OnboardingJWTGuard } from '../guards/onboarding-jwt.guard'
 import { JWT2faGuard } from '../guards/2fa-jwt.guard'
 import { AuthGuard } from '@nestjs/passport';
 import { ThrottlerGuard } from '@nestjs/throttler'
@@ -76,16 +76,16 @@ export class AuthController {
 		return this.authService.googleAuthCallbackService(google_user, response)
 	}
 
-	@Get('/verify-onbroading-token')
-	@UseGuards(OnbroadingJWTGuard)
-	vrifyOnbroadingToken(@UserDecorator() request_user: OnboardingPayloadInterface) {
+	@Get('/verify-onboarding-token')
+	@UseGuards(OnboardingJWTGuard)
+	verifyOnboardingToken(@UserDecorator() request_user: OnboardingPayloadInterface) {
 		return { message: 'token valid', request_user }
 	}
 
-	@Patch('/onbroading')
-	@UseGuards(OnbroadingJWTGuard)
-	updateGoogleUser(@Body() dto: updateGoogleUserDto, @UserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onbroading_token') onbroading_token: string, @Res() response: Response) {
-		return this.authService.updateGoogleUserService(dto, request_user, onbroading_token, response)
+	@Patch('/onboarding')
+	@UseGuards(OnboardingJWTGuard)
+	updateGoogleUser(@Body() dto: updateGoogleUserDto, @UserDecorator() request_user: OnboardingPayloadInterface, @TokenDecorator('onboarding_token') onboarding_token: string, @Res() response: Response) {
+		return this.authService.updateGoogleUserService(dto, request_user, onboarding_token, response)
 	}
 
 	@Get('/logout')

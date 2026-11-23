@@ -119,6 +119,7 @@ export default function PharmaciesDashboard() {
             setTotalPages(data.metadata.totalPages)
             if (data.metadata.totalPages && page > data.metadata.totalPages)
                 setPage(data.metadata.totalPages)
+            setFilterOpen(false)
         } catch {
             set_toast('Something went wrong', 0)
         } finally {

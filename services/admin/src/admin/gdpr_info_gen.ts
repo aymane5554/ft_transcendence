@@ -112,9 +112,6 @@ export class pdfgeneration implements OnModuleInit, OnModuleDestroy
                         <table>
                             <tr><th>Pharmacy name</th><td>${pharmacy.name}</td></tr>
                             <tr><th>Phone</th><td>${pharmacy.phone}</td></tr>
-                            <tr><th>INPE</th><td>${pharmacy.inpe}</td></tr>
-                            <tr><th>RC</th><td>${pharmacy.rc}</td></tr>
-                            <tr><th>Patente</th><td>${pharmacy.patente}</td></tr>
                             <tr><th>City / Region</th><td>${pharmacy.city} / ${pharmacy.region}</td></tr>
                             <tr><th>Location (lat, long)</th><td>${pharmacy.latitude}, ${pharmacy.longitude}</td></tr>
                             <tr><th>Verification status</th><td>${pharmacy.status}</td></tr>

@@ -105,9 +105,9 @@ export class AdminAnalyticsService {
             const oneMonthFromStart = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate())
             const oneYearFromStart = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate())
             let listedProductsStats: { label: string, total: number }[] = []
-            if (endDay <= oneMonthFromStart) {
+            if (endDay < oneMonthFromStart) {
                 listedProductsStats = await this.getListedProductsWeekMonth(start, end, dto.inStock, dto.verified)
-            } else if (endDay <= oneYearFromStart) {
+            } else if (endDay < oneYearFromStart) {
                 listedProductsStats = await this.getListedProductsYear(start, end, dto.inStock, dto.verified)
             } else {
                 listedProductsStats = await this.getListedProductsYears(start, end, dto.inStock, dto.verified)

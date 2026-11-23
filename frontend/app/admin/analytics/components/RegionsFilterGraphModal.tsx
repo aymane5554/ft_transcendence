@@ -53,22 +53,28 @@ export default function RegionsFilterGraphModal({
         getRegionsEndDate: string
     ) {
         try {
+            setFiltersLoading(true)
+            if (getRegionsStartDate && getRegionsEndDate) {
+                if (new Date(getRegionsStartDate) > new Date(getRegionsEndDate)) {
+                    set_toast("The end date can't be before the start date", 0)
+                    return
+                }
+            }
             if (getRegionsStartDate && !validateDate(getRegionsStartDate, 'Start date'))
                 return
             if (getRegionsEndDate && !validateDate(getRegionsEndDate, 'End date'))
                 return
-            setFiltersLoading(true)
             socket.emit('regions-analytics', {
                 status: getRegionsStatus,
                 ...(getRegionsStartDate ? { startDate: new Date(getRegionsStartDate).toISOString() } : {}),
                 ...(getRegionsEndDate ? { endDate: new Date(getRegionsEndDate).toISOString() } : {})
             }, (data: RegionsStats) => {
                 setRegionsStats(data.regions)
-                setFiltersLoading(false)
                 setRegionsFilterOpen(false)
             })
         } catch {
             set_toast('Something went wrong', 0)
+        } finally {
             setFiltersLoading(false)
         }
     }

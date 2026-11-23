@@ -3,7 +3,7 @@ import { role } from "@prisma/client"
 export interface PayloadInterface {
     user_id : string,
     role: role,
-    purpose: "onbroading" | "access" | "2fa",
+    purpose: "onboarding" | "access" | "2fa",
     iat: number
     exp: number
 }
@@ -51,7 +51,7 @@ export interface UsersFiltersInterface {
 }
 
 export interface PharmaciesFiltersInterface {
-    status?: 'pending' | 'accepted' | 'rejected'
+    status?: 'pending' | 'accepted'
     region?: string
     city?: string
     users?: { phone: StringFilter }

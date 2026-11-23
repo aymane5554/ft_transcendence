@@ -18,7 +18,7 @@ export interface OnboardingPayloadInterface {
     exp: number
 }
 
-export default function Onbroarding() {
+export default function Onboarding() {
     
     const router = useRouter()
     const [phone_number, setphonenumber] = useState<string>('')
@@ -43,7 +43,7 @@ export default function Onbroarding() {
     useEffect(()=> {
         async function verify_token() {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onbroading-token`, { credentials: 'include' })
+                const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-onboarding-token`, { credentials: 'include' })
                 if (response.ok) {
                     const data = await response.json()
                     setrequest_user(data.request_user)
@@ -123,7 +123,7 @@ export default function Onbroarding() {
                     city
                 }
             }
-            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/onbroading`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/onboarding`, {
                 method: 'PATCH',
                 headers: { 'content-type': 'application/json' },
                 credentials: 'include',

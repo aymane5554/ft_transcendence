@@ -30,8 +30,7 @@ export class JWTGuard implements CanActivate {
 				const changeDate = await this.redis.get(`change_role:${payload.user_id}`)
 				if (changeDate) {
 					const changeDateSec = Math.floor(new Date(changeDate).getTime() / 1000)
-					if (changeDateSec > payload.iat)
-						isRoleChanged = true
+					isRoleChanged = changeDateSec > payload.iat
 				}
 			} catch(redisError) {
 				isBlacklisted = !!(await this.prisma.blacklisted_tokens.findUnique({ where: { token: access_token } }))
@@ -42,8 +41,7 @@ export class JWTGuard implements CanActivate {
                 const changeDate = user?.change_role ?? null
 				if (changeDate) {
 					const changeDateSec = Math.floor(changeDate.getTime() / 1000)
-					if (changeDateSec > payload.iat)
-						isRoleChanged = true
+					isRoleChanged = changeDateSec > payload.iat
 				}
 			}
             if (isBlacklisted)

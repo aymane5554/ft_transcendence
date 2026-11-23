@@ -308,14 +308,18 @@ export default function AnalyticsDashboard() {
                                 </div>
                                 <button
                                     onClick={() => setProductsFilterOpen(true)}
-                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 rounded-xl bg-white text-gray-500 hover:bg-gray-100 cursor-pointer"
                                 >
                                     <IoFilterSharp size={18} />
                                 </button>
                             </div>
-                            <div className="mt-auto w-full">
-                                <SimpleBarChart periodStats={productsStats} />
-                            </div>
+                            {
+                                productsStats && (
+                                    <div className="mt-auto w-full">
+                                        <SimpleBarChart periodStats={productsStats} />
+                                    </div>
+                                )
+                            }
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
                             <div className="flex items-center justify-between gap-2 w-full mb-5">
@@ -325,7 +329,7 @@ export default function AnalyticsDashboard() {
                                 </div>
                                 <button
                                     onClick={() => setUsersRolesFilterOpen(true)}
-                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 rounded-xl bg-white text-gray-500 hover:bg-gray-100 cursor-pointer"
                                 >
                                     <IoFilterSharp size={18} />
                                 </button>
@@ -391,14 +395,18 @@ export default function AnalyticsDashboard() {
                                 </div>
                                 <button
                                     onClick={() => setRegionsFilterOpen(true)}
-                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 rounded-xl bg-white text-gray-500 hover:bg-gray-100 cursor-pointer"
                                 >
                                     <IoFilterSharp size={18} />
                                 </button>
                             </div>
-                            <div className="mt-auto w-full">
-                                <HorizontalBar periodStats={regionsStats} />
-                            </div>
+                            {
+                                regionsStats && (
+                                    <div className="mt-auto w-full">
+                                        <HorizontalBar periodStats={regionsStats} />
+                                    </div>
+                                )
+                            }
                         </div>
                         <div className="flex flex-col items-center shadow-sm border-2 border-gray-300 rounded-2xl p-5 bg-white">
                             <div className="flex items-center justify-between gap-2 w-full mb-5">
@@ -408,14 +416,18 @@ export default function AnalyticsDashboard() {
                                 </div>
                                 <button
                                     onClick={() => setCitiesFilterOpen(true)}
-                                    className="flex items-center justify-center h-10 w-10 shrink-0 border border-gray-300 rounded-xl bg-white text-gray-500 hover:text-(--primary) hover:border-(--primary) transition-colors cursor-pointer"
+                                    className="flex items-center justify-center h-10 w-10 shrink-0 rounded-xl bg-white text-gray-500 hover:bg-gray-100 cursor-pointer"
                                 >
                                     <IoFilterSharp size={18} />
                                 </button>
                             </div>
-                            <div className="mt-auto w-full">
-                                <HorizontalBar periodStats={citiesStats} />
-                            </div>
+                            {
+                                citiesStats && (
+                                    <div className="mt-auto w-full">
+                                        <HorizontalBar periodStats={citiesStats} />
+                                    </div>
+                                )
+                            }
                         </div>
                     </div>
                 </>

@@ -128,18 +128,6 @@ export default function PharmacyDetailsModal({
                                 <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.users.email}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Inpe</p>
-                                <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.inpe ? pharmacyOpen.inpe : '—'}</p>
-                            </div>
-                            <div>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Rc</p>
-                                <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.rc ? pharmacyOpen.rc : '—'}</p>
-                            </div>
-                            <div>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Patente</p>
-                                <p className="text-sm font-semibold text-gray-900 text-wrap break-all">{pharmacyOpen.patente ? pharmacyOpen.patente : '—'}</p>
-                            </div>
-                            <div>
                                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Created at</p>
                                 <p className="text-sm font-semibold text-gray-900 text-wrap break-all"> {new Date(pharmacyOpen.created_at).toLocaleString()} </p>
                             </div>

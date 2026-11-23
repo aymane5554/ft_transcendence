@@ -52,13 +52,10 @@ CREATE TABLE orphan_files(
     path TEXT NOT NULL
 );
 
-CREATE TYPE Status AS ENUM ('pending', 'accepted', 'rejected');
+CREATE TYPE Status AS ENUM ('pending', 'accepted');
 
 CREATE TABLE pharmacies (
     ph_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    inpe VARCHAR UNIQUE,
-    rc VARCHAR UNIQUE,
-    patente VARCHAR,
     name VARCHAR NOT NULL,
     phone VARCHAR NOT NULL,
     user_id UUID UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,

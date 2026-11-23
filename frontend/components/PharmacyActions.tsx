@@ -5,7 +5,7 @@ import PharmacyForm from "@/components/PharmacyForm";
 import { useRouter } from "next/navigation";
 import { inter, poppins } from "@/app/fonts";
 
-type Props = { pharmacyRequest: "pending" | "accepted" | "rejected" | null };
+type Props = { pharmacyRequest: "pending" | "accepted" | null };
 
 export default function PharmacyActions({ pharmacyRequest }: Props) {
   const [showPharmacyForm, setShowPharmacyForm] = useState(false);
@@ -26,10 +26,6 @@ export default function PharmacyActions({ pharmacyRequest }: Props) {
         ) : currentPharmacyRequest === "accepted" ? (
           <div className={`${poppins.className} rounded-2xl bg-emerald-700 px-7 py-4 font-semibold text-white shadow-lg hover:bg-emerald-800`} onClick={() => { router.push("/dashboard") }}>
             Manage your pharmacy
-          </div>
-        ) : currentPharmacyRequest === "rejected" ? (
-          <div className={`${poppins.className} rounded-2xl border border-red-500 bg-red-50 px-6 py-4 font-semibold text-amber-800 shadow-sm`}>
-            Unfortunatly Your request has been rejected
           </div>
         ) : (
           <button
