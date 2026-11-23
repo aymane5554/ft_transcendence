@@ -75,11 +75,11 @@ export default async function Products({ searchParams } : ProductPageProps) {
         }
         else
         {
-            set_toast("Something went wrong", 0)
+            redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Products%20service%20down`)
         }
     } catch {
         data = { results: [], totalPages: 0};
-        set_toast("Something went wrong", 0)
+        redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Products%20service%20down`)
     }
 
     const displayMedicaments = data.results;
