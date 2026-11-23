@@ -4,7 +4,7 @@
 
 ## Description
 
-**PharmInfo** is a full-stack, microservices-based healthcare and pharmacy discovery platform designed to connect patients with pharmacies across Morocco .
+**PharmInfo**  is a full-stack healthcare and pharmacy discovery platform built around a distributed backend architecture. Its backend consists of 10 dedicated services, each responsible for a specific application functionality, sharing a centralized database to manage application data designed to connect patients with pharmacies across Morocco .
 
 Finding specific medications or locating an open on-duty pharmacy (*pharmacie de garde*)—especially late at night or during weekends and holidays—can be challenging for patients. At the same time, pharmacists need modern digital tools to manage their medication stock, publish their working hours and guard schedules, and respond to patient inquiries efficiently.
 
@@ -22,7 +22,7 @@ The goal of **PharmInfo** is to provide a centralized, secure, and real-time web
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with analytics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
 - **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, delete or restore accounts, monitor real-time platform analytics with per-chart date ranges and filters, and export analytics data to CSV. Superadministrators can also create and remove administrator accounts.
-- **Search**: users can search for listed products and filter by region and city price and verified status.
+- **Search**: users can search for listed products and filter by region and city price and verified status and sort by price.
 - **GDPR Compliance**: Self-service personal data export and account deletion.
 
 ---
@@ -144,7 +144,7 @@ The backend is split into **9 specialized microservices** running on an isolated
 | **Auth Service** | `services/auth` | NestJS (TypeScript) | Registration, login, Google OAuth 2.0, 2FA (email OTP), password reset, RS256 JWT issuance and blacklisting with Redis caching. |
 | **Admin Service** | `services/admin` | NestJS (TypeScript) | Pharmacy verification (`accepted`/`pending`/`rejected`), medication catalog CRUD, admin/user management, platform analytics, Socket.IO real-time updates, and GDPR data export / account deletion requests. |
 | **Dashboard Service** | `services/dashboard` | NestJS (TypeScript) | Pharmacist portal: inventory listing/unlisting, stock quantity management, bulk CSV/Excel import & export (`exceljs`, `fast-csv`), working hours & guard schedule management, and today's working/guard hours. |
-| **Home Service** | `services/home` | Express (TypeScript) | Public landing page endpoints, platform statistics, creating pharmacy form for pharmacies. |
+| **Home Service** | `services/home` | Express (TypeScript) | Public landing page endpoints, creating pharmacy form for pharmacies. |
 | **Search Service** | `services/search` | Express (TypeScript) | search for medications and pharmacies by name, category, city, region, verified and instock. |
 | **Profiles Service** | `services/profiles` | Express (TypeScript) | User and pharmacy profile management, Zod input validation, password updates.  |
 | **Notifications Service** | `services/notifications` | Express (TypeScript) | Product watcher subscriptions and real-time Socket.IO push notifications when watched medications come back in stock. |
@@ -421,7 +421,7 @@ erDiagram
 
 3. **Advanced Permissions System (2 pts)**:
    - *Justification*: The platform serves four distinct actors (`client`, `pharmacy`, `admin`, `superadmin`) with strict boundaries on data access and administrative actions.
-   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`), and superadmin-only privileges for managing admins and Public API clients.
+   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`/`rejected`), and superadmin-only privileges for managing admins.
 
 #### Mandatory — Minor Modules
 
@@ -430,7 +430,7 @@ erDiagram
    - *Implementation*: **Prisma ORM** is used across all TypeScript/Node.js services (`auth`, `admin`, `dashboard`, `home`, `search`, `profiles`, `notifications`), and **SQLAlchemy** is used in the Python FastAPI services (`chatapp`, `upload`).
 
 2. **Advanced Search — Filters, Sort & Pagination (1 pt)**:
-   - *Justification*: Users must quickly locate specific medications or open pharmacies across thousands of records using multiple criteria.
+   - *Justification*: Users must quickly locate specific medications across thousands of records using multiple criteria.
    - *Implementation*: Implemented in `services/search` (and in the pharmacist stock page of `services/dashboard`): search by product name or category, filters (in stock, verified, region, city), price sorting (ascending / descending) and server-side pagination with URL-synced state.
 
 3. **OAuth 2.0 (1 pt)**:
@@ -543,11 +543,11 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 5. `oessoufi`
 - **Services & Backend Components**:
-  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page microservice, providing platform-wide statistics, and form to create pharmacy for pharmacy users.
-  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category), pharmacy search (by name, city, region), and server-side pagination.
+  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page service, providing listed products and verfied pharmacies count, and form to create pharmacy for pharmacy users.
+  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery microservice, supporting full-text medication search (by commercial name, category) filters by verified and in stock status filters by city and region and price sorting, with server-side pagination.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar, platform statistics section.
-  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication and pharmacy search pages, multi-criteria filter panels (category, reimbursable toggle, city/region, verified and in_stock or out of stock), paginated results cards, and detailed product/pharmacy view pages showing stock availability and CNOPS/AMO reimbursement reference data.
+  - **Home Page Frontend (`app/page.tsx`)**: Built the main landing page, hero search bar.
+  - **Search & Products Frontend (`app/(public)/search/*`, `app/(public)/medicines/*`, `app/(public)/pharmacies/*`)**: Built the medication  search pages, multi-criteria filter panels ( city/region, verified and in_stock or out of stock), paginated results cards.
   - **Privacy Policy Page (`app/(public)/privacy`)**: Designed and implemented the platform Privacy Policy page detailing data usage and GDPR rights.
 - **Challenges Faced & How They Were Overcome**:
   - *Combining Multi-Criteria Filters with lot of products with same price*: Filtering medications that are currently in stock at accepted pharmacies while simultaneously filtering by city/region and sorting gave lot of listed products which created inconsistencies on pagination results, this was solved by introducing a tiebreaker on form of sorting by id.
