@@ -421,11 +421,7 @@ erDiagram
 
 3. **Advanced Permissions System (2 pts)**:
    - *Justification*: The platform serves four distinct actors (`client`, `pharmacy`, `admin`, `superadmin`) with strict boundaries on data access and administrative actions.
-<<<<<<< HEAD
-   - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`/`rejected`), and superadmin-only privileges for managing admins.
-=======
    - *Implementation*: Enforced at multiple layers: Next.js edge/server proxy middleware (`frontend/proxy.ts`) for route protection, custom NestJS/Express/FastAPI role guards verifying RS256 JWT claims, pharmacy onboarding status checks (`accepted` vs `pending`), and superadmin-only privileges for managing admins and Public API clients.
->>>>>>> 6a1b175 (removed rejected status from pharmacies table, fixed the onboarding typos, parsed regions and cities in register in auth service, made filter windows dont exit in error case)
 
 #### Mandatory — Minor Modules
 
