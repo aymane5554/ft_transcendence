@@ -383,33 +383,33 @@ erDiagram
 
 #### Mandatory — Major Modules (2 points each — 6 points)
 
-| # | Category | Module Name | Points | Team Member(s) |
-| :-: | :--- | :--- | :---: | :--- |
-| 1 | Web | **Framework for frontend + backend** (`Next.js` + `NestJS` / `FastAPI` / `Express`) | 2 | *All the team* |
-| 2 | Real-Time | **WebSockets (real-time)** (Live chat, real-time notifications & live admin events) | 2 | *ayel-arr, Khoukouj* |
-| 3 | User Management & Security | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *All the team* |
+| # | Module Name | Points | Team Member(s) |
+| :-: | :--- | :---: | :--- |
+| 1 | **Framework for frontend + backend** (`Next.js` + `NestJS` / `FastAPI` / `Express`) | 2 | *All the team* |
+| 2 | **WebSockets (real-time)** (Live chat, real-time notifications & live admin events) | 2 | *ayel-arr, Khoukouj* |
+| 3 | **Advanced permissions system** (Multi-role: `client`, `pharmacy`, `admin`, `superadmin`) | 2 | *All the team* |
 | | | **Subtotal (Mandatory Majors)** | **6 pts** | |
 
 #### Mandatory — Minor Modules (1 point each — 8 points)
 
-| # | Category | Module Name | Points | Team Member(s) |
-| :-: | :--- | :--- | :---: | :--- |
-| 1 | Database | **ORM** (`Prisma ORM` & `SQLAlchemy`) | 1 | *All the team* |
-| 2 | Search & Navigation | **Advanced search** (filters, sorting & pagination) | 1 | *oessoufi* |
-| 3 | Authentication | **OAuth 2.0** (Google OAuth 2.0) | 1 | *Tibarike* |
-| 4 | Security | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
-| 5 | Privacy | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani* |
-| 6 | Data Management | **Data export/import** (Bulk CSV & Excel stock import/export and analytics CSV export) | 1 | *Ihamani* |
-| 7 | File System | **File upload** (Secure file/avatar upload with MIME verification & storage quota tracking) | 1 | *ayel-arr* |
-| 8 | Web / UI | **Custom-made design system** (Reusable components, custom color palette, typography & icons) | 1 | *All the team* |
+| # |  Module Name | Points | Team Member(s) |
+| :-: | :--- | :---: | :--- |
+| 1 | **ORM** (`Prisma ORM` & `SQLAlchemy`) | 1 | *All the team* |
+| 2 | **Advanced search** (filters, sorting & pagination) | 1 | *oessoufi* |
+| 3 | **OAuth 2.0** (Google OAuth 2.0) | 1 | *Tibarike* |
+| 4 | **2FA** (Two-Factor Authentication via email OTP) | 1 | *Tibarike* |
+| 5 | **GDPR** (Personal data export & account deletion workflows) | 1 | *Ihamani* |
+| 6 | **Data export/import** (Bulk CSV & Excel stock import/export and analytics CSV export) | 1 | *Ihamani* |
+| 7 | **File upload** (Secure file/avatar upload with MIME verification & storage quota tracking) | 1 | *ayel-arr* |
+| 8 | **Custom-made design system** (Reusable components, custom color palette, typography & icons) | 1 | *All the team* |
 | | | **Subtotal (Mandatory Minors)** | **8 pts** | |
 
 #### Bonus Modules (3 points)
 
-| # | Type | Category | Module Name | Points | Team Member(s) |
-| :-: | :-: | :--- | :--- | :---: | :--- |
-| 1 | Major | Data & Analytics | **Advanced analytics dashboard** (interactive charts, real-time updates, per-chart date ranges & filters, CSV export that follows the selected filters) | 2 | *Tibarike, Ihamani* |
-| 2 | Minor | Web / Compatibility | **Support for additional browsers** (Mozilla Firefox & Brave, besides Google Chrome) | 1 | *All the team* |
+| # | Type | Module Name | Points | Team Member(s) |
+| :-: | :-: | :--- | :---: | :--- |
+| 1 | Major | **Advanced analytics dashboard** (interactive charts, real-time updates, per-chart date ranges & filters, CSV export that follows the selected filters) | 2 | *Tibarike, Ihamani* |
+| 2 | Minor | **Support for additional browsers** (Mozilla Firefox & Brave, besides Google Chrome) | 1 | *All the team* |
 | | | | **Subtotal (Bonus)** | **3 pts** | |
 
 ---
@@ -438,7 +438,7 @@ erDiagram
 
 2. **Advanced Search — Filters, Sort & Pagination (1 pt)**:
    - *Justification*: Users must quickly locate specific medications across thousands of records using multiple criteria.
-   - *Implementation*: Implemented in `services/search` (and in the pharmacist stock page of `services/dashboard`): search by product name or category, filters (in stock, verified, region, city), price sorting (ascending / descending) and server-side pagination with URL-synced state.
+   - *Implementation*: Implemented in `services/search` (and in the pharmacist stock page of `services/dashboard`): search by product name or category, filters (in stock, verified, region, city), price sorting (ascending / descending) and server-side pagination.
 
 3. **OAuth 2.0 (1 pt)**:
    - *Justification*: Allows frictionless, secure sign-in using existing Google accounts without manually managing passwords.
@@ -521,11 +521,11 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 ---
 
 ### 3. `khoukouj`
-- **UI/UX Design & Visual Identity**:
-  - **Platform UI/UX Design**: Led the overall user interface and user experience design across the **PharmInfo** platform—defining the healthcare color palette, typography, responsive layouts, component styling guidelines, and consistent visual identity across client, pharmacist, and administrator views.
+- **Design & Visual Identity**:
+  - **Platform Design**: Led the overall user interface and user experience design across the **PharmInfo** platform—defining the healthcare color palette, typography, responsive layouts, component styling guidelines, and consistent visual identity across client, pharmacist, and administrator views.
 - **Services & Backend Components**:
-  - **Profiles Service (`services/profiles`)**: Implemented the Express 5 TypeScript profile management service, including client and pharmacy profile retrieval, Zod-validated profile updates, 2FA toggle, password change workflows, and avatar synchronization.
-  - **Notifications Service (`services/notifications`)**: Built the Express 5 + **Socket.IO** real-time notification service, managing `product_watchers` subscriptions (clients watching medications at specific pharmacies), persisting notification records, exposing unread counts and read-state management, and pushing live Socket.IO alerts when the `dashboard` service triggers stock-status updates.
+  - **Profiles Service (`services/profiles`)**: Implemented the Express TypeScript profile management service, including client and pharmacy profile retrieval, Zod-validated profile updates, 2FA toggle, password change workflows.
+  - **Notifications Service (`services/notifications`)**: Built the Express + **Socket.IO** real-time notification service, managing `product_watchers` subscriptions (clients watching medications at specific pharmacies), persisting notification records, exposing unread counts and read-state management, and pushing live Socket.IO alerts when the `dashboard` service triggers stock-status updates.
 - **Frontend Pages & Components (`frontend/`)**:
   - **Profiles Frontend (`app/profile/*`)**: Built the user and pharmacy profile settings pages, including avatar upload integration, personal/pharmacy metadata forms, password update modals, 2FA toggle, and GDPR data export and account deletion triggers.
   - **Notifications Frontend**: Built the real-time notification bell component, live Socket.IO listener integration, and notification history dropdown/view.
@@ -537,7 +537,7 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 4. `ayel-arr`
 - **Services & Backend Components**:
-  - **Chat Service (`services/chatapp`)**: Designed and implemented the asynchronous Python **FastAPI** WebSocket service (`SQLAlchemy 2.0 Async`, `asyncpg`), handling 1-on-1 client-to-pharmacy conversations, real-time WebSocket message routing (`/ws`), online/offline presence tracking, unread message counters, read receipts, message deletion requests, and message types (`chat`, `image`, `application`, `delete_request`).
+  - **Chat Service (`services/chatapp`)**: Designed and implemented the asynchronous Python **FastAPI** WebSocket service (`SQLAlchemy`, `asyncpg`), handling 1-on-1 client-to-pharmacy conversations, real-time WebSocket message routing (`/ws`), online/offline presence tracking, unread message counters, read receipts, message deletion requests, and message types (`chat`, `image`, `application`, `delete_request`).
   - **Upload Service (`services/upload`)**: Built the Python **FastAPI** file & media service, implementing asynchronous file streaming (`aiofiles`), binary MIME magic-byte inspection (`python-magic`), avatar and chat attachment storage, internal user-file cleanup hooks (`DELETE_USERS_FILES_KEY`), and strict per-user storage quota tracking (`30 MB` limit tracked in `users_storage`).
 - **Frontend Pages & Components (`frontend/`)**:
   - **Chat Frontend (`app/chat/*`)**: Built the real-time chat interface for both patients and pharmacists, including conversation sidebars, live WebSocket connection management with automatic reconnection, client-side `IndexedDB` message caching (`idb`), read receipt indicators, and inline image/PDF attachment previews.
@@ -550,10 +550,10 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 
 ### 5. `oessoufi`
 - **Services & Backend Components**:
-  - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page service, providing listed products and verified pharmacies counts, and the form endpoint to create a pharmacy for pharmacy users.
-  - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery service, supporting medication search (by commercial name or category), filters by verified and in-stock status, filters by city and region, and price sorting with server-side pagination.
+  - **Home Service (`services/home`)**: Built the Express TypeScript landing-page service, providing listed products and verified pharmacies counts, and the form endpoint to create a pharmacy for pharmacy users.
+  - **Search & Product Service (`services/search`)**: Designed and implemented the Express search and medication discovery service, supporting medication search (by commercial name or category), filters by verified and in-stock status, filters by city and region, and price sorting with server-side pagination.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Home Page Frontend (`app/(home)/page.tsx`) & Navbar Search (`components/Searchbar.tsx`)**: Built the main landing page (hero section, live verified pharmacies and listed medications counters, pharmacy onboarding actions, and feature/navigation sections) and the global navbar medication search bar.
+  - **Home Page Frontend (`app/(home)/page.tsx`) & Navbar Search (`components/Searchbar.tsx`)**: Built the main landing page (hero section, live verified pharmacies and listed medications counters, pharmacy onboarding actions) and the global navbar medication search bar.
   - **Search & Products Frontend (`app/products/*`)**: Built the medication search page, multi-criteria filter panels (city/region, verified, and in-stock status), price sorting, and paginated results cards.
   - **Privacy Policy Page (`app/privacy-policy`)**: Designed and implemented the platform Privacy Policy page detailing data usage and GDPR rights.
 - **Challenges Faced & How They Were Overcome**:
@@ -591,4 +591,4 @@ Below is a detailed breakdown of each team member's contributions, the specific 
 ### How AI Was Used in This Project
 In accordance with the 42 curriculum guidelines, AI tools were used in the following areas:
 - **Documentation (`README.md`)**:
-   - Assisted in structuring the project documentation, generating the Mermaid Entity-Relationship diagram from `db/init.sql`, and helping with formatting and grammar errors.
+   - Assisted in structuring the project documentation, generating the Mermaid Entity-Relationship diagram from db/init.sql, helping with formatting and grammar errors, and drafting the Privacy Policy and Terms of Use.
