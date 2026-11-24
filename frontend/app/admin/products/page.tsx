@@ -216,7 +216,7 @@ export default function ProductsDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && verify === 'None' && isReimbursable === 'None' && !ppmStartPrice && !ppmEndPrice ? 'couldn\'t fetch for products' : 'no products found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">No products found</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (

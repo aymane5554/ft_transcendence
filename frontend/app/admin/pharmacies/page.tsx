@@ -234,7 +234,7 @@ export default function PharmaciesDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">{ !search && status === 'All status' && region === 'All regions' && city === 'All cities' && !startDate && !endDate ? 'couldn\'t fetch for pharmacies' : 'No Pharmacies found' }</td></tr>}
+                            ))) : <tr><td colSpan={6} className="h-30 text-gray-600 text-center">No Pharmacies found</td></tr>}
                         </tbody>
                     </table>
                     {tableLoading && (
