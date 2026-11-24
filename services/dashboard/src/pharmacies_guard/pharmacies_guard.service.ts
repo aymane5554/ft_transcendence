@@ -15,10 +15,16 @@ export class PharmaciesGuardService
 {
     constructor(private prisma: PrismaService) {}
 
+    private getTodayCasablanca(): Date
+    {
+        return new Date(
+            new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+    }
+
     async get_guards(id: string) : Promise<guards[]>
     {
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
+        const today = this.getTodayCasablanca();
 
         const guards = await this.prisma.pharmacy_guards.findMany({
             where: { ph_id: id, guard_date: { gte: today } },
@@ -36,8 +42,7 @@ export class PharmaciesGuardService
     {
 
         const guard_date = new Date(body.guard_date);
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
+        const today = this.getTodayCasablanca();
 
         if (Number.isNaN(guard_date.getTime()) || guard_date < today)
             throw new BadRequestException("Please provide a valid day");
