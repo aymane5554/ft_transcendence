@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | PharmInfo",
+  description: "Privacy Policy for the PharmInfo platform.",
+};
 
 const sections = [
   {
@@ -44,19 +50,32 @@ const sections = [
           Account Information
         </h3>
         <p className="leading-7">
-          When you create an account, we may collect your name or username,
-          email address, password in securely stored form, and account type,
-          such as user or pharmacy.
+          When you create an account (directly or via Google OAuth 2.0), we may
+          collect your first and last name, email address, phone number, city,
+          region, password in securely hashed form, two-factor authentication
+          (2FA) settings, profile avatar, and account type (such as client or
+          pharmacy).
         </p>
         <p className="mt-4 leading-7">
           Pharmacy accounts may also provide a pharmacy name, phone number,
-          city, region, website links, and profile images.
+          city, region, coordinates, standard opening hours, guard duty
+          schedules, listed medication inventory, and pharmacy images.
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
           Medication Searches
         </h3>
 
+        <h3 className="mt-5 mb-2 font-semibold text-gray-900">
+          Messages, Uploaded Files &amp; Availability Notifications
+        </h3>
+        <p className="leading-7">
+          If you chat with pharmacies, upload profile photos or chat
+          attachments (subject to our 30 MB per-user storage quota), or
+          subscribe to availability notifications, we store your messages,
+          uploaded files, watched medications, and notification history to
+          deliver those features.
+        </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
           Technical Information
@@ -206,107 +225,72 @@ const sections = [
     ),
   },
   {
-    title: "8. Data Retention",
+    title: "6. Data Retention",
+    content: (
+      <>
+        <p className="leading-7">
+          We retain personal information for as long as your account remains
+          active or as reasonably necessary to provide our services, maintain
+          account security, fulfil notification requests, resolve disputes, and
+          comply with legal obligations.
+        </p>
+        <p className="mt-4 leading-7">
+          When you request account deletion from your Profile Settings, your
+          account is scheduled for permanent deletion after a{" "}
+          <strong>14-day grace period</strong> and a confirmation email is sent
+          to your registered address. Logging back in before the 14 days expire
+          automatically cancels the deletion request. Once the retention period
+          elapses (or after 24 hours for administrator-initiated account
+          deletions), your account profile, pharmacy records, watched products,
+          notifications, chat conversations and messages, and uploaded files are
+          permanently removed.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "7. Data Security",
+    content: (
+      <p className="leading-7">
+        We use reasonable technical and organizational measures to protect
+        information against unauthorized access, loss, alteration, or
+        disclosure. Measures may include access controls, secure password
+        storage, and encrypted communications where implemented. No online
+        service can guarantee absolute security. Protect your login credentials
+        and contact us if you suspect unauthorized access.
+      </p>
+    ),
+  },
+  {
+    title: "8. Your Privacy Rights",
     content: (
       <>
         <p className="leading-7">
           We keep personal data only as long as necessary for the purposes
           described in this policy. Typical retention periods are:
         </p>
-
-        <div className="mt-4">
-          <p className="mb-2 leading-7">
-            Account information: for the life of the account, then deleted.
-          </p>
-          <p className="mb-2 leading-7">
-            Notification subscriptions: until you unsubscribe or delete your
-            account.
-          </p>
-          <p className="mb-2 leading-7">
-            Search logs: [12] months, then deleted or anonymized.
-          </p>
-          <p className="leading-7">
-            Data subject to legal obligations: as long as the law requires.
-          </p>
-        </div>
-      </>
-    ),
-  },
-  {
-    title: "9. Data Security",
-    content: (
-      <p className="leading-7">
-        We use appropriate technical and organizational measures to protect
-        personal data against unauthorized access, loss, alteration, or
-        disclosure. Measures may include access controls, secure password
-        storage, and encrypted communications. No online service can guarantee
-        absolute security. Protect your login credentials and contact us if you
-        suspect unauthorized access.
-      </p>
-    ),
-  },
-  {
-    title: "10. Your Privacy Rights",
-    content: (
-      <>
-        <p className="leading-7">
-          If the GDPR applies to you, you have the following rights regarding
-          your personal data:
+        <p className="mt-4 leading-7">
+          Directly from your Profile Settings, you can request a{" "}
+          <strong>PDF export of your personal data</strong> (emailed to your
+          registered address) or schedule{" "}
+          <strong>permanent deletion of your account</strong> (with a 14-day
+          grace period and email confirmation).
         </p>
-
-        <div className="mt-4">
-          <p className="mb-2 leading-7">
-            Access: obtain confirmation of whether we process your data and
-            receive a copy, along with information about how it is used.
-          </p>
-          <p className="mb-2 leading-7">
-            Rectification: have inaccurate or incomplete data corrected.
-          </p>
-          <p className="mb-2 leading-7">
-            Erasure: have your data deleted in certain circumstances, for
-            example when it is no longer needed or you withdraw consent.
-          </p>
-          <p className="mb-2 leading-7">
-            Restriction: ask us to limit how we use your data while a dispute
-            or request is being resolved.
-          </p>
-          <p className="mb-2 leading-7">
-            Data portability: receive the data you gave us in a structured,
-            commonly used, machine-readable format and have it transmitted to
-            another controller where technically feasible.
-          </p>
-          <p className="mb-2 leading-7">
-            Objection: object to processing based on legitimate interests. We
-            will stop unless we can demonstrate compelling legitimate grounds
-            or the processing is needed for legal claims.
-          </p>
-          <p className="mb-2 leading-7">
-            Withdraw consent: withdraw consent at any time where processing is
-            based on consent, without affecting earlier processing.
-          </p>
-          <p className="mb-2 leading-7">
-            Automated decisions: not be subject to decisions based solely on
-            automated processing with legal or similarly significant effects.
-            We do not make such decisions.
-          </p>
-          <p className="leading-7">
-            Complaint: lodge a complaint with the supervisory authority in your
-            country of residence, place of work, or the place of the alleged
-            infringement.
-          </p>
-        </div>
-
-      </>
-    ),
-  },
-  {
-    title: "11. How to Exercise Your Rights",
-    content: (
-      <>
-        <p className="leading-7">
-          To exercise any of these rights, email us at
-          pharminfo.contact@gmail.com. You can also update or delete much of your
-          information directly in your account settings, where available.
+        <p className="mt-4 leading-7">
+          In Morocco, personal data processing may be governed by Law 09-08 and
+          relevant requirements of the Commission Nationale de contrôle de la
+          protection des Données à caractère Personnel (CNDP).
+        </p>
+        <p className="mt-4 leading-7">
+          To exercise your rights or ask questions, contact us using the details
+          in the{" "}
+          <a
+            href="#section-13"
+            className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+          >
+            Contact Us
+          </a>{" "}
+          section below.
         </p>
       </>
     ),
@@ -340,20 +324,40 @@ const sections = [
     content: (
       <p className="leading-7">
         We may update this Privacy Policy to reflect changes to our services,
-        data practices, or legal requirements. We will update the date below
-        when changes are made and, for material changes, notify you by email or
-        in the service, and request consent where required by law.
+        data practices, or legal requirements. We will update the &quot;Last
+        updated&quot; date at the top of this page when changes are made and
+        provide additional notice or request consent where required by law.
       </p>
     ),
   },
   {
-    title: "16. Contact Us",
+    title: "13. Contact Us",
     content: (
       <>
         <p className="leading-7">
-          For questions about this policy, to exercise your rights, or to report
-          a privacy concern, contact us at pharminfo.contact@gmail.com 
+          If you have any questions about this Privacy Policy or wish to
+          exercise your privacy rights, you can reach us at:
         </p>
+        <ul className="mt-4 space-y-2 leading-7">
+          <li>
+            <strong>Email:</strong>{" "}
+            <a
+              href="mailto:pharminfo.contact@gmail.com"
+              className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+            >
+              pharminfo.contact@gmail.com
+            </a>
+          </li>
+          <li>
+            <strong>Contact Page:</strong>{" "}
+            <Link
+              href="/contact"
+              className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+            >
+              Visit our Contact Us page
+            </Link>
+          </li>
+        </ul>
       </>
     ),
   },
@@ -366,13 +370,13 @@ export default function PrivacyPolicyPage() {
         <header className="mb-10 border-b border-gray-200 pb-8">
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-900"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-(--primary) hover:text-(--tertiary)"
           >
             <span aria-hidden="true">&larr;</span>
             Back to PharmInfo
           </Link>
 
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-(--primary)">
             Legal Information
           </p>
 
@@ -415,7 +419,7 @@ export default function PrivacyPolicyPage() {
 
           <Link
             href="/"
-            className="mt-4 inline-flex font-medium text-blue-700 hover:text-blue-900 hover:underline"
+            className="mt-4 inline-flex font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
           >
             Return to PharmInfo
           </Link>

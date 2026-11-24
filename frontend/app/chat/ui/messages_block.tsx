@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { ConversationClass } from "./sidebar";
 import { MessageContent } from "./message_content";
@@ -13,6 +12,25 @@ import { LoaderCircle } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL;
+
+function UploadImagePreview({ file }: { file: File }) {
+    const imageRef = useRef<HTMLImageElement>(null);
+
+    useEffect(() => {
+        const url = URL.createObjectURL(file);
+        const image = imageRef.current;
+        if (image)
+            image.src = url;
+
+        return () => {
+            if (image)
+                image.removeAttribute("src");
+            URL.revokeObjectURL(url);
+        };
+    }, [file]);
+
+    return <img ref={imageRef} alt={file.name} className="max-w-full max-h-full object-contain" />;
+}
 
 export default function MessagesBlock({ socketRef, conversation, messages, setMessages, status, setNews, dbRef, messagessRef, uploads, user }:{ 
     socketRef: React.RefObject<WebSocket | null>;
@@ -311,7 +329,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
                         {Array.from(upload.files).map((file, index) => (
                             <div key={index} className="text-xs text-slate-500">
                                 {file.type.startsWith("image/") ? (
-                                    <Image src={URL.createObjectURL(file)} alt={file.name} width={500} height={500} className="max-w-full max-h-full object-contain" />
+                                    <UploadImagePreview file={file} />
                                 ) : (
                                     <span>{file.name}</span>
                                 )}

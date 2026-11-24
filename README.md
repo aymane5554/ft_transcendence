@@ -52,7 +52,7 @@ Update the placeholder values (e.g., `your_*`) across the generated `.env` files
 | `.env` File Path | Target Container | Required Variables |
 | :--- | :--- | :--- |
 | `./.env` | `db_trans` (PostgreSQL) | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
-| `./frontend/.env` | `frontend` (Next.js) | `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `NEXT_PUBLIC_AUTH_BACKEND_URL`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `NEXT_PUBLIC_DASHBOARD_API`, `NEXT_PUBLIC_DASHBOARD_BACKEND_URL`, `NEXT_PUBLIC_PROFILES_URL`, `NEXT_PUBLIC_NOTIF_URL`, `NEXT_PUBLIC_HOME_BACKEND`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_CHAT_BACKEND`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_UPLOAD_URL`, `NEXT_PUBLIC_SEARCH_API`, `API_URL`, `AUTH_INTERNAL_URL`, `ADMIN_INTERNAL_URL`, `DASHBOARD_INTERNAL_API`, `HOME_INTERNAL_URL`, `SEARCH_INTERNAL_URL`, `PROFILES_INTERNAL_URL`, `CHAT_INTERNAL_URL` |
+| `./frontend/.env` | `frontend` (Next.js) | `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `NEXT_PUBLIC_AUTH_BACKEND_URL`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `NEXT_PUBLIC_DASHBOARD_API`, `NEXT_PUBLIC_PROFILES_URL`, `NEXT_PUBLIC_NOTIF_URL`, `NEXT_PUBLIC_HOME_BACKEND`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_CHAT_BACKEND`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_UPLOAD_URL`, `NEXT_PUBLIC_SEARCH_API`, `AUTH_INTERNAL_URL`, `ADMIN_INTERNAL_URL`, `DASHBOARD_INTERNAL_API`, `SEARCH_INTERNAL_URL`, `PROFILES_INTERNAL_URL`, `CHAT_INTERNAL_URL` |
 | `./services/auth/.env` | `auth` | `NEXT_PUBLIC_AUTH_BACKEND_PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `ADMIN_CONTAINER_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY`, `SUPERADMIN_EMAIL`, `SUPERADMIN_FIRST_NAME`, `SUPERADMIN_LAST_NAME`, `SUPERADMIN_PHONE_NUMBER`, `SUPERADMIN_REGION`, `SUPERADMIN_CITY`, `SUPERADMIN_PASSWORD` |
 | `./services/admin/.env` | `admin` | `NEXT_PUBLIC_ADMIN_BACKEND_PORT`, `NEXT_PUBLIC_ADMIN_BACKEND_URL`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `SEND_ANALYTICS_KEY`, `DELETE_USERS_FILES_KEY`, `UPLOAD_URL_TRANS_NETWORK` |
 | `./services/dashboard/.env` | `dashboard` | `PORT`, `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `NEXT_PUBLIC_AUTH_FRONTEND_URL`, `INTERNAL_SECRET_NOTIF`, `INTERNAL_ADMIN_URL`, `INTERNAL_UPLOAD_URL`, `INTERNAL_NOTIF_URL`, `SEND_ANALYTICS_KEY` |
@@ -450,7 +450,7 @@ erDiagram
 
 5. **GDPR Compliance (1 pt)**:
    - *Justification*: Ensures users retain full ownership and control over their personal data in compliance with privacy regulations.
-   - *Implementation*: Implemented in `services/admin`, allowing users to download a complete PDF document of their personal/profile data or permanently delete their account and associated files 14 days after the request.
+   - *Implementation*: Implemented in `services/admin`, allowing users to request a PDF export of their personal/profile data sent to their email address or schedule permanent deletion of their account and associated files 14 days after the request (with email confirmation).
 
 6. **Data Export / Import (1 pt)**:
    - *Justification*: Pharmacists managing hundreds of medications need bulk spreadsheet import/export capabilities, and admins need downloadable analytics reports.
@@ -481,7 +481,7 @@ erDiagram
      - **Cross-Browser Styling & Components**: Built with **Tailwind CSS** (`@tailwindcss/postcss`), standard Flexbox/Grid layouts, and accessible UI primitives (`@base-ui/react`, `react-aria-components`, `react-datepicker`) for consistent rendering across Chrome, Brave, and Mozilla Firefox.
      - **Standardized Web APIs**: Uses standard `WebSocket`, `Socket.IO`, `IndexedDB` (`idb` with graceful network fallback), and `WebGL2` (`maplibre-gl`) APIs.
    - *Documented Browser-Specific Limitations*:
-     - **Geolocation on Mozilla Firefox (Linux)**: `navigator.geolocation` in Firefox on Linux relies on the OS service; if disabled on the host machine or blocked by the user, the application gracefully falls back to default/manual region and city selection.
+     - **Geolocation on Mozilla Firefox (Linux)**: `navigator.geolocation` in Firefox on Linux relies on the OS service; if disabled on the host machine or blocked by the user, `/open_pharmacies` gracefully falls back to the default city (`Agadir`).
 
 ---
 
@@ -553,7 +553,7 @@ Below is a detailed breakdown of each team member's contributions, the specific 
   - **Home Service (`services/home`)**: Built the Express 5 TypeScript landing-page service, providing listed products and verified pharmacies counts, and the form endpoint to create a pharmacy for pharmacy users.
   - **Search & Product Service (`services/search`)**: Designed and implemented the Express 5 search and medication discovery service, supporting medication search (by commercial name or category), filters by verified and in-stock status, filters by city and region, and price sorting with server-side pagination.
 - **Frontend Pages & Components (`frontend/`)**:
-  - **Home Page Frontend (`app/(home)/page.tsx`)**: Built the main landing page and hero search bar.
+  - **Home Page Frontend (`app/(home)/page.tsx`) & Navbar Search (`components/Searchbar.tsx`)**: Built the main landing page (hero section, live verified pharmacies and listed medications counters, pharmacy onboarding actions, and feature/navigation sections) and the global navbar medication search bar.
   - **Search & Products Frontend (`app/products/*`)**: Built the medication search page, multi-criteria filter panels (city/region, verified, and in-stock status), price sorting, and paginated results cards.
   - **Privacy Policy Page (`app/privacy-policy`)**: Designed and implemented the platform Privacy Policy page detailing data usage and GDPR rights.
 - **Challenges Faced & How They Were Overcome**:

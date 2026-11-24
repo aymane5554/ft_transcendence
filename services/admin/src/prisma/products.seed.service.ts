@@ -23,16 +23,20 @@ export class ProductsSeedService implements OnModuleInit {
             const rows = await this.readRows()
             const data = rows
                 .filter((r) => r.NOM)
-                .map((r) => ({
-                    name: r.NOM,
-                    form: r.FORME || null,
-                    dosage: [r.DOSAGE1, r.UNITE_DOSAGE1 !== 'NA' ? r.UNITE_DOSAGE1 : ''].filter(Boolean).join(' ') || null,
-                    amm_number: r.CODE || null,
-                    ppm_price: num(r.PPV) || num(r.PH) || num(r.PRIX_BR),
-                    is_reimbursable: num(r.TAUX_REMBOURSEMENT?.replace('%', '')) > 0,
-                    base_remboursement: num(r.PRIX_BR) || null,
-                    category: r.DCI1 || null,
-                }))
+                .map((r) => {
+                    const is_reimbursable = num(r.TAUX_REMBOURSEMENT?.replace('%', '')) > 0
+                    return {
+                        name: r.NOM,
+                        form: r.FORME || null,
+                        dosage: [r.DOSAGE1, r.UNITE_DOSAGE1 !== 'NA' ? r.UNITE_DOSAGE1 : ''].filter(Boolean).join(' ') || null,
+                        amm_number: r.CODE || null,
+                        ppm_price: num(r.PPV) || num(r.PH) || num(r.PRIX_BR),
+                        is_reimbursable,
+                        base_remboursement: is_reimbursable ? num(r.PRIX_BR) || null : null,
+                        verified: true,
+                        category: r.DCI1 || null,
+                    }
+                })
 
             const { count } = await this.prisma.products.createMany({ data, skipDuplicates: true })
             console.log(`[PRODUCTS SEED] Seeded ${count} products (${rows.length} csv rows)`)

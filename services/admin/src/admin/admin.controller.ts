@@ -149,14 +149,14 @@ export class AdminController {
         return this.adminGateway.sendAnalytics()
     }
 
-    @Get('deletereq')
+    @Post('deletereq')
     @UseGuards(UserJWTGuard)
     deleteuser(@Req() req: Request)
     {
         return this.usersService.deleteuser(req);
     }
 
-    @Get('request_data')
+    @Post('request_data')
     @UseGuards(UserJWTGuard)
     req_data(@Req() req: Request)
     {

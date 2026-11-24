@@ -299,6 +299,10 @@ export default function Register() {
                         <Link href="/terms-of-use" className="text-(--tertiary) font-bold cursor-pointer hover:underline" target='_blank'>
                             Terms of Use
                         </Link>
+                        {' and '}
+                        <Link href="/privacy-policy" className="text-(--tertiary) font-bold cursor-pointer hover:underline" target='_blank'>
+                            Privacy Policy
+                        </Link>
                         {'.'}
                     </span>
                     <button 

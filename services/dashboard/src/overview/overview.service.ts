@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma, guard_type } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { toMilitaryTime } from '../pharmacies_standard_hours/pharmacies_standard_hours.service';
 
@@ -26,8 +27,9 @@ export class OverviewService {
 
     private getTodayDateOnly() : Date
     {
-        const now = new Date();
-        return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+        return new Date(
+            new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
     }
 
 
@@ -50,24 +52,45 @@ export class OverviewService {
             where: { receiver_id: user_id, is_read: false }
         })
 
-        
+        const todayDate = this.getTodayDateOnly();
+        const currentHour = parseInt(
+            new Date().toLocaleTimeString('en-US', {
+                timeZone: 'Africa/Casablanca',
+                hourCycle: 'h23',
+                hour: '2-digit',
+            }),
+            10,
+        ) % 24;
+
+        const guardOr: Prisma.pharmacy_guardsWhereInput[] = [
+            { guard_date: todayDate }
+        ];
+        if (currentHour < 6) {
+            const yesterdayDate = new Date(todayDate);
+            yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+            guardOr.push({ guard_date: yesterdayDate, type: guard_type.NUIT });
+        }
+
         const guardduty = await this.prisma.pharmacy_guards.findFirst({
-            where: { ph_id: id, guard_date: this.getTodayDateOnly() }
+            where: { ph_id: id, OR: guardOr }
         })
         
         const guard_duty = !guardduty ? false : true;
 
-        const today_num = new Date().getDay() - 1;
-        const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
-            where: { ph_id: id, day_of_week: today_num },
-            select:
-            {
-                morning_open: true,
-                morning_close: true,
-                evening_open: true,
-                evening_close: true
-            }
-        });
+        const today = todayDate.getUTCDay();
+        const today_num = today >= 1 && today <= 5 ? today - 1 : -1;
+        const schedule = today_num !== -1
+            ? await this.prisma.pharmacy_standard_hours.findFirst({
+                where: { ph_id: id, day_of_week: today_num },
+                select:
+                {
+                    morning_open: true,
+                    morning_close: true,
+                    evening_open: true,
+                    evening_close: true
+                }
+            })
+            : null;
 
         const todayshedule = (schedule ? {
             ...schedule,

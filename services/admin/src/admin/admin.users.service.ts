@@ -183,7 +183,7 @@ export class AdminUsersService {
                 await this.avatars.deletePharmacyAvatar(avatarId, access_token);
 
             try {
-                await this.redis.set(`change_role:${dto.id.toLowerCase()}`, now.toISOString(), 'EX', 60 * 60 * 24);
+                await this.redis.set(`change_role:${dto.id}`, now.toISOString(), 'EX', 60 * 60 * 24);
             } catch (err: any) {
                 console.log('[changed role date update in redis]: ', err.message);
             }
@@ -215,26 +215,33 @@ export class AdminUsersService {
 
             if (!user)
                 throw new NotFoundException('User Not Found');
-    
+
+            if (user.role === 'superadmin')
+                throw new ForbiddenException('Superadmin account cannot be self-deleted');
+
+            if (user.delete_at)
+                throw new BadRequestException('Account deletion is already scheduled');
+
             const deletion_date = new Date();
             deletion_date.setDate(deletion_date.getDate() + 14);
-    
-            const update = await this.prisma.users.update({
-                where: { user_id: user.user_id },
-                data: {
-                    delete_at: deletion_date
-                }
-            })
-    
+
             const formated_date  = deletion_date.toLocaleDateString('en-GB', {
                 timeZone: 'UTC',
                 day: 'numeric',
                 month: 'numeric',
                 year: 'numeric',
             })
-    
+
             await this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
+
+            await this.prisma.users.update({
+                where: { user_id: user.user_id },
+                data: {
+                    delete_at: deletion_date
+                }
+            })
             await this.analyticsNotifier.notify();
+            return { message: 'Account deletion scheduled' };
         } catch(error) {
             console.log('[GDPR DELETE REQUEST]', error);
             if (error instanceof HttpException)
