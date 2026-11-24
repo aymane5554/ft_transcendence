@@ -4,15 +4,26 @@ import { Message } from "../ui/conversation";
 import { deleteMessageCache } from "./libcache";
 import { set_toast } from "@/utils/toast";
 
+const MAX_MESSAGE_SIZE_BYTES = 1 * 1024 * 1024;
+
 export const sendMessage = (conversation: ConversationClass, inputMessage: string, socketRef: React.RefObject<WebSocket | null>, setInputMessage: React.Dispatch<React.SetStateAction<string>>, userId: string) => {
-if (inputMessage.trim() && conversation) {
+const content = inputMessage.trim();
+if (!content) {
+    set_toast("Message cannot be empty", 0);
+    return;
+}
+if (new TextEncoder().encode(content).length > MAX_MESSAGE_SIZE_BYTES) {
+    set_toast("Message must be 1 MB or smaller", 0);
+    return;
+}
+if (conversation) {
     if (socketRef.current?.readyState !== WebSocket.OPEN) {
         set_toast("Chat connection is unavailable", 0);
         return;
     }
     socketRef.current?.send(JSON.stringify({
     type: 'chat',
-    content: inputMessage,
+    content,
     conv_id: conversation.id,
     sender_id: userId,
     receiver_id: conversation.receiverId,
