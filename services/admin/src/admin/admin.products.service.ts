@@ -110,6 +110,7 @@ export class AdminProductsService {
                     category: dto.category
                 }
             })
+            await this.analyticsNotifier.notify()
             return { message: 'Product added successfully' }
         } catch(error) {
             console.log('[ADD PRODUCT ERROR]', error)

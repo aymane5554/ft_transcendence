@@ -2,7 +2,6 @@ import { BadRequestException, InternalServerErrorException, Injectable, HttpExce
 import { PrismaService } from '../prisma/prisma.service'
 import { MailService } from '../mail/mail.service'
 import { getPharmaciesParamsDto, acceptRejectPharmacyDto } from '../dto/pharmacies.dto'
-import { Prisma } from '@prisma/client'
 import { PharmaciesFiltersInterface } from '../interfaces/interfaces'
 import { AnalyticsNotifierService } from './analytics.notifier.service'
 import { PharmacyAvatarService } from './pharmacy.avatar.service'

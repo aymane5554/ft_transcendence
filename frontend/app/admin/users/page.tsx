@@ -312,7 +312,7 @@ export default function UsersDashboard() {
                             )) : (
                                 <tr>
                                     <td colSpan={6} className="h-30 text-gray-600 text-center">
-                                        {!search && role === 'All roles' && !startDate && !endDate ? "couldn't fetch for users" : 'no users found'}
+                                        No users found
                                     </td>
                                 </tr>
                             )}

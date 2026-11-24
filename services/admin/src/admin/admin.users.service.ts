@@ -107,6 +107,7 @@ export class AdminUsersService {
                     delete_at: new Date(Date.now() + (24 * 60 * 60 * 1000))
                 }
             })
+            await this.analyticsNotifier.notify()
             return { message: 'User deleted successfully' }
         } catch(error) {
             console.log('[DELETE USER ERROR]:', error)
@@ -132,6 +133,7 @@ export class AdminUsersService {
                     delete_at: null
                 }
             })
+            await this.analyticsNotifier.notify()
             return { message: 'User deletion canceled successfully' }
         } catch(error) {
             console.log('[CANCEL DELETE USER ERROR]:', error)
@@ -238,7 +240,7 @@ export class AdminUsersService {
                     delete_at: deletion_date
                 }
             })
-
+            await this.analyticsNotifier.notify();
             return { message: 'Account deletion scheduled' };
         } catch(error) {
             console.log('[GDPR DELETE REQUEST]', error);
