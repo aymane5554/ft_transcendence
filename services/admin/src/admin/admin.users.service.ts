@@ -232,6 +232,7 @@ export class AdminUsersService {
             })
     
             await this.mailer.send_deletion_notife_Email(user.email, `Your account will be deleted on ${formated_date}. If you log in before then, your deletion request will be canceled.`);
+            await this.analyticsNotifier.notify();
         } catch(error) {
             console.log('[GDPR DELETE REQUEST]', error);
             if (error instanceof HttpException)

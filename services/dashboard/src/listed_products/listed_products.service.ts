@@ -418,7 +418,19 @@ export class ListedProductsService {
             {
                 console.log("[notif failed]:" + err.message);
             }
+
+            try {
+                await fetch(`${process.env.INTERNAL_ADMIN_URL}/admin/analytics`, {
+                    method: 'POST',
+                    headers: { 'send-analytics-key': `${process.env.SEND_ANALYTICS_KEY}` }
+                })
+            } catch(error) {
+                console.log('[NOTIFY ANALITYCS ERROR]', error);
+            }
+
         }
+
+        
 
         return update;
     }
