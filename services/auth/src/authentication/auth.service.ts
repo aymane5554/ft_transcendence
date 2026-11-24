@@ -125,7 +125,8 @@ export class AuthService implements OnModuleInit {
                 const token: string = await this.jwt.signAsync(payload, { expiresIn: '5m' })
                 response.cookie('token_2fa', token, {
                     maxAge: 5 * 60 * 1000,
-                    httpOnly: true
+                    httpOnly: true,
+                    secure: true
                 })
                 return response.status(200).json({ message: '2fa code sent successfully', enable_2fa: true })
             }
@@ -137,7 +138,8 @@ export class AuthService implements OnModuleInit {
             const token : string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', token, {
                 maxAge: 24 * 60 * 60 * 1000,
-                httpOnly: true
+                httpOnly: true,
+                secure: true
             })
             return response.status(200).json({ message: 'User logged in successfully', enable_2fa: false })
         } catch(error) {
@@ -178,7 +180,8 @@ export class AuthService implements OnModuleInit {
             const token = await this.jwt.signAsync(payload, { expiresIn: '5m' })
             response.cookie('token_2fa', token, {
                 maxAge: 5 * 60 * 1000,
-                httpOnly: true
+                httpOnly: true,
+                secure: true
             })
             return response.status(200).json('Logged in successfully')
         } catch(error) {
@@ -203,7 +206,7 @@ export class AuthService implements OnModuleInit {
                 }
             })
             await this.redis.blacklist(token_2fa, request_user.exp)
-            response.clearCookie('token_2fa')
+            response.clearCookie('token_2fa', { httpOnly: true, secure: true })
             await this.prisma.users.update({
                 where: { user_id: request_user.user_id },
                 data: {code_2fa: null}
@@ -216,7 +219,8 @@ export class AuthService implements OnModuleInit {
             const token : string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', token, {
                 maxAge: 24 * 60 * 60 * 1000,
-                httpOnly: true
+                httpOnly: true,
+                secure: true
             })
             return response.status(200).json({ message: 'User logged successfully' })
         } catch (error) {
@@ -305,7 +309,8 @@ export class AuthService implements OnModuleInit {
                     const onboarding_token: string = await this.jwt.signAsync(onboarding_payload, { expiresIn: '10m' })
                     response.cookie('onboarding_token', onboarding_token, {
                         maxAge: 10 * 60 * 1000,
-                        httpOnly: true
+                        httpOnly: true,
+                        secure: true
                     })
                     return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onboarding`)
                 } catch (error) {
@@ -322,7 +327,8 @@ export class AuthService implements OnModuleInit {
                         const onboarding_token: string = await this.jwt.signAsync(onboarding_payload, { expiresIn: '10m' })
                         response.cookie('onboarding_token', onboarding_token, {
                             maxAge: 10 * 60 * 1000,
-                            httpOnly: true
+                            httpOnly: true,
+                            secure: true
                         })
                         return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/onboarding`)
                     }
@@ -349,7 +355,8 @@ export class AuthService implements OnModuleInit {
                 const token: string = await this.jwt.signAsync(payload, { expiresIn: '5m' })
                 response.cookie('token_2fa', token, {
                     maxAge: 5 * 60 * 1000,
-                    httpOnly: true
+                    httpOnly: true,
+                    secure: true
                 })
                 return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}/login/2fa`)
             }
@@ -361,7 +368,8 @@ export class AuthService implements OnModuleInit {
             const access_token: string = await this.jwt.signAsync(payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
                 maxAge: 24 * 60 * 60 * 1000,
-                httpOnly: true
+                httpOnly: true,
+                secure: true
             })
             return response.redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}`)
         } catch(error) {
@@ -406,7 +414,7 @@ export class AuthService implements OnModuleInit {
                 }
             })
             await this.redis.blacklist(onboarding_token, request_user.exp)
-            response.clearCookie('onboarding_token')
+            response.clearCookie('onboarding_token', { httpOnly: true, secure: true })
             const new_payload = {
                 user_id : user.user_id,
                 purpose: 'access',
@@ -415,7 +423,8 @@ export class AuthService implements OnModuleInit {
             const access_token: string = await this.jwt.signAsync(new_payload, { expiresIn: '1d' })
             response.cookie('access_token', access_token, {
                 maxAge: 24 * 60 * 60 * 1000,
-                httpOnly: true
+                httpOnly: true,
+                secure: true
             })
             return response.status(200).json({ message: 'Data updated successfully' })
         } catch(error) {
@@ -428,7 +437,7 @@ export class AuthService implements OnModuleInit {
 
     async logoutUserService(access_token: string, response: Response) {
         try {
-            response.clearCookie('access_token')
+            response.clearCookie('access_token', { httpOnly: true, secure: true })
             if (access_token) {
                 let payload: PayloadInterface | null = null
                 try {
