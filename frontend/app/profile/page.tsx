@@ -16,7 +16,7 @@ import ProfileSetting from "../../components/profileSetting";
 import ProfileSkeleton from "../../components/ProfileSkeleton";
 import Avatar from "../../components/avatar";
 import { set_toast } from "@/utils/toast";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 function combineName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
@@ -57,8 +57,9 @@ export default function ProfilePage() {
         );
         const user = await res.json();
         if (!res.ok) {
-          set_toast(user.message, 0);
-          setErrState((prev) => !prev);
+          if (res.status === 401 || res.status === 403) {
+            setErrState(true);
+          }
           throw new Error("Failed to fetch the user");
         }
         setProfile((currentProfile) => ({
@@ -80,6 +81,7 @@ export default function ProfilePage() {
     };
     fetchUser();
   }, []);
+
   const handleSaveProfile = async (nextProfile: ProfileFormValues) => {
     const saveProfile = async () => {
       try {
@@ -111,6 +113,7 @@ export default function ProfilePage() {
         return false;
       }
     };
+
     const success = await saveProfile();
     if (!success) {
       setIsEditOpen(false);
@@ -175,7 +178,12 @@ export default function ProfilePage() {
       return false;
     }
   }
-  if (errState) router.push("/login");
+  useEffect(() => {
+    if (errState) {
+      router.replace("/login");
+    }
+  }, [errState, router]);
+
   if (!profile) {
     return <ProfileSkeleton />;
   }
