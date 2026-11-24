@@ -6,21 +6,38 @@ const sections = [
     content: (
       <>
         <p className="leading-7">
-          Welcome to PharmInfo (&quot;we&quot;, &quot;our&quot;, or
-          &quot;us&quot;). PharmInfo is a platform that allows users to search
-          for medicaments, find pharmacies, and receive notifications about
+          Welcome to PharmInfo . PharmInfo is a platform that allows users to search
+          for medicaments, check nearby pharmacies, and receive notifications about
           medication availability. Pharmacies can create accounts to manage
           their information and share availability details.
         </p>
         <p className="mt-4 leading-7">
           This Privacy Policy explains how we collect, use, store, and protect
-          your personal information when you use our website and services.
+          your personal data, the legal basis for each use, and the rights you
+          have over it. It is written to meet the requirements of the EU
+          General Data Protection Regulation (GDPR).
         </p>
       </>
     ),
   },
   {
-    title: "2. Information We Collect",
+    title: "2. Who Is Responsible for Your Data",
+    content: (
+      <>
+        <p className="leading-7">
+          PharmInfo is the data controller for the personal data described in
+          this policy, meaning we decide why and how it is processed.
+        </p>
+        <p className="mt-4 leading-7">
+          Where a pharmacy publishes its own listings, opening hours, or stock
+          information, the pharmacy is responsible for the accuracy and
+          lawfulness of the information it provides.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "3. Information We Collect",
     content: (
       <>
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
@@ -33,37 +50,17 @@ const sections = [
         </p>
         <p className="mt-4 leading-7">
           Pharmacy accounts may also provide a pharmacy name, phone number,
-          city, region, business registration or professional identification
-          details, website links, and profile images.
+          city, region, website links, and profile images.
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
           Medication Searches
         </h3>
-        <p className="leading-7">
-          We may process medication names, search terms, filters, timestamps,
-          and related technical information to provide search results and
-          improve the service. Searches may reveal health-related interests,
-          so please avoid entering personal medical details into search fields.
-        </p>
 
-        <h3 className="mt-5 mb-2 font-semibold text-gray-900">
-          Availability Notifications
-        </h3>
-        <p className="leading-7">
-          If you subscribe to availability notifications, we may collect the
-          medication you want to track, your notification preferences, relevant
-          pharmacies or locations, and notification delivery status.
-        </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
           Technical Information
         </h3>
-        <p className="leading-7">
-          We may process IP addresses, browser and device information, access
-          timestamps, and security logs where necessary to operate and protect
-          PharmInfo.
-        </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
           Location Information
@@ -71,13 +68,14 @@ const sections = [
         <p className="leading-7">
           We may use pharmacy locations, including city and region, to help you
           find relevant pharmacies. If a feature requires your device location,
-          we will explain the relevant permissions before using it.
+          we will ask for your permission first, and you can withdraw it at any
+          time in your device or browser settings.
         </p>
       </>
     ),
   },
   {
-    title: "3. How We Use Your Information",
+    title: "4. How We Use Your Information",
     content: (
       <>
         <p className="leading-7">
@@ -104,18 +102,49 @@ const sections = [
           <p className="mb-2 leading-7">
             Respond to support requests and improve our services.
           </p>
-          <p className="mb-2 leading-7">
-            Detect fraud, abuse, and unauthorized access.
-          </p>
           <p className="leading-7">
             Comply with applicable legal obligations.
           </p>
         </div>
+
+        <h3 className="mt-5 mb-2 font-semibold text-gray-900">
+          Legal Bases (GDPR)
+        </h3>
+        <p className="leading-7">
+          We only process personal data where we have a valid legal basis:
+        </p>
+
+        <div className="mt-4">
+          <p className="mb-2 leading-7">
+            Contract (Art. 6(1)(b)): to create and manage your account, and to
+            let pharmacies maintain their profiles and listings.
+          </p>
+          <p className="mb-2 leading-7">
+            Legitimate interests (Art. 6(1)(f)): to provide search, secure the
+            platform,and improve the service.
+          </p>
+          <p className="mb-2 leading-7">
+            Consent (Art. 6(1)(a)): for availability notifications where you
+            opt in, for any health-related information, and for non-essential
+            cookies if we use them.
+          </p>
+          <p className="leading-7">
+            Legal obligation (Art. 6(1)(c)): where the law requires us to
+            process or keep certain data.
+          </p>
+        </div>
+
+        <p className="mt-4 leading-7">
+          Where we rely on legitimate interests, we balance them against your
+          rights and freedoms. We do not use your personal data for automated
+          decision-making that produces legal or similarly significant effects
+          on you.
+        </p>
       </>
     ),
   },
   {
-    title: "4. How We Share Your Information",
+    title: "5. How We Share Your Information",
     content: (
       <>
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
@@ -125,15 +154,6 @@ const sections = [
           Pharmacy names, locations, contact details, and medication
           availability information may be visible to PharmInfo users when
           published on the platform.
-        </p>
-
-        <h3 className="mt-5 mb-2 font-semibold text-gray-900">
-          Service Providers
-        </h3>
-        <p className="leading-7">
-          We may use hosting, database, authentication, file storage, and
-          notification providers to operate PharmInfo. These providers may
-          process information on our behalf to deliver their services.
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
@@ -156,7 +176,21 @@ const sections = [
     ),
   },
   {
-    title: "5. Medication Availability Notifications",
+    title: "6. International Data Transfers",
+    content: (
+      <p className="leading-7">
+        Our service providers may be located outside your country, including
+        outside the European Economic Area or Morocco. Where personal data is
+        transferred to a country that has not been recognized as providing an
+        adequate level of protection, we use appropriate safeguards, such as
+        the European Commission&apos;s Standard Contractual Clauses, and, where
+        required, obtain authorization or give notice under Moroccan law. You
+        can contact us for more information about the safeguards we use.
+      </p>
+    ),
+  },
+  {
+    title: "7. Medication Availability Notifications",
     content: (
       <p className="leading-7">
         Availability information is based on information supplied by
@@ -164,104 +198,163 @@ const sections = [
         change, and a notification does not guarantee that a medication will
         still be in stock when you contact or visit a pharmacy. PharmInfo is an
         information service and does not replace advice from a qualified
-        healthcare professional. You can manage or cancel notifications through
-        the options provided by the platform, where available.
+        healthcare professional. You can manage or cancel notifications at any
+        time through the options provided by the platform, or by contacting us.
+        Withdrawing consent does not affect the lawfulness of processing
+        carried out before withdrawal.
       </p>
     ),
   },
   {
-    title: "6. Data Retention",
-    content: (
-      <p className="leading-7">
-        We retain personal information for as long as reasonably necessary to
-        provide our services, maintain account security, fulfil notification
-        requests, resolve disputes, and comply with legal obligations. When an
-        account is deleted, we will delete or anonymize associated information
-        where appropriate, subject to legal retention requirements, security
-        needs, and backup retention periods.
-      </p>
-    ),
-  },
-  {
-    title: "7. Data Security",
-    content: (
-      <p className="leading-7">
-        We use reasonable technical and organizational measures to protect
-        information against unauthorized access, loss, alteration, or
-        disclosure. Measures may include access controls, secure password
-        storage, and encrypted communications where implemented. No online
-        service can guarantee absolute security. Protect your login credentials
-        and contact us if you suspect unauthorized access.
-      </p>
-    ),
-  },
-  {
-    title: "8. Your Privacy Rights",
+    title: "8. Data Retention",
     content: (
       <>
         <p className="leading-7">
-          Subject to applicable law, you may have the right to access your
-          personal information, correct inaccurate information, request
-          deletion where legally permitted, withdraw consent where applicable,
-          object to certain processing, and submit a complaint to the competent
-          data-protection authority.
+          We keep personal data only as long as necessary for the purposes
+          described in this policy. Typical retention periods are:
         </p>
-        <p className="mt-4 leading-7">
-          In Morocco, personal data processing may be governed by Law 09-08 and
-          relevant requirements of the Commission Nationale de contrôle de la
-          protection des Données à caractère Personnel (CNDP).
+
+        <div className="mt-4">
+          <p className="mb-2 leading-7">
+            Account information: for the life of the account, then deleted.
+          </p>
+          <p className="mb-2 leading-7">
+            Notification subscriptions: until you unsubscribe or delete your
+            account.
+          </p>
+          <p className="mb-2 leading-7">
+            Search logs: [12] months, then deleted or anonymized.
+          </p>
+          <p className="leading-7">
+            Data subject to legal obligations: as long as the law requires.
+          </p>
+        </div>
+      </>
+    ),
+  },
+  {
+    title: "9. Data Security",
+    content: (
+      <p className="leading-7">
+        We use appropriate technical and organizational measures to protect
+        personal data against unauthorized access, loss, alteration, or
+        disclosure. Measures may include access controls, secure password
+        storage, and encrypted communications. No online service can guarantee
+        absolute security. Protect your login credentials and contact us if you
+        suspect unauthorized access.
+      </p>
+    ),
+  },
+  {
+    title: "10. Your Privacy Rights",
+    content: (
+      <>
+        <p className="leading-7">
+          If the GDPR applies to you, you have the following rights regarding
+          your personal data:
         </p>
-        <p className="mt-4 leading-7">
-          To exercise your rights, contact us using the details in the Contact
-          Us section.
+
+        <div className="mt-4">
+          <p className="mb-2 leading-7">
+            Access: obtain confirmation of whether we process your data and
+            receive a copy, along with information about how it is used.
+          </p>
+          <p className="mb-2 leading-7">
+            Rectification: have inaccurate or incomplete data corrected.
+          </p>
+          <p className="mb-2 leading-7">
+            Erasure: have your data deleted in certain circumstances, for
+            example when it is no longer needed or you withdraw consent.
+          </p>
+          <p className="mb-2 leading-7">
+            Restriction: ask us to limit how we use your data while a dispute
+            or request is being resolved.
+          </p>
+          <p className="mb-2 leading-7">
+            Data portability: receive the data you gave us in a structured,
+            commonly used, machine-readable format and have it transmitted to
+            another controller where technically feasible.
+          </p>
+          <p className="mb-2 leading-7">
+            Objection: object to processing based on legitimate interests. We
+            will stop unless we can demonstrate compelling legitimate grounds
+            or the processing is needed for legal claims.
+          </p>
+          <p className="mb-2 leading-7">
+            Withdraw consent: withdraw consent at any time where processing is
+            based on consent, without affecting earlier processing.
+          </p>
+          <p className="mb-2 leading-7">
+            Automated decisions: not be subject to decisions based solely on
+            automated processing with legal or similarly significant effects.
+            We do not make such decisions.
+          </p>
+          <p className="leading-7">
+            Complaint: lodge a complaint with the supervisory authority in your
+            country of residence, place of work, or the place of the alleged
+            infringement.
+          </p>
+        </div>
+
+      </>
+    ),
+  },
+  {
+    title: "11. How to Exercise Your Rights",
+    content: (
+      <>
+        <p className="leading-7">
+          To exercise any of these rights, email us at
+          pharminfo.contact@gmail.com. You can also update or delete much of your
+          information directly in your account settings, where available.
         </p>
       </>
     ),
   },
   {
-    title: "9. Cookies",
+    title: "12. Cookies",
     content: (
       <p className="leading-7">
         PharmInfo may use cookies or similar technologies to maintain login
         sessions, protect accounts, remember preferences, and support essential
-        website functionality. If analytics or other non-essential tracking
-        technologies are introduced, we will provide any disclosures and
-        consent controls required by applicable law. Disabling essential cookies
-        may prevent some features from working correctly.
+        website functionality. Essential cookies do not require consent, but
+        disabling them may prevent some features from working correctly.
       </p>
     ),
   },
   {
-    title: "10. Children's Privacy",
+    title: "13. Children's Privacy",
     content: (
       <p className="leading-7">
-        PharmInfo is not intended to knowingly collect personal information
-        from children without appropriate authorization where required by law.
-        If you believe a child has provided personal information
-        inappropriately, contact us so we can assess and address the situation.
+        PharmInfo is not directed at children. We do not knowingly collect
+        personal data from children below the age at which they can consent to
+        online services under applicable law (16 under the GDPR, unless your
+        country sets a lower age between 13 and 16) without authorization from
+        a parent or legal guardian. If you believe a child has provided
+        personal data inappropriately, contact us and we will delete it.
       </p>
     ),
   },
   {
-    title: "11. Third-Party Links",
-    content: (
-      <p className="leading-7">
-        PharmInfo may link to pharmacy websites and other third-party services.
-        Those services have their own privacy policies, and we are not
-        responsible for their privacy practices. Review their policies before
-        providing personal information.
-      </p>
-    ),
-  },
-  {
-    title: "12. Changes to This Policy",
+    title: "15. Changes to This Policy",
     content: (
       <p className="leading-7">
         We may update this Privacy Policy to reflect changes to our services,
         data practices, or legal requirements. We will update the date below
-        when changes are made and provide additional notice or request consent
-        where required by law.
+        when changes are made and, for material changes, notify you by email or
+        in the service, and request consent where required by law.
       </p>
+    ),
+  },
+  {
+    title: "16. Contact Us",
+    content: (
+      <>
+        <p className="leading-7">
+          For questions about this policy, to exercise your rights, or to report
+          a privacy concern, contact us at pharminfo.contact@gmail.com 
+        </p>
+      </>
     ),
   },
 ];
@@ -288,13 +381,14 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: October 22, 2026
+            Last updated: November 24, 2026
           </p>
 
           <p className="mt-5 leading-7">
-            Your privacy matters to us. This policy explains how PharmInfo
-            handles information when you search for medicaments, manage a
-            pharmacy account, or receive availability notifications.
+            Your privacy matters to us. This policy explains how PharmInfo uses
+            your data when you search for medicaments, manage a pharmacy
+            account, or receive availability notifications, and what rights you
+            have under the GDPR and Moroccan Law 09-08.
           </p>
         </header>
 
