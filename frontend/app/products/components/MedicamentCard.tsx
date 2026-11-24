@@ -28,6 +28,7 @@ export default function MedicamentCard({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+
       if (!logged)
         return
     const getSubState = async function () {
@@ -38,7 +39,7 @@ export default function MedicamentCard({
       } catch {}
     };
     getSubState();
-  }, [medicament.id]);
+  }, [medicament.id, logged]);
 
   async function HandleSubscription() {
     if (!medicament.id || loading) return;
