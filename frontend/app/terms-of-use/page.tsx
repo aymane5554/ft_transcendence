@@ -263,15 +263,7 @@ export default function TermsOfUsePage() {
           </p>
         </Section>
 
-        <Section title="18. Governing Law">
-          <p>
-            These Terms are governed by the laws of Morocco.
-            Any dispute that cannot be resolved amicably will be submitted to the
-            competent courts of khouribga.
-          </p>
-        </Section>
-
-        <Section title="19. Contact">
+        <Section title="18. Contact">
           <p>If you have questions about these Terms, please contact us:</p>
           <BulletList
             items={[

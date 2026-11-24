@@ -135,20 +135,20 @@ const sections = [
 
         <div className="mt-4">
           <p className="mb-2 leading-7">
-            Contract (Art. 6(1)(b)): to create and manage your account, and to
+            - to create and manage your account, and to
             let pharmacies maintain their profiles and listings.
           </p>
           <p className="mb-2 leading-7">
-            Legitimate interests (Art. 6(1)(f)): to provide search, secure the
+            - to provide search, secure the
             platform,and improve the service.
           </p>
           <p className="mb-2 leading-7">
-            Consent (Art. 6(1)(a)): for availability notifications where you
+            - for availability notifications where you
             opt in, for any health-related information, and for non-essential
             cookies if we use them.
           </p>
           <p className="leading-7">
-            Legal obligation (Art. 6(1)(c)): where the law requires us to
+            - where the law requires us to
             process or keep certain data.
           </p>
         </div>
@@ -195,21 +195,7 @@ const sections = [
     ),
   },
   {
-    title: "6. International Data Transfers",
-    content: (
-      <p className="leading-7">
-        Our service providers may be located outside your country, including
-        outside the European Economic Area or Morocco. Where personal data is
-        transferred to a country that has not been recognized as providing an
-        adequate level of protection, we use appropriate safeguards, such as
-        the European Commission&apos;s Standard Contractual Clauses, and, where
-        required, obtain authorization or give notice under Moroccan law. You
-        can contact us for more information about the safeguards we use.
-      </p>
-    ),
-  },
-  {
-    title: "7. Medication Availability Notifications",
+    title: "6. Medication Availability Notifications",
     content: (
       <p className="leading-7">
         Availability information is based on information supplied by
@@ -225,7 +211,7 @@ const sections = [
     ),
   },
   {
-    title: "6. Data Retention",
+    title: "7. Data Retention",
     content: (
       <>
         <p className="leading-7">
@@ -249,7 +235,7 @@ const sections = [
     ),
   },
   {
-    title: "7. Data Security",
+    title: "8. Data Security",
     content: (
       <p className="leading-7">
         We use reasonable technical and organizational measures to protect
@@ -262,7 +248,7 @@ const sections = [
     ),
   },
   {
-    title: "8. Your Privacy Rights",
+    title: "9. Your Privacy Rights",
     content: (
       <>
         <p className="leading-7">
@@ -275,11 +261,6 @@ const sections = [
           registered address) or schedule{" "}
           <strong>permanent deletion of your account</strong> (with a 14-day
           grace period and email confirmation).
-        </p>
-        <p className="mt-4 leading-7">
-          In Morocco, personal data processing may be governed by Law 09-08 and
-          relevant requirements of the Commission Nationale de contrôle de la
-          protection des Données à caractère Personnel (CNDP).
         </p>
         <p className="mt-4 leading-7">
           To exercise your rights or ask questions, contact us using the details
@@ -296,7 +277,7 @@ const sections = [
     ),
   },
   {
-    title: "12. Cookies",
+    title: "10. Cookies",
     content: (
       <p className="leading-7">
         PharmInfo may use cookies or similar technologies to maintain login
@@ -307,7 +288,7 @@ const sections = [
     ),
   },
   {
-    title: "13. Children's Privacy",
+    title: "11. Children's Privacy",
     content: (
       <p className="leading-7">
         PharmInfo is not directed at children. We do not knowingly collect
@@ -320,7 +301,7 @@ const sections = [
     ),
   },
   {
-    title: "15. Changes to This Policy",
+    title: "12. Changes to This Policy",
     content: (
       <p className="leading-7">
         We may update this Privacy Policy to reflect changes to our services,
@@ -392,7 +373,7 @@ export default function PrivacyPolicyPage() {
             Your privacy matters to us. This policy explains how PharmInfo uses
             your data when you search for medicaments, manage a pharmacy
             account, or receive availability notifications, and what rights you
-            have under the GDPR and Moroccan Law 09-08.
+            have under the GDPR.
           </p>
         </header>
 
