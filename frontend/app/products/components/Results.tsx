@@ -4,7 +4,7 @@ import {type Medicament} from "../types/productPageTypes"
 import MedicamentCard from "./MedicamentCard";
 import FiltersDesktop from "./FiltersDesktop";
 import FiltersMobile from "./FiltersMobile";
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import ProductDetails from "./ProductDetails";
 import { inter, poppins } from "../../fonts";
 
@@ -19,6 +19,25 @@ export default function Results({
 }: ResultsProps) {
 
   const [current, setCurrent] = useState<Medicament | null>(null)
+  const [logged, setLogged] = useState(false)
+
+  useEffect(() =>{
+    async function verify_token() {
+      try
+      {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_BACKEND_URL}/auth/verify-token`, { credentials: 'include' })
+        if (response.ok)
+          setLogged(true)
+        else
+          setLogged(false)
+      }
+      catch
+      {
+        setLogged(false)
+      }
+    }
+    verify_token()
+  })
 
   return (
     <div className={inter.className}>
@@ -39,7 +58,7 @@ export default function Results({
             </div>
           ) : (
             displayMedicaments.map((medicament) => (
-              <MedicamentCard key={medicament.id} medicament={medicament} current={current} setCurrent={setCurrent}/>
+              <MedicamentCard logged={logged} key={medicament.id} medicament={medicament} current={current} setCurrent={setCurrent}/>
             ))
           )}
           {

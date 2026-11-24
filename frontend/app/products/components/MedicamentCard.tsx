@@ -5,6 +5,7 @@ import Link from "next/link";
 import { inter, poppins } from "../../fonts";
 
 type MedicamentCardProps = {
+  logged: boolean;
   medicament: Medicament;
   current: Medicament | null;
   setCurrent: React.Dispatch<React.SetStateAction<Medicament | null>>;
@@ -18,6 +19,7 @@ const unsubscribed_style = `${base_notify_style} border-red-200 bg-red-50 text-r
 const subscribed_style = `${base_notify_style} border-green-200 bg-green-50 text-green-600 hover:border-green-300 hover:bg-green-100 hover:text-green-700`;
 
 export default function MedicamentCard({
+  logged,
   medicament,
   current,
   setCurrent,
@@ -26,6 +28,8 @@ export default function MedicamentCard({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+      if (!logged)
+        return
     const getSubState = async function () {
       try {
         if (!medicament.id) return;
@@ -156,19 +160,22 @@ export default function MedicamentCard({
               </span>
               View details
             </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              aria-pressed={subState}
-              className={subState ? subscribed_style : unsubscribed_style}
-              onClick={HandleSubscription}
-            >
-              <span className="material-symbols-outlined text-base sm:text-lg">
-                {subState ? "notifications_active" : "notification_add"}
-              </span>
-              {subState ? "You'll be notified" : "Notify me"}
-            </button>
+            {
+              logged &&
+                <button
+                  type="button"
+                  disabled={loading}
+                  aria-pressed={subState}
+                  className={subState ? subscribed_style : unsubscribed_style}
+                  onClick={HandleSubscription}
+                >
+                <span className="material-symbols-outlined text-base sm:text-lg">
+                  {subState ? "notifications_active" : "notification_add"}
+                </span>
+                  {subState ? "You'll be notified" : "Notify me"}
+              </button>
+            }
+            
           </div>
         </div>
       </div>
