@@ -94,6 +94,10 @@ export function MessageContent({ message }: { message: Message }) {
             </section>
         );
     }
+    else if (message.type == "send_error")
+    {
+        return (<div className="whitespace-pre-wrap">{message.content}</div>);
+    }
     else
     {
         return (<div>Unsupported message type</div>);

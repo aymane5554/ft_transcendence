@@ -228,7 +228,7 @@ export default function Home() {
           set_toast("Failed to delete the message", 0);
         }
       } else if (data.type === 'send_error') {
-        set_toast(data.content || "Failed to send message", 0);
+        set_toast("Failed to send message", 0);
         const newMessage = new Message(data.id, data.type, data.conv_id, data.content, data.sender_id, data.receiver_id, data.timestamp, true, new Date(data.timestamp), false, data.title ?? null);
         setMessages((prevMessages) => {
           const updatedMessages = new Map(prevMessages);
