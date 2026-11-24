@@ -123,8 +123,12 @@ export class AdminAdminsService {
             return { message: 'Email updated successfully' }
         } catch(error) {
             console.log('[UPDATE ADMIN EMAIL ERROR]', error)
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
-                throw new NotFoundException('Admin not found')
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === 'P2025')
+                    throw new NotFoundException('Admin not found')
+                if (error.code === 'P2002')
+                    throw new NotFoundException('Email already in use')
+            }
             if (error instanceof HttpException)
                 throw error
             throw new InternalServerErrorException('Something went wrong, try again later')
