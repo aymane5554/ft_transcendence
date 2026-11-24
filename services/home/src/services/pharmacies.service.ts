@@ -20,11 +20,11 @@ export async function createPharmacyForUser(
   const existing = await prisma.pharmacies.findUnique({ where: {user_id: userId } });
   if (existing) return { ok: false, code: "ALREADY_EXISTS" };
 
-  if (input.avatarId) {
+  if (input.ph_avatar_id) {
     const avatar = await prisma.files
       .findFirst({
         where: {
-          id: input.avatarId,
+          id: input.ph_avatar_id,
           sender_id: userId,
           file_type: "pharmacy",
           pharmacies: { none: {} },
@@ -59,7 +59,7 @@ export async function createPharmacyForUser(
         latitude: new Prisma.Decimal(latitude.toFixed(6)),
         longitude: new Prisma.Decimal(longitude.toFixed(6)),
         user_id: userId,
-        ph_avatar_id: input.avatarId ?? undefined,
+        ph_avatar_id: input.ph_avatar_id ?? undefined,
       },
     });
 

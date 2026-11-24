@@ -218,7 +218,7 @@ export default function PharmacyForm({ setShowPharmacyForm, showPharmacyForm, on
                 credentials: "include",
                 body: JSON.stringify({
                     ...validated,
-                    avatar_id: uploadedFileId,
+                    ph_avatar_id: uploadedFileId,
                 }),
             });
             const data = await response.json();

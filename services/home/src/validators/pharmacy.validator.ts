@@ -25,13 +25,12 @@ export const pharmacySchema = z
     city: text("City is required"),
     region: text("Region is required"),
     link: text("Google map link is required").max(2048, "Google Maps link is too long").refine(isGoogleMapsLink, "Please enter a valid Google Maps link"),
-    avatar_id: z.string().optional().catch(undefined),
+    ph_avatar_id: z.string().optional().catch(undefined),
   })
   .refine(({city, region}) => moroccoRegions.get(region)?.includes(city), {
     message: "invalid city or region",
     path: ["city"],
   }) 
-  .transform(({ avatar_id, ...rest }) => ({ ...rest, avatarId: avatar_id ?? null }));
 
 export type PharmacyInput = z.output<typeof pharmacySchema>;
 
