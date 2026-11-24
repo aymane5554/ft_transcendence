@@ -208,6 +208,7 @@ export default function Home() {
           }));
           newMessage.is_read = true;
           newMessage.title = data.title ?? null;
+          newMessage.isPending = false;
           addMessage(newMessage, dbRef.current);
           if (data.sender_id !== user.user_id)
           {
@@ -306,6 +307,7 @@ export default function Home() {
         unread_messages.forEach((msg) => {
           if (!msg.is_read) {
             msg.is_read = true;
+            msg.isPending = false;
             addMessage(msg, dbRef.current);
           }
         });

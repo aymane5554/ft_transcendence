@@ -274,7 +274,7 @@ export default function MessagesBlock({ socketRef, conversation, messages, setMe
             })
             .then(data => {
                 const oldMessages = data.map((msg: any) => {
-                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read, msg.title);
+                    const ret = new Message(msg.id, msg.type, msg.conv_id, msg.content, msg.sender_id, msg.receiver_id, msg.timestamp, false, new Date(msg.timestamp), msg.is_read, msg.title, false);
                     addMessage(ret, dbRef.current as IDBPDatabase<ChatDB>);
                     return ret;
                 });
