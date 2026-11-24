@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import Results from "./components/Results";
 import { inter } from "../fonts";
 import { Medicament } from "./types/productPageTypes";
-import { set_toast } from "@/utils/toast";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
@@ -62,7 +61,7 @@ export default async function Products({ searchParams } : ProductPageProps) {
         results: [],
         totalPages: 0,
     };
-
+    let failed = false;
     try {
         const response = await fetch(
             `${process.env.SEARCH_INTERNAL_URL}/products?${query.toString()}`,
@@ -74,14 +73,12 @@ export default async function Products({ searchParams } : ProductPageProps) {
             data = (await response.json());
         }
         else
-        {
-            redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Products%20service%20down`)
-        }
+            failed = true
     } catch {
-        data = { results: [], totalPages: 0};
-        redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Products%20service%20down`)
+        failed = true
     }
 
+    if (failed) redirect(`${process.env.NEXT_PUBLIC_AUTH_FRONTEND_URL}?error=Something%20went%20wrong`);
     const displayMedicaments = data.results;
     const totalPages = data.totalPages ?? 0;
    
