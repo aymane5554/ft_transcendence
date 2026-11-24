@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | PharmInfo",
+  description: "Privacy Policy for the PharmInfo platform.",
+};
 
 const sections = [
   {
@@ -27,14 +33,16 @@ const sections = [
           Account Information
         </h3>
         <p className="leading-7">
-          When you create an account, we may collect your name or username,
-          email address, password in securely stored form, and account type,
-          such as user or pharmacy.
+          When you create an account (directly or via Google OAuth 2.0), we may
+          collect your first and last name, email address, phone number, city,
+          region, password in securely hashed form, two-factor authentication
+          (2FA) settings, profile avatar, and account type (such as client or
+          pharmacy).
         </p>
         <p className="mt-4 leading-7">
           Pharmacy accounts may also provide a pharmacy name, phone number,
-          city, region, business registration or professional identification
-          details, website links, and profile images.
+          city, region, coordinates, standard opening hours, guard duty
+          schedules, listed medication inventory, and pharmacy images.
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
@@ -48,12 +56,14 @@ const sections = [
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
-          Availability Notifications
+          Messages, Uploaded Files &amp; Availability Notifications
         </h3>
         <p className="leading-7">
-          If you subscribe to availability notifications, we may collect the
-          medication you want to track, your notification preferences, relevant
-          pharmacies or locations, and notification delivery status.
+          If you chat with pharmacies, upload profile photos or chat
+          attachments (subject to our 30 MB per-user storage quota), or
+          subscribe to availability notifications, we store your messages,
+          uploaded files, watched medications, and notification history to
+          deliver those features.
         </p>
 
         <h3 className="mt-5 mb-2 font-semibold text-gray-900">
@@ -172,14 +182,25 @@ const sections = [
   {
     title: "6. Data Retention",
     content: (
-      <p className="leading-7">
-        We retain personal information for as long as reasonably necessary to
-        provide our services, maintain account security, fulfil notification
-        requests, resolve disputes, and comply with legal obligations. When an
-        account is deleted, we will delete or anonymize associated information
-        where appropriate, subject to legal retention requirements, security
-        needs, and backup retention periods.
-      </p>
+      <>
+        <p className="leading-7">
+          We retain personal information for as long as your account remains
+          active or as reasonably necessary to provide our services, maintain
+          account security, fulfil notification requests, resolve disputes, and
+          comply with legal obligations.
+        </p>
+        <p className="mt-4 leading-7">
+          When you request account deletion from your Profile Settings, your
+          account is scheduled for permanent deletion after a{" "}
+          <strong>14-day grace period</strong> and a confirmation email is sent
+          to your registered address. Logging back in before the 14 days expire
+          automatically cancels the deletion request. Once the retention period
+          elapses (or after 24 hours for administrator-initiated account
+          deletions), your account profile, pharmacy records, watched products,
+          notifications, chat conversations and messages, and uploaded files are
+          permanently removed.
+        </p>
+      </>
     ),
   },
   {
@@ -207,13 +228,27 @@ const sections = [
           data-protection authority.
         </p>
         <p className="mt-4 leading-7">
+          Directly from your Profile Settings, you can request a{" "}
+          <strong>PDF export of your personal data</strong> (emailed to your
+          registered address) or schedule{" "}
+          <strong>permanent deletion of your account</strong> (with a 14-day
+          grace period and email confirmation).
+        </p>
+        <p className="mt-4 leading-7">
           In Morocco, personal data processing may be governed by Law 09-08 and
           relevant requirements of the Commission Nationale de contrôle de la
           protection des Données à caractère Personnel (CNDP).
         </p>
         <p className="mt-4 leading-7">
-          To exercise your rights, contact us using the details in the Contact
-          Us section.
+          To exercise your rights or ask questions, contact us using the details
+          in the{" "}
+          <a
+            href="#section-13"
+            className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+          >
+            Contact Us
+          </a>{" "}
+          section below.
         </p>
       </>
     ),
@@ -258,10 +293,41 @@ const sections = [
     content: (
       <p className="leading-7">
         We may update this Privacy Policy to reflect changes to our services,
-        data practices, or legal requirements. We will update the date below
-        when changes are made and provide additional notice or request consent
-        where required by law.
+        data practices, or legal requirements. We will update the &quot;Last
+        updated&quot; date at the top of this page when changes are made and
+        provide additional notice or request consent where required by law.
       </p>
+    ),
+  },
+  {
+    title: "13. Contact Us",
+    content: (
+      <>
+        <p className="leading-7">
+          If you have any questions about this Privacy Policy or wish to
+          exercise your privacy rights, you can reach us at:
+        </p>
+        <ul className="mt-4 space-y-2 leading-7">
+          <li>
+            <strong>Email:</strong>{" "}
+            <a
+              href="mailto:pharminfo.contact@gmail.com"
+              className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+            >
+              pharminfo.contact@gmail.com
+            </a>
+          </li>
+          <li>
+            <strong>Contact Page:</strong>{" "}
+            <Link
+              href="/contact"
+              className="font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
+            >
+              Visit our Contact Us page
+            </Link>
+          </li>
+        </ul>
+      </>
     ),
   },
 ];
@@ -273,13 +339,13 @@ export default function PrivacyPolicyPage() {
         <header className="mb-10 border-b border-gray-200 pb-8">
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-900"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-(--primary) hover:text-(--tertiary)"
           >
             <span aria-hidden="true">&larr;</span>
             Back to PharmInfo
           </Link>
 
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-(--primary)">
             Legal Information
           </p>
 
@@ -288,7 +354,7 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: October 22, 2026
+            Last updated: November 24, 2026
           </p>
 
           <p className="mt-5 leading-7">
@@ -321,7 +387,7 @@ export default function PrivacyPolicyPage() {
 
           <Link
             href="/"
-            className="mt-4 inline-flex font-medium text-blue-700 hover:text-blue-900 hover:underline"
+            className="mt-4 inline-flex font-medium text-(--primary) hover:text-(--tertiary) hover:underline"
           >
             Return to PharmInfo
           </Link>
