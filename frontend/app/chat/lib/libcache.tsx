@@ -148,6 +148,7 @@ export async function fetchPendingMessages(db: IDBPDatabase<ChatDB> | null, setM
         }
         else if (db && msg.is_read)
         {
+          ret.isPending = false;
           addMessage(ret, db);
         } 
         return ret;
