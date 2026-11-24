@@ -408,7 +408,7 @@ export class ListedProductsService {
                         body: JSON.stringify({ prId: id, message: `${lp_check.products?.name} 
                         ${status} At ${lp_check.pharmacies?.name}` })
             });
-    
+            
             if (!notif.ok)
                 {
                     const json = await notif.json();
