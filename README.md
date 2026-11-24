@@ -10,14 +10,14 @@ Finding specific medications or locating an open on-duty pharmacy (*pharmacie de
 
 ### Project Goal
 The goal of **PharmInfo** is to provide a centralized, secure, and real-time web platform where:
-1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to back-in-stock alerts, and chat directly with pharmacists.
+1. **Patients (Clients)** can search for medications across verified Moroccan pharmacies, filter by city/region, check real-time stock availability and reimbursement rates (CNOPS reference data), subscribe to medication stock-status alerts, and chat directly with pharmacists.
 2. **Pharmacists** can onboard their pharmacy, manage their medication catalog and stock quantities (including bulk CSV/Excel import/export), configure standard working hours and guard shifts (*Jour*, *Nuit*, *24 Heures*), and communicate with patients via live WebSocket chat.
 3. **Administrators & Superadministrators** can verify or reject pending pharmacies and products registrations, manage user and admin accounts, and monitor platform-wide analytics.
 
 ### Key Features Overview
 - **Geolocation & Interactive Map**: Discover nearby pharmacies and *pharmacies de garde* using interactive MapLibre GL maps.
 - **Real-Time Chat & File Sharing**: Instant messaging between clients and pharmacies powered by FastAPI WebSockets, complete with unread badges, read receipts, message deletion, and secure attachment uploads.
-- **Real-Time Stock Alerts & Notifications**: Users can watch out-of-stock medications at specific pharmacies and receive instant Socket.IO notifications as soon as the pharmacist restocks them.
+- **Real-Time Stock Alerts & Notifications**: Users can watch medications at specific pharmacies and receive instant Socket.IO notifications when their stock status changes, including low-stock and out-of-stock transitions.
 - **Pharmacy Dashboard & Inventory Management**: Dedicated dashboard for pharmacists with stock overview metrics, stock management, CSV/Excel import/export, working hours configuration, and guard duty scheduling.
 - **Multi-Role Authentication & Security**: RS256 asymmetric JWT authentication, Google OAuth 2.0, Two-Factor Authentication (2FA via email OTP), password recovery, token blacklisting, and role-based access control (`client`, `pharmacy`, `admin`, `superadmin`).
 - **Administration Dashboard**: Administrators can review, approve, or reject pharmacy registrations and medication products, manage users and their roles, schedule or cancel account deletions, monitor real-time platform analytics with per-chart date ranges and filters, and export analytics data to CSV. Superadministrators can also create and remove administrator accounts.
@@ -142,7 +142,7 @@ The backend is split into **9 specialized services** running on an isolated Dock
 | **Home Service** | `services/home` | Express (TypeScript) | Public landing page stats and pharmacy submission form for pharmacy users. |
 | **Search Service** | `services/search` | Express (TypeScript) | Search for listed medications by name or category with city, region, verified, and in-stock filters, price sorting, and pagination. |
 | **Profiles Service** | `services/profiles` | Express (TypeScript) | User and pharmacy profile management, Zod input validation, 2FA toggle, and password updates. |
-| **Notifications Service** | `services/notifications` | Express (TypeScript) | Product watcher subscriptions and real-time Socket.IO push notifications when watched medications come back in stock. |
+| **Notifications Service** | `services/notifications` | Express (TypeScript) | Product watcher subscriptions, persisted notification history, unread counts, and real-time Socket.IO push notifications when watched medication stock statuses change. |
 | **Chat Service** | `services/chatapp` | FastAPI | Asynchronous WebSocket chat server (`uvicorn`, `SQLAlchemy`, `asyncpg`), conversation management, read receipts, and message deletion. |
 | **Upload Service** | `services/upload` | FastAPI | Secure file & image upload/download service (MIME inspection), avatar management, chat attachments, and per-user storage quota tracking (30 MB limit). |
 
@@ -341,8 +341,8 @@ erDiagram
 5. **`pharmacy_guards`**: Scheduled on-duty guard shifts (`JOUR`, `NUIT`, `24_HEURES`) per pharmacy and date.
 6. **`products`**: National medication catalog including pharmaceutical form, dosage, AMM number, PPV price, reimbursement status/base, and schedule (`tableau`).
 7. **`listed_products`**: Join table linking a pharmacy (`ph_id`) to a medication (`pr_id`) with current `quantity`, `in_stock` status, and timestamps.
-8. **`product_watchers`**: Subscriptions of clients watching specific `listed_products` for restock alerts.
-9. **`notifications`**: User notifications triggered when watched medications change stock status.
+8. **`product_watchers`**: Subscriptions of clients watching specific `listed_products` for stock-status alerts.
+9. **`notifications`**: User notifications triggered when watched medications change stock status (in stock, low stock, or out of stock).
 10. **`conversations`**: 1-on-1 chat threads between a client (`user_id`) and a pharmacy user (`ph_id`).
 11. **`messages`**: Real-time chat messages (`chat`, `image`, `application` PDFs, and `delete_request`) belonging to a conversation.
 12. **`files`**: Metadata for uploaded profile avatars, pharmacy images, chat attachments, and import documents.
@@ -362,7 +362,7 @@ erDiagram
 | **Medication Search Engine** | Search medications by commercial name, category, verified status, and geographical region and city of pharmacies that have them in stock. | *oessoufi* |
 | **Pharmacy Inventory & Bulk Import/Export** | Pharmacist dashboard to list/unlist medications, update stock quantities with debounced inputs, bulk delete, and import/export stock via CSV or Excel. | *Ihamani* |
 | **Working Hours & Guard Scheduling** | Pharmacists can configure morning/evening standard hours and schedule upcoming guard duties, dynamically reflected on the public "Open Pharmacies" page. | *Ihamani* |
-| **Back-in-Stock Watchers & Real-Time Alerts** | Clients can subscribe to out-of-stock medications at a pharmacy; when restocked, the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
+| **Stock Status Watchers & Real-Time Alerts** | Clients can subscribe to medications at a pharmacy; when a watched medication changes status out of stock, about to run out, or in stock the `dashboard` service triggers `notifications` to push live Socket.IO alerts. | *Khoukouj* |
 | **Real-Time WebSocket Chat** | Live 1-on-1 messaging between patients and pharmacies with online/offline presence indicators, unread counters, read receipts, message deletion, and file/image attachments. | *ayel-arr* |
 | **File Upload & Quota Management** | avatar and chat file uploads validated MIME checks and enforced against a 30 MB per-user storage quota. | *ayel-arr* |
 | **Admin & Superadmin** | Approve/reject pharmacy registrations, verify/add medications, manage users and admins, view number of pharmacies by regions and cities and listed products charts and export CSV analytics that follows the selected chart filters. | *Tibarike, Ihamani* |
@@ -525,13 +525,13 @@ Below is a detailed breakdown of each team member's contributions, the specific 
   - **Platform UI/UX Design**: Led the overall user interface and user experience design across the **PharmInfo** platform—defining the healthcare color palette, typography, responsive layouts, component styling guidelines, and consistent visual identity across client, pharmacist, and administrator views.
 - **Services & Backend Components**:
   - **Profiles Service (`services/profiles`)**: Implemented the Express 5 TypeScript profile management service, including client and pharmacy profile retrieval, Zod-validated profile updates, 2FA toggle, password change workflows, and avatar synchronization.
-  - **Notifications Service (`services/notifications`)**: Built the Express 5 + **Socket.IO** real-time notification service, managing `product_watchers` subscriptions (clients watching out-of-stock medications at specific pharmacies), persisting notification records, and pushing live Socket.IO alerts when the `dashboard` service triggers stock updates.
+  - **Notifications Service (`services/notifications`)**: Built the Express 5 + **Socket.IO** real-time notification service, managing `product_watchers` subscriptions (clients watching medications at specific pharmacies), persisting notification records, exposing unread counts and read-state management, and pushing live Socket.IO alerts when the `dashboard` service triggers stock-status updates.
 - **Frontend Pages & Components (`frontend/`)**:
   - **Profiles Frontend (`app/profile/*`)**: Built the user and pharmacy profile settings pages, including avatar upload integration, personal/pharmacy metadata forms, password update modals, 2FA toggle, and GDPR data export and account deletion triggers.
   - **Notifications Frontend**: Built the real-time notification bell component, live Socket.IO listener integration, and notification history dropdown/view.
   - **Contact Us Page (`app/contact`)**: Designed and implemented the Contact Us page.
 - **Challenges Faced & How They Were Overcome**:
-  - *Cross-Service Restock Event Delivery*: When a pharmacist updates stock in `services/dashboard`, subscribed clients connected to `services/notifications` needed instant alerts without tight coupling between services. This was solved by designing an internal authenticated endpoint (`INTERNAL_SECRET_NOTIF`) from `dashboard` to `notifications`, which queries `product_watchers`, writes to the `notifications` table, and emits targeted Socket.IO events to connected user rooms.
+  - *Cross-Service Stock Event Delivery*: When a pharmacist updates stock in `services/dashboard`, subscribed clients connected to `services/notifications` needed instant alerts without tight coupling between services. This was solved by designing an internal authenticated endpoint (`INTERNAL_SECRET_NOTIF`) from `dashboard` to `notifications`, which queries `product_watchers`, writes to the `notifications` table, and emits targeted Socket.IO events to connected user rooms.
 
 ---
 
