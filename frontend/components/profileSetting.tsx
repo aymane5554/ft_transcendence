@@ -57,6 +57,10 @@ export default function ProfileSetting({
   useEffect(() => {
     setIsTwoFactorEnabled(initialTwoFactorEnabled);
   }, [initialTwoFactorEnabled]);
+
+  useEffect(() => {
+    setUserRole(initialRole);
+  }, [initialRole]);
   const handleTwoFa = async () => {
     try {
       const res = await fetch(
@@ -132,15 +136,25 @@ export default function ProfileSetting({
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/deletereq`,
-          { credentials: "include" },
+          { method: "POST", credentials: "include" },
         );
 
-        if (!res.ok) throw new Error("failed to fetch");
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(
+            data?.message ?? "Failed To Send Request, Please Try Again Later",
+          );
+        }
 
         set_toast("Your Request Has Been Sent, Please Check Your Email", 1);
         onSignOut?.();
-      } catch {
-        set_toast("Failed To Send Request, Please Try Again Later", 0);
+      } catch (err) {
+        set_toast(
+          err instanceof Error
+            ? err.message
+            : "Failed To Send Request, Please Try Again Later",
+          0,
+        );
       } finally {
         setDeletreq(false);
       }
@@ -152,11 +166,12 @@ export default function ProfileSetting({
   const request_data = async () => {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_ADMIN_BACKEND_URL}/admin/request_data`,
-      { credentials: "include" },
+      { method: "POST", credentials: "include" },
     );
 
     if (!res.ok) {
-      throw new Error(`Request failed with status ${res.status}`);
+      const data = await res.json().catch(() => null);
+      throw new Error(data?.message ?? `Request failed with status ${res.status}`);
     }
 
     return true;
@@ -387,46 +402,47 @@ export default function ProfileSetting({
             <LogOut size={18} />
             Sign out
           </button>
-          {isDeleteConfirmationOpen ? (
-            <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4">
-              <div className="flex gap-3">
-                <Trash2 className="mt-0.5 shrink-0 text-red-600" size={18} />
-                <div>
-                  <p className="text-sm font-semibold text-red-700">
-                    Delete your account?
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-red-700/80">
-                    This action is permanent. Your profile and account data will
-                    be removed after 14 days.
-                  </p>
-                  <div className="mt-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsDeleteConfirmationOpen(false)}
-                      className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-(--text-primary)"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDeleteAccount}
-                      disabled={deletreq}
-                      className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white cursor-pointer"
-                    >
-                      {deletreq ? "Submitting..." : "Delete account"}
-                    </button>
+          {userRole !== "superadmin" &&
+            (isDeleteConfirmationOpen ? (
+              <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4">
+                <div className="flex gap-3">
+                  <Trash2 className="mt-0.5 shrink-0 text-red-600" size={18} />
+                  <div>
+                    <p className="text-sm font-semibold text-red-700">
+                      Delete your account?
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-red-700/80">
+                      This action is permanent. Your profile and account data will
+                      be removed after 14 days.
+                    </p>
+                    <div className="mt-4 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsDeleteConfirmationOpen(false)}
+                        className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-(--text-primary)"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteAccount}
+                        disabled={deletreq}
+                        className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white cursor-pointer"
+                      >
+                        {deletreq ? "Submitting..." : "Delete account"}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <SettingAction
-              icon={<Trash2 size={18} />}
-              label="Delete account"
-              onClick={() => setIsDeleteConfirmationOpen(true)}
-              danger
-            />
-          )}
+            ) : (
+              <SettingAction
+                icon={<Trash2 size={18} />}
+                label="Delete account"
+                onClick={() => setIsDeleteConfirmationOpen(true)}
+                danger
+              />
+            ))}
         </div>
       </div>
     </div>
