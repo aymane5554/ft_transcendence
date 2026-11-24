@@ -40,7 +40,7 @@ export default function PharmacyCard({pharmacy, className, onHover}: {pharmacy: 
           const id = setInterval(() => setNow(new Date()), 30000);
           return () => clearInterval(id);
       }
-    })
+    }, [pharmacy.pharmacy_standard_hours.length]);
 
     const status = getstatus(pharmacy.pharmacy_standard_hours[0]);
   return (
