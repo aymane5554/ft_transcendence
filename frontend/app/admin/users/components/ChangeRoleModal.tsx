@@ -2,6 +2,7 @@
 
 import { Dispatch, SetStateAction } from 'react'
 import { set_toast } from '@/utils/toast'
+import { poppins } from '@/tools/fonts'
 import { UsersInterface } from './FilterUsersModal'
 
 interface ChangeRoleModalProps {
@@ -60,7 +61,7 @@ export default function ChangeRoleModal({
                 className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
                 onClick={(e) => { e.stopPropagation() }}
             >
-                <h2 className="text-lg font-extrabold">Change role for {pendingUser.first_name + ' ' + pendingUser.last_name} to {newRole}?</h2>
+                <h2 className={`text-lg font-extrabold ${poppins.className}`}>Change role for {pendingUser.first_name + ' ' + pendingUser.last_name} to {newRole}?</h2>
                 <p className="mt-2 text-sm text-gray-500">Their permissions change as soon as you confirm.</p>
                 <div className="mt-6 flex justify-end gap-2">
                     <button
