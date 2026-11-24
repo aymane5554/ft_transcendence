@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { workingHoursWeek_dto } from './DTO/psh.dto';
-import { guard_type, pharmacy_standard_hours } from '@prisma/client';
+import { Prisma, guard_type, pharmacy_standard_hours } from '@prisma/client';
 
 export interface formated_pharmacy_standard_hours
 {
@@ -122,6 +122,55 @@ export class PharmaciesStandardHoursService {
         return result;
     }
 
+    private getCasablancaTimeContext()
+    {
+        const current_date = new Date();
+
+        const guard_date = new Date(
+            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
+        );
+
+        const today = guard_date.getUTCDay();
+        const todaynum = (today >= 1 && today <= 5) ? today - 1 : -1;
+
+        const raw_hour = current_date.toLocaleTimeString('en-US', {
+            timeZone: 'Africa/Casablanca',
+            hourCycle: 'h23',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        const current_hour = raw_hour.startsWith('24:') ? `00:${raw_hour.slice(3)}` : raw_hour;
+        const hour = parseInt(current_hour.slice(0, 2), 10);
+        const isDaytime = checkdayornight(current_hour);
+
+        const night_guard_date = new Date(guard_date);
+        if (hour < 6)
+            night_guard_date.setUTCDate(night_guard_date.getUTCDate() - 1);
+
+        const activeGuardWhere: Prisma.pharmacy_guardsWhereInput = isDaytime
+            ? {
+                guard_date,
+                OR: [
+                    { type: guard_type.JOUR },
+                    { type: guard_type.HEURES }
+                ]
+            }
+            : {
+                OR: [
+                    { guard_date: night_guard_date, type: guard_type.NUIT },
+                    { guard_date, type: guard_type.HEURES }
+                ]
+            };
+
+        return {
+            guard_date,
+            todaynum,
+            current_time: new Date(`1970-01-01T${current_hour}:00.000Z`),
+            isDaytime,
+            activeGuardWhere
+        };
+    }
+
     async todayworkinghours(id: string)
     {
         if (!id)
@@ -137,30 +186,9 @@ export class PharmaciesStandardHoursService {
         if (pharmacy.status !== 'accepted')
             throw new BadRequestException("The Pharmacy Status is still pending");
 
-        const current_date = new Date();
+        const { todaynum, current_time, isDaytime, activeGuardWhere } = this.getCasablancaTimeContext();
 
-        const guard_date = new Date(
-            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
-        );
-
-        const today = guard_date.getUTCDay();
-        let todaynum = -1;
-
-        const current_hour = current_date.toLocaleTimeString('en-US',{
-            timeZone: 'Africa/Casablanca',
-            hourCycle: 'h23',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        const isDaytime = checkdayornight(current_hour);
-
-        if ((today >= 1 && today <= 5))
-            todaynum = today - 1;
-        else
-            todaynum = -1;
-
-        if (todaynum !== -1  && isDaytime)
+        if (todaynum !== -1)
         {
             const schedule = await this.prisma.pharmacy_standard_hours.findFirst({
                 where: { ph_id: id, day_of_week: todaynum },
@@ -173,15 +201,24 @@ export class PharmaciesStandardHoursService {
                 }
             });
 
-            if (schedule)
+            const isWithinStandardHours = Boolean(
+                schedule && (
+                    (schedule.morning_open && schedule.morning_close &&
+                        schedule.morning_open <= current_time && schedule.morning_close >= current_time) ||
+                    (schedule.evening_open && schedule.evening_close &&
+                        schedule.evening_open <= current_time && schedule.evening_close >= current_time)
+                )
+            );
+
+            if (schedule && (isDaytime || isWithinStandardHours))
             {
-                const todayshedule = (schedule ? {
+                const todayshedule = {
                     ...schedule,
                     morning_open: schedule.morning_open ? toMilitaryTime(schedule.morning_open) : schedule.morning_open,
                     morning_close: schedule.morning_close ? toMilitaryTime(schedule.morning_close) : schedule.morning_close,
                     evening_open: schedule.evening_open ? toMilitaryTime(schedule.evening_open) : schedule.evening_open,
                     evening_close: schedule.evening_close ? toMilitaryTime(schedule.evening_close) : schedule.evening_close,
-                } : null)
+                };
     
     
                 return {todayshedule};
@@ -190,11 +227,9 @@ export class PharmaciesStandardHoursService {
         }
 
         const guard = await this.prisma.pharmacy_guards.findFirst({
-            where: { ph_id: id, guard_date: guard_date, 
-                OR: [
-                    { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
-                    { type: guard_type.HEURES }
-                ]
+            where: {
+                ph_id: id,
+                ...activeGuardWhere
             },
             select: {
                 guard_date: true,
@@ -207,61 +242,29 @@ export class PharmaciesStandardHoursService {
 
     async openpharmaciesnow(city: string)
     {
-        const formatTime = (time: string): Date => {
-            return new Date(`1970-01-01T${time}:00.000Z`);
-        };
-
-        const current_date = new Date();
-
-        const guard_date = new Date(
-            current_date.toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' })
-        );
-
-        const today = guard_date.getUTCDay();
-        let todaynum = -1;
-
-        const current_hour = current_date.toLocaleTimeString('en-US',{
-            timeZone: 'Africa/Casablanca',
-            hourCycle: 'h23',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        const isDaytime = checkdayornight(current_hour);
-
-        if ((today >= 1 && today <= 5))
-            todaynum = today - 1;
-        else
-            todaynum = -1;
-        
+        const { todaynum, current_time, activeGuardWhere } = this.getCasablancaTimeContext();
 
         const data = await this.prisma.pharmacies.findMany({
             where: {
-                city,
+                city: { equals: city, mode: 'insensitive' },
                 status: 'accepted',
                 OR: [
-                    ...(todaynum !== -1 && isDaytime ? [{
+                    ...(todaynum !== -1 ? [{
                         pharmacy_standard_hours: {
                             some: {
                                 day_of_week: todaynum,
                                 OR: [
-                                    { morning_open: { lte: formatTime(current_hour) },
-                                        morning_close: { gte: formatTime(current_hour) } },
-                                    { evening_open: { lte: formatTime(current_hour) },
-                                        evening_close: { gte: formatTime(current_hour) } }
+                                    { morning_open: { lte: current_time },
+                                        morning_close: { gte: current_time } },
+                                    { evening_open: { lte: current_time },
+                                        evening_close: { gte: current_time } }
                                 ]
                             }
                         }
                     }] : []),
                     {
                         pharmacy_guards: {
-                            some: {
-                                guard_date: guard_date,
-                                OR: [
-                                    { type: isDaytime ? guard_type.JOUR : guard_type.NUIT },
-                                    { type: guard_type.HEURES }
-                                ]
-                            }
+                            some: activeGuardWhere
                         }
                     }
                 ]
@@ -286,7 +289,7 @@ export class PharmaciesStandardHoursService {
                     }
                 },
                 pharmacy_guards: {
-                    where: { guard_date: guard_date},
+                    where: activeGuardWhere,
                     select: {
                         guard_date: true,
                         type: true,
